@@ -1,8 +1,9 @@
 # The incomplete beta at large shapes as pairs of Doubles (#495)
 
-**Status (2026-11-30): registered.** No VBA of the rule is written. The
-holdout is exported from the source of today next, and its verdicts are
-frozen before the candidate.
+**Status (2026-11-30): accepted.** The rule passed L1 to L6 in Excel
+(`RESULT.md`) and is in `src/`: none of the 168 judged points of the holdout
+is inferior to Excel, against 89 before, and the worst error went from
+2.6E-11 to 1.1E-15.
 
 From `A + B` = 1E5 the continued fraction of the incomplete beta stagnates
 in one Double, and its prefactor is taken at rounded arguments. The rule
@@ -13,6 +14,7 @@ functions of the Beta, F, Binomial and Negative Binomial distributions.
 | File | Role |
 | --- | --- |
 | `PREREGISTRATION.md` | the defect, the diagnosis, the rule, the callers, the references, the rows, rules L1 to L6, predictions; Amendment 1 |
+| `RESULT.md` | the wave against L1 to L6 and the predictions; three departures |
 | `ls_model.py` | the incomplete beta and the F tails with and without the rule, in plain binary64 |
 | `ls_reference.py` | the reference: a Binomial tail summed term by term, and its quantile |
 | `ls_study.py` | builds the holdout grid, keeps the verdicts of the source of before, judges the export |
