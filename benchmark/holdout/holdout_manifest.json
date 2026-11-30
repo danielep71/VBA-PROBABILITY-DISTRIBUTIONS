@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
   "evidence_kind": "independent_holdout",
-  "generated_utc": "2026-11-30T18:02:08Z",
-  "commit_sha": "70659db",
+  "generated_utc": "2026-11-30T18:54:10Z",
+  "commit_sha": "51ff4ff",
   "grid_schema_version": "holdout/arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -20,15 +20,15 @@
     "expected_error"
   ],
   "observation_row_count": 659,
-  "observation_grid_sha256": "sha256:1868c10e3af16185dc96d1d3c6b5217b59ddc22bdfeae69d545ab3884687c5de",
+  "observation_grid_sha256": "sha256:d9009185dffef8c4660730b5aa4c3a7be4b944de3563277a752f89a379874e87",
   "source_binding": {
     "benchmark/holdout/M_STATS_PROBDIST_HOLDOUT.bas": "sha256:914a68538334c0fa127eb4f88cfa8301ce8862d53ee3b093f88d5cbd84f251f5",
     "src/modules/M_STATS_PROBDIST_CONTINUOUS.bas": "sha256:3a9415b96e78bc162d84869237d996104475865943f6a5223daf0f3b92f6b63c",
     "src/modules/M_STATS_PROBDIST_CORE.bas": "sha256:a7a78beaf899b9b26bf11b9754de66e4f3cf074395483e08d87574270d87eba0",
     "src/modules/M_STATS_PROBDIST_DISCRETE.bas": "sha256:1a5fb165f4630c94fc31ca03b8816f6f4d5946f6c761d0a15e48738baabc3fa1",
     "src/modules/M_STATS_PROBDIST_NORMALFAMILY.bas": "sha256:4a5ebe5bce5f9e3d4e9e2b6c7d02b5cb3f4af0c915043646068ada245e8847ee",
-    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:a603f627788888cd87093edb6ed0a366f0db9d4b9c03e98cdc67ecb85d6e10f9",
-    "src/modules/M_STATS_PROBDIST_TFAMILY.bas": "sha256:627e8b2eb2ebb5adb2244aabb33bbbe647d05688be3f783b5c9258cd1d74d3fd"
+    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:99bd9f1aeb5cc93c2a7b85de6d778d2efb2ce6f82d855c306bb8bce15a78dd54",
+    "src/modules/M_STATS_PROBDIST_TFAMILY.bas": "sha256:3d915577140d74de6735ed1a13fa0b3d8ec59e4615f2157aa459c20e24c499df"
   },
   "contract_registry_sha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
   "environment": {
