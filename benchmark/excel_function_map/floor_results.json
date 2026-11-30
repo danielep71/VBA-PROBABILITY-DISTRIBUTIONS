@@ -3,14 +3,14 @@
  "floor": 1e-14,
  "points": 1403,
  "verdicts": {
-  "not inferior": 1301,
-  "inferior": 53,
+  "not inferior": 1330,
+  "inferior": 24,
   "not compared": 49
  },
  "by_function": {
   "Beta_Cumulative": {
-   "not inferior": 35,
-   "inferior": 10
+   "not inferior": 37,
+   "inferior": 8
   },
   "Beta_Density": {
    "not inferior": 44,
@@ -21,12 +21,10 @@
    "inferior": 3
   },
   "Beta_Survival": {
-   "not inferior": 43,
-   "inferior": 2
+   "not inferior": 45
   },
   "Binomial_Cumulative": {
-   "not inferior": 29,
-   "inferior": 6
+   "not inferior": 35
   },
   "Binomial_InverseCumulative": {
    "not inferior": 53
@@ -35,8 +33,7 @@
    "not inferior": 35
   },
   "Binomial_Survival": {
-   "not inferior": 21,
-   "inferior": 13
+   "not inferior": 34
   },
   "ChiSquare_Cumulative": {
    "not inferior": 33,
@@ -63,8 +60,7 @@
    "not inferior": 5
   },
   "F_Cumulative": {
-   "not inferior": 24,
-   "inferior": 3
+   "not inferior": 27
   },
   "F_Density": {
    "not inferior": 26,
@@ -74,8 +70,7 @@
    "not inferior": 51
   },
   "F_Survival": {
-   "not inferior": 24,
-   "inferior": 3
+   "not inferior": 27
   },
   "Gamma_Cumulative": {
    "not inferior": 28
@@ -315,246 +310,6 @@
    "disposition": "function: approximation by design: the fast inverse is documented as approximate and is not held to Excel's accuracy (maintainer, 2026-11-25)"
   },
   {
-   "kind": "main:L1715:Beta_Survival",
-   "source": "main",
-   "line": 1715,
-   "function": "Beta_Survival",
-   "kstats_call": "K_STATS_Beta_Survival(0.500003535533906;10000000000;10000000000)",
-   "reference": "0.1586552539286370293390356117804495",
-   "excel_formula": "BETA.DIST(1-0.500003535533906;10000000000;10000000000;TRUE)",
-   "excel": 0.1586552539280191,
-   "excel_rel": 3.894779589406261e-12,
-   "library": 0.15865525393042046,
-   "library_rel": 1.1240911360942665e-11,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L1714:Beta_Cumulative",
-   "source": "main",
-   "line": 1714,
-   "function": "Beta_Cumulative",
-   "kstats_call": "K_STATS_Beta_Cumulative(0.500003535533906;10000000000;10000000000)",
-   "reference": "0.8413447460713629706589459455598612",
-   "excel_formula": "BETA.DIST(0.500003535533906;10000000000;10000000000;TRUE)",
-   "excel": 0.841344746071981,
-   "excel_rel": 7.345178784423995e-13,
-   "library": 0.8413447460695795,
-   "library_rel": 2.11973706696202e-12,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L1764:F_Cumulative",
-   "source": "main",
-   "line": 1764,
-   "function": "F_Cumulative",
-   "kstats_call": "K_STATS_F_Cumulative(1;100000000;100000000)",
-   "reference": "0.5",
-   "excel_formula": "F.DIST(1;100000000;100000000;TRUE)",
-   "excel": 0.5,
-   "excel_rel": 0.0,
-   "library": 0.4999999999996117,
-   "library_rel": 7.76601005725297e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L1765:F_Survival",
-   "source": "main",
-   "line": 1765,
-   "function": "F_Survival",
-   "kstats_call": "K_STATS_F_Survival(1;100000000;100000000)",
-   "reference": "0.5",
-   "excel_formula": "F.DIST.RT(1;100000000;100000000)",
-   "excel": 0.5,
-   "excel_rel": 0.0,
-   "library": 0.4999999999996117,
-   "library_rel": 7.76601005725297e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L826:Binomial_Survival",
-   "source": "main",
-   "line": 826,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(5000000;10000000;0.5)",
-   "reference": "0.4998738433770529076106889",
-   "excel_formula": "1-BINOM.DIST(5000000;10000000;0.5;TRUE)",
-   "excel": 0.499873843377053,
-   "excel_rel": 1.5344907339210537e-16,
-   "library": 0.49987384337721125,
-   "library_rel": 3.167579168949649e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L825:Binomial_Cumulative",
-   "source": "main",
-   "line": 825,
-   "function": "Binomial_Cumulative",
-   "kstats_call": "K_STATS_Binomial_Cumulative(5000000;10000000;0.5)",
-   "reference": "0.5001261566229470923893111",
-   "excel_formula": "BINOM.DIST(5000000;10000000;0.5;TRUE)",
-   "excel": 0.500126156622947,
-   "excel_rel": 1.5337165845734482e-16,
-   "library": 0.5001261566227887,
-   "library_rel": 3.1670910707644225e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L844:Binomial_Survival",
-   "source": "main",
-   "line": 844,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(9002846;10000000;0.9)",
-   "reference": "0.001342820999019319167538709",
-   "excel_formula": "BINOM.DIST.RANGE(10000000;0.9;9002846+1;10000000)",
-   "excel": 0.0013428209990194763,
-   "excel_rel": 1.170143252600383e-13,
-   "library": 0.0013428209990197148,
-   "library_rel": 2.946437175029424e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L788:Binomial_Survival",
-   "source": "main",
-   "line": 788,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(501500;1000000;0.5)",
-   "reference": "0.001345463978365279245093359",
-   "excel_formula": "BINOM.DIST.RANGE(1000000;0.5;501500+1;1000000)",
-   "excel": 0.0013454639783652793,
-   "excel_rel": 2.886711347338813e-17,
-   "library": 0.0013454639783655284,
-   "library_rel": 1.8520636962816905e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L1701:Beta_Survival",
-   "source": "main",
-   "line": 1701,
-   "function": "Beta_Survival",
-   "kstats_call": "K_STATS_Beta_Survival(0.5;1000000;1000000)",
-   "reference": "0.5",
-   "excel_formula": "1-BETA.DIST(0.5;1000000;1000000;TRUE)",
-   "excel": 0.5,
-   "excel_rel": 0.0,
-   "library": 0.4999999999999153,
-   "library_rel": 1.694200335577989e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L1700:Beta_Cumulative",
-   "source": "main",
-   "line": 1700,
-   "function": "Beta_Cumulative",
-   "kstats_call": "K_STATS_Beta_Cumulative(0.5;1000000;1000000)",
-   "reference": "0.4999999999999999999999991858277038",
-   "excel_formula": "BETA.DIST(0.5;1000000;1000000;TRUE)",
-   "excel": 0.5,
-   "excel_rel": 1.6283445924e-24,
-   "library": 0.4999999999999153,
-   "library_rel": 1.6942003355617055e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L840:Binomial_Survival",
-   "source": "main",
-   "line": 840,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(9000000;10000000;0.9)",
-   "reference": "0.4998458085696103246461384",
-   "excel_formula": "1-BINOM.DIST(9000000;10000000;0.9;TRUE)",
-   "excel": 0.4998458085696247,
-   "excel_rel": 2.8726196727971355e-14,
-   "library": 0.49984580856953614,
-   "library_rel": 1.4840900115881016e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L839:Binomial_Cumulative",
-   "source": "main",
-   "line": 839,
-   "function": "Binomial_Cumulative",
-   "kstats_call": "K_STATS_Binomial_Cumulative(9000000;10000000;0.9)",
-   "reference": "0.5001541914303896753538616",
-   "excel_formula": "BINOM.DIST(9000000;10000000;0.9;TRUE)",
-   "excel": 0.5001541914303753,
-   "excel_rel": 2.8708484856556366e-14,
-   "library": 0.5001541914304638,
-   "library_rel": 1.4820650771716893e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L784:Binomial_Survival",
-   "source": "main",
-   "line": 784,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(500000;1000000;0.5)",
-   "reference": "0.4996010578193341249554564",
-   "excel_formula": "1-BINOM.DIST(500000;1000000;0.5;TRUE)",
-   "excel": 0.49960105781933417,
-   "excel_rel": 9.241960584553819e-17,
-   "library": 0.49960105781926234,
-   "library_rel": 1.4368515766106115e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L783:Binomial_Cumulative",
-   "source": "main",
-   "line": 783,
-   "function": "Binomial_Cumulative",
-   "kstats_call": "K_STATS_Binomial_Cumulative(500000;1000000;0.5)",
-   "reference": "0.5003989421806658750445436",
-   "excel_formula": "BINOM.DIST(500000;1000000;0.5;TRUE)",
-   "excel": 0.5003989421806658,
-   "excel_rel": 9.227224310759304e-17,
-   "library": 0.5003989421807377,
-   "library_rel": 1.434560521802349e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L1758:F_Cumulative",
-   "source": "main",
-   "line": 1758,
-   "function": "F_Cumulative",
-   "kstats_call": "K_STATS_F_Cumulative(1;1000000;1000000)",
-   "reference": "0.5",
-   "excel_formula": "F.DIST(1;1000000;1000000;TRUE)",
-   "excel": 0.5,
-   "excel_rel": 0.0,
-   "library": 0.500000000000054,
-   "library_rel": 1.0791367799356522e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
-   "kind": "main:L1759:F_Survival",
-   "source": "main",
-   "line": 1759,
-   "function": "F_Survival",
-   "kstats_call": "K_STATS_F_Survival(1;1000000;1000000)",
-   "reference": "0.5",
-   "excel_formula": "F.DIST.RT(1;1000000;1000000)",
-   "excel": 0.5,
-   "excel_rel": 0.0,
-   "library": 0.500000000000054,
-   "library_rel": 1.0791367799356522e-13,
-   "verdict": "inferior",
-   "disposition": "issue #495"
-  },
-  {
    "kind": "holdout:L44:Beta_InverseCumulative",
    "source": "holdout",
    "line": 44,
@@ -566,51 +321,6 @@
    "excel_rel": 2.200254454013034e-15,
    "library": 3.2101824215135803e-13,
    "library_rel": 9.294914903612605e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L1761:F_Survival",
-   "source": "main",
-   "line": 1761,
-   "function": "F_Survival",
-   "kstats_call": "K_STATS_F_Survival(1.001;1000000;1000000)",
-   "reference": "0.3086255495710974719618254",
-   "excel_formula": "F.DIST.RT(1.001;1000000;1000000)",
-   "excel": 0.30862554957108723,
-   "excel_rel": 3.317897844760087e-14,
-   "library": 0.3086255495710754,
-   "library_rel": 7.149037304435338e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L760:Binomial_Survival",
-   "source": "main",
-   "line": 760,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(90284;100000;0.9)",
-   "reference": "0.001305046580695897097733543",
-   "excel_formula": "BINOM.DIST.RANGE(100000;0.9;90284+1;100000)",
-   "excel": 0.001305046580695897,
-   "excel_rel": 7.947716577794299e-17,
-   "library": 0.0013050465806959898,
-   "library_rel": 7.103500053759324e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "holdout:L175:Binomial_Survival",
-   "source": "holdout",
-   "line": 175,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(3751936;5000000;0.75)",
-   "reference": "0.0227357183004511457551548681462",
-   "excel_formula": "BINOM.DIST.RANGE(5000000;0.75;3751936+1;5000000)",
-   "excel": 0.02273571830045116,
-   "excel_rel": 5.821507998017726e-16,
-   "library": 0.022735718300452647,
-   "library_rel": 6.6047104346423e-14,
    "verdict": "inferior",
    "disposition": "issue #494"
   },
@@ -630,21 +340,6 @@
    "disposition": "issue #494"
   },
   {
-   "kind": "main:L802:Binomial_Survival",
-   "source": "main",
-   "line": 802,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(900900;1000000;0.9)",
-   "reference": "0.001326850248391745719923015",
-   "excel_formula": "1-BINOM.DIST(900900;1000000;0.9;TRUE)",
-   "excel": 0.0013268502483917421,
-   "excel_rel": 2.691570074447819e-15,
-   "library": 0.001326850248391681,
-   "library_rel": 4.8777405761105145e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
    "kind": "main:L1417:Beta_Cumulative",
    "source": "main",
    "line": 1417,
@@ -656,21 +351,6 @@
    "excel_rel": 3.2130575608996724e-15,
    "library": 0.09008189262976661,
    "library_rel": 4.793402003360621e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L830:Binomial_Survival",
-   "source": "main",
-   "line": 830,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(5004743;10000000;0.5)",
-   "reference": "0.001349663090493739617313974",
-   "excel_formula": "BINOM.DIST.RANGE(10000000;0.5;5004743+1;10000000)",
-   "excel": 0.0013496630904937393,
-   "excel_rel": 2.2316872954530123e-16,
-   "library": 0.0013496630904936786,
-   "library_rel": 4.5208707777647377e-14,
    "verdict": "inferior",
    "disposition": "issue #494"
   },
@@ -735,36 +415,6 @@
    "disposition": "issue #494"
   },
   {
-   "kind": "main:L742:Binomial_Survival",
-   "source": "main",
-   "line": 742,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(50000;100000;0.5)",
-   "reference": "0.498738436892901630057231",
-   "excel_formula": "1-BINOM.DIST(50000;100000;0.5;TRUE)",
-   "excel": 0.49873843689290176,
-   "excel_rel": 2.600092372587718e-16,
-   "library": 0.49873843689288166,
-   "library_rel": 4.003172538601534e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L741:Binomial_Cumulative",
-   "source": "main",
-   "line": 741,
-   "function": "Binomial_Cumulative",
-   "kstats_call": "K_STATS_Binomial_Cumulative(50000;100000;0.5)",
-   "reference": "0.501261563107098369942769",
-   "excel_formula": "BINOM.DIST(50000;100000;0.5;TRUE)",
-   "excel": 0.5012615631070982,
-   "excel_rel": 2.587004672058788e-16,
-   "library": 0.5012615631071183,
-   "library_rel": 3.98302236089892e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
    "kind": "holdout:L45:Beta_InverseCumulative",
    "source": "holdout",
    "line": 45,
@@ -776,51 +426,6 @@
    "excel_rel": 8.370179458497389e-16,
    "library": 3.5620265376817885e-09,
    "library_rel": 3.689904272576786e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L798:Binomial_Survival",
-   "source": "main",
-   "line": 798,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(900000;1000000;0.9)",
-   "reference": "0.499512403924386179113594",
-   "excel_formula": "1-BINOM.DIST(900000;1000000;0.9;TRUE)",
-   "excel": 0.49951240392438756,
-   "excel_rel": 2.7649026387920583e-15,
-   "library": 0.49951240392436835,
-   "library_rel": 3.5686311335311076e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L797:Binomial_Cumulative",
-   "source": "main",
-   "line": 797,
-   "function": "Binomial_Cumulative",
-   "kstats_call": "K_STATS_Binomial_Cumulative(900000;1000000;0.9)",
-   "reference": "0.500487596075613820886406",
-   "excel_formula": "BINOM.DIST(900000;1000000;0.9;TRUE)",
-   "excel": 0.5004875960756124,
-   "excel_rel": 2.7595152698074903e-15,
-   "library": 0.5004875960756316,
-   "library_rel": 3.5616777123088154e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L1760:F_Cumulative",
-   "source": "main",
-   "line": 1760,
-   "function": "F_Cumulative",
-   "kstats_call": "K_STATS_F_Cumulative(1.001;1000000;1000000)",
-   "reference": "0.6913744504289025280381746",
-   "excel_formula": "F.DIST(1.001;1000000;1000000;TRUE)",
-   "excel": 0.6913744504289128,
-   "excel_rel": 1.481090377471424e-14,
-   "library": 0.6913744504289246,
-   "library_rel": 3.1993179394126634e-14,
    "verdict": "inferior",
    "disposition": "issue #494"
   },
@@ -911,51 +516,6 @@
    "excel_rel": 1.406412020668236e-15,
    "library": 0.09018073486378753,
    "library_rel": 1.813744126744906e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L746:Binomial_Survival",
-   "source": "main",
-   "line": 746,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(50474;100000;0.5)",
-   "reference": "0.001345377732364075989847391",
-   "excel_formula": "BINOM.DIST.RANGE(100000;0.5;50474+1;100000)",
-   "excel": 0.001345377732364075,
-   "excel_rel": 7.24799952280648e-16,
-   "library": 0.0013453777323640995,
-   "library_rel": 1.7487906047480608e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L770:Binomial_Survival",
-   "source": "main",
-   "line": 770,
-   "function": "Binomial_Survival",
-   "kstats_call": "K_STATS_Binomial_Survival(20000;1000000;0.02)",
-   "reference": "0.4981192841221748117605069",
-   "excel_formula": "1-BINOM.DIST(20000;1000000;0.02;TRUE)",
-   "excel": 0.4981192841221749,
-   "excel_rel": 1.3062566801909952e-16,
-   "library": 0.4981192841221687,
-   "library_rel": 1.2239378833068066e-14,
-   "verdict": "inferior",
-   "disposition": "issue #494"
-  },
-  {
-   "kind": "main:L769:Binomial_Cumulative",
-   "source": "main",
-   "line": 769,
-   "function": "Binomial_Cumulative",
-   "kstats_call": "K_STATS_Binomial_Cumulative(20000;1000000;0.02)",
-   "reference": "0.5018807158778251882394931",
-   "excel_formula": "BINOM.DIST(20000;1000000;0.02;TRUE)",
-   "excel": 0.5018807158778251,
-   "excel_rel": 1.296466713765792e-16,
-   "library": 0.5018807158778312,
-   "library_rel": 1.2037042428757772e-14,
    "verdict": "inferior",
    "disposition": "issue #494"
   },
