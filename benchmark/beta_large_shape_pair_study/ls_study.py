@@ -16,7 +16,10 @@ Classes of points, all with A + B >= 1E5 but the last:
   fd  K_STATS_F_Cumulative and _Survival;
   in  K_STATS_Beta_InverseCumulative and K_STATS_F_InverseCumulative;
   ed  the Beta and Binomial cumulative with A + B below 1E5, where the rule
-      does not answer.
+      does not answer;
+  cp  the Binomial cumulative and survival with more trials than the library
+      accepts (PROB_DS_MAX_BINOMIAL_KERNEL_N): it returns an error there
+      (Amendment 1).
 
 Rules, on the exported grids (--check), against the export of the source of
 before (ls_before.json, written by --freeze-before):
@@ -29,7 +32,8 @@ before (ls_before.json, written by --freeze-before):
                   ACCURACY;
   L4  inverse     every in point is within INVERSE and is not newly inferior
                   to Excel;
-  L5  edges       no ed observation changes;
+  L5  edges       no ed observation changes, and the library still refuses
+                  every cp point;
   L6  elsewhere   in the floor grid of #493 and in the seven earlier holdouts
                   no point is newly inferior to Excel with a library error
                   above LOSS, and none has more inferior points than before.
@@ -77,6 +81,7 @@ INVERSE_F = ((200000, 300000), (60000000, 80000000))
 EDGE_BETA = (49999, 49999)
 EDGE_BINOMIAL = (99990, 0.3)
 EDGE_Z = (-2.5, 0.2, 3.4)
+BINOMIAL_MAX_N = 10000000        # PROB_DS_MAX_BINOMIAL_KERNEL_N: beyond it the library refuses
 DEFECT_CALLS = (
     "K_STATS_Beta_Survival(0.500003535533906;10000000000;10000000000)",
     "K_STATS_Beta_Cumulative(0.500003535533906;10000000000;10000000000)",
@@ -146,7 +151,7 @@ def design():
         for z in Z:
             k = round(n * p + z * math.sqrt(n * p * (1 - p)))
             for fn in ("Binomial_Cumulative", "Binomial_Survival"):
-                add("bn", fn, k, n, p)
+                add("bn" if n <= BINOMIAL_MAX_N else "cp", fn, k, n, p)
     for s, p in NEGATIVE_BINOMIAL:
         for z in Z:
             f = round(s * (1 - p) / p + z * math.sqrt(s * (1 - p)) / p)
@@ -273,7 +278,12 @@ def judge(holdout, defect, elsewhere, before):
         prior = before["holdout"][k]
         c["worst_before"] = max(c["worst_before"], prior["library_rel"] or 0.0)
         c["inferior_before"] += prior["verdict"] == "inferior"
-        if p["verdict"] == "library error" or p.get("library_missing"):
+        refused = p["verdict"] == "library error" or bool(p.get("library_missing"))
+        if cls == "cp":
+            if not refused:
+                failures.append(f"L5 {p['kstats_call']}: the library answers beyond its cap")
+            continue
+        if refused:
             failures.append(f"L2 {p['kstats_call']}: the library returns an error")
             continue
         e = p.get("library_rel")

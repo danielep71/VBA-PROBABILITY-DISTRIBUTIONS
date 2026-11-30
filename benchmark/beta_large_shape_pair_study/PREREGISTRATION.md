@@ -199,3 +199,25 @@ bounds are not retuned and the result is recorded.
   less at the centre; it is not measured here and is not part of this rule.
 - Non-integer shapes are not in the holdout, because the reference is a
   Binomial tail; the rule does not depend on the shapes being integers.
+
+## Amendment 1, 2026-11-30: the points beyond the Binomial cap
+
+Made after the export of the source of before (Excel run 46477459074,
+evidence `c626edf`) and before any VBA of the rule.
+
+The library accepts at most 1E7 trials in the Binomial functions
+(`PROB_DS_MAX_BINOMIAL_KERNEL_N`) and returns an error beyond. Two of the
+four `(n, p)` of the registered `bn` class, n = 4E7 and n = 1E8, are beyond
+it: at their 28 points the library returned an error, as documented, and
+Excel a number. The registration overlooked the cap. Rule L2 would have
+rejected any candidate on those points, whatever it did.
+
+The 28 points become a class of their own, `cp`. The `bn` class holds the
+other 28, with n = 250000 and n = 3000000; the Binomial functions at
+n = 1E7 are judged by rule L3, on the points of the issue. Rule L5 gains a
+clause: the library still refuses every `cp` point. No point, formula,
+reference or observation changes; only the class in the key of those rows.
+
+The count of prediction 3 is read on the 168 points that remain judged: at
+least 60 of them inferior to Excel before the rule. Nothing else of the
+registration changes. The cap itself is not a subject of this issue.

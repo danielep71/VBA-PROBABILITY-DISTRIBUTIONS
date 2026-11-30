@@ -27,7 +27,7 @@ def verdict(kind, state="not inferior", library=1e-15, excel=1e-16):
 
 def case(error=1e-15, state="not inferior", in_error=1e-15, in_state="not inferior",
          in_before="not inferior", ed_error=2e-14, defect=1e-15, new_error=None, more=False,
-         library_error=False):
+         library_error=False, cap_answers=False):
     before = {"holdout": {}, "defect": {c: 2e-13 for c in S.DEFECT_CALLS}, "elsewhere": {}}
     holdout = {}
     for i, cls in enumerate(S.JUDGED):
@@ -40,6 +40,10 @@ def case(error=1e-15, state="not inferior", in_error=1e-15, in_state="not inferi
     k = "ed:P006:Beta_Cumulative"
     before["holdout"][k] = {"verdict": "not inferior", "library_rel": 2e-14, "excel_rel": 3e-14}
     holdout[k] = verdict(k, library=ed_error)
+    k = "cp:P007:Binomial_Cumulative"
+    before["holdout"][k] = {"verdict": "library error", "library_rel": None, "excel_rel": 1e-13}
+    holdout[k] = verdict(k) if cap_answers else {"kind": k, "verdict": "library error",
+                                                 "kstats_call": "K(" + k + ")"}
     if library_error:
         holdout["bt:P000:X"] = {"kind": "bt:P000:X", "verdict": "library error",
                                 "kstats_call": "K"}
@@ -126,7 +130,7 @@ class Study(unittest.TestCase):
     def test_design_is_fresh_and_the_grid_matches_it(self):
         self.assertEqual(S.overlap(), [])
         self.assertEqual(S.main(["--build", "--check"]), 0)
-        self.assertEqual({c for c, _, _ in S.design()}, set(S.JUDGED) | {"in", "ed"})
+        self.assertEqual({c for c, _, _ in S.design()}, set(S.JUDGED) | {"in", "ed", "cp"})
         floor = {r["kstats_call"] for r in S.S1.read(S.S1.FB.GRID)}
         for call, _, _ in design_calls():
             self.assertNotIn(call, floor)
@@ -141,6 +145,8 @@ class Study(unittest.TestCase):
                 shapes = (args[1], args[0] + 1)
             self.assertTrue(all(s == int(s) and s >= 1 for s in shapes), (fn, args))
             self.assertEqual(sum(shapes) >= LS.MIN_SHAPE, cls != "ed", (fn, args))
+            if fn.startswith("Binomial_"):
+                self.assertEqual(args[1] > S.BINOMIAL_MAX_N, cls == "cp", (fn, args))
 
     def test_the_points_of_the_issue_are_rows_of_the_floor_grid(self):
         calls = {r["kstats_call"] for r in S.S1.read(S.S1.FB.GRID)}
@@ -168,6 +174,9 @@ class Study(unittest.TestCase):
 
     def test_l5_an_edge_does_not_change(self):
         self.assertEqual(self.rules(ed_error=1e-15), ["L5"])
+
+    def test_l5_the_library_still_refuses_beyond_its_cap(self):
+        self.assertEqual(self.rules(cap_answers=True), ["L5"])
 
     def test_l6_a_loss_elsewhere_or_more_inferior_points(self):
         self.assertEqual(self.rules(new_error=2e-14), [])
