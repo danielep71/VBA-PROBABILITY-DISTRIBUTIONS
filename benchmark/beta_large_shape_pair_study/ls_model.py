@@ -101,5 +101,5 @@ def f_tail(x, d1, d2, upper=False, rule=True):
                 return min(max(value, 0.0), 1.0)
     u, v = _logistic(math.log(x) + math.log(d1) - math.log(d2))
     if upper:
-        return beta_regularized(v, u, b, a, rule=False)
-    return beta_regularized(u, v, a, b, rule=False)
+        return beta_regularized(v, u, b, a, rule=rule)
+    return beta_regularized(u, v, a, b, rule=rule)

@@ -1763,6 +1763,9 @@ Public Function K_STATS_F_Cumulative( _
 '   - Forms the beta pair from Log(X * DegreesFreedom1 / DegreesFreedom2).
 '   - Evaluates I_BetaX(DF1 / 2, DF2 / 2).
 '   - For a small upper tail, K_STATS_F_Survival should be used directly.
+'   - At large degrees of freedom the probability comes first from
+'     PROB_TryFBetaPair, which forms the two beta arguments as pairs of
+'     Doubles (#495); where that route does not apply, from the steps above
 '
 ' ERROR POLICY
 '   - Invalid parameters or non-convergence return #NUM!.
@@ -1774,6 +1777,7 @@ Public Function K_STATS_F_Cumulative( _
 '   - PROB_F_ValidateEnvelope
 '   - PROB_TF_LogisticPair
 '   - PROB_TryBetaRegularized
+'   - PROB_TryFBetaPair
 '   - PROB_SetStatus
 '
 ' NOTES
@@ -1832,6 +1836,17 @@ Public Function K_STATS_F_Cumulative( _
     'Return zero outside the positive support
         If X <= 0# Then
             K_STATS_F_Cumulative = 0#
+            GoTo Return_Success
+        End If
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE AT LARGE DEGREES OF FREEDOM
+'------------------------------------------------------------------------------
+    'Form the two beta arguments as pairs where the shapes multiply their
+    'rounding (#495); elsewhere the logarithmic form below answers
+        If PROB_TryFBetaPair( _
+            X, DegreesFreedom1, DegreesFreedom2, False, Value) Then
+            K_STATS_F_Cumulative = Value
             GoTo Return_Success
         End If
 
@@ -1931,6 +1946,9 @@ Public Function K_STATS_F_Survival( _
 '   - Returns one for X <= 0.
 '   - Forms the beta pair from Log(X * DegreesFreedom1 / DegreesFreedom2).
 '   - Evaluates the reflected beta I_BetaY(DF2 / 2, DF1 / 2).
+'   - At large degrees of freedom the probability comes first from
+'     PROB_TryFBetaPair, which forms the two beta arguments as pairs of
+'     Doubles (#495); where that route does not apply, from the steps above
 '
 ' ERROR POLICY
 '   - Invalid parameters or non-convergence return #NUM!.
@@ -1942,6 +1960,7 @@ Public Function K_STATS_F_Survival( _
 '   - PROB_F_ValidateEnvelope
 '   - PROB_TF_LogisticPair
 '   - PROB_TryBetaRegularized
+'   - PROB_TryFBetaPair
 '   - PROB_SetStatus
 '
 ' NOTES
@@ -2000,6 +2019,17 @@ Public Function K_STATS_F_Survival( _
     'Return one outside the positive support
         If X <= 0# Then
             K_STATS_F_Survival = 1#
+            GoTo Return_Success
+        End If
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE AT LARGE DEGREES OF FREEDOM
+'------------------------------------------------------------------------------
+    'Form the two beta arguments as pairs where the shapes multiply their
+    'rounding (#495); elsewhere the logarithmic form below answers
+        If PROB_TryFBetaPair( _
+            X, DegreesFreedom1, DegreesFreedom2, True, Value) Then
+            K_STATS_F_Survival = Value
             GoTo Return_Success
         End If
 

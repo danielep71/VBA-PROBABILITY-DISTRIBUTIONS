@@ -741,6 +741,8 @@ Private Sub RunContinuousSuite()
     TimingLap "Test_CN_BetaInverse"
     Test_CN_BetaMoments
     TimingLap "Test_CN_BetaMoments"
+    Test_CN_BetaLargeShape
+    TimingLap "Test_CN_BetaLargeShape"
     Test_CN_ExponentialDensity
     TimingLap "Test_CN_ExponentialDensity"
     Test_CN_ExponentialCumulative
@@ -20031,6 +20033,115 @@ Private Sub Test_CN_BetaMoments()
             K_STATS_Beta_StdDev(1E+99, 1E+99), _
             1.11803398874989E-50, _
             TOL_REL_LOOSE
+End Sub
+
+
+Private Sub Test_CN_BetaLargeShape()
+
+'
+'------------------------------------------------------------------------------
+'                   TEST THE INCOMPLETE BETA AT LARGE SHAPES
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Pins the incomplete beta from A + B = 1E5, where its arguments, its
+'   factor and its continued fraction are carried as pairs of Doubles (#495)
+'
+' WHY THIS EXISTS
+'   The continued fraction in one Double stopped short of its limit at large
+'   shapes, and the Beta, F and Binomial probabilities were less accurate
+'   than Excel there. The tolerance of the rule's rows is below the error of
+'   the route of before at the points that name it
+'
+' INPUTS
+'   None
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - Prints one section heading
+'   - Asserts the Beta and F probabilities at the centre of a symmetric
+'     distribution, where the value is one half exactly
+'   - Asserts three Binomial points of the issue, each named with the error
+'     of the route of before, a Negative Binomial point and the Beta
+'     cumulative at shapes of 1E10
+'   - Asserts a Beta cumulative below the threshold, where the rule does not
+'     answer, at the forward guarantee, and one inverse at the inverse
+'     guarantee
+'
+' ERROR POLICY
+'   Installs no handler: the assertions record a failure and continue
+'
+' DEPENDENCIES
+'   - Production functions under test
+'   - AssertRelClose
+'
+' NOTES
+'   References are the correctly rounded Doubles of 60-digit Binomial tails
+'   summed term by term
+'   (benchmark/beta_large_shape_pair_study/ls_reference.py), restored from
+'   split literals. Called from RunContinuousSuite
+'
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Const TOL_LARGE_SHAPE   As Double = 0.00000000000002   '2E-14 relative
+
+'------------------------------------------------------------------------------
+' PRINT THE HEADING
+'------------------------------------------------------------------------------
+    'Name the section in the log
+        Debug.Print "-- Incomplete beta at large shapes (#495)"
+
+'------------------------------------------------------------------------------
+' ASSERT THE CENTRE OF A SYMMETRIC DISTRIBUTION
+'------------------------------------------------------------------------------
+    'Assert one half at the centre of the Beta and F distributions
+        AssertRelClose "beta cdf(0.5, 1E+06, 1E+06) (route of before 1.7E-13)", _
+            K_STATS_Beta_Cumulative(0.5, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
+        AssertRelClose "beta sf(0.5, 1E+06, 1E+06) (route of before 1.7E-13)", _
+            K_STATS_Beta_Survival(0.5, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
+        AssertRelClose "F cdf(1, 1E+08, 1E+08) (route of before 7.8E-13)", _
+            K_STATS_F_Cumulative(1#, 100000000#, 100000000#), 0.5, TOL_LARGE_SHAPE
+        AssertRelClose "F sf(1, 1E+06, 1E+06) (route of before 1.1E-13)", _
+            K_STATS_F_Survival(1#, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
+
+'------------------------------------------------------------------------------
+' ASSERT THE POINTS OF THE ISSUE
+'------------------------------------------------------------------------------
+    'Assert three Binomial points of the issue
+        AssertRelClose "binom cdf(5E+06, 1E+07, 0.5) (route of before 3.2E-13)", _
+            K_STATS_Binomial_Cumulative(5000000#, 10000000#, 0.5), _
+            0.500126156622947 + 1.11022302462516E-16, TOL_LARGE_SHAPE
+        AssertRelClose "binom sf(9002846, 1E+07, 0.9) (route of before 2.9E-13)", _
+            K_STATS_Binomial_Survival(9002846#, 10000000#, 0.9), _
+            1.34282099901932E-03 - 8.67361737988404E-19, TOL_LARGE_SHAPE
+        AssertRelClose "binom sf(501500, 1E+06, 0.5) (route of before 1.9E-13)", _
+            K_STATS_Binomial_Survival(501500#, 1000000#, 0.5), _
+            1.34546397836528E-03 - 6.50521303491303E-19, TOL_LARGE_SHAPE
+    'Assert a Negative Binomial point and the Beta cumulative at shapes of 1E10
+        AssertRelClose "nbinom cdf(554000, 5E+06, 0.9)", _
+            K_STATS_NegativeBinomial_Cumulative(554000#, 5000000#, 0.9), _
+            0.0238506356998288 + 4.85722573273506E-17, TOL_LARGE_SHAPE
+        AssertRelClose "beta cdf(0.500003535533906, 1E+10, 1E+10) (route of before 2.1E-12)", _
+            K_STATS_Beta_Cumulative(0.500003535533906, 10000000000#, 10000000000#), _
+            0.841344746071363, TOL_LARGE_SHAPE
+
+'------------------------------------------------------------------------------
+' ASSERT THE EDGE AND THE INVERSE
+'------------------------------------------------------------------------------
+    'Assert the Beta cumulative where the rule does not answer
+        AssertRelClose "beta cdf(0.5, 40000, 40000) below the threshold", _
+            K_STATS_Beta_Cumulative(0.5, 40000#, 40000#), 0.5, TOL_REL_GUARANTEE
+    'Assert an inverse that evaluates the incomplete beta at large shapes
+        AssertRelClose "beta inv(0.5, 1E+06, 1E+06)", _
+            K_STATS_Beta_InverseCumulative(0.5, 1000000#, 1000000#), 0.5, _
+            TOL_REL_INV_GUARANTEE
+
 End Sub
 
 

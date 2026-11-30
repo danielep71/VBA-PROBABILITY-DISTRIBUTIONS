@@ -265,6 +265,7 @@ Public Enum PROB_PositiveRatioClass
 End Enum
 Private Const PROB_IBETA_LOADER_MIN_SHAPE As Double = 1000# 'A + B at or above which the incomplete-beta factor uses the Loader decomposition instead of the literal form (measured crossover; see the COMPUTE COMMON FACTOR comment in PROB_TryBetaRegularized and benchmark/cdf_large_shape)
 Private Const PROB_IBETA_LOADER_MIN_EACH As Double = 0.5 'Both shapes at or above which the incomplete-beta factor uses the Loader decomposition at any A + B (#175)
+Private Const PROB_IBETA_PAIR_MIN_SHAPE As Double = 100000# 'A + B at or above which the incomplete beta takes its arguments, its factor and its fraction as pairs of Doubles (#495)
 Public Const PROB_DENSITY_SHAPE_MAX As Double = 1E+20 'Validated large-shape density envelope (Gamma/Chi-square/Beta/F); measured, benchmark/density_large_shape
 Private Const PROB_HALF_DIFF_CUTOFF    As Double = 20#    'Z at or above which the asymptotic half-difference wins
 Private Const PROB_LOGBETA_STABLE_RATIO As Double = 0.1     'Small/Large below this uses the stable LogGamma difference (validated by the committed seam study and independent holdout)
@@ -1951,6 +1952,11 @@ Public Function PROB_TryBetaRegularized( _
 '   - The continued fraction is evaluated at X below the mean and at Y, with
 '     the shapes swapped, elsewhere
 '   - The result is clamped to the closed unit interval
+'   - From A + B = PROB_IBETA_PAIR_MIN_SHAPE, with both arguments inside the
+'     unit interval, PROB_TryBetaRegularizedPair answers first: the smaller
+'     argument is taken as given and the other is one minus it, formed
+'     exactly as a pair of Doubles (#495). Where it declines, the steps above
+'     answer as before
 '
 ' ERROR POLICY
 '   Predictable numerical failure is reported through FALSE and FailMsg.
@@ -1962,12 +1968,16 @@ Public Function PROB_TryBetaRegularized( _
 '   - PROB_TryBetaLogPdf
 '   - PROB_TryExp
 '   - PROB_TryBetaContinuedFraction
+'   - PROB_TryBetaRegularizedPair
+'   - PROB_BP_Sum
 '
 ' NOTES
-'   None
+'   One minus a Double of at least one half is a Double. So whichever of X
+'   and Y the caller was given, the smaller is exact and the larger is one
+'   minus it
 '
 ' UPDATED
-'   2026-11-26
+'   2026-11-30
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -1977,6 +1987,10 @@ Public Function PROB_TryBetaRegularized( _
     Dim Bt                  As Double          'Common beta factor
     Dim CFValue             As Double          'Continued-fraction value
     Dim Value               As Double          'Working result
+    Dim XH                  As Double          'X, high part
+    Dim XL                  As Double          'X, low part
+    Dim YH                  As Double          'Y, high part
+    Dim YL                  As Double          'Y, low part
 
 '------------------------------------------------------------------------------
 ' HANDLE BOUNDARIES
@@ -1991,6 +2005,30 @@ Public Function PROB_TryBetaRegularized( _
             Result = 1#
             PROB_TryBetaRegularized = True
             Exit Function
+        End If
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE AT LARGE SHAPES
+'------------------------------------------------------------------------------
+    'From this size the continued fraction stagnates in one Double and the
+    'factor feels the rounding of its arguments. Take the smaller argument as
+    'given, form the other exactly, and carry both, the factor and the
+    'fraction as pairs (#495)
+        If A + B >= PROB_IBETA_PAIR_MIN_SHAPE And X < 1# And Y < 1# Then
+            If X <= Y Then
+                XH = X
+                XL = 0#
+                PROB_BP_Sum 1#, -X, YH, YL
+            Else
+                YH = Y
+                YL = 0#
+                PROB_BP_Sum 1#, -Y, XH, XL
+            End If
+            If PROB_TryBetaRegularizedPair(XH, XL, YH, YL, A, B, Value) Then
+                Result = Value
+                PROB_TryBetaRegularized = True
+                Exit Function
+            End If
         End If
 
 '------------------------------------------------------------------------------
@@ -2040,6 +2078,252 @@ Public Function PROB_TryBetaRegularized( _
     'Return the regularized value and report success
         Result = Value
         PROB_TryBetaRegularized = True
+
+End Function
+
+
+Private Function PROB_TryBetaRegularizedPair( _
+    ByVal XH As Double, _
+    ByVal XL As Double, _
+    ByVal YH As Double, _
+    ByVal YL As Double, _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                     INCOMPLETE BETA FROM PAIR ARGUMENTS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Computes the regularized incomplete beta function I_X(A, B) with both
+'   arguments, the logarithm of its factor and its continued fraction
+'   carried as pairs of Doubles
+'
+' WHY THIS EXISTS
+'   At large shapes the continued fraction in one Double stops moving before
+'   it has reached its limit, and the factor X^A * Y^B / Beta(A, B) is taken
+'   at arguments whose rounding the shape multiplies. Excel is closer there
+'   (#495)
+'
+' INPUTS
+'   XH
+'     Argument, high part
+'
+'   XL
+'     Argument, low part
+'
+'   YH
+'     Complement of the argument, high part
+'
+'   YL
+'     Complement of the argument, low part
+'
+'   A
+'     First shape, positive
+'
+'   B
+'     Second shape, positive
+'
+'   Result
+'     Receives I_X(A, B), in the closed unit interval
+'
+' RETURNS
+'   TRUE with Result set. FALSE, with Result not to be used, when the pair
+'   route does not apply; the caller then takes its route in one Double
+'
+' BEHAVIOR
+'   - Returns FALSE with a shape outside PROB_BD0_RATIO_MIN to
+'     PROB_BD0_RATIO_MAX, or where a pair procedure declines
+'   - Takes the logarithm of the factor as a pair: the Loader logarithm of
+'     the Beta density without its two logarithms
+'   - Below the mean returns factor * fraction(A, B; X) / A; from the mean,
+'     one minus factor * fraction(B, A; Y) / B
+'   - Clamps the result to the closed unit interval
+'
+' ERROR POLICY
+'   Raises nothing: the pair procedures report through their return value
+'
+' DEPENDENCIES
+'   PROB_TryBetaCorePair, PROB_TryBetaContinuedFractionPair, PROB_TryExpPair
+'
+' NOTES
+'   The caller keeps the edges X <= 0 and Y <= 0 and decides where this
+'   route is taken
+'
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim LogH                As Double          'Logarithm of the factor, high part
+    Dim LogL                As Double          'Logarithm of the factor, low part
+    Dim Factor              As Double          'Factor X^A * Y^B / Beta(A, B)
+    Dim Fraction            As Double          'Continued fraction
+    Dim Value               As Double          'Working result
+
+'------------------------------------------------------------------------------
+' FORM THE FACTOR
+'------------------------------------------------------------------------------
+    'Leave the extreme shapes to the caller
+        If A < PROB_BD0_RATIO_MIN Or A > PROB_BD0_RATIO_MAX Then Exit Function
+        If B < PROB_BD0_RATIO_MIN Or B > PROB_BD0_RATIO_MAX Then Exit Function
+    'Take the logarithm of the factor as a pair and exponentiate it
+        If Not PROB_TryBetaCorePair(XH, XL, YH, YL, A, B, LogH, LogL) Then
+            Exit Function
+        End If
+        If Not PROB_TryExpPair(LogH, LogL, Factor) Then Exit Function
+
+'------------------------------------------------------------------------------
+' EVALUATE THE CONTINUED FRACTION
+'------------------------------------------------------------------------------
+    'Use the direct fraction below the mean and the reflected one from it
+        If XH < (A + 1#) / (A + B + 2#) Then
+            If Not PROB_TryBetaContinuedFractionPair(A, B, XH, XL, Fraction) Then
+                Exit Function
+            End If
+            Value = Factor * Fraction / A
+        Else
+            If Not PROB_TryBetaContinuedFractionPair(B, A, YH, YL, Fraction) Then
+                Exit Function
+            End If
+            Value = 1# - Factor * Fraction / B
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Clamp small numerical overshoots at the closed unit interval
+        If Value < 0# Then Value = 0#
+        If Value > 1# Then Value = 1#
+    'Return the regularized value and report success
+        Result = Value
+        PROB_TryBetaRegularizedPair = True
+
+End Function
+
+
+Public Function PROB_TryFBetaPair( _
+    ByVal X As Double, _
+    ByVal DegreesFreedom1 As Double, _
+    ByVal DegreesFreedom2 As Double, _
+    ByVal UpperTail As Boolean, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                   F TAIL FROM THE INCOMPLETE BETA IN PAIRS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the F cumulative probability, or the survival probability with
+'   UpperTail, at large degrees of freedom, with the two beta arguments
+'   formed as pairs of Doubles
+'
+' WHY THIS EXISTS
+'   The F probabilities are an incomplete beta at U = r / (1 + r),
+'   r = X * d1 / d2. Formed through an exponential and rounded, U and
+'   V = 1 / (1 + r) carry a rounding that large shapes multiply (#495)
+'
+' INPUTS
+'   X
+'     Argument, positive
+'
+'   DegreesFreedom1
+'     Numerator degrees of freedom, positive
+'
+'   DegreesFreedom2
+'     Denominator degrees of freedom, positive
+'
+'   UpperTail
+'     FALSE for P(F <= X), TRUE for P(F > X)
+'
+'   Result
+'     Receives the probability
+'
+' RETURNS
+'   TRUE with Result set. FALSE, with Result not to be used, when the pair
+'   route does not apply; the caller then takes its logarithmic form
+'
+' BEHAVIOR
+'   - Returns FALSE with (d1 + d2) / 2 below PROB_IBETA_PAIR_MIN_SHAPE
+'   - Returns FALSE with an argument, or the ratio r, outside
+'     PROB_BD0_RATIO_MIN to PROB_BD0_RATIO_MAX
+'   - Forms r, U and V as pairs
+'   - Returns I_U(d1 / 2, d2 / 2), or I_V(d2 / 2, d1 / 2) with UpperTail,
+'     from PROB_TryBetaRegularizedPair
+'
+' ERROR POLICY
+'   Raises nothing: the range is checked before any pair operation
+'
+' DEPENDENCIES
+'   PROB_TryBetaRegularizedPair, PROB_BP_Add, PROB_BP_Mul, PROB_BP_Div,
+'   PROB_IsFinite
+'
+' NOTES
+'   The caller keeps the validation, the envelope and X <= 0
+'
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Ratio               As Double          'r = X * d1 / d2, as a Double, for the range check
+    Dim RH                  As Double          'r, high part
+    Dim RL                  As Double          'r, low part
+    Dim OnePlusH            As Double          '1 + r, high part
+    Dim OnePlusL            As Double          '1 + r, low part
+    Dim UH                  As Double          'U = r / (1 + r), high part
+    Dim UL                  As Double          'U, low part
+    Dim VH                  As Double          'V = 1 / (1 + r), high part
+    Dim VL                  As Double          'V, low part
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the smaller shapes to the caller
+        If 0.5 * DegreesFreedom1 + 0.5 * DegreesFreedom2 < PROB_IBETA_PAIR_MIN_SHAPE Then
+            Exit Function
+        End If
+    'Leave the edges and the extreme magnitudes to the caller
+        If Not PROB_IsFinite(X) Then Exit Function
+        If X < PROB_BD0_RATIO_MIN Or X > PROB_BD0_RATIO_MAX Then Exit Function
+        If DegreesFreedom1 < PROB_BD0_RATIO_MIN Or DegreesFreedom1 > PROB_BD0_RATIO_MAX Then
+            Exit Function
+        End If
+        If DegreesFreedom2 < PROB_BD0_RATIO_MIN Or DegreesFreedom2 > PROB_BD0_RATIO_MAX Then
+            Exit Function
+        End If
+    'Leave an extreme ratio to the caller: the three magnitudes cannot overflow it
+        Ratio = X / DegreesFreedom2
+        Ratio = Ratio * DegreesFreedom1
+        If Ratio < PROB_BD0_RATIO_MIN Or Ratio > PROB_BD0_RATIO_MAX Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE BETA ARGUMENTS
+'------------------------------------------------------------------------------
+    'Form r = X * d1 / d2 as a pair
+        PROB_BP_Mul X, 0#, DegreesFreedom1, 0#, RH, RL
+        PROB_BP_Div RH, RL, DegreesFreedom2, 0#, RH, RL
+    'Form U = r / (1 + r) and V = 1 / (1 + r) as pairs
+        PROB_BP_Add 1#, 0#, RH, RL, OnePlusH, OnePlusL
+        PROB_BP_Div RH, RL, OnePlusH, OnePlusL, UH, UL
+        PROB_BP_Div 1#, 0#, OnePlusH, OnePlusL, VH, VL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Evaluate the incomplete beta, reflected for the upper tail
+        If UpperTail Then
+            PROB_TryFBetaPair = PROB_TryBetaRegularizedPair(VH, VL, UH, UL, _
+                0.5 * DegreesFreedom2, 0.5 * DegreesFreedom1, Result)
+        Else
+            PROB_TryFBetaPair = PROB_TryBetaRegularizedPair(UH, UL, VH, VL, _
+                0.5 * DegreesFreedom1, 0.5 * DegreesFreedom2, Result)
+        End If
 
 End Function
 
