@@ -1724,8 +1724,8 @@ Public Function K_STATS_F_Cumulative( _
     Optional ByRef Status As String = "") _
     As Variant
 '
-'==============================================================================
-' K_STATS_F_Cumulative
+'------------------------------------------------------------------------------
+'                     RETURN THE F CUMULATIVE PROBABILITY
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Returns the left-tail F cumulative probability P(F <= X).
@@ -1736,14 +1736,18 @@ Public Function K_STATS_F_Cumulative( _
 '   so extreme degree ratios do not overflow and the complement is not recovered
 '   through subtraction.
 '
-' WORKSHEET EQUIVALENT
-'   F.DIST(X, DegreesFreedom1, DegreesFreedom2, TRUE)
-'
 ' INPUTS
-'   X                 Evaluation point. Values at or below zero return zero.
-'   DegreesFreedom1   Positive numerator degrees of freedom.
-'   DegreesFreedom2   Positive denominator degrees of freedom.
-'   Status            Optional ByRef diagnostic message.
+'   X
+'     Evaluation point. Values at or below zero return zero.
+'
+'   DegreesFreedom1
+'     Positive numerator degrees of freedom.
+'
+'   DegreesFreedom2
+'     Positive denominator degrees of freedom.
+'
+'   Status
+'     Optional ByRef diagnostic message.
 '
 ' RETURNS
 '   Variant
@@ -1772,11 +1776,20 @@ Public Function K_STATS_F_Cumulative( _
 '   - PROB_TryBetaRegularized
 '   - PROB_SetStatus
 '
+' NOTES
+'   None
+'
+' WORKSHEET EQUIVALENT
+'   F.DIST(X, DegreesFreedom1, DegreesFreedom2, TRUE)
+'
 ' CALLED FROM
 '   - Worksheet formulas
 '   - M_STATS_PROBDIST_TEST
-'==============================================================================
 '
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -1804,7 +1817,6 @@ Public Function K_STATS_F_Cumulative( _
             X, DegreesFreedom1, DegreesFreedom2, FailMsg) Then
             GoTo Fail_Num
         End If
-
     'Enforce the measured F accuracy envelope (incomplete-beta path only; density
     'is closed-form and carries its own separate envelope). A clean CVErr beats a
     'silent, unmeasured error.
@@ -1831,7 +1843,6 @@ Public Function K_STATS_F_Cumulative( _
             Log(X) + _
             Log(DegreesFreedom1) - _
             Log(DegreesFreedom2)
-
     'Form both complementary beta arguments from the same log-ratio
         PROB_TF_LogisticPair LogRatio, BetaX, BetaY
 
@@ -1848,22 +1859,17 @@ Public Function K_STATS_F_Cumulative( _
             FailMsg) Then
             GoTo Fail_Num
         End If
-
     'Return the cumulative probability
         K_STATS_F_Cumulative = Value
 
 '------------------------------------------------------------------------------
-' RETURN SUCCESS
+' EXIT PROCEDURE
 '------------------------------------------------------------------------------
 Return_Success:
     'Clear diagnostic status
         PROB_SetStatus Status, vbNullString
     'Exit before failure and error-handler blocks
         Exit Function
-
-'------------------------------------------------------------------------------
-' FAIL - NUMERIC
-'------------------------------------------------------------------------------
 Fail_Num:
     'Write diagnostics
         PROB_SetStatus Status, FailMsg
@@ -1880,6 +1886,7 @@ Err_Handler:
         PROB_SetStatus Status, "Unexpected error in K_STATS_F_Cumulative: " & Err.Description
     'Return worksheet value error
         K_STATS_F_Cumulative = CVErr(xlErrValue)
+
 End Function
 
 Public Function K_STATS_F_Survival( _
@@ -1889,8 +1896,8 @@ Public Function K_STATS_F_Survival( _
     Optional ByRef Status As String = "") _
     As Variant
 '
-'==============================================================================
-' K_STATS_F_Survival
+'------------------------------------------------------------------------------
+'                      RETURN THE F SURVIVAL PROBABILITY
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Returns the right-tail F probability P(F > X).
@@ -1900,14 +1907,18 @@ Public Function K_STATS_F_Survival( _
 '   evaluated as the reflected incomplete beta and therefore retains a small
 '   right tail that would be lost in the subtraction 1 - CDF.
 '
-' WORKSHEET EQUIVALENT
-'   F.DIST.RT(X, DegreesFreedom1, DegreesFreedom2)
-'
 ' INPUTS
-'   X                 Evaluation point. Values at or below zero return one.
-'   DegreesFreedom1   Positive numerator degrees of freedom.
-'   DegreesFreedom2   Positive denominator degrees of freedom.
-'   Status            Optional ByRef diagnostic message.
+'   X
+'     Evaluation point. Values at or below zero return one.
+'
+'   DegreesFreedom1
+'     Positive numerator degrees of freedom.
+'
+'   DegreesFreedom2
+'     Positive denominator degrees of freedom.
+'
+'   Status
+'     Optional ByRef diagnostic message.
 '
 ' RETURNS
 '   Variant
@@ -1933,11 +1944,20 @@ Public Function K_STATS_F_Survival( _
 '   - PROB_TryBetaRegularized
 '   - PROB_SetStatus
 '
+' NOTES
+'   None
+'
+' WORKSHEET EQUIVALENT
+'   F.DIST.RT(X, DegreesFreedom1, DegreesFreedom2)
+'
 ' CALLED FROM
 '   - Worksheet formulas
 '   - M_STATS_PROBDIST_TEST
-'==============================================================================
 '
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -1965,7 +1985,6 @@ Public Function K_STATS_F_Survival( _
             X, DegreesFreedom1, DegreesFreedom2, FailMsg) Then
             GoTo Fail_Num
         End If
-
     'Enforce the measured F accuracy envelope (incomplete-beta path only; density
     'is closed-form and carries its own separate envelope). A clean CVErr beats a
     'silent, unmeasured error.
@@ -1992,7 +2011,6 @@ Public Function K_STATS_F_Survival( _
             Log(X) + _
             Log(DegreesFreedom1) - _
             Log(DegreesFreedom2)
-
     'Form both complementary beta arguments from the same log-ratio
         PROB_TF_LogisticPair LogRatio, BetaX, BetaY
 
@@ -2009,22 +2027,17 @@ Public Function K_STATS_F_Survival( _
             FailMsg) Then
             GoTo Fail_Num
         End If
-
     'Return the survival probability
         K_STATS_F_Survival = Value
 
 '------------------------------------------------------------------------------
-' RETURN SUCCESS
+' EXIT PROCEDURE
 '------------------------------------------------------------------------------
 Return_Success:
     'Clear diagnostic status
         PROB_SetStatus Status, vbNullString
     'Exit before failure and error-handler blocks
         Exit Function
-
-'------------------------------------------------------------------------------
-' FAIL - NUMERIC
-'------------------------------------------------------------------------------
 Fail_Num:
     'Write diagnostics
         PROB_SetStatus Status, FailMsg
@@ -2041,6 +2054,7 @@ Err_Handler:
         PROB_SetStatus Status, "Unexpected error in K_STATS_F_Survival: " & Err.Description
     'Return worksheet value error
         K_STATS_F_Survival = CVErr(xlErrValue)
+
 End Function
 
 Public Function K_STATS_F_InverseCumulative( _
