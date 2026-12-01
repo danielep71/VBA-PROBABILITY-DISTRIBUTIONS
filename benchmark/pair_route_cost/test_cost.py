@@ -6,6 +6,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import analyze as A  # noqa: E402
 import build_grid as G  # noqa: E402
 
 MODULE = os.path.join(HERE, "M_STATS_PROBDIST_PRC.bas")
@@ -29,6 +30,40 @@ class Grid(unittest.TestCase):
     def test_no_point_is_listed_twice_in_a_class(self):
         seen = [(c, f, a) for c, f, a in G.POINTS]
         self.assertEqual(len(seen), len(set(seen)))
+
+
+def measured(times):
+    """Rows of the grid with the given microseconds, the Empty row first."""
+    out = [dict(zip(G.FIELDS, row)) for row in G.rows()[:len(times)]]
+    for row, us in zip(out, times):
+        row.update(calls="1024", us_per_call=repr(us), note="ok=1")
+    return out
+
+
+class Analysis(unittest.TestCase):
+    def test_the_timing_loop_is_subtracted_and_the_ratio_is_after_over_before(self):
+        result = A.compare(measured([0.5, 4.5, 10.5]), measured([1.0, 9.0, 11.0]))
+        first, second = result["points"]
+        self.assertEqual((first["before_us"], first["after_us"], first["ratio"]), (4.0, 8.0, 2.0))
+        self.assertEqual(second["ratio"], 1.0)
+        self.assertEqual(result["classes"]["ctl"]["ratio"], [1.0, 2.0])
+
+    def test_a_row_without_a_measurement_stops_the_analysis(self):
+        rows = measured([0.5, 4.5])
+        rows[1]["note"] = "ok=0"
+        with self.assertRaises(SystemExit):
+            A.net(rows)
+
+    def test_two_exports_of_different_rows_are_not_compared(self):
+        other = measured([0.5, 4.5])
+        other[1]["arg1"] = "9"
+        with self.assertRaises(SystemExit):
+            A.compare(measured([0.5, 4.5]), other)
+
+    def test_the_committed_result_follows_the_two_exports(self):
+        self.assertEqual(A.main(["--check"]), 0)
+        self.assertEqual([r[k] for r in A.read(A.BEFORE) for k in A.KEYS],
+                         [r[k] for r in A.read(A.AFTER) for k in A.KEYS])
 
 
 class Exporter(unittest.TestCase):

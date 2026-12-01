@@ -110,6 +110,7 @@ commands = (
     ("gamma_call_profile/analyze.py", "--check"),
     ("pair_route_cost/test_cost.py",),
     ("pair_route_cost/build_grid.py", "--check"),
+    ("pair_route_cost/analyze.py", "--check"),
     ("excel_function_map/test_map.py",),
     ("excel_function_map/build_grid.py", "--check"),
     ("excel_function_map/render_map.py", "--check"),
