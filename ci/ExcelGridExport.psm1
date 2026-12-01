@@ -49,7 +49,7 @@ $script:StudyGridNames = @(
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
     "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
     "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
-    "xnb_pair", "xtt_tail", "xls_shape"
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost"
 )
 
 function Get-StudyGridNames {
@@ -121,7 +121,7 @@ function Get-ExportGridSpec {
                      "xfm_examples", "erb_survey", "xfl_floor",
                      "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
                      "xdn_pair", "xhg_pair", "xnb_pair",
-                     "xtt_tail", "xls_shape")]
+                     "xtt_tail", "xls_shape", "prc_cost")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -300,6 +300,12 @@ function Get-ExportGridSpec {
                 -FileName "gamma_call_profile.csv" `
                 -Exporter "M_STATS_PROBDIST_GCP.bas" -Macro "Export_GammaCallProfile" `
                 -Columns 8 -KeyColumns 5 -SuccessPrefix "Gamma call profile complete: "
+        }
+        "prc_cost" {
+            return New-GeneratedGridSpec -Folder "pair_route_cost" -Name "prc_cost" `
+                -FileName "pair_route_cost_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_PRC.bas" -Macro "Export_PairRouteCost" `
+                -Columns 10 -KeyColumns 7 -SuccessPrefix "Pair route cost complete: "
         }
         "xfm_examples" {
             return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xfm_examples" `
