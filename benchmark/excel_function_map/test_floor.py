@@ -1,4 +1,5 @@
 """#493: tests of the Excel floor tools, on rows made up here."""
+import csv
 import os
 import struct
 import sys
@@ -108,6 +109,50 @@ class Judge(unittest.TestCase):
         r = row("m:L2:X", 0.25, 0.25, 0.25)
         r["observed_excel"] = r["observed_kstats"] = ""
         self.assertEqual(C.judge([r])[1], 1)
+
+
+class Summary(unittest.TestCase):
+    POINTS = [
+        {"function": "Beta_Density", "verdict": "not inferior", "library_rel": 1e-15,
+         "excel_rel": 2e-13},
+        {"function": "Beta_Survival", "verdict": "inferior", "library_rel": 3e-12,
+         "excel_rel": 1e-15},
+        {"function": "Beta_Survival", "verdict": "not inferior", "library_rel": 1e-16,
+         "excel_rel": 1e-16},
+        {"function": "Beta_Survival", "verdict": "not compared"},
+        {"function": "Binomial_InverseCumulative", "verdict": "not inferior"},
+        {"function": "Normal_Fast", "verdict": "inferior", "library_rel": 1e-6,
+         "excel_rel": 1e-16},
+    ]
+
+    def rows(self, text):
+        return {line.split("|")[1].strip(): [c.strip() for c in line.split("|")[2:-1]]
+                for line in text.splitlines() if line.startswith("| ") and "---" not in line}
+
+    def test_one_row_per_family_without_the_excluded_functions(self):
+        t = C.summary(self.POINTS, {"Normal_Fast": "by design"}, "g.csv")
+        rows = self.rows(t)
+        self.assertEqual(rows["Beta"], ["3", "1", "3.0E-12", "2.0E-13", "1", "1", "1", "1"])
+        self.assertEqual(rows["Binomial"], ["1", "0", "—", "—", "0", "0", "0", "0"])
+        self.assertEqual(rows["**All**"], ["4", "1", "", "", "1", "1", "1", "1"])
+        self.assertNotIn("Normal", rows)
+        self.assertIn("`Normal_Fast`, by design.", t)
+        self.assertTrue(t.startswith(C.SUMMARY_BEGIN) and t.endswith(C.SUMMARY_END))
+
+    def test_splice_replaces_only_the_block_and_needs_the_markers(self):
+        page = f"a\n{C.SUMMARY_BEGIN}\nold\n{C.SUMMARY_END}\nb\n"
+        self.assertEqual(C.splice(page, "NEW"), "a\nNEW\nb\n")
+        with self.assertRaises(ValueError):
+            C.splice("a\nb\n", "NEW")
+
+    def test_committed_summary_is_current(self):
+        with open(C.CONTRIBUTING, encoding="utf-8") as f:
+            page = f.read()
+        with open(B.GRID, encoding="utf-8-sig") as f:
+            points, _ = C.judge(list(csv.DictReader(f)))
+        functions, _ = C.load_dispositions()
+        block = C.summary(points, functions, os.path.basename(B.GRID))
+        self.assertEqual(C.splice(page, block), page)
 
 
 if __name__ == "__main__":
