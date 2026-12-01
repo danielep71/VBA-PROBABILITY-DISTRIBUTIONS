@@ -6356,40 +6356,105 @@ Private Function PROB_DS_TryBinomialPMF( _
     ByRef FailMsg As String) _
     As Boolean
 '
-'==============================================================================
-' PROB_DS_TryBinomialPMF
+'------------------------------------------------------------------------------
+'                          COMPUTE THE BINOMIAL MASS
 '------------------------------------------------------------------------------
 ' PURPOSE
-'   Computes the Binomial mass by exponentiating the shared log-mass kernel.
-'   A certain-zero outcome or deep-tail underflow is a valid zero.
+'   Computes the Binomial mass at K successes in n trials
+'
+' WHY THIS EXISTS
+'   K_STATS_Binomial_PMF needs the mass as a value, and the logarithm of the
+'   mass is shared with the log-mass function and the other discrete kernels
+'
+' INPUTS
+'   K
+'     Success count, an integer held in a Double
+'
+'   n
+'     Trial count, an integer held in a Double
+'
+'   ProbSuccess
+'     Success probability, from 0 to 1
+'
+'   Result
+'     Receives the mass
+'
+'   FailMsg
+'     Receives the failure text
+'
+' RETURNS
+'   TRUE with Result set, from 0 to 1. A certain-zero outcome or a deep-tail
+'   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
+'
+' BEHAVIOR
+'   - Away from the edges, takes the mass from PROB_TryBinomialMassPair, which
+'     carries the deviance as a pair of Doubles to the exponential (#498)
+'   - Otherwise, or when that route does not apply, takes the logarithm of
+'     the mass from PROB_DS_TryBinomialLogMass, returns zero for an
+'     impossible outcome, and exponentiates the logarithm
+'   - Clamps final round-off to 0 and 1
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return with FailMsg
+'
+' DEPENDENCIES
+'   PROB_TryBinomialMassPair, PROB_DS_TryBinomialLogMass,
+'   PROB_TryExp
+'
+' NOTES
+'   None
 '
 ' UPDATED
-'   2026-07-19 - Now a thin exponentiation over PROB_DS_TryBinomialLogMass.
-'==============================================================================
-'
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Outcome is impossible or below Double range
+    Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
 
-        If Not PROB_DS_TryBinomialLogMass( _
-            K, n, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE
+'------------------------------------------------------------------------------
+    'Take the mass from the pair deviance away from the edges
+        HasMass = False
+        If K > 0# And K < n And ProbSuccess > 0# And ProbSuccess < 1# Then
+            HasMass = PROB_TryBinomialMassPair(K, n, ProbSuccess, Result)
+        End If
 
-        If IsCertainZero Then
+'------------------------------------------------------------------------------
+' TAKE THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Take the logarithm of the mass from the shared kernel
+        If Not HasMass Then
+            If Not PROB_DS_TryBinomialLogMass( _
+                K, n, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+        End If
+    'Return zero for an impossible outcome
+        If Not HasMass And IsCertainZero Then
             Result = 0#
             PROB_DS_TryBinomialPMF = True
             Exit Function
         End If
 
-    'The true mass cannot overflow; negative underflow is a valid zero
-        If Not PROB_TryExp(LogMass, Result) Then
-            FailMsg = "Binomial mass exponentiation failed"
-            Exit Function
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate: the true mass cannot overflow, and underflow is a valid zero
+        If Not HasMass Then
+            If Not PROB_TryExp(LogMass, Result) Then
+                FailMsg = "Binomial mass exponentiation failed"
+                Exit Function
+            End If
         End If
-
     'Clamp harmless final round-off
         If Result < 0# Then Result = 0#
         If Result > 1# Then Result = 1#
-
+    'Report success
         PROB_DS_TryBinomialPMF = True
+
 End Function
 
 
@@ -6463,38 +6528,102 @@ Private Function PROB_DS_TryPoissonPMF( _
     ByRef FailMsg As String) _
     As Boolean
 '
-'==============================================================================
-' PROB_DS_TryPoissonPMF
+'------------------------------------------------------------------------------
+'                           COMPUTE THE POISSON MASS
 '------------------------------------------------------------------------------
 ' PURPOSE
-'   Computes the Poisson mass by exponentiating the shared log-mass kernel.
-'   A certain-zero outcome or deep-tail underflow is a valid zero.
+'   Computes the Poisson mass at K events for a given mean
+'
+' WHY THIS EXISTS
+'   K_STATS_Poisson_PMF needs the mass as a value, and the logarithm of the
+'   mass is shared with the log-mass function and the other discrete kernels
+'
+' INPUTS
+'   K
+'     Event count, an integer held in a Double
+'
+'   Mean
+'     Poisson mean, zero or positive
+'
+'   Result
+'     Receives the mass
+'
+'   FailMsg
+'     Receives the failure text
+'
+' RETURNS
+'   TRUE with Result set, from 0 to 1. A certain-zero outcome or a deep-tail
+'   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
+'
+' BEHAVIOR
+'   - Away from the edges, takes the mass from PROB_TryPoissonMassPair, which
+'     carries the deviance as a pair of Doubles to the exponential (#498)
+'   - Otherwise, or when that route does not apply, takes the logarithm of
+'     the mass from PROB_DS_TryPoissonLogMass, returns zero for an
+'     impossible outcome, and exponentiates the logarithm
+'   - Clamps final round-off to 0 and 1
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return with FailMsg
+'
+' DEPENDENCIES
+'   PROB_TryPoissonMassPair, PROB_DS_TryPoissonLogMass,
+'   PROB_TryExp
+'
+' NOTES
+'   None
 '
 ' UPDATED
-'   2026-07-19 - Now a thin exponentiation over PROB_DS_TryPoissonLogMass.
-'==============================================================================
-'
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Outcome is impossible under a zero mean
+    Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
 
-        If Not PROB_DS_TryPoissonLogMass( _
-            K, Mean, LogMass, IsCertainZero, FailMsg) Then Exit Function
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE
+'------------------------------------------------------------------------------
+    'Take the mass from the pair deviance away from the edges
+        HasMass = False
+        If K > 0# And Mean > 0# Then
+            HasMass = PROB_TryPoissonMassPair(K, Mean, Result)
+        End If
 
-        If IsCertainZero Then
+'------------------------------------------------------------------------------
+' TAKE THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Take the logarithm of the mass from the shared kernel
+        If Not HasMass Then
+            If Not PROB_DS_TryPoissonLogMass( _
+                K, Mean, LogMass, IsCertainZero, FailMsg) Then Exit Function
+        End If
+    'Return zero for an impossible outcome
+        If Not HasMass And IsCertainZero Then
             Result = 0#
             PROB_DS_TryPoissonPMF = True
             Exit Function
         End If
 
-        If Not PROB_TryExp(LogMass, Result) Then
-            FailMsg = "Poisson mass exponentiation failed"
-            Exit Function
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the logarithm; underflow is a valid zero
+        If Not HasMass Then
+            If Not PROB_TryExp(LogMass, Result) Then
+                FailMsg = "Poisson mass exponentiation failed"
+                Exit Function
+            End If
         End If
-
+    'Clamp final round-off
         If Result < 0# Then Result = 0#
         If Result > 1# Then Result = 1#
-
+    'Report success
         PROB_DS_TryPoissonPMF = True
+
 End Function
 
 
@@ -6548,38 +6677,103 @@ Private Function PROB_DS_TryNegativeBinomialPMF( _
     ByRef FailMsg As String) _
     As Boolean
 '
-'==============================================================================
-' PROB_DS_TryNegativeBinomialPMF
+'------------------------------------------------------------------------------
+'                      COMPUTE THE NEGATIVE BINOMIAL MASS
 '------------------------------------------------------------------------------
 ' PURPOSE
-'   Negative binomial mass by exponentiating the shared log-mass kernel.
-'   A certain-zero outcome or deep-tail underflow is a valid zero.
+'   Computes the Negative Binomial mass at X failures before the R-th success
+'
+' WHY THIS EXISTS
+'   K_STATS_NegativeBinomial_PMF needs the mass as a value, and the logarithm
+'   of the mass is shared with the log-mass function
+'
+' INPUTS
+'   X
+'     Failures before the R-th success, an integer held in a Double
+'
+'   R
+'     Successes, an integer held in a Double
+'
+'   ProbSuccess
+'     Probability of success on a trial
+'
+'   Result
+'     Receives the mass
+'
+'   FailMsg
+'     Receives the failure text
+'
+' RETURNS
+'   TRUE with Result set, from 0 to 1. A certain-zero outcome or a deep-tail
+'   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
+'
+' BEHAVIOR
+'   - Takes the mass from PROB_TryNegativeBinomialMassPair, which carries the
+'     Binomial logarithm and Log(R / (R + X)) as pairs of Doubles to the
+'     exponential (#504)
+'   - Where that route does not apply (X = 0), takes the logarithm of the
+'     mass from PROB_DS_TryNegativeBinomialLogMass, returns zero for an
+'     impossible outcome, and exponentiates it
+'   - Clamps final round-off to 0 and 1
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return with FailMsg
+'
+' DEPENDENCIES
+'   PROB_TryNegativeBinomialMassPair, PROB_DS_TryNegativeBinomialLogMass,
+'   PROB_TryExp
+'
+' NOTES
+'   None
 '
 ' UPDATED
-'   2026-07-21
-'==============================================================================
-'
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Impossible or below Double range
+    Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
 
-        If Not PROB_DS_TryNegativeBinomialLogMass( _
-            X, R, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE
+'------------------------------------------------------------------------------
+    'Take the mass from the pair logarithms; the zero count is refused there
+        HasMass = PROB_TryNegativeBinomialMassPair(X, R, ProbSuccess, Result)
 
-        If IsCertainZero Then
+'------------------------------------------------------------------------------
+' TAKE THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Take the logarithm of the mass from the shared kernel
+        If Not HasMass Then
+            If Not PROB_DS_TryNegativeBinomialLogMass( _
+                X, R, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+        End If
+    'Return zero for an impossible outcome
+        If Not HasMass And IsCertainZero Then
             Result = 0#
             PROB_DS_TryNegativeBinomialPMF = True
             Exit Function
         End If
 
-        If Not PROB_TryExp(LogMass, Result) Then
-            FailMsg = "Negative binomial mass exponentiation failed"
-            Exit Function
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the logarithm; underflow is a valid zero
+        If Not HasMass Then
+            If Not PROB_TryExp(LogMass, Result) Then
+                FailMsg = "Negative binomial mass exponentiation failed"
+                Exit Function
+            End If
         End If
-
+    'Clamp final round-off
         If Result < 0# Then Result = 0#
         If Result > 1# Then Result = 1#
-
+    'Report success
         PROB_DS_TryNegativeBinomialPMF = True
+
 End Function
 
 
@@ -6643,38 +6837,107 @@ Private Function PROB_DS_TryHypergeometricPMF( _
     ByRef FailMsg As String) _
     As Boolean
 '
-'==============================================================================
-' PROB_DS_TryHypergeometricPMF
+'------------------------------------------------------------------------------
+'                       COMPUTE THE HYPERGEOMETRIC MASS
 '------------------------------------------------------------------------------
 ' PURPOSE
-'   Hypergeometric mass by exponentiating the shared log-mass kernel.
-'   A certain-zero outcome or deep-tail underflow is a valid zero.
+'   Computes the Hypergeometric mass at K successes in a sample of n, from a
+'   population of Np with Kp successes
+'
+' WHY THIS EXISTS
+'   K_STATS_Hypergeometric_PMF needs the mass as a value, and the logarithm
+'   of the mass is shared with the log-mass function
+'
+' INPUTS
+'   K
+'     Sample successes, an integer held in a Double
+'
+'   n
+'     Sample size, an integer held in a Double
+'
+'   Kp
+'     Population successes, an integer held in a Double
+'
+'   Np
+'     Population size, an integer held in a Double
+'
+'   Result
+'     Receives the mass
+'
+'   FailMsg
+'     Receives the failure text
+'
+' RETURNS
+'   TRUE with Result set, from 0 to 1. A certain-zero outcome or a deep-tail
+'   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
+'
+' BEHAVIOR
+'   - Takes the mass from PROB_TryHypergeometricMassPair, which carries the
+'     sampling fraction and the three Binomial logarithms as pairs of Doubles
+'     to the exponential (#496)
+'   - Where that route does not apply (an edge of a Binomial term), takes
+'     the logarithm of the mass from PROB_DS_TryHypergeometricLogMass,
+'     returns zero for an impossible outcome, and exponentiates it
+'   - Clamps final round-off to 0 and 1
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return with FailMsg
+'
+' DEPENDENCIES
+'   PROB_TryHypergeometricMassPair, PROB_DS_TryHypergeometricLogMass,
+'   PROB_TryExp
+'
+' NOTES
+'   None
 '
 ' UPDATED
-'   2026-07-21
-'==============================================================================
-'
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Impossible or below Double range
+    Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
 
-        If Not PROB_DS_TryHypergeometricLogMass( _
-            K, n, Kp, Np, LogMass, IsCertainZero, FailMsg) Then Exit Function
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE
+'------------------------------------------------------------------------------
+    'Take the mass from the pair logarithms; the edges are refused there
+        HasMass = PROB_TryHypergeometricMassPair(K, n, Kp, Np, Result)
 
-        If IsCertainZero Then
+'------------------------------------------------------------------------------
+' TAKE THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Take the logarithm of the mass from the shared kernel
+        If Not HasMass Then
+            If Not PROB_DS_TryHypergeometricLogMass( _
+                K, n, Kp, Np, LogMass, IsCertainZero, FailMsg) Then Exit Function
+        End If
+    'Return zero for an impossible outcome
+        If Not HasMass And IsCertainZero Then
             Result = 0#
             PROB_DS_TryHypergeometricPMF = True
             Exit Function
         End If
 
-        If Not PROB_TryExp(LogMass, Result) Then
-            FailMsg = "Hypergeometric mass exponentiation failed"
-            Exit Function
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the logarithm; underflow is a valid zero
+        If Not HasMass Then
+            If Not PROB_TryExp(LogMass, Result) Then
+                FailMsg = "Hypergeometric mass exponentiation failed"
+                Exit Function
+            End If
         End If
-
+    'Clamp final round-off
         If Result < 0# Then Result = 0#
         If Result > 1# Then Result = 1#
-
+    'Report success
         PROB_DS_TryHypergeometricPMF = True
+
 End Function
 
 
@@ -6891,38 +7154,99 @@ Private Function PROB_DS_TryGeometricPMF( _
     ByRef FailMsg As String) _
     As Boolean
 '
-'==============================================================================
-' PROB_DS_TryGeometricPMF
+'------------------------------------------------------------------------------
+'                          COMPUTE THE GEOMETRIC MASS
 '------------------------------------------------------------------------------
 ' PURPOSE
-'   Computes p*(1-p)^K by exponentiating the shared log-mass kernel.
-'   A certain-zero outcome or deep-tail underflow is a valid zero.
+'   Computes the Geometric mass p * (1 - p) ^ K at K failures before the first
+'   success
+'
+' WHY THIS EXISTS
+'   K_STATS_Geometric_PMF needs the mass as a value, and the logarithm of the
+'   mass is shared with the log-mass function
+'
+' INPUTS
+'   K
+'     Failures before the first success, an integer held in a Double
+'
+'   ProbSuccess
+'     Probability of success on a trial
+'
+'   Result
+'     Receives the mass
+'
+'   FailMsg
+'     Receives the failure text
+'
+' RETURNS
+'   TRUE with Result set, from 0 to 1. A certain-zero outcome or a deep-tail
+'   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
+'
+' BEHAVIOR
+'   - Takes the mass from PROB_TryGeometricMassPair, which carries
+'     K * Log(1 - p) as a pair of Doubles to the exponential (#504)
+'   - Where that route does not apply (K = 0, or p = 1), takes the logarithm
+'     of the mass from PROB_DS_TryGeometricLogMass, returns zero for an
+'     impossible outcome, and exponentiates it
+'   - Clamps final round-off to 0 and 1
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return with FailMsg
+'
+' DEPENDENCIES
+'   PROB_TryGeometricMassPair, PROB_DS_TryGeometricLogMass, PROB_TryExp
+'
+' NOTES
+'   None
 '
 ' UPDATED
-'   2026-07-19 - Now a thin exponentiation over PROB_DS_TryGeometricLogMass.
-'==============================================================================
-'
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim LogMass             As Double          'Natural logarithm of the mass
-    Dim IsCertainZero       As Boolean         'Outcome is impossible or below Double range
+    Dim IsCertainZero       As Boolean         'Impossible or below Double range
+    Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
 
-        If Not PROB_DS_TryGeometricLogMass( _
-            K, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE
+'------------------------------------------------------------------------------
+    'Take the mass from the pair logarithms; the zero count is refused there
+        HasMass = PROB_TryGeometricMassPair(K, ProbSuccess, Result)
 
-        If IsCertainZero Then
+'------------------------------------------------------------------------------
+' TAKE THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Take the logarithm of the mass from the shared kernel
+        If Not HasMass Then
+            If Not PROB_DS_TryGeometricLogMass( _
+                K, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+        End If
+    'Return zero for an impossible outcome
+        If Not HasMass And IsCertainZero Then
             Result = 0#
             PROB_DS_TryGeometricPMF = True
             Exit Function
         End If
 
-        If Not PROB_TryExp(LogMass, Result) Then
-            FailMsg = "Geometric mass exponentiation failed"
-            Exit Function
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the logarithm; underflow is a valid zero
+        If Not HasMass Then
+            If Not PROB_TryExp(LogMass, Result) Then
+                FailMsg = "Geometric mass exponentiation failed"
+                Exit Function
+            End If
         End If
-
+    'Clamp final round-off
         If Result < 0# Then Result = 0#
         If Result > 1# Then Result = 1#
-
+    'Report success
         PROB_DS_TryGeometricPMF = True
+
 End Function
 
 

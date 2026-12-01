@@ -48,7 +48,8 @@ $script:StudyGridNames = @(
     "glq_lower_q", "gbr_binary64_map", "prs_gamma_holdout2", "prs_chisquare_holdout2",
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
     "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
-    "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "prc_cost"
+    "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost"
 )
 
 function Get-StudyGridNames {
@@ -118,7 +119,9 @@ function Get-ExportGridSpec {
                      "gis_holdout2", "fip_baseline", "fip_holdout",
                      "bic_baseline", "bic_holdout", "gcp_profile",
                      "xfm_examples", "erb_survey", "xfl_floor",
-                     "xfp_prefactor", "xfp_prefactor2", "prc_cost")]
+                     "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
+                     "xdn_pair", "xhg_pair", "xnb_pair",
+                     "xtt_tail", "xls_shape", "prc_cost")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -327,6 +330,42 @@ function Get-ExportGridSpec {
                 -FileName "prefactor_holdout2_grid.csv" `
                 -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_PrefactorHoldout2" `
                 -Columns 7 -KeyColumns 5 -SuccessPrefix "Prefactor holdout 2 complete: "
+        }
+        "xdp_pair" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xdp_pair" `
+                -FileName "deviance_pair_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_DeviancePairHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Deviance pair holdout complete: "
+        }
+        "xdn_pair" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xdn_pair" `
+                -FileName "density_pair_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_DensityPairHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Density pair holdout complete: "
+        }
+        "xhg_pair" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xhg_pair" `
+                -FileName "hypergeometric_pair_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_HypergeometricPairHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Hypergeometric pair holdout complete: "
+        }
+        "xnb_pair" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xnb_pair" `
+                -FileName "negative_binomial_pair_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_NegativeBinomialPairHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Negative Binomial pair holdout complete: "
+        }
+        "xtt_tail" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xtt_tail" `
+                -FileName "student_t_far_tail_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_StudentTFarTailHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Student t far-tail holdout complete: "
+        }
+        "xls_shape" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xls_shape" `
+                -FileName "beta_large_shape_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaLargeShapeHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta large-shape holdout complete: "
         }
         "erb_survey" {
             return New-GeneratedGridSpec -Folder "error_behavior" -Name "erb_survey" `

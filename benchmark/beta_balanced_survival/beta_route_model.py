@@ -81,7 +81,7 @@ BOUND_PROCEDURES = (
 )
 CONSTANT_NAMES = (
     "PROB_HALF_LOG_TWO_PI", "PROB_HALF_LOG_PI", "PROB_NUM_EPS", "PROB_FPMIN",
-    "PROB_BETA_MAX_ITER", "PROB_IBETA_LOADER_MIN_SHAPE", "PROB_IBETA_LOADER_MIN_EACH",
+    "PROB_BETA_MAX_ITER", "PROB_IBETA_LOADER_MIN_SHAPE", "PROB_IBETA_PAIR_MIN_SHAPE", "PROB_IBETA_LOADER_MIN_EACH",
     "PROB_BD0_RATIO_MIN", "PROB_BD0_RATIO_MAX", "PROB_HALF_DIFF_CUTOFF",
     "PROB_LOGBETA_STABLE_RATIO", "PROB_LANCZOS_G", "PROB_BD0_MAX_ITER",
     "PROB_MACH_EPS", "PROB_BLP_TINY_PRODUCT", "PROB_DENSITY_SHAPE_MAX",
@@ -401,9 +401,27 @@ def exact_log_beta(a, b):
         return float(mp.log(mp.beta(mp.mpf(a), mp.mpf(b))))
 
 
+def _large_shape_pair(x, y, a, b):
+    """PROB_TryBetaRegularizedPair at the arguments PROB_TryBetaRegularized forms,
+    or None where it returns FALSE; the port is ../beta_large_shape_pair_study."""
+    import sys                                          # the port imports this module
+    here = os.path.join(os.path.dirname(HERE), "beta_large_shape_pair_study")
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import ls_model
+    return ls_model.regularized_pair(*ls_model.complement_pairs(x, y), a, b)
+
+
 def beta_regularized(x, y, a, b, trace=None, lanczos=SOURCE_LANCZOS,
-                     exact_lb=False, prefactor=None):
+                     exact_lb=False, prefactor=None, pair=False):
     """PROB_TryBetaRegularized; trace, when a dict, receives the parts.
+
+    Since #495 the source takes the pair route from A + B =
+    PROB_IBETA_PAIR_MIN_SHAPE, with both arguments inside the unit interval,
+    and the steps below where that route returns FALSE. pair=True ports
+    that; the default is the source of before #495, which the studies of
+    earlier sources stand on. beta_cumulative and beta_survival, the ports of
+    the public functions of now, ask for pair=True.
 
     Substitutions, for attributing the error (the defaults are the source):
       exact_lb=True       PROB_LogBeta replaced by the correctly rounded
@@ -418,6 +436,12 @@ def beta_regularized(x, y, a, b, trace=None, lanczos=SOURCE_LANCZOS,
         return 0.0
     if y <= 0:
         return 1.0
+    if pair and x < 1 and y < 1 and D(X(a) + X(b)) >= C["PROB_IBETA_PAIR_MIN_SHAPE"]:
+        value = _large_shape_pair(x, y, a, b)
+        if value is not None:
+            if trace is not None:
+                trace.update(branch="pair", prefactor="pair")
+            return value
     by_sum = X(a) + X(b) >= X(C["PROB_IBETA_LOADER_MIN_SHAPE"])
     loader = by_sum or (a >= C["PROB_IBETA_LOADER_MIN_EACH"]
                         and b >= C["PROB_IBETA_LOADER_MIN_EACH"])       # PROB_IBetaUsesLoader
@@ -454,7 +478,8 @@ def beta_regularized(x, y, a, b, trace=None, lanczos=SOURCE_LANCZOS,
 
 
 def beta_survival(x, a, b, trace=None, **variant):
-    """K_STATS_Beta_Survival on valid arguments."""
+    """K_STATS_Beta_Survival on valid arguments, with the pair route of #495."""
+    variant.setdefault("pair", True)
     if x <= 0:
         return 1.0
     if x >= 1:
@@ -463,7 +488,8 @@ def beta_survival(x, a, b, trace=None, **variant):
 
 
 def beta_cumulative(x, a, b, trace=None, **variant):
-    """K_STATS_Beta_Cumulative on valid arguments."""
+    """K_STATS_Beta_Cumulative on valid arguments, with the pair route of #495."""
+    variant.setdefault("pair", True)
     if x <= 0:
         return 0.0
     if x >= 1:
@@ -471,17 +497,28 @@ def beta_cumulative(x, a, b, trace=None, **variant):
     return beta_regularized(x, D(1 - X(x)), a, b, trace, **variant)
 
 
-def beta_density(x, a, b):
-    """K_STATS_Beta_Density for 0 < x < 1: the Loader log-density.
+def beta_density(x, a, b, pair=True):
+    """K_STATS_Beta_Density for 0 < x < 1.
 
-    Ported only to validate the Loader branch against the density
-    observations, which reach PROB_TryBetaLogPdf at every shape."""
+    Since #501 the density comes from PROB_TryBetaDensityPair, whose port is
+    ../density_pair_study/density_model.py; the Loader log-density
+    (PROB_TryBetaLogPdf) is the fallback where the pair route returns FALSE,
+    and pair=False asks for it."""
     if not 0 < x < 1:
         raise NotModelled("density support edge")
     if max(a, b) > C["PROB_DENSITY_SHAPE_MAX"]:
         raise NotModelled("density shape envelope")
     if min(a, b) < 0.5:
         raise NotModelled("shape below 0.5: PROB_StirlingError small-argument recursion")
+    if pair:
+        import sys                                      # the port imports this module
+        here = os.path.join(os.path.dirname(HERE), "density_pair_study")
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import density_model
+        value = density_model.beta_density_pair(x, a, b)
+        if value is not None:
+            return value
     one_minus_x = D(1 - X(x))
     log_pdf = beta_log_pdf(x, one_minus_x, a, b, math.log(x), log1p(-x))
     try:
