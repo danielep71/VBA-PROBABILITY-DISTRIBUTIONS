@@ -266,6 +266,9 @@ End Enum
 Private Const PROB_IBETA_LOADER_MIN_SHAPE As Double = 1000# 'A + B at or above which the incomplete-beta factor uses the Loader decomposition instead of the literal form (measured crossover; see the COMPUTE COMMON FACTOR comment in PROB_TryBetaRegularized and benchmark/cdf_large_shape)
 Private Const PROB_IBETA_LOADER_MIN_EACH As Double = 0.5 'Both shapes at or above which the incomplete-beta factor uses the Loader decomposition at any A + B (#175)
 Private Const PROB_IBETA_PAIR_MIN_SHAPE As Double = 100000# 'A + B at or above which the incomplete beta takes its arguments, its factor and its fraction as pairs of Doubles (#495)
+Public Const PROB_PAIR_GATE_LOG As Double = 60# 'Absolute logarithm of a mass or density from which its pair route answers (#513)
+Public Const PROB_PAIR_GATE_SHAPE As Double = 10000# 'Shape from which the Binomial, Negative Binomial and Hypergeometric masses and the Beta density take their pair route (#513)
+Public Const PROB_PAIR_GATE_SHAPE_SMALL As Double = 1000# 'Shape from which the F, Gamma and Chi-square densities take their pair route (#513)
 Public Const PROB_DENSITY_SHAPE_MAX As Double = 1E+20 'Validated large-shape density envelope (Gamma/Chi-square/Beta/F); measured, benchmark/density_large_shape
 Private Const PROB_HALF_DIFF_CUTOFF    As Double = 20#    'Z at or above which the asymptotic half-difference wins
 Private Const PROB_LOGBETA_STABLE_RATIO As Double = 0.1     'Small/Large below this uses the stable LogGamma difference (validated by the committed seam study and independent holdout)
@@ -2884,6 +2887,66 @@ Private Function PROB_TryExpPair( _
         PROB_TryExpPair = True
 
 End Function
+
+
+Public Function PROB_PairRouteNeeded( _
+    ByVal LogValue As Double, _
+    ByVal Shape As Double, _
+    ByVal ShapeGate As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                        WHETHER A PAIR ROUTE IS NEEDED
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Says whether a mass function or density takes its pair route, from the
+'   logarithm its route in one Double gave and from its shape
+'
+' WHY THIS EXISTS
+'   The pair routes of #498, #501, #496 and #504 cost 7 to 32 times the route
+'   in one Double. That route loses digits only as the logarithm of the
+'   result and the shape grow; below both gates it is within 1E-13, and the
+'   pair route buys nothing there (#513)
+'
+' INPUTS
+'   LogValue
+'     Logarithm of the mass or density from the route in one Double
+'
+'   Shape
+'     The size the function's gate reads; zero for a function without one
+'
+'   ShapeGate
+'     The function's shape gate, PROB_PAIR_GATE_SHAPE or
+'     PROB_PAIR_GATE_SHAPE_SMALL
+'
+' RETURNS
+'   TRUE when Abs(LogValue) >= PROB_PAIR_GATE_LOG or Shape >= ShapeGate
+'
+' BEHAVIOR
+'   Compares; nothing else
+'
+' ERROR POLICY
+'   None
+'
+' DEPENDENCIES
+'   PROB_PAIR_GATE_LOG
+'
+' NOTES
+'   The gates are decisions taken on the map of
+'   benchmark/pair_gate_study/PREREGISTRATION.md
+'
+' UPDATED
+'   2026-12-01
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Take the pair route for a large logarithm or a large shape
+        PROB_PairRouteNeeded = (Abs(LogValue) >= PROB_PAIR_GATE_LOG) Or (Shape >= ShapeGate)
+
+End Function
+
 
 
 Public Function PROB_TryPoissonMassPair( _

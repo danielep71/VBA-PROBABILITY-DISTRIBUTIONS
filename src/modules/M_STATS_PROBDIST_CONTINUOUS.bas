@@ -223,9 +223,11 @@ Public Function K_STATS_Gamma_Density( _
 '     - If X / ScaleParam overflows, the exponential tail makes the density
 '       zero
 '     - Mathematically valid exponential underflow returns zero
-'     - On the direct branch the density comes from PROB_TryGammaDensityPair,
-'       which carries the deviance as a pair of Doubles to the exponential
-'       (#498); where that route does not apply, from PROB_TryGammaLogPdf
+'     - On the direct branch the log-density comes from PROB_TryGammaLogPdf.
+'       Where PROB_PairRouteNeeded says it is not enough (a large logarithm,
+'       or a shape of PROB_PAIR_GATE_SHAPE_SMALL or more), or where it
+'       failed, the density comes from PROB_TryGammaDensityPair, which
+'       carries the deviance as a pair of Doubles (#498, #513)
 '
 ' ERROR POLICY
 '   Invalid parameters, a density pole or density overflow return #NUM!
@@ -234,7 +236,8 @@ Public Function K_STATS_Gamma_Density( _
 '
 ' DEPENDENCIES
 '   PROB_CN_ValidateXShapeScale, PROB_TryDivide, PROB_TryExp,
-'   PROB_TryGammaDensityPair, PROB_TryGammaLogPdf, PROB_SetStatus
+'   PROB_TryGammaDensityPair, PROB_TryGammaLogPdf, PROB_PairRouteNeeded,
+'   PROB_SetStatus
 '
 ' NOTES
 '   None
@@ -246,7 +249,7 @@ Public Function K_STATS_Gamma_Density( _
 '   Worksheet formulas, M_STATS_PROBDIST_TEST
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -257,6 +260,7 @@ Public Function K_STATS_Gamma_Density( _
     Dim LogDensity          As Double          'Logarithm of the density
     Dim Density             As Double          'Returned density
     Dim FailMsg             As String          'Detailed failure message
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the log-density
 
 '------------------------------------------------------------------------------
 ' INITIALIZE
@@ -330,20 +334,23 @@ Public Function K_STATS_Gamma_Density( _
         LogRatio = Log(X) - Log(ScaleParam)
 
     'A positive ratio stored as zero, or as a subnormal below the measured
-    'cutoff, takes the log-domain form; every other argument takes the pair
-    'deviance (#498), or the Loader log-density of the shared kernel where the
-    'pair route does not apply (#13)
+    'cutoff, takes the log-domain form. Every other argument takes the Loader
+    'log-density of the shared kernel (#13), and the pair deviance (#498)
+    'where the logarithm or the shape is large enough for that to lose digits,
+    'or where the kernel failed (#513)
         If PROB_ClassifyPositiveRatio(True, StandardX, PROB_PRS_CUTOFF_48BIT) _
             = PROB_PRC_DIRECT Then
-            If PROB_TryGammaDensityPair(X, Shape, ScaleParam, LogRatio, _
-                                        Log(ScaleParam), Density) Then
-                K_STATS_Gamma_Density = Density
-                GoTo Return_Success
+            KernelOK = PROB_TryGammaLogPdf(StandardX, Shape, LogRatio, Log(ScaleParam), _
+                                           LogDensity, FailMsg)
+            If (Not KernelOK) Or _
+                PROB_PairRouteNeeded(LogDensity, Shape, PROB_PAIR_GATE_SHAPE_SMALL) Then
+                If PROB_TryGammaDensityPair(X, Shape, ScaleParam, LogRatio, _
+                                            Log(ScaleParam), Density) Then
+                    K_STATS_Gamma_Density = Density
+                    GoTo Return_Success
+                End If
             End If
-            If Not PROB_TryGammaLogPdf(StandardX, Shape, LogRatio, Log(ScaleParam), _
-                                       LogDensity, FailMsg) Then
-                GoTo Fail_Num
-            End If
+            If Not KernelOK Then GoTo Fail_Num
         Else
             If Not PROB_TryPositiveRatioLogPdf(Shape, LogRatio, StandardX, _
                                                Log(ScaleParam), LogDensity, FailMsg) Then
@@ -1236,9 +1243,11 @@ Public Function K_STATS_Beta_Density( _
 '     - Handles both endpoint poles explicitly.
 '     - Uses PROB_Log1p(-X) near the right endpoint.
 '     - Mathematically valid underflow returns zero.
-'     - Inside the support the density comes from PROB_TryBetaDensityPair,
-'       which carries the deviances as pairs of Doubles to the exponential
-'       (#501); where that route does not apply, from PROB_TryBetaLogPdf
+'     - Inside the support the log-density comes from PROB_TryBetaLogPdf.
+'       Where PROB_PairRouteNeeded says it is not enough (a large logarithm,
+'       or Alpha + Beta of PROB_PAIR_GATE_SHAPE or more), or where it failed,
+'       the density comes from PROB_TryBetaDensityPair, which carries the
+'       deviances as pairs of Doubles (#501, #513)
 '
 ' ERROR POLICY
 '   Invalid inputs, endpoint poles or density overflow return #NUM!.
@@ -1248,6 +1257,7 @@ Public Function K_STATS_Beta_Density( _
 '   PROB_CN_ValidateXTwoShapes
 '   PROB_Log1p
 '   PROB_TryBetaDensityPair
+'   PROB_PairRouteNeeded
 '   PROB_TryBetaLogPdf
 '   PROB_TryExp
 '   PROB_SetStatus
@@ -1263,7 +1273,7 @@ Public Function K_STATS_Beta_Density( _
 '   M_STATS_PROBDIST_TEST
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -1273,6 +1283,7 @@ Public Function K_STATS_Beta_Density( _
     Dim LogDensity          As Double          'Log of the density
     Dim Density             As Double          'Density value
     Dim FailMsg             As String          'Detailed failure message
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the log-density
 
 '------------------------------------------------------------------------------
 ' INITIALIZE
@@ -1338,20 +1349,22 @@ Public Function K_STATS_Beta_Density( _
 '------------------------------------------------------------------------------
 ' COMPUTE DENSITY
 '------------------------------------------------------------------------------
-    'Take the density from the pair deviances where that route applies (#501)
-        If PROB_TryBetaDensityPair(X, Alpha, Beta, Log(X), PROB_Log1p(-X), Density) Then
-            K_STATS_Beta_Density = Density
-            GoTo Return_Success
-        End If
-
     'Stable Loader log-density via the shared kernel (no large-shape cancellation).
     'The complement is passed explicitly; the kernel never reforms 1 - X.
         OneMinusX = 1# - X
-
-        If Not PROB_TryBetaLogPdf(X, OneMinusX, Alpha, Beta, Log(X), _
-                                  PROB_Log1p(-X), LogDensity, FailMsg) Then
-            GoTo Fail_Num
+        KernelOK = PROB_TryBetaLogPdf(X, OneMinusX, Alpha, Beta, Log(X), _
+                                      PROB_Log1p(-X), LogDensity, FailMsg)
+    'Take the density from the pair deviances (#501) where the logarithm or the
+    'shapes are large enough for the kernel to lose digits, or where it failed
+    '(#513)
+        If (Not KernelOK) Or _
+            PROB_PairRouteNeeded(LogDensity, Alpha + Beta, PROB_PAIR_GATE_SHAPE) Then
+            If PROB_TryBetaDensityPair(X, Alpha, Beta, Log(X), PROB_Log1p(-X), Density) Then
+                K_STATS_Beta_Density = Density
+                GoTo Return_Success
+            End If
         End If
+        If Not KernelOK Then GoTo Fail_Num
 
     'Exponentiate; underflow to zero is a valid result
         If Not PROB_TryExp(LogDensity, Density) Then
