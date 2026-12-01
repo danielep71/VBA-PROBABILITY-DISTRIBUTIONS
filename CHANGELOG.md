@@ -153,6 +153,7 @@ Use only the categories needed by a release.
 - `release/1.0.1` is the active release branch after the v1.0.0 release: task pull requests and Dependabot updates target it. `release/1.0.0` stays as history.
 - The issue audit requires a start date on every open issue, not later than its target end date (#404).
 - The README header follows the badge layout of my other repositories (#402): environment, release, evidence and license in the first row; activity, traffic, downloads, open issues by priority and stars in the second. The three evidence badges are still generated from committed records; they now read `N/N PASS` in one green.
+- The VBA layout check (`tools/format_vba.py`) asks for one blank line after a procedure's `End` statement, as the house style does; it asked for two (#516). Every tracked module is rewritten that way, in a commit of white space only: `benchmark/vba_code_identity.py` proves each module's code identical to the commit Excel executed. The generators of the suite drivers (`benchmark/_harness_timing.py`, `benchmark/_harness_studies.py`), of the error-contract battery and of the #307 route block emit the new layout, and the committed layout baseline is deleted: every module is in layout.
 
 ### Fixed
 
