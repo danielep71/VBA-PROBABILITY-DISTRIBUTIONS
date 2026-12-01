@@ -78,6 +78,9 @@ REGENERATE = [
     # records the failure and check_holdout_older_summary.py, run by
     # test_evidence_tools.py, fails only when it is stale (#164).
     ("older-families holdout summary", HOLDOUT_OLDER, ["analyze_holdout_older.py"]),
+    # Writes floor_results.json and the comparison table of CONTRIBUTING.md
+    # (#513); exits non-zero while an inferior point has no disposition.
+    ("Excel floor summary", os.path.join(HERE, "excel_function_map"), ["floor_check.py"]),
     # Last: the root README block is rendered from every summary above (#28).
     ("root README assurance block", HERE, ["render_readme_assurance.py", "--write"]),
 ]
