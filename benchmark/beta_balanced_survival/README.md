@@ -307,6 +307,16 @@ two units at the others. The observations that no dispatch exports (#499)
 predate this rule too; where their shapes reach 1E5 the model no longer
 reproduces them, and they stay counted under `fidelity.predates_source`.
 
+## After #513 (2026-12-01)
+
+`K_STATS_Beta_Density` evaluates the log-density in one Double first and
+takes the pair route only where its logarithm is at least 60 in size or
+`A + B` is at least 1E4 (`../pair_gate_study/RESULT.md`).
+`beta_route_model.beta_density` ports that. Measured again on the export of
+the candidate of #513, the model returns Excel's Double at 240 of the 246
+observations it evaluates and is within one unit at the others; at the 57
+`Beta_Density` observations it is exact.
+
 ## Reproduce
 
 ```

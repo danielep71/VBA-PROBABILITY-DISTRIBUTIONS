@@ -16,6 +16,7 @@ and on the source of now, at the same arguments and with the same exporter.
 | `pair_route_cost_grid.csv` | the grid; the exporter fills calls, microseconds per call and a note; study export `prc_cost` |
 | `M_STATS_PROBDIST_PRC.bas` | the exporter: each call is repeated until a round lasts a tenth of a second, three rounds are timed and the fastest is kept |
 | `pair_route_cost_before.csv` | the grid as measured on the source of before the pair rules |
+| `pair_route_cost_pairs.csv` | the grid as measured on the source with the pair routes at every argument (evidence `82f2756`); the live grid is exported again by later waves |
 | `analyze.py` | subtracts the timing loop and compares the two exports; writes `cost_result.json` |
 | `RESULT.md` | the method, the result by rule and every row |
 | `test_cost.py` | the grid against its generator, the exporter against the grid and the source, the analysis on made-up times |

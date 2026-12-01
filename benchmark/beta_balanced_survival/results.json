@@ -1,7 +1,7 @@
 {
  "binding": {
   "continuous:K_STATS_Beta_Cumulative": "4635ebada58095530c35db83034d99346cd883cae3f47b7c2e90328b26ac1153",
-  "continuous:K_STATS_Beta_Density": "fa6de4aafdaac489c3040f6b385cb88e119be0255bc7173554b174dcace3ebbe",
+  "continuous:K_STATS_Beta_Density": "bd640096d55486cb5d1f8fa33bf993b9ebecd156c66b40edc27d5c2a4e099864",
   "continuous:K_STATS_Beta_Survival": "d506676f2ddbca5ffded2bc02c8c92cd74cb4b05ebb720e871772f6e6ce5a0d9",
   "core:PROB_Log1p": "80f61ebba4e7f85f16a85c32df3f88ae91dc35348e6a89c389fb543db8a256ec",
   "core:PROB_TryExp": "55ccf9c562420f058a796ac195eb9fe650c81612ce5783c1e39739f340e7b13b",
@@ -9,6 +9,7 @@
   "special:PROB_LogBeta": "b7475698116da275be5f8f2fb04efe0475ae0cb0e9f2a0edec3e0c851971d8d2",
   "special:PROB_LogGamma": "26acac02356395ef7bbe5b56fab0fd463b090fa6903af0e1d36ea816153facaa",
   "special:PROB_LogGammaHalfDiff": "45464d0e3cda023f3044a7c3ebf99e808e5e24bf0d1ed56eaed2db568178f7ce",
+  "special:PROB_PairRouteNeeded": "74f7a5168ab2ea2fed592be08bc6c0745870492022c145e1bab35c67627b9f70",
   "special:PROB_StirlingError": "80c310ce6519ddecf41d2508970cbc7ee20eed9e43073884772c34ec207ed2ad",
   "special:PROB_TryBetaContinuedFraction": "19ce7288097c3ab7ad37d680e43e0266a03fd6b74339ffbc81468ae4124b6bcf",
   "special:PROB_TryBetaLogPdf": "872e689fab7923d2c56111e85dbd091f4b93e6d3d3c619054b793225c9fab623",
@@ -23,8 +24,8 @@
     "observations": 34
    },
    "Beta_Density": {
-    "exact": 56,
-    "max_ulps": 2,
+    "exact": 57,
+    "max_ulps": 0,
     "observations": 57
    },
    "Beta_Survival": {
@@ -58,9 +59,9 @@
     "observations": 14
    }
   },
-  "exact": 239,
+  "exact": 240,
   "limit_ulps": 2,
-  "max_ulps": 2,
+  "max_ulps": 1,
   "observations": 246,
   "predates_source": {
    "beta_f_unbalanced": {
@@ -70,7 +71,7 @@
     "why": "exported 2026-07-19, before the Loader dispatch of PROB_TryBetaRegularized (2026-07-29) and the later changes to PROB_TryBetaLogPdf, PROB_TryDeviancePart and PROB_StirlingError"
    },
    "prefactor_rule": {
-    "exact": 16,
+    "exact": 19,
     "max_ulps": 27840934413,
     "observations": 141,
     "why": "exported before the prefactor rule of #175 (candidate 8721b6c, 2026-11-26), which changed the dispatch of PROB_TryBetaRegularized and the far branch of PROB_TryDeviancePart; these sets have no unattended export and were not exported again in that wave"

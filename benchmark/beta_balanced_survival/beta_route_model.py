@@ -74,6 +74,7 @@ BOUND_PROCEDURES = (
     ("special", "PROB_LogGamma"),
     ("special", "PROB_LogGammaHalfDiff"),
     ("special", "PROB_TryBetaLogPdf"),
+    ("special", "PROB_PairRouteNeeded"),
     ("special", "PROB_TryDeviancePart"),
     ("special", "PROB_StirlingError"),
     ("core", "PROB_Log1p"),
@@ -81,7 +82,8 @@ BOUND_PROCEDURES = (
 )
 CONSTANT_NAMES = (
     "PROB_HALF_LOG_TWO_PI", "PROB_HALF_LOG_PI", "PROB_NUM_EPS", "PROB_FPMIN",
-    "PROB_BETA_MAX_ITER", "PROB_IBETA_LOADER_MIN_SHAPE", "PROB_IBETA_PAIR_MIN_SHAPE", "PROB_IBETA_LOADER_MIN_EACH",
+    "PROB_BETA_MAX_ITER", "PROB_IBETA_LOADER_MIN_SHAPE", "PROB_IBETA_PAIR_MIN_SHAPE",
+    "PROB_PAIR_GATE_LOG", "PROB_PAIR_GATE_SHAPE", "PROB_IBETA_LOADER_MIN_EACH",
     "PROB_BD0_RATIO_MIN", "PROB_BD0_RATIO_MAX", "PROB_HALF_DIFF_CUTOFF",
     "PROB_LOGBETA_STABLE_RATIO", "PROB_LANCZOS_G", "PROB_BD0_MAX_ITER",
     "PROB_MACH_EPS", "PROB_BLP_TINY_PRODUCT", "PROB_DENSITY_SHAPE_MAX",
@@ -500,17 +502,27 @@ def beta_cumulative(x, a, b, trace=None, **variant):
 def beta_density(x, a, b, pair=True):
     """K_STATS_Beta_Density for 0 < x < 1.
 
-    Since #501 the density comes from PROB_TryBetaDensityPair, whose port is
-    ../density_pair_study/density_model.py; the Loader log-density
-    (PROB_TryBetaLogPdf) is the fallback where the pair route returns FALSE,
-    and pair=False asks for it."""
+    Since #513 the Loader log-density (PROB_TryBetaLogPdf) answers first, and
+    the pair route of #501 (PROB_TryBetaDensityPair, ported in
+    ../density_pair_study/density_model.py) where PROB_PairRouteNeeded says
+    so: an absolute log-density of PROB_PAIR_GATE_LOG or more, or
+    A + B of PROB_PAIR_GATE_SHAPE or more; or where the log-density fails.
+    pair=False asks for the log-density alone."""
     if not 0 < x < 1:
         raise NotModelled("density support edge")
     if max(a, b) > C["PROB_DENSITY_SHAPE_MAX"]:
         raise NotModelled("density shape envelope")
     if min(a, b) < 0.5:
         raise NotModelled("shape below 0.5: PROB_StirlingError small-argument recursion")
-    if pair:
+    one_minus_x = D(1 - X(x))
+    try:
+        log_pdf = beta_log_pdf(x, one_minus_x, a, b, math.log(x), log1p(-x))
+    except NotModelled:
+        if not pair:
+            raise
+        log_pdf = None
+    if pair and (log_pdf is None or abs(log_pdf) >= C["PROB_PAIR_GATE_LOG"]
+                 or X(a) + X(b) >= C["PROB_PAIR_GATE_SHAPE"]):
         import sys                                      # the port imports this module
         here = os.path.join(os.path.dirname(HERE), "density_pair_study")
         if here not in sys.path:
@@ -519,8 +531,8 @@ def beta_density(x, a, b, pair=True):
         value = density_model.beta_density_pair(x, a, b)
         if value is not None:
             return value
-    one_minus_x = D(1 - X(x))
-    log_pdf = beta_log_pdf(x, one_minus_x, a, b, math.log(x), log1p(-x))
+    if log_pdf is None:
+        raise NotModelled("log-density failed and the pair route declined")
     try:
         return math.exp(log_pdf)
     except OverflowError:

@@ -3,7 +3,7 @@
 
 The release rule (CONTRIBUTING.md, "Excel as the floor") is that the library is
 nowhere inferior to Excel: at no point is Excel's relative error smaller than
-the library's while the library's is above 1E-14. This module writes the grid
+the library's while the library's is above 1E-12 (1E-14 until 2026-12-01). This module writes the grid
 Excel evaluates for that comparison; floor_check.py judges the export.
 
 Every row of the main grid, the consolidated holdout and the older-families

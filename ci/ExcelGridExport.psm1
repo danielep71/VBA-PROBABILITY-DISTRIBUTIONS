@@ -49,7 +49,7 @@ $script:StudyGridNames = @(
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
     "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
     "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
-    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost"
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate"
 )
 
 function Get-StudyGridNames {
@@ -121,7 +121,7 @@ function Get-ExportGridSpec {
                      "xfm_examples", "erb_survey", "xfl_floor",
                      "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
                      "xdn_pair", "xhg_pair", "xnb_pair",
-                     "xtt_tail", "xls_shape", "prc_cost")]
+                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -300,6 +300,12 @@ function Get-ExportGridSpec {
                 -FileName "gamma_call_profile.csv" `
                 -Exporter "M_STATS_PROBDIST_GCP.bas" -Macro "Export_GammaCallProfile" `
                 -Columns 8 -KeyColumns 5 -SuccessPrefix "Gamma call profile complete: "
+        }
+        "xpg_gate" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xpg_gate" `
+                -FileName "pair_gate_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_PairGateHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Pair gate holdout complete: "
         }
         "prc_cost" {
             return New-GeneratedGridSpec -Folder "pair_route_cost" -Name "prc_cost" `

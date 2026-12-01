@@ -6387,25 +6387,29 @@ Private Function PROB_DS_TryBinomialPMF( _
 '   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
 '
 ' BEHAVIOR
-'   - Away from the edges, takes the mass from PROB_TryBinomialMassPair, which
-'     carries the deviance as a pair of Doubles to the exponential (#498)
-'   - Otherwise, or when that route does not apply, takes the logarithm of
-'     the mass from PROB_DS_TryBinomialLogMass, returns zero for an
-'     impossible outcome, and exponentiates the logarithm
+'   - Takes the logarithm of the mass from PROB_DS_TryBinomialLogMass
+'   - Takes the mass from PROB_TryBinomialMassPair (#498), which
+'     carries its large terms as pairs of Doubles, where
+'     PROB_PairRouteNeeded says the logarithm in one Double is not
+'     enough (the shape gate on n), where the kernel failed, or where it found
+'     the outcome below the Double range (#513)
+'   - Elsewhere, or where the pair route does not apply, returns zero for
+'     an impossible outcome and exponentiates the logarithm
 '   - Clamps final round-off to 0 and 1
 '
 ' ERROR POLICY
 '   Raises nothing; a failure is the FALSE return with FailMsg
 '
 ' DEPENDENCIES
-'   PROB_TryBinomialMassPair, PROB_DS_TryBinomialLogMass,
+'   PROB_DS_TryBinomialLogMass,
+'   PROB_TryBinomialMassPair, PROB_PairRouteNeeded,
 '   PROB_TryExp
 '
 ' NOTES
 '   None
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -6414,23 +6418,34 @@ Private Function PROB_DS_TryBinomialPMF( _
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Outcome is impossible or below Double range
     Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
-
-'------------------------------------------------------------------------------
-' TAKE THE PAIR ROUTE
-'------------------------------------------------------------------------------
-    'Take the mass from the pair deviance away from the edges
-        HasMass = False
-        If K > 0# And K < n And ProbSuccess > 0# And ProbSuccess < 1# Then
-            HasMass = PROB_TryBinomialMassPair(K, n, ProbSuccess, Result)
-        End If
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the logarithm
 
 '------------------------------------------------------------------------------
 ' TAKE THE LOGARITHM OF THE MASS
 '------------------------------------------------------------------------------
-    'Take the logarithm of the mass from the shared kernel
-        If Not HasMass Then
-            If Not PROB_DS_TryBinomialLogMass( _
-                K, n, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+    'Take the logarithm of the mass from the shared kernel; where it fails,
+    'the pair route may still answer
+        KernelOK = PROB_DS_TryBinomialLogMass( _
+                K, n, ProbSuccess, LogMass, IsCertainZero, FailMsg)
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE WHERE IT IS NEEDED
+'------------------------------------------------------------------------------
+    'The logarithm in one Double loses digits as it and the shape grow: take
+    'the pair route there, and where the kernel failed or found the outcome
+    'below the Double range (#513)
+        HasMass = False
+        If (Not KernelOK) Or IsCertainZero Or _
+            PROB_PairRouteNeeded(LogMass, n, PROB_PAIR_GATE_SHAPE) Then
+            If K > 0# And K < n And ProbSuccess > 0# And ProbSuccess < 1# Then
+                HasMass = PROB_TryBinomialMassPair(K, n, ProbSuccess, Result)
+            End If
+        End If
+    'Report the kernel's failure where the pair route did not answer
+        If HasMass Then
+            FailMsg = vbNullString
+        ElseIf Not KernelOK Then
+            Exit Function
         End If
     'Return zero for an impossible outcome
         If Not HasMass And IsCertainZero Then
@@ -6556,25 +6571,29 @@ Private Function PROB_DS_TryPoissonPMF( _
 '   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
 '
 ' BEHAVIOR
-'   - Away from the edges, takes the mass from PROB_TryPoissonMassPair, which
-'     carries the deviance as a pair of Doubles to the exponential (#498)
-'   - Otherwise, or when that route does not apply, takes the logarithm of
-'     the mass from PROB_DS_TryPoissonLogMass, returns zero for an
-'     impossible outcome, and exponentiates the logarithm
+'   - Takes the logarithm of the mass from PROB_DS_TryPoissonLogMass
+'   - Takes the mass from PROB_TryPoissonMassPair (#498), which
+'     carries its large terms as pairs of Doubles, where
+'     PROB_PairRouteNeeded says the logarithm in one Double is not
+'     enough (no shape gate), where the kernel failed, or where it found
+'     the outcome below the Double range (#513)
+'   - Elsewhere, or where the pair route does not apply, returns zero for
+'     an impossible outcome and exponentiates the logarithm
 '   - Clamps final round-off to 0 and 1
 '
 ' ERROR POLICY
 '   Raises nothing; a failure is the FALSE return with FailMsg
 '
 ' DEPENDENCIES
-'   PROB_TryPoissonMassPair, PROB_DS_TryPoissonLogMass,
+'   PROB_DS_TryPoissonLogMass,
+'   PROB_TryPoissonMassPair, PROB_PairRouteNeeded,
 '   PROB_TryExp
 '
 ' NOTES
 '   None
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -6583,23 +6602,34 @@ Private Function PROB_DS_TryPoissonPMF( _
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Outcome is impossible under a zero mean
     Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
-
-'------------------------------------------------------------------------------
-' TAKE THE PAIR ROUTE
-'------------------------------------------------------------------------------
-    'Take the mass from the pair deviance away from the edges
-        HasMass = False
-        If K > 0# And Mean > 0# Then
-            HasMass = PROB_TryPoissonMassPair(K, Mean, Result)
-        End If
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the logarithm
 
 '------------------------------------------------------------------------------
 ' TAKE THE LOGARITHM OF THE MASS
 '------------------------------------------------------------------------------
-    'Take the logarithm of the mass from the shared kernel
-        If Not HasMass Then
-            If Not PROB_DS_TryPoissonLogMass( _
-                K, Mean, LogMass, IsCertainZero, FailMsg) Then Exit Function
+    'Take the logarithm of the mass from the shared kernel; where it fails,
+    'the pair route may still answer
+        KernelOK = PROB_DS_TryPoissonLogMass( _
+                K, Mean, LogMass, IsCertainZero, FailMsg)
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE WHERE IT IS NEEDED
+'------------------------------------------------------------------------------
+    'The logarithm in one Double loses digits as it and the shape grow: take
+    'the pair route there, and where the kernel failed or found the outcome
+    'below the Double range (#513)
+        HasMass = False
+        If (Not KernelOK) Or IsCertainZero Or _
+            PROB_PairRouteNeeded(LogMass, 0#, PROB_PAIR_GATE_SHAPE) Then
+            If K > 0# And Mean > 0# Then
+                HasMass = PROB_TryPoissonMassPair(K, Mean, Result)
+            End If
+        End If
+    'Report the kernel's failure where the pair route did not answer
+        If HasMass Then
+            FailMsg = vbNullString
+        ElseIf Not KernelOK Then
+            Exit Function
         End If
     'Return zero for an impossible outcome
         If Not HasMass And IsCertainZero Then
@@ -6708,26 +6738,29 @@ Private Function PROB_DS_TryNegativeBinomialPMF( _
 '   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
 '
 ' BEHAVIOR
-'   - Takes the mass from PROB_TryNegativeBinomialMassPair, which carries the
-'     Binomial logarithm and Log(R / (R + X)) as pairs of Doubles to the
-'     exponential (#504)
-'   - Where that route does not apply (X = 0), takes the logarithm of the
-'     mass from PROB_DS_TryNegativeBinomialLogMass, returns zero for an
-'     impossible outcome, and exponentiates it
+'   - Takes the logarithm of the mass from PROB_DS_TryNegativeBinomialLogMass
+'   - Takes the mass from PROB_TryNegativeBinomialMassPair (#504), which
+'     carries its large terms as pairs of Doubles, where
+'     PROB_PairRouteNeeded says the logarithm in one Double is not
+'     enough (the shape gate on R + X), where the kernel failed, or where it found
+'     the outcome below the Double range (#513)
+'   - Elsewhere, or where the pair route does not apply, returns zero for
+'     an impossible outcome and exponentiates the logarithm
 '   - Clamps final round-off to 0 and 1
 '
 ' ERROR POLICY
 '   Raises nothing; a failure is the FALSE return with FailMsg
 '
 ' DEPENDENCIES
-'   PROB_TryNegativeBinomialMassPair, PROB_DS_TryNegativeBinomialLogMass,
+'   PROB_DS_TryNegativeBinomialLogMass,
+'   PROB_TryNegativeBinomialMassPair, PROB_PairRouteNeeded,
 '   PROB_TryExp
 '
 ' NOTES
 '   None
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -6736,20 +6769,32 @@ Private Function PROB_DS_TryNegativeBinomialPMF( _
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Impossible or below Double range
     Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
-
-'------------------------------------------------------------------------------
-' TAKE THE PAIR ROUTE
-'------------------------------------------------------------------------------
-    'Take the mass from the pair logarithms; the zero count is refused there
-        HasMass = PROB_TryNegativeBinomialMassPair(X, R, ProbSuccess, Result)
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the logarithm
 
 '------------------------------------------------------------------------------
 ' TAKE THE LOGARITHM OF THE MASS
 '------------------------------------------------------------------------------
-    'Take the logarithm of the mass from the shared kernel
-        If Not HasMass Then
-            If Not PROB_DS_TryNegativeBinomialLogMass( _
-                X, R, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+    'Take the logarithm of the mass from the shared kernel; where it fails,
+    'the pair route may still answer
+        KernelOK = PROB_DS_TryNegativeBinomialLogMass( _
+                X, R, ProbSuccess, LogMass, IsCertainZero, FailMsg)
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE WHERE IT IS NEEDED
+'------------------------------------------------------------------------------
+    'The logarithm in one Double loses digits as it and the shape grow: take
+    'the pair route there, and where the kernel failed or found the outcome
+    'below the Double range (#513)
+        HasMass = False
+        If (Not KernelOK) Or IsCertainZero Or _
+            PROB_PairRouteNeeded(LogMass, R + X, PROB_PAIR_GATE_SHAPE) Then
+            HasMass = PROB_TryNegativeBinomialMassPair(X, R, ProbSuccess, Result)
+        End If
+    'Report the kernel's failure where the pair route did not answer
+        If HasMass Then
+            FailMsg = vbNullString
+        ElseIf Not KernelOK Then
+            Exit Function
         End If
     'Return zero for an impossible outcome
         If Not HasMass And IsCertainZero Then
@@ -6872,26 +6917,29 @@ Private Function PROB_DS_TryHypergeometricPMF( _
 '   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
 '
 ' BEHAVIOR
-'   - Takes the mass from PROB_TryHypergeometricMassPair, which carries the
-'     sampling fraction and the three Binomial logarithms as pairs of Doubles
-'     to the exponential (#496)
-'   - Where that route does not apply (an edge of a Binomial term), takes
-'     the logarithm of the mass from PROB_DS_TryHypergeometricLogMass,
-'     returns zero for an impossible outcome, and exponentiates it
+'   - Takes the logarithm of the mass from PROB_DS_TryHypergeometricLogMass
+'   - Takes the mass from PROB_TryHypergeometricMassPair (#496), which
+'     carries its large terms as pairs of Doubles, where
+'     PROB_PairRouteNeeded says the logarithm in one Double is not
+'     enough (the shape gate on the population Np), where the kernel failed, or where it found
+'     the outcome below the Double range (#513)
+'   - Elsewhere, or where the pair route does not apply, returns zero for
+'     an impossible outcome and exponentiates the logarithm
 '   - Clamps final round-off to 0 and 1
 '
 ' ERROR POLICY
 '   Raises nothing; a failure is the FALSE return with FailMsg
 '
 ' DEPENDENCIES
-'   PROB_TryHypergeometricMassPair, PROB_DS_TryHypergeometricLogMass,
+'   PROB_DS_TryHypergeometricLogMass,
+'   PROB_TryHypergeometricMassPair, PROB_PairRouteNeeded,
 '   PROB_TryExp
 '
 ' NOTES
 '   None
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -6900,20 +6948,32 @@ Private Function PROB_DS_TryHypergeometricPMF( _
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Impossible or below Double range
     Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
-
-'------------------------------------------------------------------------------
-' TAKE THE PAIR ROUTE
-'------------------------------------------------------------------------------
-    'Take the mass from the pair logarithms; the edges are refused there
-        HasMass = PROB_TryHypergeometricMassPair(K, n, Kp, Np, Result)
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the logarithm
 
 '------------------------------------------------------------------------------
 ' TAKE THE LOGARITHM OF THE MASS
 '------------------------------------------------------------------------------
-    'Take the logarithm of the mass from the shared kernel
-        If Not HasMass Then
-            If Not PROB_DS_TryHypergeometricLogMass( _
-                K, n, Kp, Np, LogMass, IsCertainZero, FailMsg) Then Exit Function
+    'Take the logarithm of the mass from the shared kernel; where it fails,
+    'the pair route may still answer
+        KernelOK = PROB_DS_TryHypergeometricLogMass( _
+                K, n, Kp, Np, LogMass, IsCertainZero, FailMsg)
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE WHERE IT IS NEEDED
+'------------------------------------------------------------------------------
+    'The logarithm in one Double loses digits as it and the shape grow: take
+    'the pair route there, and where the kernel failed or found the outcome
+    'below the Double range (#513)
+        HasMass = False
+        If (Not KernelOK) Or IsCertainZero Or _
+            PROB_PairRouteNeeded(LogMass, Np, PROB_PAIR_GATE_SHAPE) Then
+            HasMass = PROB_TryHypergeometricMassPair(K, n, Kp, Np, Result)
+        End If
+    'Report the kernel's failure where the pair route did not answer
+        If HasMass Then
+            FailMsg = vbNullString
+        ElseIf Not KernelOK Then
+            Exit Function
         End If
     'Return zero for an impossible outcome
         If Not HasMass And IsCertainZero Then
@@ -7183,24 +7243,29 @@ Private Function PROB_DS_TryGeometricPMF( _
 '   underflow is a valid zero. FALSE with FailMsg set when the kernel fails
 '
 ' BEHAVIOR
-'   - Takes the mass from PROB_TryGeometricMassPair, which carries
-'     K * Log(1 - p) as a pair of Doubles to the exponential (#504)
-'   - Where that route does not apply (K = 0, or p = 1), takes the logarithm
-'     of the mass from PROB_DS_TryGeometricLogMass, returns zero for an
-'     impossible outcome, and exponentiates it
+'   - Takes the logarithm of the mass from PROB_DS_TryGeometricLogMass
+'   - Takes the mass from PROB_TryGeometricMassPair (#504), which
+'     carries its large terms as pairs of Doubles, where
+'     PROB_PairRouteNeeded says the logarithm in one Double is not
+'     enough (no shape gate), where the kernel failed, or where it found
+'     the outcome below the Double range (#513)
+'   - Elsewhere, or where the pair route does not apply, returns zero for
+'     an impossible outcome and exponentiates the logarithm
 '   - Clamps final round-off to 0 and 1
 '
 ' ERROR POLICY
 '   Raises nothing; a failure is the FALSE return with FailMsg
 '
 ' DEPENDENCIES
-'   PROB_TryGeometricMassPair, PROB_DS_TryGeometricLogMass, PROB_TryExp
+'   PROB_DS_TryGeometricLogMass,
+'   PROB_TryGeometricMassPair, PROB_PairRouteNeeded,
+'   PROB_TryExp
 '
 ' NOTES
 '   None
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -7209,20 +7274,32 @@ Private Function PROB_DS_TryGeometricPMF( _
     Dim LogMass             As Double          'Natural logarithm of the mass
     Dim IsCertainZero       As Boolean         'Impossible or below Double range
     Dim HasMass             As Boolean         'TRUE once the pair route has returned the mass
-
-'------------------------------------------------------------------------------
-' TAKE THE PAIR ROUTE
-'------------------------------------------------------------------------------
-    'Take the mass from the pair logarithms; the zero count is refused there
-        HasMass = PROB_TryGeometricMassPair(K, ProbSuccess, Result)
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the logarithm
 
 '------------------------------------------------------------------------------
 ' TAKE THE LOGARITHM OF THE MASS
 '------------------------------------------------------------------------------
-    'Take the logarithm of the mass from the shared kernel
-        If Not HasMass Then
-            If Not PROB_DS_TryGeometricLogMass( _
-                K, ProbSuccess, LogMass, IsCertainZero, FailMsg) Then Exit Function
+    'Take the logarithm of the mass from the shared kernel; where it fails,
+    'the pair route may still answer
+        KernelOK = PROB_DS_TryGeometricLogMass( _
+                K, ProbSuccess, LogMass, IsCertainZero, FailMsg)
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE WHERE IT IS NEEDED
+'------------------------------------------------------------------------------
+    'The logarithm in one Double loses digits as it and the shape grow: take
+    'the pair route there, and where the kernel failed or found the outcome
+    'below the Double range (#513)
+        HasMass = False
+        If (Not KernelOK) Or IsCertainZero Or _
+            PROB_PairRouteNeeded(LogMass, 0#, PROB_PAIR_GATE_SHAPE) Then
+            HasMass = PROB_TryGeometricMassPair(K, ProbSuccess, Result)
+        End If
+    'Report the kernel's failure where the pair route did not answer
+        If HasMass Then
+            FailMsg = vbNullString
+        ElseIf Not KernelOK Then
+            Exit Function
         End If
     'Return zero for an impossible outcome
         If Not HasMass And IsCertainZero Then
