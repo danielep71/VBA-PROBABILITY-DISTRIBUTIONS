@@ -15,8 +15,9 @@ Excel twice on the same runner:
   the exporter, the grid and the study export. Kept as
   `pair_route_cost_before.csv`;
 - **after**: Excel run 46631175702, on `e3caad9`, the release branch at
-  `910da20` with this study. Applied as `82f2756`, in
-  `pair_route_cost_grid.csv`.
+  `910da20` with this study. Applied as `82f2756`, and kept as
+  `pair_route_cost_pairs.csv`: the live `pair_route_cost_grid.csv` is
+  exported again by later waves (the rule of #513).
 
 Both ran Excel 16.0 build 20723, 64-bit, and both passed the regression of
 their own source first. The exporter calls public functions only. A call is

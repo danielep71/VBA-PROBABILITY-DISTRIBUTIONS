@@ -2,7 +2,9 @@
 The cost of the pair routes: the two exports of the grid, compared.
 
 pair_route_cost_before.csv is the grid as Excel measured it on the source of
-before the pair rules; pair_route_cost_grid.csv, on the source of now. Each
+before the pair rules; pair_route_cost_pairs.csv, on the source with the pair
+rules at every argument (evidence 82f2756). pair_route_cost_grid.csv is the
+live grid, exported again by later waves (#513). Each
 time is the fastest of three rounds; the time of the timing loop alone (the
 row Empty of the same export) is subtracted from every other row.
 
@@ -17,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BEFORE = os.path.join(HERE, "pair_route_cost_before.csv")
-AFTER = os.path.join(HERE, "pair_route_cost_grid.csv")
+AFTER = os.path.join(HERE, "pair_route_cost_pairs.csv")
 OUT = os.path.join(HERE, "cost_result.json")
 KEYS = ("point_id", "class", "function", "arg1", "arg2", "arg3", "arg4")
 CLASSES = ("ctl", "#498", "#501", "#496", "#504", "#365", "#495")
