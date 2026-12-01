@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-11-30T18:54:10Z",
-  "commit_sha": "51ff4ff",
+  "generated_utc": "2026-12-01T11:07:01Z",
+  "commit_sha": "e3caad9",
   "grid_schema_version": "arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -53,6 +53,7 @@
     "benchmark/logbeta_study/M_STATS_PROBDIST_LOGBETA_STUDY.bas": "sha256:723eaddc0ada254c8fffe5e14508b6f1bf04ee6c8cec27d867416e03bb8ec0a9",
     "benchmark/loggamma1p_study/M_STATS_PROBDIST_LOGGAMMA1P.bas": "sha256:7cd347c7dc53c9b854c443e42b94b364f61490f8c1bdb96ebdbc4d32c8419716",
     "benchmark/loggamma_regimes_study/M_STATS_PROBDIST_LGREGIMES.bas": "sha256:dbe2528d8c3e2758993ebd277710f1ffd2a631b4ed2acb888e9c77a6869b9d72",
+    "benchmark/pair_route_cost/M_STATS_PROBDIST_PRC.bas": "sha256:de32ffad56914a1fd7a7b073a2fc826f573b64c8898b775a9ad31ff82c005406",
     "benchmark/positive_ratio_subnormal/M_STATS_PROBDIST_CHISQHOLD.bas": "sha256:c98626200adc5c78b3cd557b4a7132af6ed77d84bacde8c6c25a90558802d6ff",
     "benchmark/positive_ratio_subnormal/M_STATS_PROBDIST_CHISQHOLD2.bas": "sha256:49d0894f5e7f81429a6e062b321c7c6a80845aea7ce07b86e5936240482dca65",
     "benchmark/positive_ratio_subnormal/M_STATS_PROBDIST_CHISQPROBE.bas": "sha256:d28c0b224de391cd32604af07014062f1d509d14788596f0bf4814d15ebdd55e",
