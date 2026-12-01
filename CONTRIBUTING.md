@@ -274,22 +274,31 @@ change against the guarantee; spend effort on the target only when it is cheap.
 
 ### Excel as the floor
 
-The library must not be less accurate than Excel anywhere the two can be
-compared. This is a release rule, and it works in two steps.
+The library must not be less accurate than Excel, by more than the floor
+below, at any point where the two have been compared. This is a release
+rule, and it works in two steps.
 
-- **For a release.** Where a function has a native Excel counterpart and
-  Excel's result is closer to the high-precision reference than the library's,
-  the library is corrected. The cost per call does not decide: an accuracy
-  below Excel's is fixed whatever it costs. A result inside its guarantee is
-  still a defect if Excel does better at that point.
-- **Beyond Excel.** Where the library is already at least as accurate as
-  Excel, more accuracy is not required for the release. A further improvement
-  is weighed against its cost in time and complexity, case by case.
+- **For a release.** Where a function has a native Excel counterpart, Excel's
+  result is closer to the high-precision reference than the library's, and
+  the library's error is above the floor, the library is corrected. Above the
+  floor the cost per call does not decide. A result inside its guarantee is
+  still a defect if Excel does better at that point by more than the floor.
+- **Below the floor, and beyond Excel.** Where the library's error is within
+  the floor, or the library is already at least as accurate as Excel, more
+  accuracy is not required for the release. A further improvement is weighed
+  against its cost per call and its complexity, case by case; a route that is
+  many times slower is not taken for a gain below the floor.
 
 The library is **inferior** at a point when Excel's relative error is smaller
-than the library's and the library's is above **1E-14**. Below that floor the
-two differ by a few units in the last place, and winning each of them would
-mean a correctly rounded result everywhere, which the rule does not ask.
+than the library's and the library's is above **1E-12**. The floor was 1E-14
+until 2026-12-01. It was raised when the cost of the routes that reach 1E-14
+was measured (`benchmark/pair_route_cost/RESULT.md`): they take 7 to 350
+times as long per call, and Excel itself is above 1E-13 at many of the same
+points.
+
+The rule speaks of measured points. The comparison is published in
+`benchmark/excel_function_map/`: the grids, both sides, the references and
+the verdicts. It makes no claim about arguments that were not compared.
 
 Compare like with like: the same arguments (Excel truncates some, such as
 degrees of freedom, to integers), the best direct Excel formula for the

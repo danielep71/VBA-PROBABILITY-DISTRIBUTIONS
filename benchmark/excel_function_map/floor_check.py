@@ -36,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import floor_build as B  # noqa: E402
 
-FLOOR = 1e-14
+FLOOR = 1e-12
 OUT = os.path.join(HERE, "floor_results.json")
 DISPOSITIONS = os.path.join(HERE, "floor_dispositions.json")
 
