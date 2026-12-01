@@ -22,7 +22,7 @@ The summary of the comparison, one row per family, is generated into
 CONTRIBUTING.md between the markers SUMMARY_BEGIN and SUMMARY_END.
 
     python floor_check.py            report; write floor_results.json and the summary; exit 0 when nowhere inferior
-    python floor_check.py --grid G   judge another copy of the grid (an artifact)
+    python floor_check.py --grid G   judge another copy of the grid (an artifact); the summary is left alone
     python floor_check.py --check    judge without writing; fail if the summary is not current (the evidence suite)
 """
 import argparse
@@ -214,21 +214,26 @@ def main(argv=None):
               "inferior": inferior,
               "library_error": [p for p in points if p["verdict"] == "library error"],
               "not_compared": [p for p in points if p["verdict"] == "not compared"]}
-    with open(a.contributing, encoding="utf-8", newline="") as f:
-        page = f.read()
-    try:
-        current = splice(page, summary(points, functions, os.path.basename(a.grid)))
-    except ValueError as exc:
-        print(f"FAIL: {exc}")
-        return 1
+    # The table describes the committed grid only: judging another export
+    # (an artifact, with --grid) neither writes it nor checks it.
+    committed = os.path.abspath(a.grid) == os.path.abspath(B.GRID)
+    page = current = None
+    if committed:
+        with open(a.contributing, encoding="utf-8", newline="") as f:
+            page = f.read()
+        try:
+            current = splice(page, summary(points, functions, os.path.basename(a.grid)))
+        except ValueError as exc:
+            print(f"FAIL: {exc}")
+            return 1
     if not a.check:
         with open(a.out, "w", encoding="utf-8", newline="\n") as f:
             json.dump(result, f, indent=1)
             f.write("\n")
-        if current != page:
+        if committed and current != page:
             with open(a.contributing, "w", encoding="utf-8", newline="") as f:
                 f.write(current)
-    stale_summary = a.check and current != page and a.grid == B.GRID
+    stale_summary = a.check and committed and current != page
     print(f"  points                {len(points)}")
     for k in ("not inferior", "inferior", "library error", "not compared"):
         print(f"  {k:<21} {count.get(k, 0)}")

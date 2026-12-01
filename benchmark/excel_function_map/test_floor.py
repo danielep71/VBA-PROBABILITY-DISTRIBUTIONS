@@ -1,8 +1,10 @@
 """#493: tests of the Excel floor tools, on rows made up here."""
 import csv
 import os
+import shutil
 import struct
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -144,6 +146,18 @@ class Summary(unittest.TestCase):
         self.assertEqual(C.splice(page, "NEW"), "a\nNEW\nb\n")
         with self.assertRaises(ValueError):
             C.splice("a\nb\n", "NEW")
+
+    def test_an_artifact_run_leaves_the_summary_alone(self):
+        with tempfile.TemporaryDirectory() as d:
+            grid, page = os.path.join(d, "export.csv"), os.path.join(d, "C.md")
+            shutil.copy(B.GRID, grid)
+            with open(page, "w", encoding="utf-8") as f:
+                f.write("no markers here\n")
+            C.main(["--grid", grid, "--out", os.path.join(d, "r.json"),
+                    "--contributing", page])
+            with open(page, encoding="utf-8") as f:
+                self.assertEqual(f.read(), "no markers here\n")
+            self.assertTrue(os.path.exists(os.path.join(d, "r.json")))
 
     def test_committed_summary_is_current(self):
         with open(C.CONTRIBUTING, encoding="utf-8") as f:
