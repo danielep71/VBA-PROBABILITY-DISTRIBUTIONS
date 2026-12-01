@@ -73,7 +73,6 @@ Public Sub Export_ErrorBehavior()
            vbInformation, "Error behavior"
 End Sub
 
-
 Private Function ExportFile( _
     ByVal FileName As String, _
     ByVal Title As String, _
@@ -161,7 +160,6 @@ Err_Handler:
     ExportFile = -1
 End Function
 
-
 Private Function Observed(ByVal FunctionName As String, ByVal Stored As String) As String
 '
 '==============================================================================
@@ -214,7 +212,6 @@ Private Function Observed(ByVal FunctionName As String, ByVal Stored As String) 
 Raised:
     Observed = "RAISED" & CStr(Err.Number)
 End Function
-
 
 Private Function DirectCall(ByVal FunctionName As String, ByRef A() As Double) As Variant
 '
@@ -460,7 +457,6 @@ Private Function DirectCall(ByVal FunctionName As String, ByRef A() As Double) A
     End Select
 End Function
 
-
 Private Function Argument(ByVal Token As String) As Double
 '
 '==============================================================================
@@ -479,7 +475,6 @@ Private Function Argument(ByVal Token As String) As Double
     End Select
 End Function
 
-
 Private Function FromWords(ByVal HighWord As Long, ByVal LowWord As Long) As Double
 '
 '==============================================================================
@@ -497,7 +492,6 @@ Private Function FromWords(ByVal HighWord As Long, ByVal LowWord As Long) As Dou
     LSet Number = Words
     FromWords = Number.Value
 End Function
-
 
 Private Function Described(ByVal V As Variant) As String
 '
@@ -524,7 +518,6 @@ Private Function Described(ByVal V As Variant) As String
     End If
 End Function
 
-
 Private Function ToBits(ByVal X As Double) As String
 '
 '==============================================================================
@@ -542,7 +535,6 @@ Private Function ToBits(ByVal X As Double) As String
     ToBits = Right$("00000000" & Hex$(Words.High), 8) & _
              Right$("00000000" & Hex$(Words.Low), 8)
 End Function
-
 
 Private Function ResolveGridPath( _
     ByVal FileName As String, _

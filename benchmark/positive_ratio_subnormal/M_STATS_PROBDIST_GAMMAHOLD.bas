@@ -122,7 +122,6 @@ Public Sub Probe_GammaHoldout()
         WriteGammaHoldout Path
 End Sub
 
-
 Public Sub Export_GammaHoldout()
 '
 '==============================================================================
@@ -140,7 +139,6 @@ Public Sub Export_GammaHoldout()
         WriteGammaHoldout ThisWorkbook.Path & _
             Application.PathSeparator & "gamma_holdout.csv"
 End Sub
-
 
 Private Sub WriteGammaHoldout(ByVal Path As String)
 '
@@ -230,7 +228,6 @@ Err_Handler:
            vbExclamation, "Gamma holdout"
 End Sub
 
-
 Private Function ShapeSlicesFor(ByVal Surface As String) As Variant
 '
 '==============================================================================
@@ -277,7 +274,6 @@ Private Function ShapeSlicesFor(ByVal Surface As String) As Variant
                                    0.90609394260742)
     End Select
 End Function
-
 
 Private Sub BuildPoints( _
     ByRef Ids() As String, _
@@ -383,7 +379,6 @@ Private Sub BuildPoints( _
                  2.12199579096527E-314, 1#
 End Sub
 
-
 Private Function SmallestPositiveDouble() As Double
 '
 '==============================================================================
@@ -419,7 +414,6 @@ Private Function SmallestPositiveDouble() As Double
     SmallestPositiveDouble = Smallest
 End Function
 
-
 Private Sub AddPoint( _
     ByRef Ids() As String, _
     ByRef Cons() As String, _
@@ -450,7 +444,6 @@ Private Sub AddPoint( _
         Scales(Count) = ScaleParam
         Count = Count + 1
 End Sub
-
 
 Private Function EvaluatePoint( _
     ByVal Surface As String, _
@@ -548,7 +541,6 @@ Private Function EvaluatePoint( _
     EvaluatePoint = Row
 End Function
 
-
 Private Function TryCandidate( _
     ByVal Surface As String, _
     ByVal Shape As Double, _
@@ -625,7 +617,6 @@ Err_Handler:
     Err.Clear
 End Function
 
-
 Private Function ShapeId(ByVal Shape As Double) As String
 '
 '==============================================================================
@@ -647,7 +638,6 @@ Private Function ShapeId(ByVal Shape As Double) As String
     ShapeId = "s" & Replace(Format$(Shape, "0.0######"), ",", ".")
 End Function
 
-
 Private Function FieldCount(ByVal Text As String) As Long
 '
 '==============================================================================
@@ -664,7 +654,6 @@ Private Function FieldCount(ByVal Text As String) As Long
 '------------------------------------------------------------------------------
     FieldCount = UBound(Split(Text, ",")) + 1
 End Function
-
 
 Private Function ResolveOutputPath() As String
 '
@@ -700,7 +689,6 @@ Private Function ResolveOutputPath() As String
     End If
 End Function
 
-
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
 '==============================================================================
@@ -733,7 +721,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
 
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
-
 
 Private Function Fmt15(ByVal X As Double) As String
 '

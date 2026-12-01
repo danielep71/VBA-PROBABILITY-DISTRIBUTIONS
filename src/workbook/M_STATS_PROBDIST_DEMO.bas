@@ -67,7 +67,6 @@ Public Sub RibbonOnLoad( _
 
 End Sub
 
-
 Public Sub RibbonAction( _
     ByVal Control As IRibbonControl)
 '
@@ -96,7 +95,6 @@ Failed:
         MsgBox "The Ribbon command could not be run: " & Err.Description, vbExclamation, MSG_TITLE
 
 End Sub
-
 
 Public Sub RibbonGoTo( _
     ByVal Control As IRibbonControl)
@@ -140,7 +138,6 @@ Failed:
 
 End Sub
 
-
 Public Sub RibbonGetEnabled( _
     ByVal Control As IRibbonControl, _
     ByRef ReturnedVal As Variant)
@@ -164,7 +161,6 @@ Failed:
         ReturnedVal = True
 
 End Sub
-
 
 Public Sub RibbonToggle( _
     ByVal Control As IRibbonControl, _
@@ -197,7 +193,6 @@ Failed:
 
 End Sub
 
-
 Public Sub RibbonGetPressed( _
     ByVal Control As IRibbonControl, _
     ByRef ReturnedVal As Variant)
@@ -228,7 +223,6 @@ Failed:
         ReturnedVal = True
 
 End Sub
-
 
 Public Function RibbonSheet( _
     ByVal ControlId As String) _
@@ -272,7 +266,6 @@ Public Function RibbonSheet( _
 
 End Function
 
-
 Public Sub RefreshRibbon()
 '
 '==============================================================================
@@ -291,7 +284,6 @@ Public Sub RefreshRibbon()
         On Error GoTo 0
 
 End Sub
-
 
 '------------------------------------------------------------------------------
 ' COMMANDS
@@ -322,7 +314,6 @@ Failed:
 
 End Sub
 
-
 '------------------------------------------------------------------------------
 ' NAVIGATION BAR
 '------------------------------------------------------------------------------
@@ -348,7 +339,6 @@ Failed:
         NavigationBarShown = True
 
 End Function
-
 
 Public Sub ShowNavigationBar( _
     ByVal Shown As Boolean)
@@ -377,7 +367,6 @@ Failed:
 
 End Sub
 
-
 Public Sub ToggleNavigationBar()
 '
 '==============================================================================
@@ -391,7 +380,6 @@ Public Sub ToggleNavigationBar()
         ShowNavigationBar Not NavigationBarShown()
 
 End Sub
-
 
 Public Sub NavigationBarBeforeSave()
 '
@@ -414,7 +402,6 @@ Public Sub NavigationBarBeforeSave()
 
 End Sub
 
-
 Public Sub NavigationBarAfterSave()
 '
 '==============================================================================
@@ -436,7 +423,6 @@ Public Sub NavigationBarAfterSave()
         On Error GoTo 0
 
 End Sub
-
 
 Private Function ApplyNavigationBar( _
     ByVal Shown As Boolean) _

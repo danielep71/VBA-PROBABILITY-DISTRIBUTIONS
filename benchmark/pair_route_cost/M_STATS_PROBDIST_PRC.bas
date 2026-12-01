@@ -141,7 +141,6 @@ Public Sub Export_PairRouteCost()
 
 End Sub
 
-
 Private Function ExportFile( _
     ByVal FileName As String, _
     ByVal Title As String, _
@@ -287,7 +286,6 @@ ErrorHandler:
 
 End Function
 
-
 Private Function FunctionCode( _
     ByVal FunctionName As String) _
     As Long
@@ -373,7 +371,6 @@ Private Function FunctionCode( _
         End Select
 
 End Function
-
 
 Private Function TimeCall( _
     ByVal Code As Long, _
@@ -508,7 +505,6 @@ Private Function TimeCall( _
 
 End Function
 
-
 Private Function RunCall( _
     ByVal Code As Long, _
     ByVal A1 As Double, _
@@ -624,7 +620,6 @@ Private Function RunCall( _
 
 End Function
 
-
 Private Function Micro( _
     ByVal Us As Double) _
     As String
@@ -647,7 +642,6 @@ Private Function Micro( _
         Micro = Replace(Format$(Us, "0.000"), ",", ".")
 
 End Function
-
 
 Private Function ResolveGridPath( _
     ByVal FileName As String, _

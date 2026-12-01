@@ -697,7 +697,6 @@ Private Function PROB_LogGamma1pSeries( _
         PROB_LogGamma1pSeries = Acc * X
 End Function
 
-
 Public Function PROB_LogGammaHalfDiff( _
     ByVal Z As Double) _
     As Double
@@ -756,7 +755,6 @@ Public Function PROB_LogGammaHalfDiff( _
             W * W2 * W2 / 640# + _
             17# * W * W2 * W2 * W2 / 14336#
 End Function
-
 
 Public Function PROB_LogGammaDelta( _
     ByVal LargeArg As Double, _
@@ -855,7 +853,6 @@ Public Function PROB_LogGammaDelta( _
             Increment + _
             PROB_Log1p(dA / Az)
 End Function
-
 
 Public Function PROB_LogBeta( _
     ByVal A As Double, _
@@ -964,7 +961,6 @@ Public Function PROB_LogBeta( _
             PROB_LogGamma(A + B)
 End Function
 
-
 '==============================================================================
 ' POSITIVE-RATIO DISPATCH, STIRLING ERROR AND LOG-DENSITY KERNELS
 '==============================================================================
@@ -1049,7 +1045,6 @@ Public Function PROB_ClassifyPositiveRatio( _
 
         PROB_ClassifyPositiveRatio = PROB_PRC_DIRECT
 End Function
-
 
 Public Function PROB_TryPositiveRatioTails( _
     ByVal Shape As Double, _
@@ -1160,7 +1155,6 @@ Public Function PROB_TryPositiveRatioTails( _
         PROB_TryPositiveRatioTails = True
 End Function
 
-
 Public Function PROB_TryPositiveRatioLogPdf( _
     ByVal Shape As Double, _
     ByVal LogStandardX As Double, _
@@ -1229,7 +1223,6 @@ Public Function PROB_TryPositiveRatioLogPdf( _
 
     PROB_TryPositiveRatioLogPdf = True
 End Function
-
 
 Public Function PROB_StirlingError( _
     ByVal n As Double) _
@@ -1592,7 +1585,6 @@ Public Function PROB_TryDeviancePart( _
 
 End Function
 
-
 Public Function PROB_TryGammaLogPdf( _
     ByVal StandardX As Double, _
     ByVal Shape As Double, _
@@ -1661,7 +1653,6 @@ Public Function PROB_TryGammaLogPdf( _
 '------------------------------------------------------------------------------
     PROB_TryGammaLogPdf = True
 End Function
-
 
 Public Function PROB_TryBetaLogPdf( _
     ByVal X As Double, _
@@ -1774,8 +1765,6 @@ Public Function PROB_TryBetaLogPdf( _
     PROB_TryBetaLogPdf = True
 End Function
 
-
-
 Public Function PROB_LogChoose( _
     ByVal n As Double, _
     ByVal K As Double) _
@@ -1849,7 +1838,6 @@ Public Function PROB_LogChoose( _
         PROB_LogChoose = LeadingTerm + EntropyTerm + _
                          PROB_StirlingError(n) - PROB_StirlingError(K) - PROB_StirlingError(j)
 End Function
-
 
 '==============================================================================
 ' REGULARIZED INCOMPLETE BETA
@@ -2084,7 +2072,6 @@ Public Function PROB_TryBetaRegularized( _
 
 End Function
 
-
 Private Function PROB_TryBetaRegularizedPair( _
     ByVal XH As Double, _
     ByVal XL As Double, _
@@ -2206,7 +2193,6 @@ Private Function PROB_TryBetaRegularizedPair( _
         PROB_TryBetaRegularizedPair = True
 
 End Function
-
 
 Public Function PROB_TryFBetaPair( _
     ByVal X As Double, _
@@ -2330,7 +2316,6 @@ Public Function PROB_TryFBetaPair( _
 
 End Function
 
-
 Public Function PROB_TryBetaContinuedFraction( _
     ByVal A As Double, _
     ByVal B As Double, _
@@ -2441,7 +2426,6 @@ Public Function PROB_TryBetaContinuedFraction( _
         FailMsg = "Incomplete beta continued fraction failed to converge in " & _
                   PROB_BETA_MAX_ITER & " iterations for A = " & A & ", B = " & B
 End Function
-
 
 Private Sub PROB_BP_Sum( _
     ByVal A As Double, _
@@ -2608,7 +2592,6 @@ Private Function PROB_BP_InRange( _
     PROB_BP_InRange = True
 End Function
 
-
 Private Function PROB_TryLogRatioPair( _
     ByVal X As Double, _
     ByVal MeanH As Double, _
@@ -2761,7 +2744,6 @@ Private Function PROB_TryLogRatioPair( _
 
 End Function
 
-
 Private Function PROB_TryDeviancePair( _
     ByVal X As Double, _
     ByVal MeanH As Double, _
@@ -2854,7 +2836,6 @@ Private Function PROB_TryDeviancePair( _
 
 End Function
 
-
 Private Function PROB_TryExpPair( _
     ByVal LogH As Double, _
     ByVal LogL As Double, _
@@ -2887,7 +2868,6 @@ Private Function PROB_TryExpPair( _
         PROB_TryExpPair = True
 
 End Function
-
 
 Public Function PROB_PairRouteNeeded( _
     ByVal LogValue As Double, _
@@ -2946,8 +2926,6 @@ Public Function PROB_PairRouteNeeded( _
         PROB_PairRouteNeeded = (Abs(LogValue) >= PROB_PAIR_GATE_LOG) Or (Shape >= ShapeGate)
 
 End Function
-
-
 
 Public Function PROB_TryPoissonMassPair( _
     ByVal K As Double, _
@@ -3032,7 +3010,6 @@ Public Function PROB_TryPoissonMassPair( _
         PROB_TryPoissonMassPair = PROB_TryExpPair(LogH, LogL, Mass)
 
 End Function
-
 
 Private Function PROB_TryBinomialLogPair( _
     ByVal K As Double, _
@@ -3151,7 +3128,6 @@ Private Function PROB_TryBinomialLogPair( _
 
 End Function
 
-
 Public Function PROB_TryBinomialMassPair( _
     ByVal K As Double, _
     ByVal Trials As Double, _
@@ -3225,7 +3201,6 @@ Public Function PROB_TryBinomialMassPair( _
         PROB_TryBinomialMassPair = PROB_TryExpPair(LogH, LogL, Mass)
 
 End Function
-
 
 Public Function PROB_TryHypergeometricMassPair( _
     ByVal K As Double, _
@@ -3340,7 +3315,6 @@ Public Function PROB_TryHypergeometricMassPair( _
 
 End Function
 
-
 Public Function PROB_TryNegativeBinomialMassPair( _
     ByVal X As Double, _
     ByVal R As Double, _
@@ -3438,7 +3412,6 @@ Public Function PROB_TryNegativeBinomialMassPair( _
 
 End Function
 
-
 Public Function PROB_TryGeometricMassPair( _
     ByVal K As Double, _
     ByVal ProbSuccess As Double, _
@@ -3528,7 +3501,6 @@ Public Function PROB_TryGeometricMassPair( _
         PROB_TryGeometricMassPair = PROB_TryExpPair(LogH, LogL, Mass)
 
 End Function
-
 
 Public Function PROB_TryGammaDensityPair( _
     ByVal X As Double, _
@@ -3636,7 +3608,6 @@ Public Function PROB_TryGammaDensityPair( _
         PROB_TryGammaDensityPair = PROB_TryExpPair(LogH, LogL, Density)
 
 End Function
-
 
 Private Function PROB_TryBetaCorePair( _
     ByVal XH As Double, _
@@ -3756,7 +3727,6 @@ Private Function PROB_TryBetaCorePair( _
 
 End Function
 
-
 Public Function PROB_TryBetaDensityPair( _
     ByVal X As Double, _
     ByVal Alpha As Double, _
@@ -3854,7 +3824,6 @@ Public Function PROB_TryBetaDensityPair( _
         PROB_TryBetaDensityPair = PROB_TryExpPair(LogH, LogL, Density)
 
 End Function
-
 
 Public Function PROB_TryFDensityPair( _
     ByVal X As Double, _
@@ -3977,7 +3946,6 @@ Public Function PROB_TryFDensityPair( _
 
 End Function
 
-
 Public Function PROB_TryStudentTDensityPair( _
     ByVal X As Double, _
     ByVal DegreesFreedom As Double, _
@@ -4089,7 +4057,6 @@ Public Function PROB_TryStudentTDensityPair( _
         PROB_TryStudentTDensityPair = PROB_TryExpPair(LogH, LogL, Density)
 
 End Function
-
 
 Public Function PROB_TryStudentTTailPair( _
     ByVal AbsX As Double, _
@@ -5130,7 +5097,6 @@ Public Function PROB_TryBetaInvRegularized( _
         PROB_TryBetaInvRegularized = True
 End Function
 
-
 '==============================================================================
 ' REGULARIZED INCOMPLETE GAMMA
 '==============================================================================
@@ -5194,7 +5160,6 @@ Public Function PROB_TryGammaRegularizedP( _
     PROB_TryGammaRegularizedP = True
 End Function
 
-
 Public Function PROB_TryGammaRegularizedQ( _
     ByVal A As Double, _
     ByVal X As Double, _
@@ -5253,7 +5218,6 @@ Public Function PROB_TryGammaRegularizedQ( _
     Result = Q
     PROB_TryGammaRegularizedQ = True
 End Function
-
 
 Public Function PROB_TryGammaRoutedP( _
     ByVal A As Double, _
@@ -5349,7 +5313,6 @@ Public Function PROB_TryGammaRoutedP( _
     PROB_TryGammaRoutedP = PROB_TryGammaRegularizedP(A, X, Result, FailMsg)
 End Function
 
-
 Public Function PROB_TryGammaRoutedQ( _
     ByVal A As Double, _
     ByVal X As Double, _
@@ -5444,7 +5407,6 @@ Public Function PROB_TryGammaRoutedQ( _
     PROB_TryGammaRoutedQ = PROB_TryGammaRegularizedQ(A, X, Result, FailMsg)
 End Function
 
-
 Private Function PROB_TryGammaPrefactor( _
     ByVal A As Double, _
     ByVal X As Double, _
@@ -5507,7 +5469,6 @@ Private Function PROB_TryGammaPrefactor( _
 '------------------------------------------------------------------------------
     PROB_TryGammaPrefactor = True
 End Function
-
 
 Public Function PROB_TryGammaSeriesP( _
     ByVal A As Double, _
@@ -5587,7 +5548,6 @@ Public Function PROB_TryGammaSeriesP( _
         FailMsg = "Incomplete gamma series failed to converge in " & _
                   PROB_GAMMA_MAX_ITER & " iterations for A = " & A
 End Function
-
 
 Private Function PROB_GammaSmallLogGamma1p(ByVal A As Double) As Double
 '
@@ -5819,7 +5779,6 @@ Public Function PROB_TryGammaContinuedFractionQ( _
         FailMsg = "Incomplete gamma continued fraction failed to converge in " & _
                   PROB_GAMMA_MAX_ITER & " iterations for A = " & A
 End Function
-
 
 Public Function PROB_TryGammaInvPScaled( _
     ByVal Probability As Double, _
@@ -6239,7 +6198,6 @@ Public Function PROB_TryGammaInvP( _
         PROB_TryGammaInvP = True
 End Function
 
-
 '==============================================================================
 ' STANDARD NORMAL UPPER TAIL
 '==============================================================================
@@ -6354,7 +6312,6 @@ Public Function PROB_NormalUpperTail( _
                 Exponential * (PROB_NT_INV_SQRT_TWO_PI / Denominator)
         End If
 End Function
-
 
 ' BEGIN generated public Gamma integration
 Private Function PROB_DD_SP_FromWords(ByVal HighWord As Long, ByVal LowWord As Long) As Double
@@ -8499,5 +8456,5 @@ Declined:
     Result = 0#
     FailMsg = "binary64 Gamma continued fraction declined"
 End Function
-' END generated binary64 Gamma route (#307)
 
+' END generated binary64 Gamma route (#307)
