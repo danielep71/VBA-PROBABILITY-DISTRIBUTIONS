@@ -6,6 +6,27 @@
  },
  "points": [
   {
+   "point": "holdout:L163:Binomial_PMF",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_PMF(50424;500000;0.1)",
+   "library_rel": 2.69e-14,
+   "excel_rel": 1.49e-14
+  },
+  {
+   "point": "holdout:L175:Binomial_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Survival(3751936;5000000;0.75)",
+   "library_rel": 6.6e-14,
+   "excel_rel": 5.82e-16
+  },
+  {
+   "point": "holdout:L309:Hypergeometric_PMF",
+   "issue": "#496",
+   "kstats_call": "K_STATS_Hypergeometric_PMF(100;200;2000;50000)",
+   "library_rel": 1.2e-13,
+   "excel_rel": 1.85e-14
+  },
+  {
    "point": "holdout:L44:Beta_InverseCumulative",
    "issue": "#494",
    "kstats_call": "K_STATS_Beta_InverseCumulative(0.0001;0.42;700)",
@@ -55,6 +76,13 @@
    "excel_rel": 1e-15
   },
   {
+   "point": "main:L116:StudentT_Density",
+   "issue": "#494",
+   "kstats_call": "K_STATS_StudentT_Density(20;30)",
+   "library_rel": 1.37e-14,
+   "excel_rel": 1.78e-15
+  },
+  {
    "point": "main:L1181:NegativeBinomial_Cumulative",
    "issue": "#494",
    "kstats_call": "K_STATS_NegativeBinomial_Cumulative(882;5000;0.85)",
@@ -74,6 +102,13 @@
    "kstats_call": "K_STATS_StudentT_Survival(2;1000)",
    "library_rel": 3.81e-14,
    "excel_rel": 8.52e-16
+  },
+  {
+   "point": "main:L136:StudentT_Density",
+   "issue": "#494",
+   "kstats_call": "K_STATS_StudentT_Density(20;1000)",
+   "library_rel": 1.93e-14,
+   "excel_rel": 1.35e-14
   },
   {
    "point": "main:L1417:Beta_Cumulative",
@@ -111,6 +146,97 @@
    "excel_rel": 1.41e-15
   },
   {
+   "point": "main:L1646:Beta_Density",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Beta_Density(0.990099009910842;1E+20;1E+18)",
+   "library_rel": 2.47e-08,
+   "excel_rel": 2.37e-08
+  },
+  {
+   "point": "main:L1700:Beta_Cumulative",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Beta_Cumulative(0.5;1000000;1000000)",
+   "library_rel": 1.69e-13,
+   "excel_rel": 1.63e-24
+  },
+  {
+   "point": "main:L1701:Beta_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Beta_Survival(0.5;1000000;1000000)",
+   "library_rel": 1.69e-13,
+   "excel_rel": 0.0
+  },
+  {
+   "point": "main:L1714:Beta_Cumulative",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Beta_Cumulative(0.500003535533906;10000000000;10000000000)",
+   "library_rel": 2.12e-12,
+   "excel_rel": 7.35e-13
+  },
+  {
+   "point": "main:L1715:Beta_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Beta_Survival(0.500003535533906;10000000000;10000000000)",
+   "library_rel": 1.12e-11,
+   "excel_rel": 3.89e-12
+  },
+  {
+   "point": "main:L1758:F_Cumulative",
+   "issue": "#495",
+   "kstats_call": "K_STATS_F_Cumulative(1;1000000;1000000)",
+   "library_rel": 1.08e-13,
+   "excel_rel": 0.0
+  },
+  {
+   "point": "main:L1759:F_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_F_Survival(1;1000000;1000000)",
+   "library_rel": 1.08e-13,
+   "excel_rel": 0.0
+  },
+  {
+   "point": "main:L1760:F_Cumulative",
+   "issue": "#494",
+   "kstats_call": "K_STATS_F_Cumulative(1.001;1000000;1000000)",
+   "library_rel": 3.2e-14,
+   "excel_rel": 1.48e-14
+  },
+  {
+   "point": "main:L1761:F_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_F_Survival(1.001;1000000;1000000)",
+   "library_rel": 7.15e-14,
+   "excel_rel": 3.32e-14
+  },
+  {
+   "point": "main:L1764:F_Cumulative",
+   "issue": "#495",
+   "kstats_call": "K_STATS_F_Cumulative(1;100000000;100000000)",
+   "library_rel": 7.77e-13,
+   "excel_rel": 0.0
+  },
+  {
+   "point": "main:L1765:F_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_F_Survival(1;100000000;100000000)",
+   "library_rel": 7.77e-13,
+   "excel_rel": 0.0
+  },
+  {
+   "point": "main:L1815:StudentT_Density",
+   "issue": "#494",
+   "kstats_call": "K_STATS_StudentT_Density(3;100000000)",
+   "library_rel": 1.2e-14,
+   "excel_rel": 3.58e-16
+  },
+  {
+   "point": "main:L1830:StudentT_Density",
+   "issue": "#494",
+   "kstats_call": "K_STATS_StudentT_Density(3;1E+18)",
+   "library_rel": 1.81e-14,
+   "excel_rel": 6.39e-17
+  },
+  {
    "point": "main:L444:Beta_Density",
    "issue": "#494",
    "kstats_call": "K_STATS_Beta_Density(0.998702335795568;1000;0.8)",
@@ -123,6 +249,139 @@
    "kstats_call": "K_STATS_Beta_Cumulative(0.998702335795568;1000;0.8)",
    "library_rel": 2.2e-14,
    "excel_rel": 2.17e-14
+  },
+  {
+   "point": "main:L741:Binomial_Cumulative",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Cumulative(50000;100000;0.5)",
+   "library_rel": 3.98e-14,
+   "excel_rel": 2.59e-16
+  },
+  {
+   "point": "main:L742:Binomial_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Survival(50000;100000;0.5)",
+   "library_rel": 4e-14,
+   "excel_rel": 2.6e-16
+  },
+  {
+   "point": "main:L746:Binomial_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Survival(50474;100000;0.5)",
+   "library_rel": 1.75e-14,
+   "excel_rel": 7.25e-16
+  },
+  {
+   "point": "main:L760:Binomial_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Survival(90284;100000;0.9)",
+   "library_rel": 7.1e-14,
+   "excel_rel": 7.95e-17
+  },
+  {
+   "point": "main:L769:Binomial_Cumulative",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Cumulative(20000;1000000;0.02)",
+   "library_rel": 1.2e-14,
+   "excel_rel": 1.3e-16
+  },
+  {
+   "point": "main:L770:Binomial_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Survival(20000;1000000;0.02)",
+   "library_rel": 1.22e-14,
+   "excel_rel": 1.31e-16
+  },
+  {
+   "point": "main:L783:Binomial_Cumulative",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Binomial_Cumulative(500000;1000000;0.5)",
+   "library_rel": 1.43e-13,
+   "excel_rel": 9.23e-17
+  },
+  {
+   "point": "main:L784:Binomial_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Binomial_Survival(500000;1000000;0.5)",
+   "library_rel": 1.44e-13,
+   "excel_rel": 9.24e-17
+  },
+  {
+   "point": "main:L788:Binomial_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Binomial_Survival(501500;1000000;0.5)",
+   "library_rel": 1.85e-13,
+   "excel_rel": 2.89e-17
+  },
+  {
+   "point": "main:L797:Binomial_Cumulative",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Cumulative(900000;1000000;0.9)",
+   "library_rel": 3.56e-14,
+   "excel_rel": 2.76e-15
+  },
+  {
+   "point": "main:L798:Binomial_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Survival(900000;1000000;0.9)",
+   "library_rel": 3.57e-14,
+   "excel_rel": 2.76e-15
+  },
+  {
+   "point": "main:L799:Binomial_PMF",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_PMF(900900;1000000;0.9)",
+   "library_rel": 4e-14,
+   "excel_rel": 3.78e-14
+  },
+  {
+   "point": "main:L802:Binomial_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Survival(900900;1000000;0.9)",
+   "library_rel": 4.88e-14,
+   "excel_rel": 2.69e-15
+  },
+  {
+   "point": "main:L825:Binomial_Cumulative",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Binomial_Cumulative(5000000;10000000;0.5)",
+   "library_rel": 3.17e-13,
+   "excel_rel": 1.53e-16
+  },
+  {
+   "point": "main:L826:Binomial_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Binomial_Survival(5000000;10000000;0.5)",
+   "library_rel": 3.17e-13,
+   "excel_rel": 1.53e-16
+  },
+  {
+   "point": "main:L830:Binomial_Survival",
+   "issue": "#494",
+   "kstats_call": "K_STATS_Binomial_Survival(5004743;10000000;0.5)",
+   "library_rel": 4.52e-14,
+   "excel_rel": 2.23e-16
+  },
+  {
+   "point": "main:L839:Binomial_Cumulative",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Binomial_Cumulative(9000000;10000000;0.9)",
+   "library_rel": 1.48e-13,
+   "excel_rel": 2.87e-14
+  },
+  {
+   "point": "main:L840:Binomial_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Binomial_Survival(9000000;10000000;0.9)",
+   "library_rel": 1.48e-13,
+   "excel_rel": 2.87e-14
+  },
+  {
+   "point": "main:L844:Binomial_Survival",
+   "issue": "#495",
+   "kstats_call": "K_STATS_Binomial_Survival(9002846;10000000;0.9)",
+   "library_rel": 2.95e-13,
+   "excel_rel": 1.17e-13
   }
  ]
 }

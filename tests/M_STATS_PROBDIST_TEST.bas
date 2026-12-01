@@ -666,8 +666,6 @@ Private Sub RunTFamilySuite()
     TimingLap "Test_TF_StudentTLargeDFQuantile"
     Test_TF_StudentTAboveEight
     TimingLap "Test_TF_StudentTAboveEight"
-    Test_TF_StudentTFarTail
-    TimingLap "Test_TF_StudentTFarTail"
     Test_TF_ChiSquareDensity
     TimingLap "Test_TF_ChiSquareDensity"
     Test_TF_ChiSquareCumulative
@@ -741,8 +739,6 @@ Private Sub RunContinuousSuite()
     TimingLap "Test_CN_BetaInverse"
     Test_CN_BetaMoments
     TimingLap "Test_CN_BetaMoments"
-    Test_CN_BetaLargeShape
-    TimingLap "Test_CN_BetaLargeShape"
     Test_CN_ExponentialDensity
     TimingLap "Test_CN_ExponentialDensity"
     Test_CN_ExponentialCumulative
@@ -4466,113 +4462,6 @@ Private Sub Test_TF_StudentTAboveEight()
     AssertRelClose "A8 t inv(6.22161740140344e-16,1e7)", _
         K_STATS_StudentT_InverseCumulative(6.22161740140344E-16, 10000000#), _
         -7.99999999999999, TOL_A8_INV
-End Sub
-
-
-Private Sub Test_TF_StudentTFarTail()
-
-'
-'------------------------------------------------------------------------------
-'                         TEST THE STUDENT T FAR TAIL
-'------------------------------------------------------------------------------
-' PURPOSE
-'   Pins the Student t tail beyond Abs(X) = 16 below df = 1E5, where the
-'   incomplete beta is carried as pairs of Doubles (#365)
-'
-' WHY THIS EXISTS
-'   With the logarithm of the prefactor in one Double the survival there was
-'   less accurate than T.DIST.RT, by up to 2.8E-13 on the comparison rows of
-'   the issue. The tolerance of the rule's rows is below that, so the route
-'   of before fails them
-'
-' INPUTS
-'   None
-'
-' RETURNS
-'   Nothing
-'
-' BEHAVIOR
-'   - Prints one section heading
-'   - Asserts the survival at four comparison rows of the issue, each named
-'     with the error of the route of before, and the cumulative at the
-'     negative of two of them
-'   - Asserts the survival at a small df and a very large argument
-'   - Asserts the survival at Abs(X) = 16 and at df = 1E5, where the rule
-'     does not answer, at the forward guarantee
-'   - Asserts one inverse whose quantile is beyond -16, at the inverse
-'     guarantee
-'
-' ERROR POLICY
-'   Installs no handler: the assertions record a failure and continue
-'
-' DEPENDENCIES
-'   - Production functions under test
-'   - AssertRelClose
-'
-' NOTES
-'   References are the correctly rounded Doubles of 60-digit values of
-'   I_x(df/2, 1/2) / 2 and of its inverse
-'   (benchmark/student_t_far_tail_study/tt_study.py), restored from split
-'   literals. Called from RunTFamilySuite
-'
-' UPDATED
-'   2026-11-28
-'------------------------------------------------------------------------------
-
-'------------------------------------------------------------------------------
-' DECLARE
-'------------------------------------------------------------------------------
-    Const TOL_FAR_TAIL      As Double = 0.00000000000002   '2E-14 relative
-
-'------------------------------------------------------------------------------
-' PRINT THE HEADING
-'------------------------------------------------------------------------------
-    'Name the section in the log
-        Debug.Print "-- Student t far tail below df = 1E5 (#365)"
-
-'------------------------------------------------------------------------------
-' ASSERT THE RULE
-'------------------------------------------------------------------------------
-    'Assert the survival at four comparison rows of the issue
-        AssertRelClose "t sf(40, 1999) (route of before 2.8E-13)", _
-            K_STATS_StudentT_Survival(40#, 1999#), _
-            7.67081549735203E-258 - 4.62129760221396E-273, TOL_FAR_TAIL
-        AssertRelClose "t sf(24, 10000) (route of before 2.1E-13)", _
-            K_STATS_StudentT_Survival(24#, 10000#), _
-            4.21587174221768E-124 - 4.19867256722943E-139, TOL_FAR_TAIL
-        AssertRelClose "t sf(17, 99999) (route of before 1.5E-13)", _
-            K_STATS_StudentT_Survival(17#, 99999#), _
-            5.06468552808257E-65 - 3.37350334183377E-80, TOL_FAR_TAIL
-        AssertRelClose "t sf(24, 1998) (route of before 1.5E-13)", _
-            K_STATS_StudentT_Survival(24#, 1998#), _
-            2.35426527885539E-112 - 4.61648930889287E-128, TOL_FAR_TAIL
-    'Assert the cumulative at the negative argument
-        AssertRelClose "t cdf(-40, 1999)", _
-            K_STATS_StudentT_Cumulative(-40#, 1999#), _
-            7.67081549735203E-258 - 4.62129760221396E-273, TOL_FAR_TAIL
-        AssertRelClose "t cdf(-17, 99999)", _
-            K_STATS_StudentT_Cumulative(-17#, 99999#), _
-            5.06468552808257E-65 - 3.37350334183377E-80, TOL_FAR_TAIL
-    'Assert a small df at a very large argument
-        AssertRelClose "t sf(1E+30, 5)", _
-            K_STATS_StudentT_Survival(1E+30, 5#), _
-            9.49016724556236E-150, TOL_FAR_TAIL
-
-'------------------------------------------------------------------------------
-' ASSERT THE EDGES AND THE INVERSE
-'------------------------------------------------------------------------------
-    'Assert the survival where the rule does not answer
-        AssertRelClose "t sf(16, 10000) at the t edge", _
-            K_STATS_StudentT_Survival(16#, 10000#), _
-            3.23986922631687E-57 + 4.52783953941336E-72, TOL_REL_GUARANTEE
-        AssertRelClose "t sf(17, 1E+05) at the df edge", _
-            K_STATS_StudentT_Survival(17#, 100000#), _
-            5.06467492056485E-65, TOL_REL_GUARANTEE
-    'Assert an inverse whose quantile is beyond -16
-        AssertRelClose "t inv(1E-150, 20000)", _
-            K_STATS_StudentT_InverseCumulative(1E-150, 20000#), _
-            -26.3477191854781 - 1.4210854715202E-14, TOL_REL_INV_GUARANTEE
-
 End Sub
 
 
@@ -20033,115 +19922,6 @@ Private Sub Test_CN_BetaMoments()
             K_STATS_Beta_StdDev(1E+99, 1E+99), _
             1.11803398874989E-50, _
             TOL_REL_LOOSE
-End Sub
-
-
-Private Sub Test_CN_BetaLargeShape()
-
-'
-'------------------------------------------------------------------------------
-'                   TEST THE INCOMPLETE BETA AT LARGE SHAPES
-'------------------------------------------------------------------------------
-' PURPOSE
-'   Pins the incomplete beta from A + B = 1E5, where its arguments, its
-'   factor and its continued fraction are carried as pairs of Doubles (#495)
-'
-' WHY THIS EXISTS
-'   The continued fraction in one Double stopped short of its limit at large
-'   shapes, and the Beta, F and Binomial probabilities were less accurate
-'   than Excel there. The tolerance of the rule's rows is below the error of
-'   the route of before at the points that name it
-'
-' INPUTS
-'   None
-'
-' RETURNS
-'   Nothing
-'
-' BEHAVIOR
-'   - Prints one section heading
-'   - Asserts the Beta and F probabilities at the centre of a symmetric
-'     distribution, where the value is one half exactly
-'   - Asserts three Binomial points of the issue, each named with the error
-'     of the route of before, a Negative Binomial point and the Beta
-'     cumulative at shapes of 1E10
-'   - Asserts a Beta cumulative below the threshold, where the rule does not
-'     answer, at the forward guarantee, and one inverse at the inverse
-'     guarantee
-'
-' ERROR POLICY
-'   Installs no handler: the assertions record a failure and continue
-'
-' DEPENDENCIES
-'   - Production functions under test
-'   - AssertRelClose
-'
-' NOTES
-'   References are the correctly rounded Doubles of 60-digit Binomial tails
-'   summed term by term
-'   (benchmark/beta_large_shape_pair_study/ls_reference.py), restored from
-'   split literals. Called from RunContinuousSuite
-'
-' UPDATED
-'   2026-11-30
-'------------------------------------------------------------------------------
-
-'------------------------------------------------------------------------------
-' DECLARE
-'------------------------------------------------------------------------------
-    Const TOL_LARGE_SHAPE   As Double = 0.00000000000002   '2E-14 relative
-
-'------------------------------------------------------------------------------
-' PRINT THE HEADING
-'------------------------------------------------------------------------------
-    'Name the section in the log
-        Debug.Print "-- Incomplete beta at large shapes (#495)"
-
-'------------------------------------------------------------------------------
-' ASSERT THE CENTRE OF A SYMMETRIC DISTRIBUTION
-'------------------------------------------------------------------------------
-    'Assert one half at the centre of the Beta and F distributions
-        AssertRelClose "beta cdf(0.5, 1E+06, 1E+06) (route of before 1.7E-13)", _
-            K_STATS_Beta_Cumulative(0.5, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
-        AssertRelClose "beta sf(0.5, 1E+06, 1E+06) (route of before 1.7E-13)", _
-            K_STATS_Beta_Survival(0.5, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
-        AssertRelClose "F cdf(1, 1E+08, 1E+08) (route of before 7.8E-13)", _
-            K_STATS_F_Cumulative(1#, 100000000#, 100000000#), 0.5, TOL_LARGE_SHAPE
-        AssertRelClose "F sf(1, 1E+06, 1E+06) (route of before 1.1E-13)", _
-            K_STATS_F_Survival(1#, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
-
-'------------------------------------------------------------------------------
-' ASSERT THE POINTS OF THE ISSUE
-'------------------------------------------------------------------------------
-    'Assert three Binomial points of the issue
-        AssertRelClose "binom cdf(5E+06, 1E+07, 0.5) (route of before 3.2E-13)", _
-            K_STATS_Binomial_Cumulative(5000000#, 10000000#, 0.5), _
-            0.500126156622947 + 1.11022302462516E-16, TOL_LARGE_SHAPE
-        AssertRelClose "binom sf(9002846, 1E+07, 0.9) (route of before 2.9E-13)", _
-            K_STATS_Binomial_Survival(9002846#, 10000000#, 0.9), _
-            1.34282099901932E-03 - 8.67361737988404E-19, TOL_LARGE_SHAPE
-        AssertRelClose "binom sf(501500, 1E+06, 0.5) (route of before 1.9E-13)", _
-            K_STATS_Binomial_Survival(501500#, 1000000#, 0.5), _
-            1.34546397836528E-03 - 6.50521303491303E-19, TOL_LARGE_SHAPE
-    'Assert a Negative Binomial point and the Beta cumulative at shapes of 1E10
-        AssertRelClose "nbinom cdf(554000, 5E+06, 0.9)", _
-            K_STATS_NegativeBinomial_Cumulative(554000#, 5000000#, 0.9), _
-            0.0238506356998288 + 4.85722573273506E-17, TOL_LARGE_SHAPE
-        AssertRelClose "beta cdf(0.500003535533906, 1E+10, 1E+10) (route of before 2.1E-12)", _
-            K_STATS_Beta_Cumulative(0.500003535533906, 10000000000#, 10000000000#), _
-            0.841344746071363, TOL_LARGE_SHAPE
-
-'------------------------------------------------------------------------------
-' ASSERT THE EDGE AND THE INVERSE
-'------------------------------------------------------------------------------
-    'Assert the Beta cumulative where the rule does not answer
-        AssertRelClose "beta cdf(0.5, 40000, 40000) below the threshold", _
-            K_STATS_Beta_Cumulative(0.5, 40000#, 40000#), 0.5, TOL_REL_GUARANTEE
-    'Assert an inverse that evaluates the incomplete beta at large shapes
-        AssertRelClose "beta inv(0.5, 1E+06, 1E+06)", _
-            K_STATS_Beta_InverseCumulative(0.5, 1000000#, 1000000#), 0.5, _
-            TOL_REL_INV_GUARANTEE
-
 End Sub
 
 

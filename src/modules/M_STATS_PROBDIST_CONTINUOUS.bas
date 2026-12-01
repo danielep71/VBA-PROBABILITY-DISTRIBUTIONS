@@ -182,73 +182,60 @@ Public Function K_STATS_Gamma_Density( _
     Optional ByRef Status As String = "") _
     As Variant
 '
-'------------------------------------------------------------------------------
-'                           RETURN THE GAMMA DENSITY
+'==============================================================================
+' K_STATS_Gamma_Density
 '------------------------------------------------------------------------------
 ' PURPOSE
-'   Returns the Gamma probability density at X
+'   Returns the Gamma probability density at X.
 '
 ' WHY THIS EXISTS
 '   Gamma densities are used for positive skewed quantities, waiting times and
 '   severity models. The calculation is performed in the logarithmic domain so
-'   large or small parameter combinations do not form unstable powers directly
+'   large or small parameter combinations do not form unstable powers directly.
+'
+' WORKSHEET EQUIVALENT
+'   GAMMA.DIST(X, Shape, ScaleParam, FALSE)
 '
 ' INPUTS
-'   X
-'     Evaluation point. Values below zero have density zero
-'
-'   Shape
-'     Positive Gamma shape parameter
-'
-'   ScaleParam
-'     Positive Gamma scale parameter
-'
-'   Status
-'     Optional ByRef diagnostic message
+'   X           Evaluation point. Values below zero have density zero.
+'   Shape       Positive Gamma shape parameter.
+'   ScaleParam  Positive Gamma scale parameter.
+'   Status      Optional ByRef diagnostic message.
 '
 ' RETURNS
 '   Variant
-'     Success => Double density
-'     Failure => CVErr(xlErrNum) or CVErr(xlErrValue)
+'     Success => Double density.
+'     Failure => CVErr(xlErrNum) or CVErr(xlErrValue).
 '
 ' BEHAVIOR
 '   Shape parameters beyond PROB_DENSITY_SHAPE_MAX are REJECTED with
 '   CVErr(xlErrNum) rather than answered inaccurately. That envelope is
 '   measured (benchmark/density_large_shape) and is shared with the Beta,
 '   Chi-square and F densities; it is separate from the incomplete-gamma
-'   convergence range that governs the cumulative and survival surfaces
-'     - Returns zero below the support
-'     - At X = 0, returns #NUM! for Shape < 1, 1 / ScaleParam for Shape = 1,
-'       and zero for Shape > 1
-'     - If X / ScaleParam overflows, the exponential tail makes the density
-'       zero
-'     - Mathematically valid exponential underflow returns zero
-'     - On the direct branch the density comes from PROB_TryGammaDensityPair,
-'       which carries the deviance as a pair of Doubles to the exponential
-'       (#498); where that route does not apply, from PROB_TryGammaLogPdf
+'   convergence range that governs the cumulative and survival surfaces.
+'   - Returns zero below the support.
+'   - At X = 0, returns #NUM! for Shape < 1, 1 / ScaleParam for Shape = 1,
+'     and zero for Shape > 1.
+'   - If X / ScaleParam overflows, the exponential tail makes the density zero.
+'   - Mathematically valid exponential underflow returns zero.
 '
 ' ERROR POLICY
-'   Invalid parameters, a density pole or density overflow return #NUM!
-'   Unexpected runtime errors return #VALUE!
-'   Diagnostics are written to Status
+'   - Invalid parameters, a density pole or density overflow return #NUM!.
+'   - Unexpected runtime errors return #VALUE!.
+'   - Diagnostics are written to Status.
 '
 ' DEPENDENCIES
-'   PROB_CN_ValidateXShapeScale, PROB_TryDivide, PROB_TryExp,
-'   PROB_TryGammaDensityPair, PROB_TryGammaLogPdf, PROB_SetStatus
-'
-' NOTES
-'   None
-'
-' WORKSHEET EQUIVALENT
-'   GAMMA.DIST(X, Shape, ScaleParam, FALSE)
+'   - PROB_CN_ValidateXShapeScale
+'   - PROB_TryDivide
+'   - PROB_TryExp
+'   - PROB_TryGammaLogPdf
+'   - PROB_SetStatus
 '
 ' CALLED FROM
-'   Worksheet formulas, M_STATS_PROBDIST_TEST
+'   - Worksheet formulas
+'   - M_STATS_PROBDIST_TEST
+'==============================================================================
 '
-' UPDATED
-'   2026-11-26
-'------------------------------------------------------------------------------
-
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -330,16 +317,10 @@ Public Function K_STATS_Gamma_Density( _
         LogRatio = Log(X) - Log(ScaleParam)
 
     'A positive ratio stored as zero, or as a subnormal below the measured
-    'cutoff, takes the log-domain form; every other argument takes the pair
-    'deviance (#498), or the Loader log-density of the shared kernel where the
-    'pair route does not apply (#13)
+    'cutoff, takes the log-domain form; every other argument keeps the stable
+    'Loader log-density of the shared kernel (#13)
         If PROB_ClassifyPositiveRatio(True, StandardX, PROB_PRS_CUTOFF_48BIT) _
             = PROB_PRC_DIRECT Then
-            If PROB_TryGammaDensityPair(X, Shape, ScaleParam, LogRatio, _
-                                        Log(ScaleParam), Density) Then
-                K_STATS_Gamma_Density = Density
-                GoTo Return_Success
-            End If
             If Not PROB_TryGammaLogPdf(StandardX, Shape, LogRatio, Log(ScaleParam), _
                                        LogDensity, FailMsg) Then
                 GoTo Fail_Num
@@ -361,13 +342,17 @@ Public Function K_STATS_Gamma_Density( _
         K_STATS_Gamma_Density = Density
 
 '------------------------------------------------------------------------------
-' EXIT PROCEDURE
+' RETURN SUCCESS
 '------------------------------------------------------------------------------
 Return_Success:
     'Clear diagnostic status
         PROB_SetStatus Status, vbNullString
     'Exit before failure and error-handler blocks
         Exit Function
+
+'------------------------------------------------------------------------------
+' FAIL - NUMERIC
+'------------------------------------------------------------------------------
 Fail_Num:
     'Write diagnostics
         PROB_SetStatus Status, FailMsg
@@ -384,7 +369,6 @@ Err_Handler:
         PROB_SetStatus Status, "Unexpected error in K_STATS_Gamma_Density: " & Err.Description
     'Return worksheet value error
         K_STATS_Gamma_Density = CVErr(xlErrValue)
-
 End Function
 
 
@@ -1198,8 +1182,8 @@ Public Function K_STATS_Beta_Density( _
     Optional ByRef Status As String = "") _
     As Variant
 '
-'------------------------------------------------------------------------------
-'                           RETURN THE BETA DENSITY
+'==============================================================================
+' K_STATS_Beta_Density
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Returns the Beta probability density at X for shapes Alpha and Beta.
@@ -1209,18 +1193,14 @@ Public Function K_STATS_Beta_Density( _
 '   kernel PROB_TryBetaLogPdf, so large shape parameters never form or subtract
 '   large log-gamma values.
 '
+' WORKSHEET EQUIVALENT
+'   BETA.DIST(X, Alpha, Beta, FALSE)
+'
 ' INPUTS
-'   X
-'     Evaluation point. Values outside [0, 1] have density zero.
-'
-'   Alpha
-'     Positive first Beta shape parameter.
-'
-'   Beta
-'     Positive second Beta shape parameter.
-'
-'   Status
-'     Optional ByRef diagnostic message.
+'   X       Evaluation point. Values outside [0, 1] have density zero.
+'   Alpha   Positive first Beta shape parameter.
+'   Beta    Positive second Beta shape parameter.
+'   Status  Optional ByRef diagnostic message.
 '
 ' RETURNS
 '   Variant
@@ -1233,39 +1213,29 @@ Public Function K_STATS_Beta_Density( _
 '   measured (benchmark/density_large_shape) and is shared with the Gamma,
 '   Chi-square and F densities; beyond it the Loader deviance decomposition
 '   below reaches its own n*x accuracy floor.
-'     - Handles both endpoint poles explicitly.
-'     - Uses PROB_Log1p(-X) near the right endpoint.
-'     - Mathematically valid underflow returns zero.
-'     - Inside the support the density comes from PROB_TryBetaDensityPair,
-'       which carries the deviances as pairs of Doubles to the exponential
-'       (#501); where that route does not apply, from PROB_TryBetaLogPdf
+'   - Handles both endpoint poles explicitly.
+'   - Uses PROB_Log1p(-X) near the right endpoint.
+'   - Mathematically valid underflow returns zero.
 '
 ' ERROR POLICY
-'   Invalid inputs, endpoint poles or density overflow return #NUM!.
-'   Unexpected runtime errors return #VALUE!.
+'   - Invalid inputs, endpoint poles or density overflow return #NUM!.
+'   - Unexpected runtime errors return #VALUE!.
 '
 ' DEPENDENCIES
-'   PROB_CN_ValidateXTwoShapes
-'   PROB_Log1p
-'   PROB_TryBetaDensityPair
-'   PROB_TryBetaLogPdf
-'   PROB_TryExp
-'   PROB_SetStatus
-'
-' NOTES
-'   Loader reroute (CR-P1-01) and density envelope documented
-'
-' WORKSHEET EQUIVALENT
-'   BETA.DIST(X, Alpha, Beta, FALSE)
+'   - PROB_CN_ValidateXTwoShapes
+'   - PROB_Log1p
+'   - PROB_TryBetaLogPdf
+'   - PROB_TryExp
+'   - PROB_SetStatus
 '
 ' CALLED FROM
-'   Worksheet formulas
-'   M_STATS_PROBDIST_TEST
+'   - Worksheet formulas
+'   - M_STATS_PROBDIST_TEST
 '
 ' UPDATED
-'   2026-11-26
-'------------------------------------------------------------------------------
-
+'   2026-08-11 - Loader reroute (CR-P1-01) and density envelope documented
+'==============================================================================
+'
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -1338,12 +1308,6 @@ Public Function K_STATS_Beta_Density( _
 '------------------------------------------------------------------------------
 ' COMPUTE DENSITY
 '------------------------------------------------------------------------------
-    'Take the density from the pair deviances where that route applies (#501)
-        If PROB_TryBetaDensityPair(X, Alpha, Beta, Log(X), PROB_Log1p(-X), Density) Then
-            K_STATS_Beta_Density = Density
-            GoTo Return_Success
-        End If
-
     'Stable Loader log-density via the shared kernel (no large-shape cancellation).
     'The complement is passed explicitly; the kernel never reforms 1 - X.
         OneMinusX = 1# - X
@@ -1363,13 +1327,17 @@ Public Function K_STATS_Beta_Density( _
         K_STATS_Beta_Density = Density
 
 '------------------------------------------------------------------------------
-' EXIT PROCEDURE
+' RETURN SUCCESS
 '------------------------------------------------------------------------------
 Return_Success:
     'Clear diagnostic status
         PROB_SetStatus Status, vbNullString
     'Exit before failure and error-handler blocks
         Exit Function
+
+'------------------------------------------------------------------------------
+' FAIL - NUMERIC
+'------------------------------------------------------------------------------
 Fail_Num:
     'Write diagnostics
         PROB_SetStatus Status, FailMsg
@@ -1386,7 +1354,6 @@ Err_Handler:
         PROB_SetStatus Status, "Unexpected error in K_STATS_Beta_Density: " & Err.Description
     'Return worksheet value error
         K_STATS_Beta_Density = CVErr(xlErrValue)
-
 End Function
 
 
