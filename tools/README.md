@@ -20,7 +20,7 @@ registered in [`benchmark/verification_depth.json`](../benchmark/verification_de
 | `_gatelib.py` | Shared command-line and report helpers for the checks above |
 | `check_binaries.py` | Every tracked binary is an approved `assets/` image or has a reviewed SHA-256 in [`.github/binary-allowlist.json`](../.github/binary-allowlist.json) ([below](#tracked-binaries)); tested by `tests/test_check_binaries.py` |
 | `check_machine_names.py` | No tracked file names a machine: a default Windows name, or a line of the local, untracked deny list `.git/info/machine-names` ([#491](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/491)) |
-| `format_vba.py` | Checks (`--check`) or applies (`--write`) the [VBA source layout](#vba-source-layout), ratcheting `vba_layout_baseline.json`; its fixtures are [`tests/test_format_vba.py`](../tests/test_format_vba.py) |
+| `format_vba.py` | Checks (`--check`) or applies (`--write`) the [VBA source layout](#vba-source-layout), with an optional baseline for modules bound to Excel evidence; its fixtures are [`tests/test_format_vba.py`](../tests/test_format_vba.py) |
 | `run_static_checks.py` | Runs every static check with one command and records the run |
 | `check_vba_identifiers.py`, `check_vba_calls.py` | Names and calls, read without Excel: an undeclared assignment, a call to a missing procedure, a keyword used as a name, a wrong argument count, a qualified call to a `Private` procedure ([VBA source checks](#vba-source-checks)); their fixtures are unit tests in [`tests/test_check_vba_names.py`](../tests/test_check_vba_names.py) |
 | `check_vba_source.py`, `check_vba_conditionals.py`, `check_vba_visibility.py` | The VBA source rules of [VBA source checks](#vba-source-checks); their fixtures are unit tests in [`tests/test_check_vba.py`](../tests/test_check_vba.py), not `--self-test` |
@@ -37,7 +37,6 @@ registered in [`benchmark/verification_depth.json`](../benchmark/verification_de
 | `check_issues.py` | Read-only audit of open-issue metadata and dependency status that issue forms cannot enforce; run by `issue-triage.yml` |
 | `setup_repository.py` | Previews, applies or verifies the repository settings baseline through the `gh` CLI ([Repository settings](#repository-settings)) |
 | `requirements-lint-ci.txt` | Hash-locked Ruff and mypy, with mypy's dependencies, and PyYAML for the workflow rule tests, for the Static checks workflow ([Dependency updates](#dependency-updates)) |
-| `vba_layout_baseline.json` | Modules still out of the VBA source layout, ratcheted by `format_vba.py` ([VBA source layout](#vba-source-layout)) |
 | `devbuild/` | Builds the Excel workbook under test from source and verifies its binding to a commit ([below](#building-the-workbook-under-test-devbuild)) |
 
 ## Running every static check
@@ -61,7 +60,7 @@ It works on the repository that contains it, from any directory. It runs:
 | `vba-jumps` | `check_vba_jumps.py` on every tracked VBA module |
 | `vba-source`, `vba-conditionals`, `vba-visibility` | `check_vba_source.py`, `check_vba_conditionals.py` and `check_vba_visibility.py` on every tracked VBA module |
 | `vba-identifiers`, `vba-calls` | `check_vba_identifiers.py` and `check_vba_calls.py` on every tracked VBA module |
-| `vba-layout` | `format_vba.py --check` on every tracked VBA module, against `vba_layout_baseline.json` |
+| `vba-layout` | `format_vba.py --check` on every tracked VBA module; a committed `tools/vba_layout_baseline.json` would be honoured |
 | `release-semantics` | `check_release_semantics.py` |
 | `binaries` | `check_binaries.py` on every tracked file ([tracked binaries](#tracked-binaries)) |
 | `machine-names-self-test`, `machine-names` | `check_machine_names.py` on made-up names, then on every tracked file |
@@ -529,7 +528,7 @@ fixtures, and the `python-tests` check runs them.
 4. procedure declarations (`Sub`, `Function`, `Property Get/Let/Set`, with any
    `Public`, `Private`, `Friend` or `Static`), their `End` statements and labels
    such as `Err_Handler:` start in column one;
-5. exactly two blank lines after each procedure's `End` statement, before the
+5. exactly one blank line after each procedure's `End` statement, before the
    next procedure, its comment banner or a section banner.
 
 Every other line keeps its indentation. That covers this repository's indented
@@ -538,8 +537,8 @@ statements indented under them, the documentation banner after a declaration,
 continuation lines and blank lines inside procedures and between module-level
 declarations. A physical line carried over by a continuation (a line ending in
 white space and `_`, in code or in a comment) is never moved, and no blank line
-is added to or removed from a logical line: after `End Sub ' note _`, the two
-blank lines wait until the continued comment has ended, and a blank line that
+is added to or removed from a logical line: after `End Sub ' note _`, the
+blank line waits until the continued comment has ended, and a blank line that
 ends a continuation stays, even at the end of the file. String literals, comments and the header the VBE
 writes (`VERSION`, `BEGIN ... END`, `Object` and `Attribute` lines) are never
 changed; statement keywords followed by a colon (`Else:`, `Loop:`) are not
@@ -548,30 +547,28 @@ synthetic case, that formatting leaves the token stream (everything but white
 space and line layout) and the logical lines and statements read by
 [`vba_lexer.py`](vba_lexer.py) unchanged.
 
-I chose these rules from the modules as they are. When I added the check (module
-bytes as of `937e3a6`), the only differences between the 35 tracked modules and this layout
-are blank lines: 38 missing and 37 surplus, in 17 modules. 494 of the 535 gaps
-after an `End` statement are already two blank lines (36 are one, one is none,
-four are three or four), and 20 of the 35 modules already end without blank
-lines (15 end with two or four). No module has a tab, trailing white space, an
-LF-only line ending, or a procedure, `End` or label line out of column one.
+The rule after a procedure's `End` was two blank lines until #516 and is one
+now, as the house style asks. The rewrite of the tracked modules changed white
+space only: `benchmark/vba_code_identity.py` proved every module's code
+identical to the commit Excel executed, so the certification is carried (#301).
 
 ```bash
-python3 tools/format_vba.py --check            # every tracked module, with the baseline
+python3 tools/format_vba.py --check            # every tracked module, with the baseline if the file exists
 python3 tools/format_vba.py --check --no-baseline
 python3 tools/format_vba.py --write src/modules/M_STATS_PROBDIST_CORE.bas
 ```
 
 Every module is bound by hash to the Excel certification record or the
-observation manifest, so I do not reformat one outside an Excel evidence wave.
-Until then, [`vba_layout_baseline.json`](vba_layout_baseline.json) lists the
-modules still out of layout, and the `vba-layout` check ratchets it: a module
-out of layout that it does not list fails, a listed module that is in layout
-fails until its entry is removed, and a listed path that is not a tracked
-module fails. To reformat during an Excel wave, run `--write` on the listed
-modules, remove their entries (delete the baseline file once it lists none)
-and commit; then refresh their evidence for that commit. The runner does this
-without a manual VBE re-import: dispatch a full export of the Excel VBA Regression
+observation manifest. A layout-only rewrite keeps the certification when
+`benchmark/vba_code_identity.py --from COMMIT` proves the code identical to the
+executed commit (#301); otherwise reformat a module only inside an Excel
+evidence wave. A module bound to evidence that cannot be rewritten yet can be
+listed in a committed `tools/vba_layout_baseline.json` (`{"schema_version": 1,
+"files": [...]}`, sorted paths), which the check ratchets: a module out of layout
+that it does not list fails, a listed module that is in layout fails until its
+entry is removed, and a listed path that is not a tracked module fails. The
+file is absent while every module is in layout. For a wave, the runner needs no
+manual VBE re-import: dispatch a full export of the Excel VBA Regression
 workflow and apply its artifact with `benchmark/apply_excel_export.py`, as
 [Automated fresh export](../docs/EXCEL_CERTIFICATION.md#automated-fresh-export)
 describes. Exit codes: 0 pass,

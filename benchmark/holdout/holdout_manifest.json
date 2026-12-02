@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
   "evidence_kind": "independent_holdout",
-  "generated_utc": "2026-12-01T17:39:39Z",
-  "commit_sha": "ff0a50c",
+  "generated_utc": "2026-12-01T23:31:30Z",
+  "commit_sha": "e05c5e5",
   "grid_schema_version": "holdout/arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -22,13 +22,13 @@
   "observation_row_count": 659,
   "observation_grid_sha256": "sha256:4b2dd63b780fd22471b85206e971a213f000bbfc67eb6ddafca9ac9807121d9f",
   "source_binding": {
-    "benchmark/holdout/M_STATS_PROBDIST_HOLDOUT.bas": "sha256:914a68538334c0fa127eb4f88cfa8301ce8862d53ee3b093f88d5cbd84f251f5",
-    "src/modules/M_STATS_PROBDIST_CONTINUOUS.bas": "sha256:a40dcf1253ec98814e9eba12e921442a8999827be765b6500677b94a77d23dd3",
-    "src/modules/M_STATS_PROBDIST_CORE.bas": "sha256:a7a78beaf899b9b26bf11b9754de66e4f3cf074395483e08d87574270d87eba0",
-    "src/modules/M_STATS_PROBDIST_DISCRETE.bas": "sha256:221726459d590e66a66f484f4ebacff23f04e07b27c359541823fd2333c3ec2d",
-    "src/modules/M_STATS_PROBDIST_NORMALFAMILY.bas": "sha256:4a5ebe5bce5f9e3d4e9e2b6c7d02b5cb3f4af0c915043646068ada245e8847ee",
-    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:de90731f63c6195f5361f6b285084578c0a8d5b3c784461c6b8fad2ab4f7359b",
-    "src/modules/M_STATS_PROBDIST_TFAMILY.bas": "sha256:7468ede56996b99067e6488b17e6f42ad227a899e3b1853dc9225f7937ba926d"
+    "benchmark/holdout/M_STATS_PROBDIST_HOLDOUT.bas": "sha256:f98be98f45a5eb36ce20661ca4750661263ee7e7c9d3343bbf0afd545cef9d6d",
+    "src/modules/M_STATS_PROBDIST_CONTINUOUS.bas": "sha256:51fde67c49dc555f1beac1f6e2f19425e00999a5baa1e57d1126b8ad0446e568",
+    "src/modules/M_STATS_PROBDIST_CORE.bas": "sha256:b35737e1c9e326fb45788b9b7a07c413468c000ff127f543aa4fc7bc29b6d41b",
+    "src/modules/M_STATS_PROBDIST_DISCRETE.bas": "sha256:ab0ff1c34172d549804bd2ebe7071d791ccf8bd25d723d1896645a78a2019347",
+    "src/modules/M_STATS_PROBDIST_NORMALFAMILY.bas": "sha256:59202397ec9c01f51dc71565b897a27e21e72c2eb513b4ae15ec4c7240eb01d1",
+    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:128ca4b7fee70a943312898f885b99e13c6fc3024646e5a4a2ac029645d15113",
+    "src/modules/M_STATS_PROBDIST_TFAMILY.bas": "sha256:521557aef1569b34ecf0d4ac528ddfb62d569493e9e077d8283f77bb067db063"
   },
   "contract_registry_sha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
   "environment": {

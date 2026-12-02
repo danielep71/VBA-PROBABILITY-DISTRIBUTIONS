@@ -62,7 +62,6 @@ Public Sub Export_Accuracy_Observations()
     ExportAccuracy False
 End Sub
 
-
 Public Sub Export_Accuracy_MissingOnly()
 '
 '==============================================================================
@@ -83,7 +82,6 @@ Public Sub Export_Accuracy_MissingOnly()
 '
     ExportAccuracy True
 End Sub
-
 
 Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
 '
@@ -215,7 +213,6 @@ Err_Handler:
     MsgBox "Accuracy export failed: " & Err.Description, vbExclamation
 End Sub
 
-
 Public Sub Export_ExcelEnvironment()
 '
 '==============================================================================
@@ -310,7 +307,6 @@ Err_Handler:
     MsgBox "Environment export failed: " & Err.Description, vbExclamation
 End Sub
 
-
 Private Function ResolveGridPath() As String
 '
 '==============================================================================
@@ -368,7 +364,6 @@ Private Function ResolveGridPath() As String
             ResolveGridPath = CStr(Picked)
         End If
 End Function
-
 
 Private Function EvaluateOne( _
     ByVal FuncName As String, _
@@ -589,7 +584,6 @@ Err_Handler:
     EvaluateOne = "ERROR"
 End Function
 
-
 Private Function EvaluateLogGamma1p( _
     ByVal X As Double) _
     As Variant
@@ -624,7 +618,6 @@ Private Function EvaluateLogGamma1p( _
 
         EvaluateLogGamma1p = Result
 End Function
-
 
 Private Function ExtractParam( _
     ByVal Mean As Double, _
@@ -663,7 +656,6 @@ Private Function ExtractParam( _
     ExtractParam = R(LBound(R, 1), LBound(R, 2) + Which - 1)
 End Function
 
-
 Private Function ParseDouble(ByVal Text As String) As Double
 '
 '==============================================================================
@@ -685,7 +677,6 @@ Private Function ParseDouble(ByVal Text As String) As Double
     S = Replace(S, ",", ".")                   'Guard against a stray locale comma
     ParseDouble = Val(S)                       'Val always reads "." as decimal
 End Function
-
 
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
@@ -727,7 +718,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
 
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
-
 
 Private Function Fmt15(ByVal X As Double) As String
 '

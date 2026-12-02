@@ -434,7 +434,6 @@ Err_Handler:
         K_STATS_Binomial_PMF = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Binomial_LogPMF( _
     ByVal NumberSuccesses As Double, _
     ByVal Trials As Double, _
@@ -1638,7 +1637,6 @@ Err_Handler:
         K_STATS_Poisson_PMF = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Poisson_LogPMF( _
     ByVal NumberEvents As Double, _
     ByVal Mean As Double, _
@@ -2487,7 +2485,6 @@ Err_Handler:
         K_STATS_Geometric_PMF = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Geometric_LogPMF( _
     ByVal NumberFailures As Double, _
     ByVal ProbSuccess As Double, _
@@ -3251,7 +3248,6 @@ Err_Handler:
         K_STATS_Geometric_StdDev = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_NegativeBinomial_PMF( _
     ByVal NumberFailures As Double, _
     ByVal NumberSuccesses As Double, _
@@ -3324,7 +3320,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_NegativeBinomial_PMF = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_NegativeBinomial_LogPMF( _
     ByVal NumberFailures As Double, _
@@ -3405,7 +3400,6 @@ Err_Handler:
         K_STATS_NegativeBinomial_LogPMF = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_NegativeBinomial_Cumulative( _
     ByVal NumberFailures As Double, _
     ByVal NumberSuccesses As Double, _
@@ -3478,7 +3472,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_NegativeBinomial_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_NegativeBinomial_Survival( _
     ByVal NumberFailures As Double, _
@@ -3553,7 +3546,6 @@ Err_Handler:
         K_STATS_NegativeBinomial_Survival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_NegativeBinomial_InverseCumulative( _
     ByVal Probability As Double, _
     ByVal NumberSuccesses As Double, _
@@ -3626,7 +3618,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_NegativeBinomial_InverseCumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_NegativeBinomial_Mean( _
     ByVal NumberSuccesses As Double, _
@@ -3702,7 +3693,6 @@ Err_Handler:
         K_STATS_NegativeBinomial_Mean = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_NegativeBinomial_Variance( _
     ByVal NumberSuccesses As Double, _
     ByVal ProbSuccess As Double, _
@@ -3777,7 +3767,6 @@ Err_Handler:
         K_STATS_NegativeBinomial_Variance = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_NegativeBinomial_StdDev( _
     ByVal NumberSuccesses As Double, _
     ByVal ProbSuccess As Double, _
@@ -3851,7 +3840,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_NegativeBinomial_StdDev = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Hypergeometric_PMF( _
     ByVal SampleSuccesses As Double, _
@@ -3928,7 +3916,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Hypergeometric_PMF = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Hypergeometric_LogPMF( _
     ByVal SampleSuccesses As Double, _
@@ -4012,7 +3999,6 @@ Err_Handler:
         K_STATS_Hypergeometric_LogPMF = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Hypergeometric_Cumulative( _
     ByVal SampleSuccesses As Double, _
     ByVal SampleSize As Double, _
@@ -4088,7 +4074,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Hypergeometric_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Hypergeometric_Survival( _
     ByVal SampleSuccesses As Double, _
@@ -4167,7 +4152,6 @@ Err_Handler:
         K_STATS_Hypergeometric_Survival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Hypergeometric_InverseCumulative( _
     ByVal Probability As Double, _
     ByVal SampleSize As Double, _
@@ -4244,7 +4228,6 @@ Err_Handler:
         K_STATS_Hypergeometric_InverseCumulative = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Hypergeometric_Mean( _
     ByVal SampleSize As Double, _
     ByVal PopulationSuccesses As Double, _
@@ -4320,7 +4303,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Hypergeometric_Mean = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Hypergeometric_Variance( _
     ByVal SampleSize As Double, _
@@ -4402,7 +4384,6 @@ Err_Handler:
         K_STATS_Hypergeometric_Variance = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Hypergeometric_StdDev( _
     ByVal SampleSize As Double, _
     ByVal PopulationSuccesses As Double, _
@@ -4482,7 +4463,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Hypergeometric_StdDev = CVErr(xlErrValue)
 End Function
-
 
 '==============================================================================
 ' DISCRETE UNIFORM DISTRIBUTION
@@ -4592,7 +4572,6 @@ Err_Handler:
         K_STATS_DiscreteUniform_PMF = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_DiscreteUniform_LogPMF( _
     ByVal X As Double, _
     ByVal LowerBound As Double, _
@@ -4691,7 +4670,6 @@ Err_Handler:
         K_STATS_DiscreteUniform_LogPMF = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_DiscreteUniform_Cumulative( _
     ByVal X As Double, _
     ByVal LowerBound As Double, _
@@ -4784,7 +4762,6 @@ Err_Handler:
         K_STATS_DiscreteUniform_Cumulative = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_DiscreteUniform_Survival( _
     ByVal X As Double, _
     ByVal LowerBound As Double, _
@@ -4875,7 +4852,6 @@ Err_Handler:
             "Unexpected error in K_STATS_DiscreteUniform_Survival: " & Err.Description
         K_STATS_DiscreteUniform_Survival = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_DiscreteUniform_InverseCumulative( _
     ByVal Probability As Double, _
@@ -4973,7 +4949,6 @@ Err_Handler:
         K_STATS_DiscreteUniform_InverseCumulative = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_DiscreteUniform_Mean( _
     ByVal LowerBound As Double, _
     ByVal UpperBound As Double, _
@@ -5047,7 +5022,6 @@ Err_Handler:
             "Unexpected error in K_STATS_DiscreteUniform_Mean: " & Err.Description
         K_STATS_DiscreteUniform_Mean = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_DiscreteUniform_Variance( _
     ByVal LowerBound As Double, _
@@ -5124,7 +5098,6 @@ Err_Handler:
         K_STATS_DiscreteUniform_Variance = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_DiscreteUniform_StdDev( _
     ByVal LowerBound As Double, _
     ByVal UpperBound As Double, _
@@ -5198,7 +5171,6 @@ Err_Handler:
             "Unexpected error in K_STATS_DiscreteUniform_StdDev: " & Err.Description
         K_STATS_DiscreteUniform_StdDev = CVErr(xlErrValue)
 End Function
-
 
 '==============================================================================
 ' PRIVATE VALIDATION KERNELS
@@ -5281,7 +5253,6 @@ Private Function PROB_DS_ValidateCount( _
         PROB_DS_ValidateCount = True
 End Function
 
-
 Private Function PROB_DS_ValidateTrialsExact( _
     ByVal Trials As Double, _
     ByRef NOut As Double, _
@@ -5307,7 +5278,6 @@ Private Function PROB_DS_ValidateTrialsExact( _
             FailMsg)
 End Function
 
-
 Private Function PROB_DS_ValidateTrialsKernel( _
     ByVal Trials As Double, _
     ByRef NOut As Double, _
@@ -5332,7 +5302,6 @@ Private Function PROB_DS_ValidateTrialsKernel( _
             NOut, _
             FailMsg)
 End Function
-
 
 Private Function PROB_DS_ValidateNonnegativeFinite( _
     ByVal Value As Double, _
@@ -5365,7 +5334,6 @@ Private Function PROB_DS_ValidateNonnegativeFinite( _
         PROB_DS_ValidateNonnegativeFinite = True
 End Function
 
-
 Private Function PROB_DS_ValidatePoissonMeanPMF( _
     ByVal Mean As Double, _
     ByRef FailMsg As String) _
@@ -5393,7 +5361,6 @@ Private Function PROB_DS_ValidatePoissonMeanPMF( _
         PROB_DS_ValidatePoissonMeanPMF = True
 End Function
 
-
 Private Function PROB_DS_ValidatePoissonMeanKernel( _
     ByVal Mean As Double, _
     ByRef FailMsg As String) _
@@ -5418,7 +5385,6 @@ Private Function PROB_DS_ValidatePoissonMeanKernel( _
 
         PROB_DS_ValidatePoissonMeanKernel = True
 End Function
-
 
 Private Function PROB_DS_ValidateProbClosed( _
     ByVal Probability As Double, _
@@ -5450,7 +5416,6 @@ Private Function PROB_DS_ValidateProbClosed( _
         PROB_DS_ValidateProbClosed = True
 End Function
 
-
 Private Function PROB_DS_ValidateProbOpen( _
     ByVal Probability As Double, _
     ByRef FailMsg As String) _
@@ -5481,7 +5446,6 @@ Private Function PROB_DS_ValidateProbOpen( _
         PROB_DS_ValidateProbOpen = True
 End Function
 
-
 Private Function PROB_DS_ValidateProbHalfOpen( _
     ByVal Probability As Double, _
     ByRef FailMsg As String) _
@@ -5511,7 +5475,6 @@ Private Function PROB_DS_ValidateProbHalfOpen( _
 
         PROB_DS_ValidateProbHalfOpen = True
 End Function
-
 
 Private Function PROB_DS_ValidateBinomialMassInputs( _
     ByVal RawK As Double, _
@@ -5552,7 +5515,6 @@ Private Function PROB_DS_ValidateBinomialMassInputs( _
         PROB_DS_ValidateBinomialMassInputs = True
 End Function
 
-
 Private Function PROB_DS_ValidateBinomialKernelInputs( _
     ByVal RawK As Double, _
     ByVal RawN As Double, _
@@ -5592,7 +5554,6 @@ Private Function PROB_DS_ValidateBinomialKernelInputs( _
         PROB_DS_ValidateBinomialKernelInputs = True
 End Function
 
-
 Private Function PROB_DS_ValidatePoissonPMFInputs( _
     ByVal RawK As Double, _
     ByVal Mean As Double, _
@@ -5619,7 +5580,6 @@ Private Function PROB_DS_ValidatePoissonPMFInputs( _
 
         PROB_DS_ValidatePoissonPMFInputs = True
 End Function
-
 
 Private Function PROB_DS_ValidatePoissonKernelInputs( _
     ByVal RawK As Double, _
@@ -5651,7 +5611,6 @@ Private Function PROB_DS_ValidatePoissonKernelInputs( _
         PROB_DS_ValidatePoissonKernelInputs = True
 End Function
 
-
 Private Function PROB_DS_ValidateGeometricInputs( _
     ByVal RawK As Double, _
     ByVal ProbSuccess As Double, _
@@ -5678,7 +5637,6 @@ Private Function PROB_DS_ValidateGeometricInputs( _
 
         PROB_DS_ValidateGeometricInputs = True
 End Function
-
 
 Private Function PROB_DS_ValidateNegBinomSuccessProb( _
     ByVal RawSuccesses As Double, _
@@ -5711,7 +5669,6 @@ Private Function PROB_DS_ValidateNegBinomSuccessProb( _
 
         PROB_DS_ValidateNegBinomSuccessProb = True
 End Function
-
 
 Private Function PROB_DS_ValidateNegBinomInputs( _
     ByVal RawFailures As Double, _
@@ -5750,7 +5707,6 @@ Private Function PROB_DS_ValidateNegBinomInputs( _
         PROB_DS_ValidateNegBinomInputs = True
 End Function
 
-
 Private Function PROB_DS_ValidateHypergeometricPopulation( _
     ByVal RawPopulationSize As Double, _
     ByVal RawPopulationSuccesses As Double, _
@@ -5788,7 +5744,6 @@ Private Function PROB_DS_ValidateHypergeometricPopulation( _
 
         PROB_DS_ValidateHypergeometricPopulation = True
 End Function
-
 
 Private Function PROB_DS_ValidateHypergeometricInputs( _
     ByVal RawSampleSuccesses As Double, _
@@ -5840,7 +5795,6 @@ Private Function PROB_DS_ValidateHypergeometricInputs( _
         PROB_DS_ValidateHypergeometricInputs = True
 End Function
 
-
 '==============================================================================
 ' PRIVATE DISCRETE UNIFORM VALIDATION AND NUMERICAL KERNELS
 '==============================================================================
@@ -5884,7 +5838,6 @@ Private Function PROB_DS_ValidateDiscreteUniformBound( _
 
         PROB_DS_ValidateDiscreteUniformBound = True
 End Function
-
 
 Private Function PROB_DS_ValidateDiscreteUniformBounds( _
     ByVal RawLower As Double, _
@@ -5944,7 +5897,6 @@ Private Function PROB_DS_ValidateDiscreteUniformBounds( _
         PROB_DS_ValidateDiscreteUniformBounds = True
 End Function
 
-
 Private Function PROB_DS_TryDiscreteUniformPMF( _
     ByVal X As Double, _
     ByVal Lower As Double, _
@@ -5974,7 +5926,6 @@ Private Function PROB_DS_TryDiscreteUniformPMF( _
         PROB_DS_TryDiscreteUniformPMF = True
 End Function
 
-
 Private Function PROB_DS_TryDiscreteUniformLogPMF( _
     ByVal X As Double, _
     ByVal Lower As Double, _
@@ -5997,7 +5948,6 @@ Private Function PROB_DS_TryDiscreteUniformLogPMF( _
 
         PROB_DS_TryDiscreteUniformLogPMF = True
 End Function
-
 
 Private Function PROB_DS_TryDiscreteUniformCDF( _
     ByVal X As Double, _
@@ -6042,7 +5992,6 @@ Private Function PROB_DS_TryDiscreteUniformCDF( _
         PROB_DS_TryDiscreteUniformCDF = True
 End Function
 
-
 Private Function PROB_DS_TryDiscreteUniformSF( _
     ByVal X As Double, _
     ByVal Lower As Double, _
@@ -6085,7 +6034,6 @@ Private Function PROB_DS_TryDiscreteUniformSF( _
 
         PROB_DS_TryDiscreteUniformSF = True
 End Function
-
 
 Private Function PROB_DS_TryDiscreteUniformInverse( _
     ByVal Probability As Double, _
@@ -6155,7 +6103,6 @@ ContinueCorrection:
         FailMsg = "Discrete Uniform inverse failed to stabilize within the correction budget"
 End Function
 
-
 Private Function PROB_DS_TryDiscreteUniformMean( _
     ByVal Lower As Double, _
     ByVal Upper As Double, _
@@ -6174,7 +6121,6 @@ Private Function PROB_DS_TryDiscreteUniformMean( _
 
         PROB_DS_TryDiscreteUniformMean = True
 End Function
-
 
 Private Function PROB_DS_TryDiscreteUniformVariance( _
     ByVal SupportCount As Double, _
@@ -6205,7 +6151,6 @@ Private Function PROB_DS_TryDiscreteUniformVariance( _
         PROB_DS_TryDiscreteUniformVariance = True
 End Function
 
-
 Private Function PROB_DS_TryDiscreteUniformStdDev( _
     ByVal SupportCount As Double, _
     ByRef Result As Double, _
@@ -6226,7 +6171,6 @@ Private Function PROB_DS_TryDiscreteUniformStdDev( _
 
         PROB_DS_TryDiscreteUniformStdDev = True
 End Function
-
 
 '==============================================================================
 ' PRIVATE MASS KERNELS
@@ -6346,7 +6290,6 @@ Private Function PROB_DS_TryBinomialLogMass( _
 
         PROB_DS_TryBinomialLogMass = True
 End Function
-
 
 Private Function PROB_DS_TryBinomialPMF( _
     ByVal K As Double, _
@@ -6472,7 +6415,6 @@ Private Function PROB_DS_TryBinomialPMF( _
 
 End Function
 
-
 Private Function PROB_DS_TryPoissonLogMass( _
     ByVal K As Double, _
     ByVal Mean As Double, _
@@ -6534,7 +6476,6 @@ Private Function PROB_DS_TryPoissonLogMass( _
 
         PROB_DS_TryPoissonLogMass = True
 End Function
-
 
 Private Function PROB_DS_TryPoissonPMF( _
     ByVal K As Double, _
@@ -6656,7 +6597,6 @@ Private Function PROB_DS_TryPoissonPMF( _
 
 End Function
 
-
 Private Function PROB_DS_TryNegativeBinomialLogMass( _
     ByVal X As Double, _
     ByVal R As Double, _
@@ -6697,7 +6637,6 @@ Private Function PROB_DS_TryNegativeBinomialLogMass( _
 
         PROB_DS_TryNegativeBinomialLogMass = True
 End Function
-
 
 Private Function PROB_DS_TryNegativeBinomialPMF( _
     ByVal X As Double, _
@@ -6821,7 +6760,6 @@ Private Function PROB_DS_TryNegativeBinomialPMF( _
 
 End Function
 
-
 Private Function PROB_DS_TryHypergeometricLogMass( _
     ByVal K As Double, _
     ByVal n As Double, _
@@ -6871,7 +6809,6 @@ Private Function PROB_DS_TryHypergeometricLogMass( _
 
         PROB_DS_TryHypergeometricLogMass = True
 End Function
-
 
 Private Function PROB_DS_TryHypergeometricPMF( _
     ByVal K As Double, _
@@ -7000,7 +6937,6 @@ Private Function PROB_DS_TryHypergeometricPMF( _
 
 End Function
 
-
 '==============================================================================
 ' PRIVATE CDF AND SURVIVAL KERNELS
 '==============================================================================
@@ -7051,7 +6987,6 @@ Private Function PROB_DS_TryBinomialCDF( _
             FailMsg)
 End Function
 
-
 Private Function PROB_DS_TryBinomialSF( _
     ByVal K As Double, _
     ByVal n As Double, _
@@ -7097,7 +7032,6 @@ Private Function PROB_DS_TryBinomialSF( _
             FailMsg)
 End Function
 
-
 Private Function PROB_DS_TryPoissonCDF( _
     ByVal K As Double, _
     ByVal Mean As Double, _
@@ -7122,7 +7056,6 @@ Private Function PROB_DS_TryPoissonCDF( _
             K + 1#, Mean, Result, FailMsg)
 End Function
 
-
 Private Function PROB_DS_TryPoissonSF( _
     ByVal K As Double, _
     ByVal Mean As Double, _
@@ -7146,7 +7079,6 @@ Private Function PROB_DS_TryPoissonSF( _
         PROB_DS_TryPoissonSF = PROB_TryGammaRoutedP( _
             K + 1#, Mean, Result, FailMsg)
 End Function
-
 
 Private Function PROB_DS_TryGeometricLogMass( _
     ByVal K As Double, _
@@ -7205,7 +7137,6 @@ Private Function PROB_DS_TryGeometricLogMass( _
 
         PROB_DS_TryGeometricLogMass = True
 End Function
-
 
 Private Function PROB_DS_TryGeometricPMF( _
     ByVal K As Double, _
@@ -7326,7 +7257,6 @@ Private Function PROB_DS_TryGeometricPMF( _
 
 End Function
 
-
 Private Function PROB_DS_TryGeometricCDF( _
     ByVal K As Double, _
     ByVal ProbSuccess As Double, _
@@ -7366,7 +7296,6 @@ Private Function PROB_DS_TryGeometricCDF( _
 
         PROB_DS_TryGeometricCDF = True
 End Function
-
 
 Private Function PROB_DS_TryGeometricSF( _
     ByVal K As Double, _
@@ -7411,7 +7340,6 @@ Private Function PROB_DS_TryGeometricSF( _
         PROB_DS_TryGeometricSF = True
 End Function
 
-
 Private Function PROB_DS_TryNegativeBinomialCDF( _
     ByVal X As Double, _
     ByVal R As Double, _
@@ -7446,7 +7374,6 @@ Private Function PROB_DS_TryNegativeBinomialCDF( _
             FailMsg)
 End Function
 
-
 Private Function PROB_DS_TryNegativeBinomialSF( _
     ByVal X As Double, _
     ByVal R As Double, _
@@ -7480,7 +7407,6 @@ Private Function PROB_DS_TryNegativeBinomialSF( _
             Result, _
             FailMsg)
 End Function
-
 
 Private Function PROB_DS_TryHypergeometricLowerTail( _
     ByVal Anchor As Double, _
@@ -7542,7 +7468,6 @@ Private Function PROB_DS_TryHypergeometricLowerTail( _
         PROB_DS_TryHypergeometricLowerTail = True
 End Function
 
-
 Private Function PROB_DS_TryHypergeometricUpperTail( _
     ByVal Anchor As Double, _
     ByVal KMax As Double, _
@@ -7603,7 +7528,6 @@ Private Function PROB_DS_TryHypergeometricUpperTail( _
         PROB_DS_TryHypergeometricUpperTail = True
 End Function
 
-
 Private Function PROB_DS_TryHypergeometricCDF( _
     ByVal K As Double, _
     ByVal n As Double, _
@@ -7659,7 +7583,6 @@ Private Function PROB_DS_TryHypergeometricCDF( _
         End If
 End Function
 
-
 Private Function PROB_DS_TryHypergeometricSF( _
     ByVal K As Double, _
     ByVal n As Double, _
@@ -7713,7 +7636,6 @@ Private Function PROB_DS_TryHypergeometricSF( _
             PROB_DS_TryHypergeometricSF = True
         End If
 End Function
-
 
 '==============================================================================
 ' PRIVATE INVERSE KERNELS
@@ -7782,7 +7704,6 @@ Private Function PROB_DS_TryFamilyTail( _
                 FailMsg = "Unknown discrete family code " & CStr(Family)
         End Select
 End Function
-
 
 Private Function PROB_DS_TryStepTie( _
     ByVal Family As Long, _
@@ -7883,7 +7804,6 @@ Private Function PROB_DS_TryStepTie( _
         PROB_DS_TryStepTie = True
 End Function
 
-
 Private Function PROB_DS_TryBinomialQualifies( _
     ByVal K As Double, _
     ByVal Probability As Double, _
@@ -7917,7 +7837,6 @@ Private Function PROB_DS_TryBinomialQualifies( _
 
         PROB_DS_TryBinomialQualifies = True
 End Function
-
 
 Private Function PROB_DS_TryPoissonQualifies( _
     ByVal K As Double, _
@@ -7955,7 +7874,6 @@ Private Function PROB_DS_TryPoissonQualifies( _
         PROB_DS_TryPoissonQualifies = True
 End Function
 
-
 Private Function PROB_DS_TryGeometricQualifies( _
     ByVal K As Double, _
     ByVal Probability As Double, _
@@ -7991,7 +7909,6 @@ Private Function PROB_DS_TryGeometricQualifies( _
 
         PROB_DS_TryGeometricQualifies = True
 End Function
-
 
 Private Function PROB_DS_TryBinomialInverse( _
     ByVal Probability As Double, _
@@ -8185,7 +8102,6 @@ Private Function PROB_DS_TryBinomialInverse( _
         FailMsg = "Binomial inverse failed to converge in " & _
                   PROB_DS_MAX_INVERSE_ITER & " integer iterations"
 End Function
-
 
 Private Function PROB_DS_TryPoissonInverse( _
     ByVal Probability As Double, _
@@ -8394,7 +8310,6 @@ Private Function PROB_DS_TryPoissonInverse( _
                   PROB_DS_MAX_INVERSE_ITER & " integer iterations"
 End Function
 
-
 Private Function PROB_DS_TryGeometricInverse( _
     ByVal Probability As Double, _
     ByVal ProbSuccess As Double, _
@@ -8509,7 +8424,6 @@ Private Function PROB_DS_TryGeometricInverse( _
         FailMsg = "Geometric inverse exceeded the upward correction budget"
 End Function
 
-
 Private Function PROB_DS_TryNegativeBinomialQualifies( _
     ByVal K As Double, _
     ByVal Probability As Double, _
@@ -8544,7 +8458,6 @@ Private Function PROB_DS_TryNegativeBinomialQualifies( _
 
         PROB_DS_TryNegativeBinomialQualifies = True
 End Function
-
 
 Private Function PROB_DS_TryNegativeBinomialInverse( _
     ByVal Probability As Double, _
@@ -8722,7 +8635,6 @@ Private Function PROB_DS_TryNegativeBinomialInverse( _
                   PROB_DS_MAX_INVERSE_ITER & " integer iterations"
 End Function
 
-
 Private Function PROB_DS_TryHypergeometricQualifies( _
     ByVal K As Double, _
     ByVal Probability As Double, _
@@ -8758,7 +8670,6 @@ Private Function PROB_DS_TryHypergeometricQualifies( _
 
         PROB_DS_TryHypergeometricQualifies = True
 End Function
-
 
 Private Function PROB_DS_TryHypergeometricInverse( _
     ByVal Probability As Double, _
@@ -8942,5 +8853,3 @@ Private Function PROB_DS_TryHypergeometricInverse( _
         FailMsg = "Hypergeometric inverse failed to converge in " & _
                   PROB_DS_MAX_INVERSE_ITER & " integer iterations"
 End Function
-
-

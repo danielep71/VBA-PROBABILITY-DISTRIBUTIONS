@@ -47,7 +47,6 @@ Public Function RiskSheet() As Worksheet
     Err.Raise vbObjectError + 300, "RiskSheet", "Risk worksheet is missing."
 End Function
 
-
 Public Function RiskIsActive() As Boolean
     ' True when this workbook's active sheet is the Risk sheet: the Ribbon
     ' commands then act on it instead of the Explorer.
@@ -57,7 +56,6 @@ Public Function RiskIsActive() As Boolean
     End If
 End Function
 
-
 Public Function RiskReady() As Boolean
     ' True when the sheet exists with its two charts, so the commands can run.
     On Error GoTo Failed
@@ -66,7 +64,6 @@ Public Function RiskReady() As Boolean
 Failed:
     RiskReady = False
 End Function
-
 
 Public Sub ResetRiskInputs(Optional ByVal Confirm As Boolean = True)
     ' Restores the default example: a position of 1,000,000 with a daily
@@ -103,7 +100,6 @@ Failed:
     Err.Raise vbObjectError + 301, "ResetRiskInputs", Failure
 End Sub
 
-
 Public Sub RiskInputsChanged(ByVal Target As Range)
     ' Called by Workbook_SheetChange. The results and the table follow the
     ' sheet's own formulas; a new input refreshes the two charts, whose titles
@@ -119,7 +115,6 @@ Failed:
     MsgBox "The Risk sheet could not follow that change: " & Err.Description, vbExclamation, _
            "Risk Applications"
 End Sub
-
 
 Public Sub RiskOpened()
     ' Called by Workbook_Open: names the Excel that now computes the sheet,
@@ -138,7 +133,6 @@ Public Sub RiskOpened()
     On Error GoTo 0
 End Sub
 
-
 Public Function RiskExcelBuild() As String
     ' The Excel that computes the sheet: version, build, bitness and operating
     ' system, as the issue asks every observation to record.
@@ -151,7 +145,6 @@ Public Function RiskExcelBuild() As String
     RiskExcelBuild = "Microsoft Excel " & Application.Version & ", build " & CStr(Application.Build) & _
                      ", " & Bitness & ", " & Application.OperatingSystem
 End Function
-
 
 Public Sub RefreshRisk()
     ' Recalculates the sheet, writes the Excel that computed it and sets the
@@ -191,7 +184,6 @@ Failed:
     Err.Raise vbObjectError + 302, "RefreshRisk", Failure
 End Sub
 
-
 Private Function CellText(ByVal Sheet As Worksheet, ByVal Address As String) As String
     ' The value of a cell for a chart title, rounded for reading; an error
     ' value reads as "n/a".
@@ -205,7 +197,6 @@ Private Function CellText(ByVal Sheet As Worksheet, ByVal Address As String) As 
         CellText = CStr(Value)
     End If
 End Function
-
 
 Private Sub FormatDensityChart(ByVal Chart As Chart, ByVal Title As String)
     ' Series: the Normal density, the Student-t density, the Normal VaR line,
@@ -225,7 +216,6 @@ Private Sub FormatDensityChart(ByVal Chart As Chart, ByVal Title As String)
     End With
 End Sub
 
-
 Private Sub FormatTailChart(ByVal Chart As Chart, ByVal Title As String)
     ' Series: the Normal and Student-t exceedance probabilities, 1 - confidence.
     With Chart
@@ -240,7 +230,6 @@ Private Sub FormatTailChart(ByVal Chart As Chart, ByVal Title As String)
         .Axes(xlValue).ScaleType = xlScaleLogarithmic
     End With
 End Sub
-
 
 Private Sub FormatAxes(ByVal Chart As Chart, ByVal Title As String, ByVal YTitle As String)
     With Chart

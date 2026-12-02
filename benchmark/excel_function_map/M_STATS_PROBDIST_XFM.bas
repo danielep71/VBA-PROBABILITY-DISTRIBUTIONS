@@ -69,7 +69,6 @@ Public Sub Export_ExcelFunctionMap()
            vbInformation, "Excel function map"
 End Sub
 
-
 Public Sub Export_ExcelFloor()
 
 '
@@ -134,7 +133,6 @@ Public Sub Export_ExcelFloor()
             vbInformation, "Excel floor"
 
 End Sub
-
 
 Public Sub Export_PrefactorHoldout()
 
@@ -202,7 +200,6 @@ Public Sub Export_PrefactorHoldout()
 
 End Sub
 
-
 Public Sub Export_PrefactorHoldout2()
 
 '
@@ -268,7 +265,6 @@ Public Sub Export_PrefactorHoldout2()
             vbInformation, "Prefactor holdout 2"
 
 End Sub
-
 
 Public Sub Export_DeviancePairHoldout()
 
@@ -337,7 +333,6 @@ Public Sub Export_DeviancePairHoldout()
 
 End Sub
 
-
 Public Sub Export_DensityPairHoldout()
 
 '
@@ -404,7 +399,6 @@ Public Sub Export_DensityPairHoldout()
             vbInformation, "Density pair holdout"
 
 End Sub
-
 
 Public Sub Export_HypergeometricPairHoldout()
 
@@ -473,7 +467,6 @@ Public Sub Export_HypergeometricPairHoldout()
             vbInformation, "Hypergeometric pair holdout"
 
 End Sub
-
 
 Public Sub Export_NegativeBinomialPairHoldout()
 
@@ -544,7 +537,6 @@ Public Sub Export_NegativeBinomialPairHoldout()
 
 End Sub
 
-
 Public Sub Export_StudentTFarTailHoldout()
 
 '
@@ -613,7 +605,6 @@ Public Sub Export_StudentTFarTailHoldout()
             vbInformation, "Student t far-tail holdout"
 
 End Sub
-
 
 Public Sub Export_BetaLargeShapeHoldout()
 
@@ -684,7 +675,6 @@ Public Sub Export_BetaLargeShapeHoldout()
 
 End Sub
 
-
 Public Sub Export_PairGateHoldout()
 
 '
@@ -753,7 +743,6 @@ Public Sub Export_PairGateHoldout()
             vbInformation, "Pair gate holdout"
 
 End Sub
-
 
 Private Function ExportFile( _
     ByVal FileName As String, _
@@ -842,7 +831,6 @@ Err_Handler:
     ExportFile = -1
 End Function
 
-
 Private Function Observed(ByVal Stored As String) As String
 '
 '==============================================================================
@@ -872,7 +860,6 @@ Failed:
     Observed = "ERROR"
 End Function
 
-
 Private Function ToBits(ByVal X As Double) As String
 '
 '==============================================================================
@@ -890,7 +877,6 @@ Private Function ToBits(ByVal X As Double) As String
     ToBits = Right$("00000000" & Hex$(Words.High), 8) & _
              Right$("00000000" & Hex$(Words.Low), 8)
 End Function
-
 
 Private Function ResolveGridPath( _
     ByVal FileName As String, _

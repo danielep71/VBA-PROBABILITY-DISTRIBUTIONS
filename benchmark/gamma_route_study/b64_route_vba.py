@@ -393,7 +393,18 @@ Declined:
     FailMsg = "binary64 Gamma continued fraction declined"
 End Function
 """
-    return BEGIN + "\n" + eft + log + factor + series + cf + END + "\n\n"
+    return BEGIN + "\n" + eft + log + factor + series + cf + "\n" + END + "\n"
+
+
+def block_before_516():
+    """The block as generated until the one-blank-line layout of #516.
+
+    The module the fit candidate holds ends with these bytes, so the proof that
+    the block is unchanged since then (--check) is made on this form: the
+    layout of #516 adds a blank line before the closing comment and drops the
+    blank lines that follow it, and nothing else.
+    """
+    return block().replace("\n\n" + END + "\n", "\n" + END + "\n\n")
 
 
 def apply(text):
@@ -409,10 +420,10 @@ def strip(text):
     """Remove the block exactly; refuse a hand-edited or partial block."""
     if BEGIN not in text and END not in text:
         return text
-    current = block()
-    if not text.endswith(current) or text.count(BEGIN) != 1:
-        raise RouteBlockError("binary64 Gamma route block drift")
-    return text[: -len(current)]
+    for current in (block(), block_before_516()):
+        if text.endswith(current) and text.count(BEGIN) == 1:
+            return text[: -len(current)]
+    raise RouteBlockError("binary64 Gamma route block drift")
 
 
 def as_measured(text):
@@ -439,9 +450,9 @@ def main(argv=None):
     ap.parse_args(argv)
     historical = read(SRC, FIT_CANDIDATE)
     current = read(SRC)
-    carried = historical.endswith(block()) and historical.count(BEGIN) == 1
+    carried = historical.endswith(block_before_516()) and historical.count(BEGIN) == 1
     import historical_block
-    frozen = historical_block.block() == block()
+    frozen = historical_block.block() == block_before_516()
     installed = current.endswith(block()) and current.count(BEGIN) == 1
     print("binary64 Gamma route block: "
           + ("generated as at the fit candidate" if carried else "DIFFERS FROM THE FIT CANDIDATE")

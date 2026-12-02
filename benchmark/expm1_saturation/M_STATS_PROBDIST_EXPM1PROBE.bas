@@ -134,7 +134,6 @@ Err_Handler:
            vbExclamation, "Expm1 probe"
 End Sub
 
-
 Private Sub BuildPoints( _
     ByRef Ids() As String, _
     ByRef Xs() As Double, _
@@ -196,7 +195,6 @@ Private Sub BuildPoints( _
         AddPoint Ids, Xs, Count, "past_1e300", -1E+300
 End Sub
 
-
 Private Sub AddPoint( _
     ByRef Ids() As String, _
     ByRef Xs() As Double, _
@@ -218,7 +216,6 @@ Private Sub AddPoint( _
         Xs(Count) = X
         Count = Count + 1
 End Sub
-
 
 Private Function EvaluatePoint( _
     ByVal Id As String, _
@@ -302,7 +299,6 @@ Private Function EvaluatePoint( _
     EvaluatePoint = Row
 End Function
 
-
 Private Function FieldCount(ByVal Text As String) As Long
 '
 '==============================================================================
@@ -319,7 +315,6 @@ Private Function FieldCount(ByVal Text As String) As Long
 '------------------------------------------------------------------------------
     FieldCount = UBound(Split(Text, ",")) + 1
 End Function
-
 
 Private Function ResolveOutputPath() As String
 '
@@ -355,7 +350,6 @@ Private Function ResolveOutputPath() As String
     End If
 End Function
 
-
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
 '==============================================================================
@@ -386,7 +380,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
 
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
-
 
 Private Function Fmt15(ByVal X As Double) As String
 '

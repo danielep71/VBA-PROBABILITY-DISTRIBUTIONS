@@ -2628,8 +2628,6 @@ Private Function PROB_TryStudentTTail( _
 
 End Function
 
-
-
 Private Function PROB_TF_StudentTLargeDFTail( _
     ByVal AbsX As Double, _
     ByVal DegreesFreedom As Double) _
@@ -2742,7 +2740,6 @@ Private Function PROB_TF_StudentTLargeDFTail( _
         Correction = PROB_T_INV_SQRT_TWO_PI * PROB_ExpNegHalfSquare(AbsX) * Correction
         PROB_TF_StudentTLargeDFTail = PROB_NormalUpperTail(AbsX) + Correction
 End Function
-
 
 Private Function PROB_TryStudentTInvTail( _
     ByVal Tail As Double, _
@@ -3074,7 +3071,6 @@ Private Function PROB_TryStudentTInvTail( _
         PROB_TryStudentTInvTail = True
 End Function
 
-
 '==============================================================================
 ' PRIVATE LOGARITHMIC AND RATIO HELPERS
 '==============================================================================
@@ -3141,7 +3137,6 @@ Private Function PROB_TF_LogOnePlusExp( _
         End If
 End Function
 
-
 Private Sub PROB_TF_LogisticPair( _
     ByVal LogRatio As Double, _
     ByRef LeftValue As Double, _
@@ -3206,7 +3201,6 @@ Private Sub PROB_TF_LogisticPair( _
             RightValue = 1# / Denominator
         End If
 End Sub
-
 
 Private Function PROB_TF_TryLogOnePlusSquareRatio( _
     ByVal AbsX As Double, _
@@ -3277,7 +3271,6 @@ Private Function PROB_TF_TryLogOnePlusSquareRatio( _
         PROB_TF_TryLogOnePlusSquareRatio = PROB_IsFinite(Result)
 End Function
 
-
 Private Function PROB_TF_TrySquareRatioPair( _
     ByVal AbsX As Double, _
     ByVal DegreesFreedom As Double, _
@@ -3345,7 +3338,6 @@ Private Function PROB_TF_TrySquareRatioPair( _
     'Report a valid complementary pair
         PROB_TF_TrySquareRatioPair = True
 End Function
-
 
 Private Function PROB_TF_TryStudentTCentralMass( _
     ByVal AbsX As Double, _
@@ -3468,7 +3460,6 @@ Private Function PROB_TF_TryStudentTCentralMass( _
         PROB_TF_TryStudentTCentralMass = True
 End Function
 
-
 Private Function PROB_TF_TryStudentTInvTailSmallDF( _
     ByVal Tail As Double, _
     ByVal DegreesFreedom As Double, _
@@ -3587,7 +3578,6 @@ Private Function PROB_TF_TryStudentTInvTailSmallDF( _
         PROB_TF_TryStudentTInvTailSmallDF = True
 End Function
 
-
 '==============================================================================
 ' PRIVATE VALIDATION HELPERS
 '==============================================================================
@@ -3661,7 +3651,6 @@ Private Function PROB_TF_ValidateDF( _
         PROB_TF_ValidateDF = True
 End Function
 
-
 Private Function PROB_F_ValidateEnvelope( _
     ByVal DegreesFreedom1 As Double, _
     ByVal DegreesFreedom2 As Double, _
@@ -3704,7 +3693,6 @@ Private Function PROB_F_ValidateEnvelope( _
 
     PROB_F_ValidateEnvelope = True
 End Function
-
 
 Private Function PROB_T_ValidateEnvelope( _
     ByVal DegreesFreedom As Double, _
@@ -3753,7 +3741,6 @@ Private Function PROB_T_ValidateEnvelope( _
     PROB_T_ValidateEnvelope = True
 End Function
 
-
 Private Function PROB_CHI_ValidateEnvelope( _
     ByVal DegreesFreedom As Double, _
     ByVal MaxDf As Double, _
@@ -3798,7 +3785,6 @@ Private Function PROB_CHI_ValidateEnvelope( _
 
     PROB_CHI_ValidateEnvelope = True
 End Function
-
 
 Private Function PROB_TF_ValidateTwoDF( _
     ByVal DegreesFreedom1 As Double, _
@@ -3855,7 +3841,6 @@ Private Function PROB_TF_ValidateTwoDF( _
     'Report two valid degree parameters
         PROB_TF_ValidateTwoDF = True
 End Function
-
 
 Private Function PROB_TF_ValidateXAndDF( _
     ByVal X As Double, _
@@ -3921,7 +3906,6 @@ Private Function PROB_TF_ValidateXAndDF( _
     'Report valid inputs
         PROB_TF_ValidateXAndDF = True
 End Function
-
 
 Private Function PROB_TF_ValidateXAndTwoDF( _
     ByVal X As Double, _

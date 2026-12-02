@@ -394,7 +394,6 @@ Err_Handler:
 
 End Function
 
-
 Public Function K_STATS_Gamma_Cumulative( _
     ByVal X As Double, _
     ByVal Shape As Double, _
@@ -558,7 +557,6 @@ Err_Handler:
         K_STATS_Gamma_Cumulative = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Gamma_Survival( _
     ByVal X As Double, _
     ByVal Shape As Double, _
@@ -705,7 +703,6 @@ Err_Handler:
         K_STATS_Gamma_Survival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Gamma_InverseCumulative( _
     ByVal Probability As Double, _
     ByVal Shape As Double, _
@@ -839,7 +836,6 @@ Err_Handler:
         K_STATS_Gamma_InverseCumulative = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Gamma_Mean( _
     ByVal Shape As Double, _
     ByVal ScaleParam As Double, _
@@ -952,7 +948,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Gamma_Mean = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Gamma_Variance( _
     ByVal Shape As Double, _
@@ -1073,7 +1068,6 @@ Err_Handler:
         K_STATS_Gamma_Variance = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Gamma_StdDev( _
     ByVal Shape As Double, _
     ByVal ScaleParam As Double, _
@@ -1192,7 +1186,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Gamma_StdDev = CVErr(xlErrValue)
 End Function
-
 
 '==============================================================================
 ' BETA DISTRIBUTION
@@ -1402,7 +1395,6 @@ Err_Handler:
 
 End Function
 
-
 Public Function K_STATS_Beta_Cumulative( _
     ByVal X As Double, _
     ByVal Alpha As Double, _
@@ -1523,7 +1515,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Beta_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Beta_Survival( _
     ByVal X As Double, _
@@ -1650,7 +1641,6 @@ Err_Handler:
         K_STATS_Beta_Survival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Beta_InverseCumulative( _
     ByVal Probability As Double, _
     ByVal Alpha As Double, _
@@ -1773,7 +1763,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Beta_InverseCumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Beta_Mean( _
     ByVal Alpha As Double, _
@@ -1899,7 +1888,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Beta_Mean = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Beta_Variance( _
     ByVal Alpha As Double, _
@@ -2043,7 +2031,6 @@ Err_Handler:
         K_STATS_Beta_Variance = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Beta_StdDev( _
     ByVal Alpha As Double, _
     ByVal Beta As Double, _
@@ -2186,7 +2173,6 @@ Err_Handler:
         K_STATS_Beta_StdDev = CVErr(xlErrValue)
 End Function
 
-
 '==============================================================================
 ' EXPONENTIAL DISTRIBUTION  (Lambda = RATE, matching EXPON.DIST)
 '==============================================================================
@@ -2328,7 +2314,6 @@ Err_Handler:
         K_STATS_Exponential_Density = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Exponential_Cumulative( _
     ByVal X As Double, _
     ByVal Lambda As Double, _
@@ -2451,7 +2436,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Exponential_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Exponential_Survival( _
     ByVal X As Double, _
@@ -2583,7 +2567,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Exponential_Survival = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Exponential_InverseCumulative( _
     ByVal Probability As Double, _
@@ -2717,7 +2700,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Exponential_InverseCumulative = CVErr(xlErrValue)
 End Function
-
 
 '==============================================================================
 ' WEIBULL DISTRIBUTION  (Shape, ScaleParam = Excel alpha, beta)
@@ -2939,7 +2921,6 @@ Err_Handler:
         K_STATS_Weibull_Density = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Weibull_Cumulative( _
     ByVal X As Double, _
     ByVal Shape As Double, _
@@ -3076,7 +3057,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Weibull_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Weibull_Survival( _
     ByVal X As Double, _
@@ -3222,7 +3202,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Weibull_Survival = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Weibull_InverseCumulative( _
     ByVal Probability As Double, _
@@ -3384,7 +3363,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Weibull_InverseCumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Weibull_Mean( _
     ByVal Shape As Double, _
@@ -3548,7 +3526,6 @@ Err_Handler:
         K_STATS_Weibull_Mean = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Weibull_Variance( _
     ByVal Shape As Double, _
     ByVal ScaleParam As Double, _
@@ -3695,7 +3672,6 @@ Err_Handler:
         K_STATS_Weibull_Variance = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Weibull_StdDev( _
     ByVal Shape As Double, _
     ByVal ScaleParam As Double, _
@@ -3840,7 +3816,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Weibull_StdDev = CVErr(xlErrValue)
 End Function
-
 
 '==============================================================================
 ' CONTINUOUS UNIFORM DISTRIBUTION  (LowerBound < UpperBound)
@@ -4002,7 +3977,6 @@ Err_Handler:
         K_STATS_Uniform_Density = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Uniform_Cumulative( _
     ByVal X As Double, _
     ByVal LowerBound As Double, _
@@ -4151,7 +4125,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Uniform_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Uniform_Survival( _
     ByVal X As Double, _
@@ -4302,7 +4275,6 @@ Err_Handler:
         K_STATS_Uniform_Survival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Uniform_InverseCumulative( _
     ByVal Probability As Double, _
     ByVal LowerBound As Double, _
@@ -4448,7 +4420,6 @@ Err_Handler:
         K_STATS_Uniform_InverseCumulative = CVErr(xlErrValue)
 End Function
 
-
 '==============================================================================
 ' PRIVATE NUMERICAL HELPERS
 '==============================================================================
@@ -4557,7 +4528,6 @@ Private Function PROB_CN_TryWeibullPower( _
     'Report the finite power result
         PROB_CN_TryWeibullPower = True
 End Function
-
 
 Private Function PROB_CN_TryWeibullLogVarianceFactor( _
     ByVal Shape As Double, _
@@ -4743,7 +4713,6 @@ Private Function PROB_CN_TryWeibullLogVarianceFactor( _
         PROB_CN_TryWeibullLogVarianceFactor = True
 End Function
 
-
 '==============================================================================
 ' PRIVATE VALIDATORS
 '==============================================================================
@@ -4818,7 +4787,6 @@ Private Function PROB_CN_ValidateXShapeScale( _
     'Report successful validation
         PROB_CN_ValidateXShapeScale = True
 End Function
-
 
 Private Function PROB_CN_ValidateXTwoShapes( _
     ByVal X As Double, _
@@ -4897,7 +4865,6 @@ Private Function PROB_CN_ValidateXTwoShapes( _
         PROB_CN_ValidateXTwoShapes = True
 End Function
 
-
 Private Function PROB_CN_ValidateXLambda( _
     ByVal X As Double, _
     ByVal Lambda As Double, _
@@ -4952,7 +4919,6 @@ Private Function PROB_CN_ValidateXLambda( _
     'Report successful validation
         PROB_CN_ValidateXLambda = True
 End Function
-
 
 Private Function PROB_CN_ValidateBounds( _
     ByVal LowerBound As Double, _
@@ -5019,7 +4985,6 @@ Private Function PROB_CN_ValidateBounds( _
     'Report successful validation
         PROB_CN_ValidateBounds = True
 End Function
-
 
 Private Function PROB_CN_ValidateXBounds( _
     ByVal X As Double, _
