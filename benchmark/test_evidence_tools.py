@@ -53,6 +53,7 @@ commands = (
     ("student_t_large_df_study/below1e5_study.py", "--check"),
     ("excel_function_map/test_floor.py",),
     ("excel_function_map/floor_check.py", "--check"),
+    ("sync_study_copies.py", "--check"),
     ("beta_prefactor_study/test_prefactor.py",),
     ("beta_prefactor_study/test_prefactor2.py",),
     ("deviance_pair_study/test_pair.py",),
