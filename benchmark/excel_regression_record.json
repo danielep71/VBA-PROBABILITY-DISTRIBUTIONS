@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
-  "candidate_sha": "e05c5e558e948c2d9259bde799d29ac5605d60dc",
+  "candidate_sha": "2393ddebfe7fb171b70a163c34608c384df13ca2",
   "execution": "automated",
-  "started_at": "2026-12-01T23:04:36.5579867Z",
-  "finished_at": "2026-12-01T23:11:46.9905479Z",
+  "started_at": "2026-12-02T19:46:31.4363701Z",
+  "finished_at": "2026-12-02T19:53:49.3085344Z",
   "runner": {
     "class": "self-hosted-excel",
     "identity": "self-hosted-excel",
     "workflow": {
       "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
       "path": ".github/workflows/excel-vba-regression.yml",
-      "sha": "e05c5e558e948c2d9259bde799d29ac5605d60dc",
-      "run_id": 46766157230,
+      "sha": "2393ddebfe7fb171b70a163c34608c384df13ca2",
+      "run_id": 46955687925,
       "run_attempt": 1
     }
   },
@@ -89,22 +89,22 @@
   },
   "log": {
     "path": "test-result.txt",
-    "sha256": "sha256:60dd93d22a15a41b9f8c345bf9b5626403739e006fd59090361f8f26cf98aed1"
+    "sha256": "sha256:55b8b5b6f410a35ddf35f4f8bc31626ffafed39bf588fdfec6cb4776494a2b22"
   },
   "grids": {
     "benchmark/probability_accuracy_grid.csv": {
       "exported": true,
-      "sha256": "sha256:f464ff56d27999b759b15f4ed25badb5556d017f4f555bf74d069a1899aa32ba",
-      "raw_sha256": "sha256:2391056be7c4907009bd7ad05d563c64684d7ac7aa93850382dd093d15ec6518",
+      "sha256": "sha256:01d33cb2179619e4de5b5c386e6465d26bf54c0453c0dc4ade0ba18fd26766d3",
+      "raw_sha256": "sha256:2940e22176881b81ed63064af1e9ab9dbb20233a93a063f2a5ccbef9d7949b09",
       "row_count": 2215,
-      "exported_utc": "2026-12-01T23:31:30Z"
+      "exported_utc": "2026-12-02T20:38:48Z"
     },
     "benchmark/holdout/holdout_grid.csv": {
       "exported": true,
       "sha256": "sha256:4b2dd63b780fd22471b85206e971a213f000bbfc67eb6ddafca9ac9807121d9f",
       "raw_sha256": "sha256:b37fb92bc7e2e6e7afc5341f3525184899768903064d5bc0a0ce77068db17b53",
       "row_count": 659,
-      "exported_utc": "2026-12-01T23:31:30Z"
+      "exported_utc": "2026-12-02T20:38:48Z"
     }
   }
 }

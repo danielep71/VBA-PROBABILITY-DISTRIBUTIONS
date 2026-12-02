@@ -1,24 +1,25 @@
 {
  "issue": "#493",
  "floor": 1e-12,
- "points": 1403,
+ "points": 1581,
  "verdicts": {
-  "not inferior": 1347,
-  "inferior": 7,
-  "not compared": 49
+  "not inferior": 1512,
+  "inferior": 8,
+  "not compared": 61
  },
  "by_function": {
   "Beta_Cumulative": {
-   "not inferior": 45
+   "not inferior": 78
   },
   "Beta_Density": {
-   "not inferior": 45
+   "not inferior": 101
   },
   "Beta_InverseCumulative": {
-   "not inferior": 70
+   "not inferior": 78,
+   "inferior": 1
   },
   "Beta_Survival": {
-   "not inferior": 45
+   "not inferior": 78
   },
   "Binomial_Cumulative": {
    "not inferior": 35
@@ -33,18 +34,18 @@
    "not inferior": 34
   },
   "ChiSquare_Cumulative": {
-   "not inferior": 33,
+   "not inferior": 37,
    "not compared": 5
   },
   "ChiSquare_Density": {
-   "not inferior": 18,
-   "not compared": 8
+   "not inferior": 27,
+   "not compared": 14
   },
   "ChiSquare_InverseCumulative": {
    "not inferior": 36
   },
   "ChiSquare_Survival": {
-   "not inferior": 34,
+   "not inferior": 38,
    "not compared": 1
   },
   "Exponential_Cumulative": {
@@ -57,17 +58,17 @@
    "not inferior": 5
   },
   "F_Cumulative": {
-   "not inferior": 27
+   "not inferior": 30
   },
   "F_Density": {
-   "not inferior": 26,
-   "not compared": 27
+   "not inferior": 37,
+   "not compared": 33
   },
   "F_InverseCumulative": {
    "not inferior": 51
   },
   "F_Survival": {
-   "not inferior": 27
+   "not inferior": 30
   },
   "Gamma_Cumulative": {
    "not inferior": 28
@@ -105,7 +106,7 @@
    "not inferior": 6
   },
   "Lognormal_Density": {
-   "not inferior": 4
+   "not inferior": 5
   },
   "Lognormal_InverseCumulative": {
    "not inferior": 4
@@ -302,10 +303,34 @@
    "library_rel": 4.0530860410704984e-11,
    "verdict": "inferior",
    "disposition": "function: approximation by design: the fast inverse is documented as approximate and is not held to Excel's accuracy (maintainer, 2026-11-25)"
+  },
+  {
+   "kind": "holdout:L553:Beta_InverseCumulative",
+   "source": "holdout",
+   "line": 553,
+   "function": "Beta_InverseCumulative",
+   "kstats_call": "K_STATS_Beta_InverseCumulative(#X3FC0B1DF859FD204;0.0002;3E-05)",
+   "reference": "0.43781299994800356077303",
+   "excel_formula": "BETA.INV(#X3FC0B1DF859FD204;0.0002;3E-05)",
+   "excel": 0.43781299995072104,
+   "excel_rel": 6.206935723953165e-12,
+   "library": 0.43781299995080164,
+   "library_rel": 6.391037593009952e-12,
+   "verdict": "inferior",
+   "disposition": "issue #518"
   }
  ],
  "library_error": [],
  "not_compared": [
+  {
+   "kind": "main:L1602:ChiSquare_Density",
+   "source": "main",
+   "line": 1602,
+   "function": "ChiSquare_Density",
+   "kstats_call": "K_STATS_ChiSquare_Density(#X426D1A91EF774E01;1000000000000)",
+   "reference": "0.0000001710993014694727688706195920287117",
+   "verdict": "not compared"
+  },
   {
    "kind": "main:L1603:ChiSquare_Density",
    "source": "main",
@@ -313,6 +338,15 @@
    "function": "ChiSquare_Density",
    "kstats_call": "K_STATS_ChiSquare_Density(1000000000000;1000000000000)",
    "reference": "0.0000002820947917738311276754107500077905",
+   "verdict": "not compared"
+  },
+  {
+   "kind": "main:L1604:ChiSquare_Density",
+   "source": "main",
+   "line": 1604,
+   "function": "ChiSquare_Density",
+   "kstats_call": "K_STATS_ChiSquare_Density(#X426D1A975488B1FF;1000000000000)",
+   "reference": "0.0000001710989788418400774980329436243598",
    "verdict": "not compared"
   },
   {
@@ -343,6 +377,15 @@
    "verdict": "not compared"
   },
   {
+   "kind": "main:L1614:F_Density",
+   "source": "main",
+   "line": 1614,
+   "function": "F_Density",
+   "kstats_call": "K_STATS_F_Density(#X3FEFFFE231D8273B;1000000000000;10000000000)",
+   "reference": "17025.55897453779601606903868428792",
+   "verdict": "not compared"
+  },
+  {
    "kind": "main:L1615:F_Density",
    "source": "main",
    "line": 1615,
@@ -352,12 +395,39 @@
    "verdict": "not compared"
   },
   {
+   "kind": "main:L1616:F_Density",
+   "source": "main",
+   "line": 1616,
+   "function": "F_Density",
+   "kstats_call": "K_STATS_F_Density(#X3FF0000EE74A9FC4;1000000000000;10000000000)",
+   "reference": "17024.44255510373686880966426747354",
+   "verdict": "not compared"
+  },
+  {
+   "kind": "main:L1620:ChiSquare_Density",
+   "source": "main",
+   "line": 1620,
+   "function": "ChiSquare_Density",
+   "kstats_call": "K_STATS_ChiSquare_Density(#X4341C37933A98A6A;1E+16)",
+   "reference": "0.000000001710991420563562102208573642737781",
+   "verdict": "not compared"
+  },
+  {
    "kind": "main:L1621:ChiSquare_Density",
    "source": "main",
    "line": 1621,
    "function": "ChiSquare_Density",
    "kstats_call": "K_STATS_ChiSquare_Density(1E+16;1E+16)",
    "reference": "0.000000002820947917738781387724598628824173",
+   "verdict": "not compared"
+  },
+  {
+   "kind": "main:L1622:ChiSquare_Density",
+   "source": "main",
+   "line": 1622,
+   "function": "ChiSquare_Density",
+   "kstats_call": "K_STATS_ChiSquare_Density(#X4341C3793C177596;1E+16)",
+   "reference": "0.00000000171099138830079877885152131423377",
    "verdict": "not compared"
   },
   {
@@ -388,12 +458,57 @@
    "verdict": "not compared"
   },
   {
+   "kind": "main:L1632:F_Density",
+   "source": "main",
+   "line": 1632,
+   "function": "F_Density",
+   "kstats_call": "K_STATS_F_Density(#X3FEFFFFFB3B24290;1E+16;100000000000000)",
+   "reference": "1702500.635133262319563292200665465",
+   "verdict": "not compared"
+  },
+  {
+   "kind": "main:L1633:F_Density",
+   "source": "main",
+   "line": 1633,
+   "function": "F_Density",
+   "kstats_call": "K_STATS_F_Density(#X3FF0000000000059;1E+16;100000000000000)",
+   "reference": "2806948.089795429364338746606071986",
+   "verdict": "not compared"
+  },
+  {
+   "kind": "main:L1634:F_Density",
+   "source": "main",
+   "line": 1634,
+   "function": "F_Density",
+   "kstats_call": "K_STATS_F_Density(#X3FF000002626E01F;1E+16;100000000000000)",
+   "reference": "1702499.517348144958093671970636753",
+   "verdict": "not compared"
+  },
+  {
+   "kind": "main:L1638:ChiSquare_Density",
+   "source": "main",
+   "line": 1638,
+   "function": "ChiSquare_Density",
+   "kstats_call": "K_STATS_ChiSquare_Density(#X4415AF1D78A86081;1E+20)",
+   "reference": "1.710992308596121012747780434658545e-11",
+   "verdict": "not compared"
+  },
+  {
    "kind": "main:L1639:ChiSquare_Density",
    "source": "main",
    "line": 1639,
    "function": "ChiSquare_Density",
    "kstats_call": "K_STATS_ChiSquare_Density(1E+20;1E+20)",
    "reference": "2.820947917738781434735695677940965e-11",
+   "verdict": "not compared"
+  },
+  {
+   "kind": "main:L1640:ChiSquare_Density",
+   "source": "main",
+   "line": 1640,
+   "function": "ChiSquare_Density",
+   "kstats_call": "K_STATS_ChiSquare_Density(#X4415AF1D78C2B7FF;1E+20)",
+   "reference": "1.710992308273493209053975859281159e-11",
    "verdict": "not compared"
   },
   {
@@ -439,6 +554,15 @@
    "function": "F_Density",
    "kstats_call": "K_STATS_F_Density(1;1E+20;1E+18)",
    "reference": "280694808.9795516647383102745751148",
+   "verdict": "not compared"
+  },
+  {
+   "kind": "main:L1652:F_Density",
+   "source": "main",
+   "line": 1652,
+   "function": "F_Density",
+   "kstats_call": "K_STATS_F_Density(#X3FF000000061AB32;1E+20;1E+18)",
+   "reference": "170249999.9621296934375058754129035",
    "verdict": "not compared"
   },
   {

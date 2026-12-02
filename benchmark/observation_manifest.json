@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-12-01T23:31:30Z",
-  "commit_sha": "e05c5e5",
+  "generated_utc": "2026-12-02T20:38:48Z",
+  "commit_sha": "2393dde",
   "grid_schema_version": "arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -18,7 +18,7 @@
     "evidence_set",
     "expected_error"
   ],
-  "observation_grid_sha256": "sha256:f464ff56d27999b759b15f4ed25badb5556d017f4f555bf74d069a1899aa32ba",
+  "observation_grid_sha256": "sha256:01d33cb2179619e4de5b5c386e6465d26bf54c0453c0dc4ade0ba18fd26766d3",
   "source_binding": {
     "benchmark/M_STATS_PROBDIST_ACCURACYEXPORT.bas": "sha256:4752ab8d6ae92a9f39d3ba97452aceacf28b4d8a0a298c42153a48539891bfd0",
     "benchmark/beta_f_unbalanced/M_STATS_PROBDIST_BETAF_INV.bas": "sha256:bb3c4a26218f18b4ecd5cf3e5fa7d8bdb80241c8d41554e409a3ae7d8003f22b",
@@ -30,7 +30,7 @@
     "benchmark/envelope_probe/M_STATS_PROBDIST_ENVPROBE.bas": "sha256:dcc5879effde9b9c474a2f5fda93c1cc382f113645dd02ccd60d9065e35179c0",
     "benchmark/error_behavior/M_STATS_PROBDIST_ERB.bas": "sha256:19a2d043eff8df89d5b2e841cd13eaf838df684eca06bdf6bd78a301794a9f00",
     "benchmark/excel_comparison/M_STATS_PROBDIST_XLCMP.bas": "sha256:648ef291a4219c79a52e270208cdcb8360f28eb0c154caa73150851b0f8497e6",
-    "benchmark/excel_function_map/M_STATS_PROBDIST_XFM.bas": "sha256:4dad336cb1bcae4b822b656669ceace417fc1a7d70f32c6531f6df1328e9bab5",
+    "benchmark/excel_function_map/M_STATS_PROBDIST_XFM.bas": "sha256:f3ea156afa5152c1d44f3a0a890c27e1eb97328dde3a95db7bd0394195279c4b",
     "benchmark/expm1_saturation/M_STATS_PROBDIST_EXPM1PROBE.bas": "sha256:3286ee04ff633a18c16d256f91c1b5b366cd591821891cc06afb25fa6ed229fc",
     "benchmark/f_envelope/M_STATS_PROBDIST_FENV.bas": "sha256:cd9fa56401f65e22b34ba34a2dcb2e98c87dc1957508377b1183417fb18824d2",
     "benchmark/f_envelope/M_STATS_PROBDIST_FENVBL.bas": "sha256:6cd12351d9c951f4c875018b8bd5daeaf04e00282ee00241391319fd4c36840b",
