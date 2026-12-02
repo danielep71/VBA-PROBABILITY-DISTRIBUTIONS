@@ -13,10 +13,15 @@ holdout is a candidate. A row becomes a point when
     one are out of scope, as #493 says);
   - every argument Excel truncates (degrees of freedom, counts) is an integer,
     so both sides see the same arguments;
-  - every argument is written exactly by 15 significant digits, because
-    Excel's formula parser keeps 15: a longer literal would change the
-    argument for both sides and leave the reference behind;
   - the reference is a finite number, not zero.
+
+An argument that 15 significant digits write exactly is a literal of the
+formula. Any other argument is written #X and the 16 hexadecimal digits of
+its Double: Excel's formula parser keeps 15 digits, so a longer literal would
+change the argument for both sides and leave the reference behind. The
+exporter (M_STATS_PROBDIST_XFM.Resolved) puts such an argument in a cell and
+passes the cell to both formulas, as a user would (#493; until 2026-12-02
+these rows were left out).
 
 At each point the grid carries the library call and every Excel formulation of
 the same quantity. Where Excel has several (a right-tail function and 1 - CDF,
@@ -31,6 +36,7 @@ import csv
 import io
 import math
 import os
+import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -134,6 +140,11 @@ def token(text):
     return short.replace("e+", "E+").replace("e-", "E-")
 
 
+def exact_token(text):
+    """The argument as #X and the 16 hexadecimal digits of its Double."""
+    return "#X" + struct.pack(">d", float(text)).hex().upper()
+
+
 def reference_ok(text):
     try:
         v = float(text)
@@ -144,7 +155,7 @@ def reference_ok(text):
 
 def points():
     """(point_id, kind, excel_formula, kstats_call, reference), and the skip counts."""
-    out, skipped = [], {"no_counterpart": 0, "fractional_truncated": 0, "over_15_digits": 0,
+    out, skipped = [], {"no_counterpart": 0, "fractional_truncated": 0, "exact_arguments": 0,
                         "reference": 0}
     for source, prefix, path in SOURCES:
         with open(path, encoding="utf-8-sig") as f:
@@ -165,8 +176,8 @@ def points():
                 continue
             toks = [token(t) for t in raw]
             if any(t is None for t in toks):
-                skipped["over_15_digits"] += 1
-                continue
+                skipped["exact_arguments"] += 1     # a point, not a skip
+                toks = [t if t is not None else exact_token(raw[i]) for i, t in enumerate(toks)]
             args = {f"a{i}": t for i, t in enumerate(toks)}
             kind = f"{source}:L{number}:{fn}"     # "L": no bare number
             call = f"K_STATS_{fn}(" + ";".join(toks) + ")"
@@ -189,6 +200,18 @@ def render():
     return buf.getvalue(), rows, skipped
 
 
+def keep_observations(text):
+    """The new grid with the committed observations of every unchanged row."""
+    if not os.path.exists(GRID):
+        return text
+    with open(GRID, encoding="utf-8") as f:
+        kept = {tuple(line.split(",")[:5]): line for line in f.read().splitlines()}
+    out = []
+    for line in text.splitlines():
+        out.append(kept.get(tuple(line.split(",")[:5]), line))
+    return "\n".join(out) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--check", action="store_true")
@@ -205,6 +228,7 @@ def main(argv=None):
             return 1
         print(f"PASS: excel_floor_grid.csv matches its generator ({points_n} points)")
         return 0
+    text = keep_observations(text)
     with open(GRID, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     print(f"wrote {GRID}: {points_n} points, {len(rows)} rows; skipped {skipped}")

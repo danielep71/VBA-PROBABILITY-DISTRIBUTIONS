@@ -31,6 +31,18 @@ class Build(unittest.TestCase):
         self.assertIsNone(B.token("0.30000000000000004"))
         self.assertIsNone(B.token(repr(1.0 / 3.0)))
 
+    def test_an_argument_over_fifteen_digits_is_passed_exactly(self):
+        x = 0.00069951034276006795
+        self.assertIsNone(B.token(repr(x)))
+        tok = B.exact_token(repr(x))
+        self.assertRegex(tok, r"^#X[0-9A-F]{16}$")
+        self.assertEqual(struct.unpack(">d", bytes.fromhex(tok[2:]))[0], x)
+        rows, skipped = B.points()
+        exact = [r for r in rows if "#X" in r[2]]
+        self.assertTrue(exact)
+        self.assertTrue(all("#X" in r[3] for r in exact))
+        self.assertEqual(len({r[1] for r in exact}), skipped["exact_arguments"])
+
     def test_every_function_is_public_and_its_formulas_use_its_arguments(self):
         with open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "docs",
                                "PUBLIC_API.txt"), encoding="utf-8") as f:
