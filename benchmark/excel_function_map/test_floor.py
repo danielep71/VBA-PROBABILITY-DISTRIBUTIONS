@@ -166,7 +166,7 @@ class Summary(unittest.TestCase):
             with open(page, "w", encoding="utf-8") as f:
                 f.write("no markers here\n")
             C.main(["--grid", grid, "--out", os.path.join(d, "r.json"),
-                    "--contributing", page])
+                    "--contributing", page, "--readme", page])
             with open(page, encoding="utf-8") as f:
                 self.assertEqual(f.read(), "no markers here\n")
             self.assertTrue(os.path.exists(os.path.join(d, "r.json")))
@@ -179,6 +179,28 @@ class Summary(unittest.TestCase):
         functions, _ = C.load_dispositions()
         block = C.summary(points, functions, os.path.basename(B.GRID))
         self.assertEqual(C.splice(page, block), page)
+
+    def test_committed_note_is_current(self):
+        with open(C.README, encoding="utf-8") as f:
+            page = f.read()
+        with open(B.GRID, encoding="utf-8-sig") as f:
+            points, _ = C.judge(list(csv.DictReader(f)))
+        functions, recorded = C.load_dispositions()
+        C.dispose(points, functions, recorded)
+        block = C.note(points, functions)
+        self.assertEqual(C.splice(page, block, C.NOTE_BEGIN, C.NOTE_END), page)
+
+    def test_note_counts_the_judged_points(self):
+        points = [dict(p) for p in self.POINTS]
+        for p in points:
+            if p["verdict"] == "inferior" and p["function"] == "Beta_Survival":
+                p["disposition"] = "issue #9"
+        t = C.note(points, {"Normal_Fast": "by design"})
+        self.assertIn("**4 points**", t)
+        self.assertIn("on 3 functions", t)
+        self.assertIn("at **1**, recorded against #9", t)
+        self.assertIn("A further 1 points are not compared", t)
+        self.assertTrue(t.startswith(C.NOTE_BEGIN) and t.endswith(C.NOTE_END))
 
 
 if __name__ == "__main__":
