@@ -832,32 +832,57 @@ Err_Handler:
 End Function
 
 Private Function Observed(ByVal Stored As String) As String
+
 '
-'==============================================================================
-' Observed
+'------------------------------------------------------------------------------
+'                         EVALUATE ONE STORED FORMULA
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Evaluates one stored formula as a cell of this workbook would and
-'   returns the bits of its result, or ERROR.
-'==============================================================================
+'   returns the bits of its result, or ERROR
 '
+' UPDATED
+'   2026-11-16
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim V                   As Variant         'Result of the formula
 
-    On Error GoTo Failed
+'------------------------------------------------------------------------------
+' INITIALIZE
+'------------------------------------------------------------------------------
+    'Record any failure of the evaluation as ERROR
+        On Error GoTo Failed
 
-    V = ThisWorkbook.Worksheets(1).Evaluate(Replace(Trim$(Stored), ";", ","))
+'------------------------------------------------------------------------------
+' EVALUATE
+'------------------------------------------------------------------------------
+    'Evaluate the formula with its commas restored
+        V = ThisWorkbook.Worksheets(1).Evaluate(Replace(Trim$(Stored), ";", ","))
+    'Record a number by its bits and anything else as ERROR
+        If IsError(V) Then
+            Observed = "ERROR"
+        ElseIf VarType(V) = vbDouble Or VarType(V) = vbInteger Or VarType(V) = vbLong Then
+            Observed = ToBits(CDbl(V))
+        Else
+            Observed = "ERROR"
+        End If
 
-    If IsError(V) Then
-        Observed = "ERROR"
-    ElseIf VarType(V) = vbDouble Or VarType(V) = vbInteger Or VarType(V) = vbLong Then
-        Observed = ToBits(CDbl(V))
-    Else
-        Observed = "ERROR"
-    End If
-    Exit Function
+'------------------------------------------------------------------------------
+' EXIT PROCEDURE
+'------------------------------------------------------------------------------
+    'Leave before the error handler
+        Exit Function
 
+'------------------------------------------------------------------------------
+' ERROR HANDLER
+'------------------------------------------------------------------------------
 Failed:
-    Observed = "ERROR"
+    'Record the failure as ERROR
+        Observed = "ERROR"
+
 End Function
 
 Private Function ToBits(ByVal X As Double) As String
