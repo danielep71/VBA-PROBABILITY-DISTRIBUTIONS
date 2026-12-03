@@ -183,8 +183,13 @@ def small_factor_applies(a, b):
     return a + b <= PROB_LG1P_SERIES_MAX
 
 
-def tails(x, a, b, small_factor=False, stop=PROB_BETAINV_FAST_EPS):
-    """PROB_TryBetaTailsPair with Binary64 = True: (lower, upper)."""
+def tails(x, a, b, small_factor=False, stop=PROB_BETAINV_FAST_EPS, branch=None):
+    """PROB_TryBetaTailsPair with Binary64 = True: (lower, upper).
+
+    branch (exploratory, C3): None takes the source's rule, x below the mean
+    computes the lower tail directly; "lower" or "upper" forces the tail that
+    is computed directly, the other being its complement.
+    """
     COUNTS["forward"] += 1
     if x <= 0.0:
         return 0.0, 1.0
@@ -193,7 +198,7 @@ def tails(x, a, b, small_factor=False, stop=PROB_BETAINV_FAST_EPS):
         return 1.0, 0.0
     if uses_loader(a, b):
         raise NotModelled("Loader factor")
-    lower_branch = x < (a + 1.0) / (a + b + 2.0)
+    lower_branch = x < (a + 1.0) / (a + b + 2.0) if branch is None else branch == "lower"
     if small_factor and small_factor_applies(a, b):
         # Candidate: 1 / (s Beta(a, b)) = t / (a + b) * G(1+a+b) / (G(1+a) G(1+b)),
         # s the shape the branch divides by and t the other one
@@ -232,8 +237,12 @@ def regularized(x, a, b, small_factor=False):
 # ---------------------------------------------------------------------------
 # Inverse
 # ---------------------------------------------------------------------------
-def inverse(p, a, b, small_factor=False):
-    """K_STATS_Beta_InverseCumulative(p, a, b): x, or Failed."""
+def inverse(p, a, b, small_factor=False, direct_matched_tail=False):
+    """K_STATS_Beta_InverseCumulative(p, a, b): x, or Failed.
+
+    direct_matched_tail (exploratory, C3): the residual computes the tail it
+    matches directly, never as the complement of the other one.
+    """
     complement = 1.0 - p
     lower_half, _ = tails(0.5, a, b, small_factor)
     if p <= lower_half:
@@ -258,7 +267,8 @@ def inverse(p, a, b, small_factor=False):
     match_target = t_lower if match_lower else t_upper
 
     def residual(v):
-        lo, up = tails(v, sa, sb, small_factor)
+        branch = ("lower" if match_lower else "upper") if direct_matched_tail else None
+        lo, up = tails(v, sa, sb, small_factor, branch=branch)
         return lo - match_target if match_lower else match_target - up
 
     low, high = 0.0, 1.0

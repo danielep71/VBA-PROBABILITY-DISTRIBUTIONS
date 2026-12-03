@@ -14,7 +14,6 @@ not part of the holdout.
 import argparse
 import csv
 import io
-import math
 import os
 import random
 import struct
