@@ -116,8 +116,14 @@ def main(argv=None, root=HERE):
         path = os.path.join(root, MAIN)
         with open(path, encoding="utf-8", newline="") as f:
             text = f.read()
+        # Patch in memory first: a row patch() refuses leaves the grid untouched.
+        try:
+            patched = patch(text, changes)
+        except SyncError as exc:
+            print(f"FAIL: {exc}; nothing written")
+            return 1
         with open(path, "w", encoding="utf-8", newline="") as f:
-            f.write(patch(text, changes))
+            f.write(patched)
         record(changes, root)
         print(f"patched {len(changes)} reference(s) in {MAIN}; recorded in study_reference_rebase.csv")
         return 0
