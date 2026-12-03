@@ -11,6 +11,12 @@ Private Type XFM_Number
     Value                   As Double
 End Type
 
+'An argument passed exactly: the prefix, then the 16 hexadecimal digits of
+'its Double (#493). Excel's formula parser keeps 15 significant digits, so
+'such an argument reaches both formulas through a cell of the first worksheet
+Private Const EXACT_PREFIX    As String = "#X"     'Marks an exact argument
+Private Const EXACT_COLUMN    As Long = 26         'Column Z holds exact arguments
+
 '==============================================================================
 ' M_STATS_PROBDIST_XFM
 '------------------------------------------------------------------------------
@@ -34,6 +40,10 @@ End Type
 '   between arguments; the macro puts the commas back before it evaluates
 '   them. It never reads the reference.
 '
+'   An argument that 15 significant digits do not write exactly is stored
+'   as #X and the 16 hexadecimal digits of its Double; the macro writes it
+'   to a cell of column Z and passes the cell to both formulas (#493).
+'
 ' EVALUATION
 '   Both formulas go through the Evaluate method of a worksheet of this
 '   workbook, so each is computed as a cell would compute it and the
@@ -45,7 +55,7 @@ End Type
 '   digits of its Double.
 '
 ' UPDATED
-'   2026-11-16
+'   2026-12-02
 '==============================================================================
 
 
@@ -832,32 +842,179 @@ Err_Handler:
 End Function
 
 Private Function Observed(ByVal Stored As String) As String
+
 '
-'==============================================================================
-' Observed
+'------------------------------------------------------------------------------
+'                         EVALUATE ONE STORED FORMULA
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Evaluates one stored formula as a cell of this workbook would and
-'   returns the bits of its result, or ERROR.
-'==============================================================================
+'   returns the bits of its result, or ERROR
 '
+' BEHAVIOR
+'   - Puts the commas back and passes each exact argument through a cell
+'     (Resolved)
+'   - Evaluates the formula on the first worksheet
+'
+' ERROR POLICY
+'   A worksheet error, a value that is not a number, or a failure of
+'   Resolved is recorded as ERROR
+'
+' UPDATED
+'   2026-12-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim V                   As Variant         'Result of the formula
 
-    On Error GoTo Failed
+'------------------------------------------------------------------------------
+' INITIALIZE
+'------------------------------------------------------------------------------
+    'Record any failure of the evaluation as ERROR
+        On Error GoTo Failed
 
-    V = ThisWorkbook.Worksheets(1).Evaluate(Replace(Trim$(Stored), ";", ","))
+'------------------------------------------------------------------------------
+' EVALUATE
+'------------------------------------------------------------------------------
+    'Evaluate the formula with its commas restored and its exact arguments in cells
+        V = ThisWorkbook.Worksheets(1).Evaluate(Resolved(Replace(Trim$(Stored), ";", ",")))
+    'Record a number by its bits and anything else as ERROR
+        If IsError(V) Then
+            Observed = "ERROR"
+        ElseIf VarType(V) = vbDouble Or VarType(V) = vbInteger Or VarType(V) = vbLong Then
+            Observed = ToBits(CDbl(V))
+        Else
+            Observed = "ERROR"
+        End If
 
-    If IsError(V) Then
-        Observed = "ERROR"
-    ElseIf VarType(V) = vbDouble Or VarType(V) = vbInteger Or VarType(V) = vbLong Then
-        Observed = ToBits(CDbl(V))
-    Else
-        Observed = "ERROR"
-    End If
-    Exit Function
+'------------------------------------------------------------------------------
+' EXIT PROCEDURE
+'------------------------------------------------------------------------------
+    'Leave before the error handler
+        Exit Function
 
+'------------------------------------------------------------------------------
+' ERROR HANDLER
+'------------------------------------------------------------------------------
 Failed:
-    Observed = "ERROR"
+    'Record the failure as ERROR
+        Observed = "ERROR"
+
+End Function
+
+Private Function Resolved(ByVal Formula As String) As String
+
+'
+'------------------------------------------------------------------------------
+'                      PASS EXACT ARGUMENTS THROUGH CELLS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Replaces each exact argument of the formula (EXACT_PREFIX and 16
+'   hexadecimal digits) with the address of a cell that holds its Double
+'
+' WHY THIS EXISTS
+'   Excel's formula parser keeps 15 significant digits, so a longer literal
+'   would change the argument; a cell holds every Double exactly (#493)
+'
+' INPUTS
+'   Formula
+'     A formula with its commas in place
+'
+' RETURNS
+'   The formula with each exact argument replaced by $Z$1, $Z$2, ... in
+'   order; a formula without one is returned as it is
+'
+' BEHAVIOR
+'   - Finds each exact argument from the left
+'   - Writes its Double to the next cell of column Z of the first worksheet
+'     and reads the cell back
+'   - Replaces the argument with the cell's address
+'
+' ERROR POLICY
+'   Raises when the digits are not 16 hexadecimal digits, or when the cell
+'   does not read back the same bits; Observed records ERROR then
+'
+' DEPENDENCIES
+'   FromBits, ToBits; the first worksheet of this workbook
+'
+' NOTES
+'   The cells keep their last values; nothing else reads column Z
+'
+' UPDATED
+'   2026-12-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Position            As Long            'Start of the next exact argument
+    Dim Bits                As String          'Its hexadecimal digits
+    Dim Slot                As Long            'Row of the cell that holds it
+    Dim Holder              As Range           'That cell
+
+'------------------------------------------------------------------------------
+' REPLACE EXACT ARGUMENTS
+'------------------------------------------------------------------------------
+    'Find the first exact argument
+        Position = InStr(1, Formula, EXACT_PREFIX, vbBinaryCompare)
+    'Put each one in the next cell of column Z and check it reads back exactly
+        Do While Position > 0
+            Bits = Mid$(Formula, Position + Len(EXACT_PREFIX), 16)
+            If Not Bits Like String$(16, "?") Or Bits Like "*[!0-9A-F]*" Then
+                Err.Raise vbObjectError + 513, "Resolved", "Not an exact argument: " & Bits
+            End If
+            Slot = Slot + 1
+            Set Holder = ThisWorkbook.Worksheets(1).Cells(Slot, EXACT_COLUMN)
+            Holder.Value2 = FromBits(Bits)
+            If ToBits(CDbl(Holder.Value2)) <> Bits Then
+                Err.Raise vbObjectError + 514, "Resolved", "The cell does not hold " & Bits
+            End If
+            Formula = Left$(Formula, Position - 1) & Holder.Address & _
+                Mid$(Formula, Position + Len(EXACT_PREFIX) + 16)
+            Position = InStr(1, Formula, EXACT_PREFIX, vbBinaryCompare)
+        Loop
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Return the formula and release the cell
+        Resolved = Formula
+        Set Holder = Nothing
+
+End Function
+
+Private Function FromBits(ByVal Bits As String) As Double
+
+'
+'------------------------------------------------------------------------------
+'                         READ A DOUBLE FROM ITS BITS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   The Double whose 64 bits are the 16 hexadecimal digits Bits, most
+'   significant first; the inverse of ToBits
+'
+' UPDATED
+'   2026-12-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Words               As XFM_Words       'The two halves
+    Dim Number              As XFM_Number      'The same eight bytes as a Double
+
+'------------------------------------------------------------------------------
+' CONVERT
+'------------------------------------------------------------------------------
+    'Read the two 32-bit words
+        Words.High = CLng("&H" & Left$(Bits, 8))
+        Words.Low = CLng("&H" & Right$(Bits, 8))
+    'Reinterpret the eight bytes as a Double
+        LSet Number = Words
+        FromBits = Number.Value
+
 End Function
 
 Private Function ToBits(ByVal X As Double) As String

@@ -309,22 +309,22 @@ Measured points of `benchmark/excel_function_map/excel_floor_grid.csv`, judged a
 
 | Family | Compared | Not compared | Library worst | Excel worst | Excel above 1E-13 | Library closer | Same error | Inferior |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Beta | 205 | 0 | 9.3E-14 | 2.4E-08 | 15 | 91 | 31 | 0 |
+| Beta | 336 | 0 | 8.8E-12 | 6.8E-07 | 46 | 157 | 36 | 1 |
 | Binomial | 157 | 0 | 9.5E-15 | 6.3E-13 | 4 | 56 | 19 | 0 |
-| ChiSquare | 121 | 14 | 3.5E-15 | 1.0E+00 | 1 | 35 | 39 | 0 |
+| ChiSquare | 138 | 20 | 3.5E-15 | 1.0E+00 | 5 | 43 | 39 | 0 |
 | Exponential | 14 | 0 | 1.1E-16 | 1.1E-16 | 0 | 1 | 13 | 0 |
-| F | 131 | 27 | 5.2E-15 | 7.3E-07 | 26 | 75 | 24 | 0 |
+| F | 148 | 33 | 5.2E-15 | 7.3E-07 | 34 | 90 | 24 | 0 |
 | Gamma | 111 | 8 | 9.1E-14 | 1.1E+03 | 41 | 68 | 10 | 0 |
 | Geometric | 45 | 0 | 1.6E-15 | 1.0E-15 | 0 | 15 | 25 | 0 |
 | Hypergeometric | 54 | 0 | 4.3E-14 | 1.0E+00 | 1 | 35 | 12 | 0 |
-| Lognormal | 59 | 0 | 3.9E-15 | 8.7E-15 | 0 | 32 | 24 | 0 |
+| Lognormal | 60 | 0 | 2.4E-14 | 4.7E-14 | 0 | 33 | 24 | 0 |
 | NegativeBinomial | 102 | 0 | 3.7E-14 | 1.3E-13 | 1 | 39 | 26 | 0 |
 | Normal | 63 | 0 | 2.9E-15 | 3.3E-15 | 0 | 26 | 30 | 0 |
 | NormalStandard | 81 | 0 | 1.8E-15 | 1.7E-15 | 0 | 46 | 28 | 0 |
 | Poisson | 33 | 0 | 1.4E-15 | 1.5E-13 | 1 | 17 | 10 | 0 |
 | StudentT | 157 | 0 | 4.1E-14 | 6.9E-09 | 6 | 35 | 37 | 0 |
 | Weibull | 14 | 0 | 8.1E-16 | 3.4E-16 | 0 | 1 | 9 | 0 |
-| **All** | 1347 | 49 | | | 96 | 572 | 337 | 0 |
+| **All** | 1513 | 61 | | | 139 | 662 | 342 | 1 |
 
 Outside the rule by decision, and not counted above: `NormalStandard_InverseCumulativeFast`, approximation by design: the fast inverse is documented as approximate and is not held to Excel's accuracy (maintainer, 2026-11-25).
 
