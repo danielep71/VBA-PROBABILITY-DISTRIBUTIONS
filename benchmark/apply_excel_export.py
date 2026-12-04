@@ -106,7 +106,7 @@ class GridSpec:
     path: str
     observed: int            # index of observed_vba
     min_columns: int         # the exporter skips rows with fewer fields
-    scope: tuple[int, bytes] | None   # (column, value) a row must carry
+    scope: tuple[int, tuple[bytes, ...]] | None   # (column, values) a row must carry one of
     macros: dict[str, str]   # mode -> exporter entry point
     exporter: str            # the module that holds the entry points
     finalize_flag: str | None
@@ -122,10 +122,15 @@ def _study(name: str, file_name: str, module: str, macro: str, columns: int,
                     folder + module, None, None, "generated", key_columns)
 
 
+# The evidence sets the main exporter fills: the main grid and, since #499, the
+# four sets whose observations no other dispatch refreshes.
+MAIN_SCOPE = (b"main grid", b"delta_seam_study", b"beta_f_unbalanced", b"beta_f_inverse",
+              b"density_helpers")
+
 # Mirrors the exporter modules and ci/ExcelGridExport.psm1.
 GRIDS = {
     "main": GridSpec("main", "benchmark/probability_accuracy_grid.csv", 9, 12,
-                     (11, b"main grid"),
+                     (11, MAIN_SCOPE),
                      {"full": "Export_Accuracy_Observations",
                       "missing-only": "Export_Accuracy_MissingOnly"},
                      "benchmark/M_STATS_PROBDIST_ACCURACYEXPORT.bas",
@@ -271,7 +276,7 @@ def row_in_scope(spec: GridSpec, mode: str, line: bytes) -> bool:
     cols = line.split(b",")
     if len(cols) < spec.min_columns:
         return False
-    if spec.scope is not None and cols[spec.scope[0]].strip(b" ") != spec.scope[1]:
+    if spec.scope is not None and cols[spec.scope[0]].strip(b" ") not in spec.scope[1]:
         return False
     if mode == "missing-only" and cols[spec.observed].strip(b" "):
         return False

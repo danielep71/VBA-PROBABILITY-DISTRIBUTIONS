@@ -33,9 +33,10 @@ Option Explicit
 '   writes expected_error (index 12); that column passes through unchanged.
 '
 ' SCOPE
-'   Only rows whose evidence_set is "main grid" are evaluated. Study-sourced
-'   rows are filled by their own harnesses and must be left byte-for-byte
-'   untouched, so re-running this macro cannot disturb them.
+'   The rows whose evidence_set is "main grid", and since #499 the rows of the
+'   four sets whose observations no other dispatch refreshes: delta_seam_study,
+'   beta_f_unbalanced, beta_f_inverse and density_helpers. Rows of any other
+'   evidence_set are left byte-for-byte untouched.
 '
 ' ERROR POLICY
 '   A function that returns a worksheet error (CVErr) or raises writes the token
@@ -52,7 +53,7 @@ Option Explicit
 '   - M_STATS_PROBDIST_DISCRETE     (six discrete families)
 '
 ' UPDATED
-'   2026-07-23
+'   2026-12-04
 '==============================================================================
 
 Private Const ACCURACY_GRID_PATH As String = ""        'Empty => same folder as the workbook
@@ -108,6 +109,9 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
 '     LF-only, CR-only and CRLF grids all parse. VBA Line Input is
 '     CR-delimited and would swallow an entire LF-only file (.gitattributes
 '     stores *.csv as eol=lf) as a single line, silently writing nothing.
+'   - Owns the rows of the main grid and of the four sets of #499
+'     (delta_seam_study, beta_f_unbalanced, beta_f_inverse, density_helpers);
+'     maps Lognormal_ParametersFromMeanStdDev to the parameter its regime names
 '   - Evaluates every row it owns through EvaluateOne and writes the grid back
 '
 ' ERROR POLICY
@@ -120,7 +124,7 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
 '   None
 '
 ' UPDATED
-'   2026-07-23
+'   2026-12-04
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -133,6 +137,7 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
     Dim I                   As Long            'Row index
     Dim Cols                As Variant         'Split fields of one row
     Dim FuncName            As String          'Function under test
+    Dim Regime              As String          'Regime column of the row
     Dim Sep                 As String          'Field separator
     Dim Observed            As String          'Observed value token
     Dim A1                  As Double          'Parsed argument 1
@@ -174,10 +179,15 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
             Cols = Split(Lines(I), Sep)
             If UBound(Cols) < 11 Then GoTo ContinueRow
 
-            'This macro owns only the main grid. Study-sourced rows
-            '(evidence_set <> "main grid") are populated by their own study
-            'harnesses and must be left byte-for-byte untouched.
-            If Trim$(Cols(11)) <> "main grid" Then GoTo ContinueRow
+            'This macro owns the main grid and the four sets that no other
+            'dispatch refreshes (#499); rows of any other evidence_set are
+            'left byte-for-byte untouched
+            Select Case Trim$(Cols(11))
+                Case "main grid", "delta_seam_study", "beta_f_unbalanced", _
+                     "beta_f_inverse", "density_helpers"
+                Case Else
+                    GoTo ContinueRow
+            End Select
 
             'Blank-only mode: never touch a cell that already holds an
             'observation, so a promotion diff carries only the promoted rows.
@@ -186,6 +196,17 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
             End If
 
             FuncName = Trim$(Cols(0))
+            Regime = Trim$(Cols(10))
+
+            'The lognormal parameters return two values; the regime names the
+            'one the row claims
+            If FuncName = "Lognormal_ParametersFromMeanStdDev" Then
+                If Regime = "param_stddevlog" Then
+                    FuncName = "Lognormal_ParamStdDevLog"
+                Else
+                    FuncName = "Lognormal_ParamMeanLog"
+                End If
+            End If
 
             'Reset every argument, so an empty cell passes 0 and can never
             'carry over the previous row's value
@@ -451,7 +472,7 @@ Private Function EvaluateOne( _
 '   None
 '
 ' UPDATED
-'   2026-07-23
+'   2026-12-04
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -736,15 +757,19 @@ Private Function EvaluateOne( _
             Case "DiscreteUniform_StdDev"
                 V = K_STATS_DiscreteUniform_StdDev(A1, A2)
 
-            'Kernels and densities that are also measured by study harnesses. The
-            'evidence_set filter in the read loop keeps those study-owned rows
-            'untouched, so these cases only serve main-grid rows.
+            'Kernels and helpers of the four sets of #499 (delta_seam_study,
+            'beta_f_unbalanced, beta_f_inverse, density_helpers), which this
+            'exporter fills since that issue, and of main-grid rows
             Case "PROB_LogBeta"
                 V = PROB_LogBeta(A1, A2)
             Case "LogGamma1p"
                 V = EvaluateLogGamma1p(A1)
             Case "F_Density"
                 V = K_STATS_F_Density(A1, A2, A3)
+            Case "LogGammaDelta"
+                V = PROB_LogGammaDelta(A1, A2)
+            Case "Normal_IntervalProbability"
+                V = K_STATS_Normal_IntervalProbability(A1, A2, 0#, A3)
 
             Case Else
                 EvaluateOne = "ERROR"
