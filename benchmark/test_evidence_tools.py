@@ -54,6 +54,7 @@ commands = (
     ("excel_function_map/test_floor.py",),
     ("excel_function_map/floor_check.py", "--check"),
     ("sync_study_copies.py", "--check"),
+    ("observation_sets/inventory.py", "--check"),
     ("test_sync_study_copies.py",),
     ("beta_prefactor_study/test_prefactor.py",),
     ("beta_prefactor_study/test_prefactor2.py",),
