@@ -154,13 +154,34 @@ before any claim.
 Not run; nothing above is an Excel measurement except the development rows
 marked as such:
 
-1. Export the holdout: the library and `BETA.INV` at the 160 points (exact
-   arguments through cells, as the floor grid does), to know whether the
-   third cause is behind Excel at points the floor grid does not hold.
+1. ~~Export the holdout~~: done on 2026-12-04, see *Measured in Excel*.
 2. After a change in VBA: the library's bits at the development and holdout
    points, and the regression.
 3. The cost per call in Excel of S, C1, C3 and the pair polish, with the
    exporter of `benchmark/pair_route_cost/`.
+
+## Measured in Excel, 2026-12-04
+
+Excel run 47311634223 on `6424b58` (Excel 16.0 build 20723, 64-bit) exported
+the 160 holdout points (study export `xbi_tiny`), the library and `BETA.INV` at
+the same binary64 arguments, passed through cells:
+
+| | E median | E max | Points with E > 2 | Relative error max |
+| --- | ---: | ---: | ---: | ---: |
+| Library, measured | 3.39 | 5145 | 98 | 9.9E-11 |
+| `BETA.INV`, measured | 1.30 | 27.3 | 65 | 2.7E-11 |
+
+The library is behind `BETA.INV` above the floor of 1E-12 at **44 of the 160
+points**, worst h111: 9.9E-11 against 3.3E-12. At 10 of the 44 its E exceeds
+100, the size of the third cause. On the same 44 points the Python variant C1
+would not be behind Excel (or would be within 1E-12) at 27, and C3 at all 44;
+these are the model's figures, not Excel's.
+
+The measurement is the first of the steps listed under *To do in Excel*. The
+maintainer moved #518 to v1.0.1 on 2026-12-04: the change is to be registered
+and judged on a fresh holdout before any VBA.
+
+    python evaluate_excel.py
 
 ## References
 

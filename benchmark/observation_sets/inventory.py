@@ -169,6 +169,8 @@ def render():
         if grids:
             changed = max((last_export(f"benchmark/{folder}/{g}") for g in grids),
                           key=lambda v: v.split()[-1])
+        elif main_set in scope:
+            changed = "with every main export"
         else:
             changed = last_export("benchmark/probability_accuracy_grid.csv", main_set)
         flag = "yes" if macro_exists(folder, module, macro) else "MISSING"
