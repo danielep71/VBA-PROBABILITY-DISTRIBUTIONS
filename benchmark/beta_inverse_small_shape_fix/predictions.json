@@ -1,0 +1,40 @@
+{
+ "S": {
+  "answered": 198,
+  "not_answered": [
+   "f148: pair loop of #359",
+   "f171: pair loop of #359"
+  ],
+  "E_median": 6.48,
+  "E_max": 24342.81,
+  "E_over_2": 143,
+  "E_over_50": 29,
+  "rel_max": 1.91e-10,
+  "per_call": {
+   "forward": 23.14,
+   "cf_terms": 136.33,
+   "log": 156.95,
+   "exp": 42.27,
+   "series": 72.41
+  }
+ },
+ "C3": {
+  "answered": 198,
+  "not_answered": [
+   "f148: pair loop of #359",
+   "f171: pair loop of #359"
+  ],
+  "E_median": 0.76,
+  "E_max": 36.03,
+  "E_over_2": 48,
+  "E_over_50": 0,
+  "rel_max": 2.04e-11,
+  "per_call": {
+   "forward": 20.63,
+   "cf_terms": 227.98,
+   "log": 77.51,
+   "exp": 37.25,
+   "series": 64.88
+  }
+ }
+}

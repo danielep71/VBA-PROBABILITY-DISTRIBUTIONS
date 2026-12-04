@@ -1,0 +1,13 @@
+# The Beta inverse at small shapes: the registered fix (#518)
+
+**Status (2026-12-04): registered.** No VBA of the rule is written.
+
+| File | Role |
+| --- | --- |
+| `PREREGISTRATION.md` | the defect, the rule (R1 factor, R2 matched tail, for a + b <= 0.25), the callers, the fresh holdout, rules K1 to K5, predictions |
+| `build.py` | writes `holdout.csv` (200 points, seed 51801) and `../excel_function_map/beta_inverse_small_shape_fix_grid.csv` (study export `xbi_fix`); `--check` |
+| `predict.py` | the model's predictions on the fresh holdout (`predictions.json`); `--check` |
+| `judge.py` | judges the candidate's export against K1 to K4, before it is applied |
+
+The study that found the causes is `../beta_inverse_tiny_shape_study/`; its
+`source_model.py` is the model used here.
