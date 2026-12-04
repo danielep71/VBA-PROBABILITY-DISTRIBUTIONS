@@ -65,8 +65,14 @@ behind `BETA.INV` at all, which that noise alone can break.
 | Study holdout, library before (run 47311634223) | 3.39 | 5145 | 9.9E-11 |
 | Study holdout, candidate | 0.84 | 13.8 | 1.2E-11 |
 | Study holdout, `BETA.INV` | 1.30 | 27.3 | 2.7E-11 |
+| Fresh holdout, library as committed (run 47410156784) | 5.64 | 19548 | 1.6E-10 |
 | Fresh holdout, candidate | 0.64 | 21.6 | 1.6E-11 |
 | Fresh holdout, `BETA.INV` | 1.59 | 29.0 | 6.9E-11 |
+
+On the fresh holdout the library as committed is behind `BETA.INV` above
+1E-12 at 73 of the 200 points, and 29 have E above 50; the candidate, at 5 and 0.
+The model's figures for the source (S in `predictions.json`: E median 6.48,
+E max 24343, 29 points above 50) match that measurement.
 
 The point of #518 (floor grid `holdout:L553`) went from 6.4E-12 to 5.4E-13.
 These figures describe the rejected candidate; they are not a property of the

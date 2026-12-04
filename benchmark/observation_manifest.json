@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-12-04T12:23:45Z",
-  "commit_sha": "6424b58",
+  "generated_utc": "2026-12-04T20:31:47Z",
+  "commit_sha": "9569ecd",
   "grid_schema_version": "arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -30,7 +30,7 @@
     "benchmark/envelope_probe/M_STATS_PROBDIST_ENVPROBE.bas": "sha256:dcc5879effde9b9c474a2f5fda93c1cc382f113645dd02ccd60d9065e35179c0",
     "benchmark/error_behavior/M_STATS_PROBDIST_ERB.bas": "sha256:19a2d043eff8df89d5b2e841cd13eaf838df684eca06bdf6bd78a301794a9f00",
     "benchmark/excel_comparison/M_STATS_PROBDIST_XLCMP.bas": "sha256:648ef291a4219c79a52e270208cdcb8360f28eb0c154caa73150851b0f8497e6",
-    "benchmark/excel_function_map/M_STATS_PROBDIST_XFM.bas": "sha256:5a3209c91891cc3f5f4462ad1e403400608c14a22e49f7e3fe26729dd3a87dd0",
+    "benchmark/excel_function_map/M_STATS_PROBDIST_XFM.bas": "sha256:f23ae76e93867c35a65274ece9f057e17fec9180c288d888fe96afb3e3b48678",
     "benchmark/expm1_saturation/M_STATS_PROBDIST_EXPM1PROBE.bas": "sha256:3286ee04ff633a18c16d256f91c1b5b366cd591821891cc06afb25fa6ed229fc",
     "benchmark/f_envelope/M_STATS_PROBDIST_FENV.bas": "sha256:cd9fa56401f65e22b34ba34a2dcb2e98c87dc1957508377b1183417fb18824d2",
     "benchmark/f_envelope/M_STATS_PROBDIST_FENVBL.bas": "sha256:6cd12351d9c951f4c875018b8bd5daeaf04e00282ee00241391319fd4c36840b",
