@@ -4574,27 +4574,43 @@ Private Function PROB_TryBetaInvResidual( _
     Optional ByVal Binary64 As Boolean = False) _
     As Boolean
 '
-'==============================================================================
-' PROB_TryBetaInvResidual
+'------------------------------------------------------------------------------
+'                         RESIDUAL OF THE BETA INVERSE
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   The residual the beta inverse drives to zero at U (#35), formed on the
 '   smaller probability tail: the lower tail minus its target, or the upper
 '   tail's target minus the upper tail. Both grow with U. Binary64 selects
-'   the binary64 fraction of PROB_TryBetaTailsPair (#359).
-'==============================================================================
+'   the binary64 fraction of PROB_TryBetaTailsPair (#359)
 '
+' UPDATED
+'   2026-11-16
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim LowerTail           As Double          'I_U(Sa, Sb)
     Dim UpperTail           As Double          '1 - I_U(Sa, Sb)
 
-    If Not PROB_TryBetaTailsPair( _
-        U, Sa, Sb, LowerTail, UpperTail, FailMsg, Binary64) Then Exit Function
-    If MatchLower Then
-        Residual = LowerTail - Target
-    Else
-        Residual = Target - UpperTail
-    End If
-    PROB_TryBetaInvResidual = True
+'------------------------------------------------------------------------------
+' EVALUATE BOTH TAILS
+'------------------------------------------------------------------------------
+    'Evaluate both tails at U
+        If Not PROB_TryBetaTailsPair( _
+            U, Sa, Sb, LowerTail, UpperTail, FailMsg, Binary64) Then Exit Function
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Form the residual on the matched tail
+        If MatchLower Then
+            Residual = LowerTail - Target
+        Else
+            Residual = Target - UpperTail
+        End If
+        PROB_TryBetaInvResidual = True
+
 End Function
 
 Private Function PROB_BP_Adjacent( _
