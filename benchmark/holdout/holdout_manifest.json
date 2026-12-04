@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
   "evidence_kind": "independent_holdout",
-  "generated_utc": "2026-12-02T20:38:48Z",
-  "commit_sha": "2393dde",
+  "generated_utc": "2026-12-04T12:23:45Z",
+  "commit_sha": "6424b58",
   "grid_schema_version": "holdout/arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -33,7 +33,7 @@
   "contract_registry_sha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
   "environment": {
     "excel_version": "16.0",
-    "excel_build": "20723",
+    "excel_build": "20729",
     "office_bitness": "64"
   },
   "notes": ""
