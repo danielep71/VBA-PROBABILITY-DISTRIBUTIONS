@@ -216,9 +216,6 @@ Private Const PROB_GAMMA_SERIES_EPS    As Double = PROB_MACH_EPS 'Stop for the a
 Private Const PROB_INV_MAX_ITER        As Long = 200      'Safeguarded Newton iterations
 Private Const PROB_BETAINV_FAST_ITER   As Long = 60       'Beta inverse: binary64 Newton iterations before the pair loop takes over (#359)
 Private Const PROB_BETAINV_FAST_EPS    As Double = 8.9E-16 'Beta inverse: stop of the binary64 fraction inside the Newton loop; admits a last change of up to 4 * 2^-52 (#359)
-Private Const PROB_BETA_TAIL_BY_MEAN  As Long = 0        'PROB_TryBetaTailsPair: the tail computed directly is chosen by the mean
-Private Const PROB_BETA_TAIL_LOWER    As Long = 1        'PROB_TryBetaTailsPair: the lower tail is computed directly (#518)
-Private Const PROB_BETA_TAIL_UPPER    As Long = 2        'PROB_TryBetaTailsPair: the upper tail is computed directly (#518)
 Private Const PROB_BD0_MAX_ITER         As Long = 1000     'Loader deviance series iteration guard
 Private Const PROB_BD0_RATIO_MIN        As Double = 1E-100 'Smallest deviance argument whose ratio is formed directly (#175)
 Private Const PROB_BD0_RATIO_MAX        As Double = 1E+100 'Largest deviance argument whose ratio is formed directly (#175)
@@ -4330,8 +4327,7 @@ Private Function PROB_TryBetaTailsPair( _
     ByRef LowerTail As Double, _
     ByRef UpperTail As Double, _
     ByRef FailMsg As String, _
-    Optional ByVal Binary64 As Boolean = False, _
-    Optional ByVal Branch As Long = PROB_BETA_TAIL_BY_MEAN) _
+    Optional ByVal Binary64 As Boolean = False) _
     As Boolean
 '
 '------------------------------------------------------------------------------
@@ -4369,24 +4365,13 @@ Private Function PROB_TryBetaTailsPair( _
 '   Binary64
 '     Optional. TRUE skips the pair fraction (#359)
 '
-'   Branch
-'     Optional. PROB_BETA_TAIL_BY_MEAN (default) lets the mean choose the tail
-'     computed directly; PROB_BETA_TAIL_LOWER or PROB_BETA_TAIL_UPPER forces it
-'     (#518)
-'
 ' RETURNS
 '   Boolean
 '     TRUE  => LowerTail and UpperTail are set, each in [0, 1]
 '     FALSE => the factor overflowed or no fraction converged (FailMsg set)
 '
 ' BEHAVIOR
-'   - The factor is that of PROB_TryBetaRegularized, with Y = 1 - X, except
-'     where A + B <= PROB_LG1P_SERIES_MAX (#518): there it is formed with the
-'     log-gamma of 1 + A, 1 + B and 1 + A + B, since
-'     1 / (A Beta(A, B)) = B / (A + B) * G(1 + A + B) / (G(1 + A) G(1 + B)),
-'     not with LogBeta, whose three terms near Log(1 / shape) cancel
-'   - Branch forces the tail computed directly; by default it is the lower
-'     tail below the mean and the upper tail from it
+'   - The factor is that of PROB_TryBetaRegularized, with Y = 1 - X
 '   - Below the mean the continued fraction gives the lower tail. From the
 '     mean it gives the upper tail, at the argument 1 - X carried as an exact
 '     pair of Doubles
@@ -4401,8 +4386,7 @@ Private Function PROB_TryBetaTailsPair( _
 '   Nothing is raised
 '
 ' DEPENDENCIES
-'   - PROB_IBetaUsesLoader, PROB_TryBetaLogPdf, PROB_LogBeta, PROB_TryExp,
-'     PROB_TryLogGamma1p
+'   - PROB_IBetaUsesLoader, PROB_TryBetaLogPdf, PROB_LogBeta, PROB_TryExp
 '   - PROB_TryBetaContinuedFractionPair, PROB_TryBetaContinuedFraction
 '   - PROB_BP_Add
 '
@@ -4410,7 +4394,7 @@ Private Function PROB_TryBetaTailsPair( _
 '   None
 '
 ' UPDATED
-'   2026-12-04
+'   2026-11-26
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -4423,11 +4407,6 @@ Private Function PROB_TryBetaTailsPair( _
     Dim Bt                  As Double          'Common beta factor
     Dim CFValue             As Double          'Continued-fraction value
     Dim Value               As Double          'The tail computed directly
-    Dim SmallShapes         As Boolean         'A + B <= PROB_LG1P_SERIES_MAX (#518)
-    Dim LowerBranch         As Boolean         'TRUE when the lower tail is computed directly
-    Dim LogGammaSum         As Double          'Log Gamma(1 + A + B)
-    Dim LogGammaA           As Double          'Log Gamma(1 + A)
-    Dim LogGammaB           As Double          'Log Gamma(1 + B)
 
 '------------------------------------------------------------------------------
 ' HANDLE BOUNDARIES
@@ -4451,16 +4430,8 @@ Private Function PROB_TryBetaTailsPair( _
 '------------------------------------------------------------------------------
 ' COMPUTE COMMON FACTOR
 '------------------------------------------------------------------------------
-    'Form the log of X^A * Y^B / Beta(A, B) as PROB_TryBetaRegularized does,
-    'or, at small shape sums, the log of X^A * Y^B * G(1 + A + B) /
-    '(G(1 + A) G(1 + B)), every term of which is small (#518)
-        SmallShapes = (A + B <= PROB_LG1P_SERIES_MAX)
-        If SmallShapes Then
-            If Not PROB_TryLogGamma1p(A + B, LogGammaSum, FailMsg) Then Exit Function
-            If Not PROB_TryLogGamma1p(A, LogGammaA, FailMsg) Then Exit Function
-            If Not PROB_TryLogGamma1p(B, LogGammaB, FailMsg) Then Exit Function
-            LogBt = A * Log(X) + B * Log(Y) + LogGammaSum - LogGammaA - LogGammaB
-        ElseIf PROB_IBetaUsesLoader(A, B) Then
+    'Form the log of X^A * Y^B / Beta(A, B) as PROB_TryBetaRegularized does
+        If PROB_IBetaUsesLoader(A, B) Then
             If Not PROB_TryBetaLogPdf(X, Y, A, B, Log(X), Log(Y), LogBt, FailMsg) Then
                 Exit Function
             End If
@@ -4478,28 +4449,16 @@ Private Function PROB_TryBetaTailsPair( _
 '------------------------------------------------------------------------------
 ' EVALUATE CONTINUED FRACTION
 '------------------------------------------------------------------------------
-    'Choose the tail computed directly: the one Branch names, or by the mean
-        If Branch = PROB_BETA_TAIL_LOWER Then
-            LowerBranch = True
-        ElseIf Branch = PROB_BETA_TAIL_UPPER Then
-            LowerBranch = False
-        Else
-            LowerBranch = (X < (A + 1#) / (A + B + 2#))
-        End If
-    'The lower branch's fraction gives the lower tail; the upper branch's gives
+    'Below the mean the fraction gives the lower tail; from the mean it gives
     'the upper tail, at 1 - X carried as an exact pair unless Binary64 is set
-        If LowerBranch Then
+        If X < (A + 1#) / (A + B + 2#) Then
             If Binary64 Then
                 If Not PROB_TryBetaContinuedFraction( _
                     A, B, X, CFValue, FailMsg, PROB_BETAINV_FAST_EPS) Then Exit Function
             ElseIf Not PROB_TryBetaContinuedFractionPair(A, B, X, 0#, CFValue) Then
                 If Not PROB_TryBetaContinuedFraction(A, B, X, CFValue, FailMsg) Then Exit Function
             End If
-            If SmallShapes Then
-                Value = Bt * (B / (A + B)) * CFValue
-            Else
-                Value = Bt * CFValue / A
-            End If
+            Value = Bt * CFValue / A
             If Value < 0# Then Value = 0#
             If Value > 1# Then Value = 1#
             LowerTail = Value
@@ -4514,11 +4473,7 @@ Private Function PROB_TryBetaTailsPair( _
                     If Not PROB_TryBetaContinuedFraction(B, A, Y, CFValue, FailMsg) Then Exit Function
                 End If
             End If
-            If SmallShapes Then
-                Value = Bt * (A / (A + B)) * CFValue
-            Else
-                Value = Bt * CFValue / B
-            End If
+            Value = Bt * CFValue / B
             If Value < 0# Then Value = 0#
             If Value > 1# Then Value = 1#
             UpperTail = Value
@@ -4619,97 +4574,27 @@ Private Function PROB_TryBetaInvResidual( _
     Optional ByVal Binary64 As Boolean = False) _
     As Boolean
 '
-'------------------------------------------------------------------------------
-'                         RESIDUAL OF THE BETA INVERSE
+'==============================================================================
+' PROB_TryBetaInvResidual
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   The residual the beta inverse drives to zero at U (#35), formed on the
 '   smaller probability tail: the lower tail minus its target, or the upper
-'   tail's target minus the upper tail. Both grow with U
+'   tail's target minus the upper tail. Both grow with U. Binary64 selects
+'   the binary64 fraction of PROB_TryBetaTailsPair (#359).
+'==============================================================================
 '
-' WHY THIS EXISTS
-'   The ten residual evaluations of PROB_TryBetaInvRegularized share one rule
-'   for the tail they match and how it is computed
-'
-' INPUTS
-'   U
-'     The iterate, in (0, 1)
-'   Sa
-'     First shape of the solved member
-'   Sb
-'     Second shape of the solved member
-'   MatchLower
-'     TRUE matches the lower tail, FALSE the upper one
-'   Target
-'     The probability of the matched tail
-'   Residual
-'     Receives the residual, which grows with U
-'   FailMsg
-'     Receives the failure description when the function returns FALSE
-'   Binary64
-'     Optional. TRUE selects the binary64 fraction of PROB_TryBetaTailsPair
-'     (#359)
-'
-' RETURNS
-'   Boolean
-'     TRUE  => Residual is set
-'     FALSE => PROB_TryBetaTailsPair failed (FailMsg set)
-'
-' BEHAVIOR
-'   - Where Sa + Sb <= PROB_LG1P_SERIES_MAX the matched tail is computed
-'     directly, never as the complement of the other one (#518); elsewhere
-'     the mean chooses, as before
-'   - Forms the matched tail minus its target, or its target minus the upper
-'     tail
-'
-' ERROR POLICY
-'   Nothing is raised; a failure of the tails is reported through FALSE
-'
-' DEPENDENCIES
-'   PROB_TryBetaTailsPair
-'
-' NOTES
-'   None
-'
-' UPDATED
-'   2026-12-04
-'------------------------------------------------------------------------------
-
-'------------------------------------------------------------------------------
-' DECLARE
-'------------------------------------------------------------------------------
     Dim LowerTail           As Double          'I_U(Sa, Sb)
     Dim UpperTail           As Double          '1 - I_U(Sa, Sb)
-    Dim Branch              As Long            'Tail computed directly
 
-'------------------------------------------------------------------------------
-' EVALUATE BOTH TAILS
-'------------------------------------------------------------------------------
-    'At small shape sums compute the matched tail directly (#518); elsewhere
-    'let the mean choose
-        Branch = PROB_BETA_TAIL_BY_MEAN
-        If Sa + Sb <= PROB_LG1P_SERIES_MAX Then
-            If MatchLower Then
-                Branch = PROB_BETA_TAIL_LOWER
-            Else
-                Branch = PROB_BETA_TAIL_UPPER
-            End If
-        End If
-    'Evaluate both tails at U
-        If Not PROB_TryBetaTailsPair( _
-            U, Sa, Sb, LowerTail, UpperTail, FailMsg, Binary64, Branch) Then Exit Function
-
-'------------------------------------------------------------------------------
-' RETURN VALUE
-'------------------------------------------------------------------------------
-    'Form the residual on the matched tail
-        If MatchLower Then
-            Residual = LowerTail - Target
-        Else
-            Residual = Target - UpperTail
-        End If
-        PROB_TryBetaInvResidual = True
-
+    If Not PROB_TryBetaTailsPair( _
+        U, Sa, Sb, LowerTail, UpperTail, FailMsg, Binary64) Then Exit Function
+    If MatchLower Then
+        Residual = LowerTail - Target
+    Else
+        Residual = Target - UpperTail
+    End If
+    PROB_TryBetaInvResidual = True
 End Function
 
 Private Function PROB_BP_Adjacent( _
