@@ -12,5 +12,6 @@ Excel.
 | `reference.py` | roots, densities and sensitivities at 100 digits (mpmath) |
 | `build_holdout.py` | writes `holdout.csv` (160 points, seed 518) and `development.csv` (the ten floor-grid points); `--check` |
 | `build_excel_grid.py` | writes `../excel_function_map/beta_inverse_tiny_shape_holdout_grid.csv`, the holdout in the format of the floor grid with exact arguments; study export `xbi_tiny`; `--check` |
+| `test_build_excel_grid.py` | a rerun of `build_excel_grid.py` keeps every committed observation (in the evidence suite) |
 | `evaluate_excel.py` | judges that grid once exported: the library and `BETA.INV` against the references |
 | `evaluate.py` | evaluates S, C1, C2, C3 and the nearest Double; writes `results.json`; `--check` |

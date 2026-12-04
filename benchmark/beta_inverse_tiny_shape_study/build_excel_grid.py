@@ -61,8 +61,10 @@ def main(argv=None):
             return 1
         print(f"PASS: the Excel grid matches its generator ({len(committed) - 1} rows)")
         return 0
+    # Merge first: opening the grid for writing truncates it.
+    merged = keep_observations(text)
     with open(GRID, "w", encoding="utf-8", newline="") as f:
-        f.write(keep_observations(text))
+        f.write(merged)
     print("wrote", os.path.relpath(GRID, HERE))
     return 0
 
