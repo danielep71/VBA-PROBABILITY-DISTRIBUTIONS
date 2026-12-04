@@ -19,6 +19,7 @@ import csv
 import io
 import math
 import os
+import re
 import subprocess
 import sys
 
@@ -69,14 +70,41 @@ def rows(path):
     return list(csv.DictReader(io.StringIO(text), delimiter=delimiter))
 
 
+def function_and_args(r):
+    """The function and its arguments: from function/argN in the main grids, from
+    kind and kstats_call in the floor grid (its exact arguments as "#X" + 16 hex)."""
+    if "function" in r:
+        return r["function"], [r.get(f"arg{k}", "") for k in range(1, 6)]
+    if "kstats_call" in r and "kind" in r:
+        call = r["kstats_call"]
+        return r["kind"].rsplit(":", 1)[-1], call[call.index("(") + 1:call.rindex(")")].split(";")
+    return "", []
+
+
+def number(text):
+    text = text.strip()
+    if text.startswith("#X") and len(text) == 18:
+        return X.value(text[2:])
+    return float(text)
+
+
+def observed(text, parse_observed):
+    """An observation: 16 hex digits of a Double (floor grid) or the main grids' text."""
+    from decimal import Decimal
+    text = (text or "").strip()
+    if len(text) == 16 and all(c in "0123456789ABCDEFabcdef" for c in text):
+        return Decimal(X.value(text))
+    return parse_observed(text)
+
+
 def in_region(r):
-    fn = r.get("function", "")
+    fn, args = function_and_args(r)
     if fn not in SMALL_SHAPES:
         return False
     i, j, limit = SMALL_SHAPES[fn]
     try:
-        return float(r[f"arg{i + 1}"]) + float(r[f"arg{j + 1}"]) <= limit
-    except (KeyError, ValueError):
+        return number(args[i]) + number(args[j]) <= limit
+    except (IndexError, ValueError):
         return False
 
 
@@ -100,23 +128,33 @@ def k4(artifact):
                 if all(a[k] == b[k] for k in obs):
                     continue
                 changed += 1
-                if "function" not in a or not in_region(a):
+                if not in_region(a):
                     problems.append(f"{rel}: {a.get('function') or a.get('kind')} changed outside the region")
                     continue
+                lib = "observed_vba" if "observed_vba" in a else "observed_kstats"
                 try:
                     ref = parse_reference(a["reference"])
-                    before = abs(parse_observed(a["observed_vba"]) / ref - 1)
-                    after = abs(parse_observed(b["observed_vba"]) / ref - 1)
+                    before = abs(observed(a[lib], parse_observed) / ref - 1)
+                    after = abs(observed(b[lib], parse_observed) / ref - 1)
                 except Exception as exc:  # noqa: BLE001
                     problems.append(f"{rel}: unreadable row ({exc})")
                     continue
                 if after > FLOOR and after > before:
-                    problems.append(f"{rel}: {a['function']} worse, {before:.2e} -> {after:.2e}")
+                    problems.append(f"{rel}: {function_and_args(a)[0]} worse, {before:.2e} -> {after:.2e}")
+    floor_grid = os.path.join(grids, "excel_function_map", "excel_floor_grid.csv")
+    if not os.path.exists(floor_grid):
+        # The committed record of a rejected candidate keeps the two holdouts only.
+        problems.append("no floor grid: K4 cannot be judged on this directory")
+        return changed, problems
     floor = subprocess.run([sys.executable, os.path.join(BENCH, "excel_function_map", "floor_check.py"),
-                            "--grid", os.path.join(grids, "excel_function_map", "excel_floor_grid.csv"),
+                            "--grid", floor_grid,
                             "--out", os.devnull], capture_output=True, text=True)
-    if floor.returncode != 0:
-        problems.append("floor_check.py on the artifact: " + floor.stdout.strip().splitlines()[-1])
+    # K4 asks for no newly inferior point; a stale disposition (a point no longer
+    # inferior) is a fix to record when the export is applied, not a problem.
+    last = floor.stdout.strip().splitlines()[-1] if floor.stdout.strip() else "no output"
+    m = re.search(r"(\d+) inferior point\(s\) without a disposition", last)
+    if floor.returncode != 0 and (m is None or int(m.group(1)) > 0):
+        problems.append("floor_check.py on the artifact: " + last)
     return changed, problems
 
 

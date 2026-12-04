@@ -1,6 +1,7 @@
 # The Beta inverse at small shapes: the registered fix (#518)
 
-**Status (2026-12-04): registered.** No VBA of the rule is written.
+**Status (2026-12-04): rejected.** Judged on Excel run 47396998424: K1 and K3
+failed; the VBA was reverted. See `RESULT.md`.
 
 | File | Role |
 | --- | --- |
@@ -8,6 +9,8 @@
 | `build.py` | writes `holdout.csv` (200 points, seed 51801) and `../excel_function_map/beta_inverse_small_shape_fix_grid.csv` (study export `xbi_fix`); `--check` |
 | `predict.py` | the model's predictions on the fresh holdout (`predictions.json`); `--check` |
 | `judge.py` | judges the candidate's export against K1 to K4, before it is applied |
+| `RESULT.md` | the outcome of the rules on the candidate's export |
+| `rejected_candidate_47396998424/` | the candidate's observations of the two holdouts, a record; never applied |
 
 The study that found the causes is `../beta_inverse_tiny_shape_study/`; its
 `source_model.py` is the model used here.
