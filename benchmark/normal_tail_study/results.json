@@ -4,9 +4,9 @@
  "coefficients_sha256": "f4daabf0f643f786aaf8bf7a6052ec8a0246c642f5d413a7ba4d133068a6f11b",
  "status": "PASS",
  "problems": [],
- "generated_utc": "2026-11-15T08:09:33Z",
+ "generated_utc": "2026-12-04T12:46:58Z",
  "versions": {
-  "python": "3.11.17",
+  "python": "3.13.18",
   "mpmath": "1.3.0"
  },
  "provenance": {
@@ -59,7 +59,7 @@
    "probability_accuracy_grid.csv": {
     "role": "input: \u00a77 rows and committed observations",
     "rows": 118,
-    "rows_sha256": "c59bd5c8c0f863f10b1304b6d497331312bcd989bb7c7cfb76bd5d76668ac4d9"
+    "rows_sha256": "aececb98ddc2a34c55bdd2609c878416e03c60e2e51bc21d5f66d234b73e2d9e"
    },
    "survival_boundary/survival_boundary_grid.csv": {
     "role": "input: \u00a77 rows and committed observations",
@@ -724,7 +724,7 @@
     "worst_predicted_error": 1.0421926624139994e-16,
     "outside_bound": [],
     "bounds_finite_nonnegative": true,
-    "max_model_vs_committed_ulps": 2
+    "max_model_vs_committed_ulps": 8
    },
    "P4": {
     "rows": 80,
@@ -1709,7 +1709,7 @@
     "predicted_hex": "3fc16556cb2376ff",
     "predicted_error": 4.659008806008254e-17,
     "current_model_error": 4.550452693010668e-16,
-    "model_vs_committed_ulps": 1,
+    "model_vs_committed_ulps": 2,
     "prediction": "P3",
     "bound": 1.7572954209349972e-15,
     "branch": "upper",
@@ -1769,7 +1769,7 @@
     "predicted_hex": "3f97438216ff32e0",
     "predicted_error": 5.844115183569551e-17,
     "current_model_error": 1.1274452968608602e-15,
-    "model_vs_committed_ulps": 0,
+    "model_vs_committed_ulps": 8,
     "prediction": "P3",
     "bound": 1.9512755421476376e-15,
     "branch": "upper",
@@ -3563,7 +3563,7 @@
   ]
  },
  "holdout_559_inspected": false,
- "runtime_s": 38.8,
+ "runtime_s": 39.2,
  "holdout_exposure": {
   "status": "EVALUATED",
   "exposures": 1,
@@ -3791,6 +3791,14 @@
    "holdout_evaluated": false,
    "identities_changed": [
     "probability_accuracy_grid.csv (input: \u00a77 rows and committed observations): recorded 2fc4e0403b3fcd885a71c20c82df9a98e79e6a86f28132157d81c56ab4d5e5d4, now c59bd5c8c0f863f10b1304b6d497331312bcd989bb7c7cfb76bd5d76668ac4d9"
+   ]
+  },
+  {
+   "utc": "2026-12-04T12:46:19Z",
+   "reason": "#499: the density_helpers rows of probability_accuracy_grid.csv are filled by the main exporter since #499; Excel run 47311634223 re-exported them (Normal_IntervalProbability among them)",
+   "holdout_evaluated": false,
+   "identities_changed": [
+    "probability_accuracy_grid.csv (input: \u00a77 rows and committed observations): recorded c59bd5c8c0f863f10b1304b6d497331312bcd989bb7c7cfb76bd5d76668ac4d9, now aececb98ddc2a34c55bdd2609c878416e03c60e2e51bc21d5f66d234b73e2d9e"
    ]
   }
  ]

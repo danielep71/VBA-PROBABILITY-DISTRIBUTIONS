@@ -27,7 +27,9 @@
 #   LF, rewrite one column of the rows they own, and Print every line back
 #   (CRLF-terminated), except a final empty element. A row is owned when it is
 #   not blank after trimming spaces and has at least MinimumColumns fields;
-#   the main exporter also requires evidence_set = "main grid", and its
+#   the main exporter also requires evidence_set to be one of its sets ("main
+#   grid" and, since #499, delta_seam_study, beta_f_unbalanced, beta_f_inverse,
+#   density_helpers), and its
 #   missing-only mode also requires a blank observed_vba cell. VBA compares
 #   strings case-sensitively (Option Compare Binary) and Trim$ removes spaces
 #   only, so the checks below do the same.
@@ -49,7 +51,7 @@ $script:StudyGridNames = @(
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
     "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
     "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
-    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate"
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny"
 )
 
 function Get-StudyGridNames {
@@ -121,7 +123,7 @@ function Get-ExportGridSpec {
                      "xfm_examples", "erb_survey", "xfl_floor",
                      "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
                      "xdn_pair", "xhg_pair", "xnb_pair",
-                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate")]
+                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -142,7 +144,8 @@ function Get-ExportGridSpec {
                 ObservedIndex  = 9
                 MinimumColumns = 12
                 ScopeIndex     = 11
-                ScopeValue     = "main grid"
+                ScopeValue     = @("main grid", "delta_seam_study", "beta_f_unbalanced",
+                                   "beta_f_inverse", "density_helpers")
                 SuccessPrefix  = "Accuracy observations written to:"
                 ReportsCount   = $false
                 Kind           = "observed"
@@ -307,6 +310,12 @@ function Get-ExportGridSpec {
                 -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_PairGateHoldout" `
                 -Columns 7 -KeyColumns 5 -SuccessPrefix "Pair gate holdout complete: "
         }
+        "xbi_tiny" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbi_tiny" `
+                -FileName "beta_inverse_tiny_shape_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaInverseTinyShapeHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta inverse small-shape holdout complete: "
+        }
         "prc_cost" {
             return New-GeneratedGridSpec -Folder "pair_route_cost" -Name "prc_cost" `
                 -FileName "pair_route_cost_grid.csv" `
@@ -451,7 +460,7 @@ function Test-GridRowInScope {
     if ($Line.Trim(' ').Length -eq 0) { return $false }
     $cols = $Line.Split([char[]]@([char]','))
     if ($cols.Length -lt $Spec.MinimumColumns) { return $false }
-    if ($Spec.ScopeIndex -ge 0 -and ($cols[$Spec.ScopeIndex].Trim(' ') -cne $Spec.ScopeValue)) {
+    if ($Spec.ScopeIndex -ge 0 -and ($Spec.ScopeValue -cnotcontains $cols[$Spec.ScopeIndex].Trim(' '))) {
         return $false
     }
     if ($Spec.Mode -eq "missing-only" -and $cols[$Spec.ObservedIndex].Trim(' ').Length -gt 0) {

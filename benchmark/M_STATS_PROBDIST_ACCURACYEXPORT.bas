@@ -33,9 +33,10 @@ Option Explicit
 '   writes expected_error (index 12); that column passes through unchanged.
 '
 ' SCOPE
-'   Only rows whose evidence_set is "main grid" are evaluated. Study-sourced
-'   rows are filled by their own harnesses and must be left byte-for-byte
-'   untouched, so re-running this macro cannot disturb them.
+'   The rows whose evidence_set is "main grid", and since #499 the rows of the
+'   four sets whose observations no other dispatch refreshes: delta_seam_study,
+'   beta_f_unbalanced, beta_f_inverse and density_helpers. Rows of any other
+'   evidence_set are left byte-for-byte untouched.
 '
 ' ERROR POLICY
 '   A function that returns a worksheet error (CVErr) or raises writes the token
@@ -52,7 +53,7 @@ Option Explicit
 '   - M_STATS_PROBDIST_DISCRETE     (six discrete families)
 '
 ' UPDATED
-'   2026-07-23
+'   2026-12-04
 '==============================================================================
 
 Private Const ACCURACY_GRID_PATH As String = ""        'Empty => same folder as the workbook
@@ -84,27 +85,48 @@ Public Sub Export_Accuracy_MissingOnly()
 End Sub
 
 Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
+
 '
-'==============================================================================
-' ExportAccuracy
+'------------------------------------------------------------------------------
+'                            FILL THE ACCURACY GRID
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Fills the observed_vba column of the accuracy grid in place.
 '
+' WHY THIS EXISTS
+'   The two public entry points differ only in whether a filled cell is
+'   evaluated again; this procedure does the work for both.
+'
 ' INPUTS
-'   MissingOnly     True fills only blank observed_vba cells
-'                   (Export_Accuracy_MissingOnly)
+'   MissingOnly
+'     True fills only blank observed_vba cells (Export_Accuracy_MissingOnly)
+'
+' RETURNS
+'   Nothing
 '
 ' BEHAVIOR
-'   Reads the whole file and normalizes line endings before splitting, so
-'   LF-only, CR-only and CRLF grids all parse. VBA Line Input is CR-delimited
-'   and would swallow an entire LF-only file (.gitattributes stores *.csv as
-'   eol=lf) as a single line, silently writing nothing.
+'   - Reads the whole file and normalizes line endings before splitting, so
+'     LF-only, CR-only and CRLF grids all parse. VBA Line Input is
+'     CR-delimited and would swallow an entire LF-only file (.gitattributes
+'     stores *.csv as eol=lf) as a single line, silently writing nothing.
+'   - Owns the rows of the main grid and of the four sets of #499
+'     (delta_seam_study, beta_f_unbalanced, beta_f_inverse, density_helpers);
+'     maps Lognormal_ParametersFromMeanStdDev to the parameter its regime names
+'   - Evaluates every row it owns through EvaluateOne and writes the grid back
 '
 ' ERROR POLICY
 '   Any failure closes the handle and reports once; the grid is left as found.
-'==============================================================================
 '
+' DEPENDENCIES
+'   ResolveGridPath, ParseDouble, EvaluateOne
+'
+' NOTES
+'   None
+'
+' UPDATED
+'   2026-12-04
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -115,6 +137,7 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
     Dim I                   As Long            'Row index
     Dim Cols                As Variant         'Split fields of one row
     Dim FuncName            As String          'Function under test
+    Dim Regime              As String          'Regime column of the row
     Dim Sep                 As String          'Field separator
     Dim Observed            As String          'Observed value token
     Dim A1                  As Double          'Parsed argument 1
@@ -125,10 +148,12 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
     Dim HasA2               As Boolean         'arg2 present in the row
     Dim HasA3               As Boolean         'arg3 present in the row
     Dim HasA4               As Boolean         'arg4 present in the row
+
 '------------------------------------------------------------------------------
 ' INITIALIZE
 '------------------------------------------------------------------------------
-    On Error GoTo Err_Handler
+    'Report any failure once and leave the grid as found
+        On Error GoTo Err_Handler
     'Resolve the grid path (robust to OneDrive / SharePoint, where
     'ThisWorkbook.Path returns an http URL that Open cannot use)
         Path = ResolveGridPath()
@@ -143,6 +168,7 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
         Raw = Replace(Raw, vbCr, vbLf)
         Lines = Split(Raw, vbLf)
         Sep = ","
+
 '------------------------------------------------------------------------------
 ' EVALUATE EACH ROW
 '------------------------------------------------------------------------------
@@ -153,10 +179,15 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
             Cols = Split(Lines(I), Sep)
             If UBound(Cols) < 11 Then GoTo ContinueRow
 
-            'This macro owns only the main grid. Study-sourced rows
-            '(evidence_set <> "main grid") are populated by their own study
-            'harnesses and must be left byte-for-byte untouched.
-            If Trim$(Cols(11)) <> "main grid" Then GoTo ContinueRow
+            'This macro owns the main grid and the four sets that no other
+            'dispatch refreshes (#499); rows of any other evidence_set are
+            'left byte-for-byte untouched
+            Select Case Trim$(Cols(11))
+                Case "main grid", "delta_seam_study", "beta_f_unbalanced", _
+                     "beta_f_inverse", "density_helpers"
+                Case Else
+                    GoTo ContinueRow
+            End Select
 
             'Blank-only mode: never touch a cell that already holds an
             'observation, so a promotion diff carries only the promoted rows.
@@ -165,6 +196,17 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
             End If
 
             FuncName = Trim$(Cols(0))
+            Regime = Trim$(Cols(10))
+
+            'The lognormal parameters return two values; the regime names the
+            'one the row claims
+            If FuncName = "Lognormal_ParametersFromMeanStdDev" Then
+                If Regime = "param_stddevlog" Then
+                    FuncName = "Lognormal_ParamStdDevLog"
+                Else
+                    FuncName = "Lognormal_ParamMeanLog"
+                End If
+            End If
 
             'Reset every argument, so an empty cell passes 0 and can never
             'carry over the previous row's value
@@ -190,27 +232,36 @@ Private Sub ExportAccuracy(ByVal MissingOnly As Boolean)
             Lines(I) = Join(Cols, Sep)
 ContinueRow:
         Next I
+
 '------------------------------------------------------------------------------
 ' WRITE BACK
 '------------------------------------------------------------------------------
+    'Write every line back, without a trailing empty line
         FileNo = FreeFile
         Open Path For Output As #FileNo
         For I = 0 To UBound(Lines)
             If I < UBound(Lines) Or Len(Lines(I)) > 0 Then Print #FileNo, Lines(I)
         Next I
         Close #FileNo
+    'Report the file written
+        MsgBox "Accuracy observations written to:" & vbCrLf & Path & vbCrLf & vbCrLf & _
+            "Now run:  python compute_errors.py", vbInformation, "Accuracy export complete"
 
-    MsgBox "Accuracy observations written to:" & vbCrLf & Path & vbCrLf & vbCrLf & _
-           "Now run:  python compute_errors.py", vbInformation, "Accuracy export complete"
-    Exit Sub
+'------------------------------------------------------------------------------
+' EXIT PROCEDURE
+'------------------------------------------------------------------------------
+    'Leave before the error handler
+        Exit Sub
 
 '------------------------------------------------------------------------------
 ' ERROR HANDLER
 '------------------------------------------------------------------------------
 Err_Handler:
-    On Error Resume Next
-    Close #FileNo
-    MsgBox "Accuracy export failed: " & Err.Description, vbExclamation
+    'Close the handle and report the failure
+        On Error Resume Next
+        Close #FileNo
+        MsgBox "Accuracy export failed: " & Err.Description, vbExclamation
+
 End Sub
 
 Public Sub Export_ExcelEnvironment()
@@ -376,212 +427,379 @@ Private Function EvaluateOne( _
     ByVal HasA4 As Boolean) _
     As String
 '
-'==============================================================================
-' EvaluateOne
+'------------------------------------------------------------------------------
+'                            EVALUATE ONE GRID ROW
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Dispatches one grid row to its library function and returns a string token:
 '   a full-precision number on success, or ERROR on any worksheet error.
 '
+' WHY THIS EXISTS
+'   One function per grid name keeps the read loop free of dispatch logic.
+'
 ' INPUTS
-'   FuncName        contract function name from the grid
-'   A1 - A4         parsed arguments; unused positions arrive as 0
-'   HasA2 - HasA4   whether that argument was present in the row
+'   FuncName
+'     Contract function name from the grid
+'   A1
+'     Parsed argument 1; an unused position arrives as 0
+'   A2
+'     Parsed argument 2; an unused position arrives as 0
+'   A3
+'     Parsed argument 3; an unused position arrives as 0
+'   A4
+'     Parsed argument 4; an unused position arrives as 0
+'   HasA2
+'     Whether argument 2 was present in the row
+'   HasA3
+'     Whether argument 3 was present in the row
+'   HasA4
+'     Whether argument 4 was present in the row
 '
 ' RETURNS
 '   Full-precision hi;lo token, or the literal ERROR.
-'==============================================================================
 '
+' BEHAVIOR
+'   - Calls the function the row names
+'   - Returns ERROR for an unknown name or a worksheet-error result
+'
+' ERROR POLICY
+'   Any runtime error is recorded as ERROR
+'
+' DEPENDENCIES
+'   The K_STATS_ and PROB_ functions of the library; FormatFullPrecision
+'
+' NOTES
+'   None
+'
+' UPDATED
+'   2026-12-04
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
     Dim V                   As Variant         'Raw function result
+
+'------------------------------------------------------------------------------
+' INITIALIZE
+'------------------------------------------------------------------------------
+    'Record any runtime error as ERROR
+        On Error GoTo Err_Handler
+
 '------------------------------------------------------------------------------
 ' DISPATCH
 '------------------------------------------------------------------------------
-    On Error GoTo Err_Handler
+    'Call the function the row names
+        Select Case FuncName
+            'Special-function kernels
+            Case "LogGamma"
+                V = PROB_LogGamma(A1)
+            Case "LogGammaHalfDiff"
+                V = PROB_LogGammaHalfDiff(A1)
+            Case "StirlingError"
+                V = PROB_StirlingError(A1)
+            Case "LogChoose"
+                V = PROB_LogChoose(A1, A2)
 
-    Select Case FuncName
-        'Special-function kernels
-        Case "LogGamma":                             V = PROB_LogGamma(A1)
-        Case "LogGammaHalfDiff":                     V = PROB_LogGammaHalfDiff(A1)
-        Case "StirlingError":                        V = PROB_StirlingError(A1)
-        Case "LogChoose":                            V = PROB_LogChoose(A1, A2)
+            'Student t
+            Case "StudentT_Density"
+                V = K_STATS_StudentT_Density(A1, A2)
+            Case "StudentT_Cumulative"
+                V = K_STATS_StudentT_Cumulative(A1, A2)
+            Case "StudentT_Survival"
+                V = K_STATS_StudentT_Survival(A1, A2)
+            Case "StudentT_InverseCumulative"
+                V = K_STATS_StudentT_InverseCumulative(A1, A2)
 
-        'Student t
-        Case "StudentT_Density":                     V = K_STATS_StudentT_Density(A1, A2)
-        Case "StudentT_Cumulative":                  V = K_STATS_StudentT_Cumulative(A1, A2)
-        Case "StudentT_Survival":                    V = K_STATS_StudentT_Survival(A1, A2)
-        Case "StudentT_InverseCumulative":           V = K_STATS_StudentT_InverseCumulative(A1, A2)
+            'Chi-square
+            Case "ChiSquare_Cumulative"
+                V = K_STATS_ChiSquare_Cumulative(A1, A2)
+            Case "ChiSquare_Survival"
+                V = K_STATS_ChiSquare_Survival(A1, A2)
+            Case "ChiSquare_InverseCumulative"
+                V = K_STATS_ChiSquare_InverseCumulative(A1, A2)
+            Case "ChiSquare_Density"
+                V = K_STATS_ChiSquare_Density(A1, A2)
 
-        'Chi-square
-        Case "ChiSquare_Cumulative":                 V = K_STATS_ChiSquare_Cumulative(A1, A2)
-        Case "ChiSquare_Survival":                   V = K_STATS_ChiSquare_Survival(A1, A2)
-        Case "ChiSquare_InverseCumulative":          V = K_STATS_ChiSquare_InverseCumulative(A1, A2)
-        Case "ChiSquare_Density":                    V = K_STATS_ChiSquare_Density(A1, A2)
+            'F
+            Case "F_Cumulative"
+                V = K_STATS_F_Cumulative(A1, A2, A3)
+            Case "F_Survival"
+                V = K_STATS_F_Survival(A1, A2, A3)
+            Case "F_InverseCumulative"
+                V = K_STATS_F_InverseCumulative(A1, A2, A3)
 
-        'F
-        Case "F_Cumulative":                         V = K_STATS_F_Cumulative(A1, A2, A3)
-        Case "F_Survival":                           V = K_STATS_F_Survival(A1, A2, A3)
-        Case "F_InverseCumulative":                  V = K_STATS_F_InverseCumulative(A1, A2, A3)
+            'Standard normal
+            Case "NormalStandard_Density"
+                V = K_STATS_NormalStandard_Density(A1)
+            Case "NormalStandard_Cumulative"
+                V = K_STATS_NormalStandard_Cumulative(A1)
+            Case "NormalStandard_Survival"
+                V = K_STATS_NormalStandard_Survival(A1)
+            Case "NormalStandard_InverseCumulative"
+                V = K_STATS_NormalStandard_InverseCumulative(A1)
+            Case "NormalStandard_InverseSurvival"
+                V = K_STATS_NormalStandard_InverseSurvival(A1)
+            Case "NormalStandard_InverseCumulativeFast"
+                V = K_STATS_NormalStandard_InverseCumulativeFast(A1)
+            Case "NormalStandard_IntervalProbability"
+                V = K_STATS_NormalStandard_IntervalProbability(A1, A2)
 
-        'Standard normal
-        Case "NormalStandard_Density":               V = K_STATS_NormalStandard_Density(A1)
-        Case "NormalStandard_Cumulative":            V = K_STATS_NormalStandard_Cumulative(A1)
-        Case "NormalStandard_Survival":              V = K_STATS_NormalStandard_Survival(A1)
-        Case "NormalStandard_InverseCumulative":     V = K_STATS_NormalStandard_InverseCumulative(A1)
-        Case "NormalStandard_InverseSurvival":       V = K_STATS_NormalStandard_InverseSurvival(A1)
-        Case "NormalStandard_InverseCumulativeFast": V = K_STATS_NormalStandard_InverseCumulativeFast(A1)
-        Case "NormalStandard_IntervalProbability":   V = K_STATS_NormalStandard_IntervalProbability(A1, A2)
+            'Normal
+            Case "Normal_Density"
+                V = K_STATS_Normal_Density(A1, A2, A3)
+            Case "Normal_Cumulative"
+                V = K_STATS_Normal_Cumulative(A1, A2, A3)
+            Case "Normal_Survival"
+                V = K_STATS_Normal_Survival(A1, A2, A3)
+            Case "Normal_InverseCumulative"
+                V = K_STATS_Normal_InverseCumulative(A1, A2, A3)
+            Case "Normal_InverseSurvival"
+                V = K_STATS_Normal_InverseSurvival(A1, A2, A3)
+            Case "Normal_ZScore"
+                V = K_STATS_Normal_ZScore(A1, A2, A3)
 
-        'Normal
-        Case "Normal_Density":                       V = K_STATS_Normal_Density(A1, A2, A3)
-        Case "Normal_Cumulative":                    V = K_STATS_Normal_Cumulative(A1, A2, A3)
-        Case "Normal_Survival":                      V = K_STATS_Normal_Survival(A1, A2, A3)
-        Case "Normal_InverseCumulative":             V = K_STATS_Normal_InverseCumulative(A1, A2, A3)
-        Case "Normal_InverseSurvival":               V = K_STATS_Normal_InverseSurvival(A1, A2, A3)
-        Case "Normal_ZScore":                        V = K_STATS_Normal_ZScore(A1, A2, A3)
+            'Lognormal
+            Case "Lognormal_Density"
+                V = K_STATS_Lognormal_Density(A1, A2, A3)
+            Case "Lognormal_Cumulative"
+                V = K_STATS_Lognormal_Cumulative(A1, A2, A3)
+            Case "Lognormal_Survival"
+                V = K_STATS_Lognormal_Survival(A1, A2, A3)
+            Case "Lognormal_InverseCumulative"
+                V = K_STATS_Lognormal_InverseCumulative(A1, A2, A3)
+            Case "Lognormal_InverseSurvival"
+                V = K_STATS_Lognormal_InverseSurvival(A1, A2, A3)
+            Case "Lognormal_Mean"
+                V = K_STATS_Lognormal_Mean(A1, A2)
+            Case "Lognormal_Variance"
+                V = K_STATS_Lognormal_Variance(A1, A2)
+            Case "Lognormal_StdDev"
+                V = K_STATS_Lognormal_StdDev(A1, A2)
+            Case "Lognormal_ParamMeanLog"
+                V = ExtractParam(A1, A2, 1)
+            Case "Lognormal_ParamStdDevLog"
+                V = ExtractParam(A1, A2, 2)
 
-        'Lognormal
-        Case "Lognormal_Density":                    V = K_STATS_Lognormal_Density(A1, A2, A3)
-        Case "Lognormal_Cumulative":                 V = K_STATS_Lognormal_Cumulative(A1, A2, A3)
-        Case "Lognormal_Survival":                   V = K_STATS_Lognormal_Survival(A1, A2, A3)
-        Case "Lognormal_InverseCumulative":          V = K_STATS_Lognormal_InverseCumulative(A1, A2, A3)
-        Case "Lognormal_InverseSurvival":            V = K_STATS_Lognormal_InverseSurvival(A1, A2, A3)
-        Case "Lognormal_Mean":                       V = K_STATS_Lognormal_Mean(A1, A2)
-        Case "Lognormal_Variance":                   V = K_STATS_Lognormal_Variance(A1, A2)
-        Case "Lognormal_StdDev":                     V = K_STATS_Lognormal_StdDev(A1, A2)
-        Case "Lognormal_ParamMeanLog":               V = ExtractParam(A1, A2, 1)
-        Case "Lognormal_ParamStdDevLog":             V = ExtractParam(A1, A2, 2)
+            'Gamma
+            Case "Gamma_Density"
+                V = K_STATS_Gamma_Density(A1, A2, A3)
+            Case "Gamma_Cumulative"
+                V = K_STATS_Gamma_Cumulative(A1, A2, A3)
+            Case "Gamma_Survival"
+                V = K_STATS_Gamma_Survival(A1, A2, A3)
+            Case "Gamma_InverseCumulative"
+                V = K_STATS_Gamma_InverseCumulative(A1, A2, A3)
+            Case "Gamma_Mean"
+                V = K_STATS_Gamma_Mean(A1, A2)
+            Case "Gamma_Variance"
+                V = K_STATS_Gamma_Variance(A1, A2)
+            Case "Gamma_StdDev"
+                V = K_STATS_Gamma_StdDev(A1, A2)
 
-        'Gamma
-        Case "Gamma_Density":                        V = K_STATS_Gamma_Density(A1, A2, A3)
-        Case "Gamma_Cumulative":                     V = K_STATS_Gamma_Cumulative(A1, A2, A3)
-        Case "Gamma_Survival":                       V = K_STATS_Gamma_Survival(A1, A2, A3)
-        Case "Gamma_InverseCumulative":              V = K_STATS_Gamma_InverseCumulative(A1, A2, A3)
-        Case "Gamma_Mean":                           V = K_STATS_Gamma_Mean(A1, A2)
-        Case "Gamma_Variance":                       V = K_STATS_Gamma_Variance(A1, A2)
-        Case "Gamma_StdDev":                         V = K_STATS_Gamma_StdDev(A1, A2)
+            'Beta
+            Case "Beta_Density"
+                V = K_STATS_Beta_Density(A1, A2, A3)
+            Case "Beta_Cumulative"
+                V = K_STATS_Beta_Cumulative(A1, A2, A3)
+            Case "Beta_Survival"
+                V = K_STATS_Beta_Survival(A1, A2, A3)
+            Case "Beta_InverseCumulative"
+                V = K_STATS_Beta_InverseCumulative(A1, A2, A3)
+            Case "Beta_Mean"
+                V = K_STATS_Beta_Mean(A1, A2)
+            Case "Beta_Variance"
+                V = K_STATS_Beta_Variance(A1, A2)
+            Case "Beta_StdDev"
+                V = K_STATS_Beta_StdDev(A1, A2)
 
-        'Beta
-        Case "Beta_Density":                         V = K_STATS_Beta_Density(A1, A2, A3)
-        Case "Beta_Cumulative":                      V = K_STATS_Beta_Cumulative(A1, A2, A3)
-        Case "Beta_Survival":                        V = K_STATS_Beta_Survival(A1, A2, A3)
-        Case "Beta_InverseCumulative":               V = K_STATS_Beta_InverseCumulative(A1, A2, A3)
-        Case "Beta_Mean":                            V = K_STATS_Beta_Mean(A1, A2)
-        Case "Beta_Variance":                        V = K_STATS_Beta_Variance(A1, A2)
-        Case "Beta_StdDev":                          V = K_STATS_Beta_StdDev(A1, A2)
+            'Exponential
+            Case "Exponential_Density"
+                V = K_STATS_Exponential_Density(A1, A2)
+            Case "Exponential_Cumulative"
+                V = K_STATS_Exponential_Cumulative(A1, A2)
+            Case "Exponential_Survival"
+                V = K_STATS_Exponential_Survival(A1, A2)
+            Case "Exponential_InverseCumulative"
+                V = K_STATS_Exponential_InverseCumulative(A1, A2)
 
-        'Exponential
-        Case "Exponential_Density":                  V = K_STATS_Exponential_Density(A1, A2)
-        Case "Exponential_Cumulative":               V = K_STATS_Exponential_Cumulative(A1, A2)
-        Case "Exponential_Survival":                 V = K_STATS_Exponential_Survival(A1, A2)
-        Case "Exponential_InverseCumulative":        V = K_STATS_Exponential_InverseCumulative(A1, A2)
+            'Weibull
+            Case "Weibull_Density"
+                V = K_STATS_Weibull_Density(A1, A2, A3)
+            Case "Weibull_Cumulative"
+                V = K_STATS_Weibull_Cumulative(A1, A2, A3)
+            Case "Weibull_Survival"
+                V = K_STATS_Weibull_Survival(A1, A2, A3)
+            Case "Weibull_InverseCumulative"
+                V = K_STATS_Weibull_InverseCumulative(A1, A2, A3)
+            Case "Weibull_Mean"
+                V = K_STATS_Weibull_Mean(A1, A2)
+            Case "Weibull_Variance"
+                V = K_STATS_Weibull_Variance(A1, A2)
+            Case "Weibull_StdDev"
+                V = K_STATS_Weibull_StdDev(A1, A2)
 
-        'Weibull
-        Case "Weibull_Density":                      V = K_STATS_Weibull_Density(A1, A2, A3)
-        Case "Weibull_Cumulative":                   V = K_STATS_Weibull_Cumulative(A1, A2, A3)
-        Case "Weibull_Survival":                     V = K_STATS_Weibull_Survival(A1, A2, A3)
-        Case "Weibull_InverseCumulative":            V = K_STATS_Weibull_InverseCumulative(A1, A2, A3)
-        Case "Weibull_Mean":                         V = K_STATS_Weibull_Mean(A1, A2)
-        Case "Weibull_Variance":                     V = K_STATS_Weibull_Variance(A1, A2)
-        Case "Weibull_StdDev":                       V = K_STATS_Weibull_StdDev(A1, A2)
+            'Uniform (continuous)
+            Case "Uniform_Density"
+                V = K_STATS_Uniform_Density(A1, A2, A3)
+            Case "Uniform_Cumulative"
+                V = K_STATS_Uniform_Cumulative(A1, A2, A3)
+            Case "Uniform_Survival"
+                V = K_STATS_Uniform_Survival(A1, A2, A3)
+            Case "Uniform_InverseCumulative"
+                V = K_STATS_Uniform_InverseCumulative(A1, A2, A3)
 
-        'Uniform (continuous)
-        Case "Uniform_Density":                      V = K_STATS_Uniform_Density(A1, A2, A3)
-        Case "Uniform_Cumulative":                   V = K_STATS_Uniform_Cumulative(A1, A2, A3)
-        Case "Uniform_Survival":                     V = K_STATS_Uniform_Survival(A1, A2, A3)
-        Case "Uniform_InverseCumulative":            V = K_STATS_Uniform_InverseCumulative(A1, A2, A3)
+            'Binomial
+            Case "Binomial_PMF"
+                V = K_STATS_Binomial_PMF(A1, A2, A3)
+            Case "Binomial_LogPMF"
+                V = K_STATS_Binomial_LogPMF(A1, A2, A3)
+            Case "Binomial_Cumulative"
+                V = K_STATS_Binomial_Cumulative(A1, A2, A3)
+            Case "Binomial_Survival"
+                V = K_STATS_Binomial_Survival(A1, A2, A3)
+            Case "Binomial_InverseCumulative"
+                V = K_STATS_Binomial_InverseCumulative(A1, A2, A3)
+            Case "Binomial_Mean"
+                V = K_STATS_Binomial_Mean(A1, A2)
+            Case "Binomial_Variance"
+                V = K_STATS_Binomial_Variance(A1, A2)
+            Case "Binomial_StdDev"
+                V = K_STATS_Binomial_StdDev(A1, A2)
 
-        'Binomial
-        Case "Binomial_PMF":                         V = K_STATS_Binomial_PMF(A1, A2, A3)
-        Case "Binomial_LogPMF":                      V = K_STATS_Binomial_LogPMF(A1, A2, A3)
-        Case "Binomial_Cumulative":                  V = K_STATS_Binomial_Cumulative(A1, A2, A3)
-        Case "Binomial_Survival":                    V = K_STATS_Binomial_Survival(A1, A2, A3)
-        Case "Binomial_InverseCumulative":           V = K_STATS_Binomial_InverseCumulative(A1, A2, A3)
-        Case "Binomial_Mean":                        V = K_STATS_Binomial_Mean(A1, A2)
-        Case "Binomial_Variance":                    V = K_STATS_Binomial_Variance(A1, A2)
-        Case "Binomial_StdDev":                      V = K_STATS_Binomial_StdDev(A1, A2)
+            'Poisson
+            Case "Poisson_PMF"
+                V = K_STATS_Poisson_PMF(A1, A2)
+            Case "Poisson_LogPMF"
+                V = K_STATS_Poisson_LogPMF(A1, A2)
+            Case "Poisson_Cumulative"
+                V = K_STATS_Poisson_Cumulative(A1, A2)
+            Case "Poisson_Survival"
+                V = K_STATS_Poisson_Survival(A1, A2)
+            Case "Poisson_InverseCumulative"
+                V = K_STATS_Poisson_InverseCumulative(A1, A2)
+            Case "Poisson_Mean"
+                V = K_STATS_Poisson_Mean(A1)
+            Case "Poisson_Variance"
+                V = K_STATS_Poisson_Variance(A1)
+            Case "Poisson_StdDev"
+                V = K_STATS_Poisson_StdDev(A1)
 
-        'Poisson
-        Case "Poisson_PMF":                          V = K_STATS_Poisson_PMF(A1, A2)
-        Case "Poisson_LogPMF":                       V = K_STATS_Poisson_LogPMF(A1, A2)
-        Case "Poisson_Cumulative":                   V = K_STATS_Poisson_Cumulative(A1, A2)
-        Case "Poisson_Survival":                     V = K_STATS_Poisson_Survival(A1, A2)
-        Case "Poisson_InverseCumulative":            V = K_STATS_Poisson_InverseCumulative(A1, A2)
-        Case "Poisson_Mean":                         V = K_STATS_Poisson_Mean(A1)
-        Case "Poisson_Variance":                     V = K_STATS_Poisson_Variance(A1)
-        Case "Poisson_StdDev":                       V = K_STATS_Poisson_StdDev(A1)
+            'Geometric
+            Case "Geometric_PMF"
+                V = K_STATS_Geometric_PMF(A1, A2)
+            Case "Geometric_LogPMF"
+                V = K_STATS_Geometric_LogPMF(A1, A2)
+            Case "Geometric_Cumulative"
+                V = K_STATS_Geometric_Cumulative(A1, A2)
+            Case "Geometric_Survival"
+                V = K_STATS_Geometric_Survival(A1, A2)
+            Case "Geometric_InverseCumulative"
+                V = K_STATS_Geometric_InverseCumulative(A1, A2)
+            Case "Geometric_Mean"
+                V = K_STATS_Geometric_Mean(A1)
+            Case "Geometric_Variance"
+                V = K_STATS_Geometric_Variance(A1)
+            Case "Geometric_StdDev"
+                V = K_STATS_Geometric_StdDev(A1)
 
-        'Geometric
-        Case "Geometric_PMF":                        V = K_STATS_Geometric_PMF(A1, A2)
-        Case "Geometric_LogPMF":                     V = K_STATS_Geometric_LogPMF(A1, A2)
-        Case "Geometric_Cumulative":                 V = K_STATS_Geometric_Cumulative(A1, A2)
-        Case "Geometric_Survival":                   V = K_STATS_Geometric_Survival(A1, A2)
-        Case "Geometric_InverseCumulative":          V = K_STATS_Geometric_InverseCumulative(A1, A2)
-        Case "Geometric_Mean":                       V = K_STATS_Geometric_Mean(A1)
-        Case "Geometric_Variance":                   V = K_STATS_Geometric_Variance(A1)
-        Case "Geometric_StdDev":                     V = K_STATS_Geometric_StdDev(A1)
+            'Negative binomial
+            Case "NegativeBinomial_PMF"
+                V = K_STATS_NegativeBinomial_PMF(A1, A2, A3)
+            Case "NegativeBinomial_LogPMF"
+                V = K_STATS_NegativeBinomial_LogPMF(A1, A2, A3)
+            Case "NegativeBinomial_Cumulative"
+                V = K_STATS_NegativeBinomial_Cumulative(A1, A2, A3)
+            Case "NegativeBinomial_Survival"
+                V = K_STATS_NegativeBinomial_Survival(A1, A2, A3)
+            Case "NegativeBinomial_InverseCumulative"
+                V = K_STATS_NegativeBinomial_InverseCumulative(A1, A2, A3)
+            Case "NegativeBinomial_Mean"
+                V = K_STATS_NegativeBinomial_Mean(A1, A2)
+            Case "NegativeBinomial_Variance"
+                V = K_STATS_NegativeBinomial_Variance(A1, A2)
+            Case "NegativeBinomial_StdDev"
+                V = K_STATS_NegativeBinomial_StdDev(A1, A2)
 
-        'Negative binomial
-        Case "NegativeBinomial_PMF":                 V = K_STATS_NegativeBinomial_PMF(A1, A2, A3)
-        Case "NegativeBinomial_LogPMF":              V = K_STATS_NegativeBinomial_LogPMF(A1, A2, A3)
-        Case "NegativeBinomial_Cumulative":          V = K_STATS_NegativeBinomial_Cumulative(A1, A2, A3)
-        Case "NegativeBinomial_Survival":            V = K_STATS_NegativeBinomial_Survival(A1, A2, A3)
-        Case "NegativeBinomial_InverseCumulative":   V = K_STATS_NegativeBinomial_InverseCumulative(A1, A2, A3)
-        Case "NegativeBinomial_Mean":                V = K_STATS_NegativeBinomial_Mean(A1, A2)
-        Case "NegativeBinomial_Variance":            V = K_STATS_NegativeBinomial_Variance(A1, A2)
-        Case "NegativeBinomial_StdDev":              V = K_STATS_NegativeBinomial_StdDev(A1, A2)
+            'Hypergeometric
+            Case "Hypergeometric_PMF"
+                V = K_STATS_Hypergeometric_PMF(A1, A2, A3, A4)
+            Case "Hypergeometric_LogPMF"
+                V = K_STATS_Hypergeometric_LogPMF(A1, A2, A3, A4)
+            Case "Hypergeometric_Cumulative"
+                V = K_STATS_Hypergeometric_Cumulative(A1, A2, A3, A4)
+            Case "Hypergeometric_Survival"
+                V = K_STATS_Hypergeometric_Survival(A1, A2, A3, A4)
+            Case "Hypergeometric_InverseCumulative"
+                V = K_STATS_Hypergeometric_InverseCumulative(A1, A2, A3, A4)
+            Case "Hypergeometric_Mean"
+                V = K_STATS_Hypergeometric_Mean(A1, A2, A3)
+            Case "Hypergeometric_Variance"
+                V = K_STATS_Hypergeometric_Variance(A1, A2, A3)
+            Case "Hypergeometric_StdDev"
+                V = K_STATS_Hypergeometric_StdDev(A1, A2, A3)
 
-        'Hypergeometric
-        Case "Hypergeometric_PMF":                   V = K_STATS_Hypergeometric_PMF(A1, A2, A3, A4)
-        Case "Hypergeometric_LogPMF":                V = K_STATS_Hypergeometric_LogPMF(A1, A2, A3, A4)
-        Case "Hypergeometric_Cumulative":            V = K_STATS_Hypergeometric_Cumulative(A1, A2, A3, A4)
-        Case "Hypergeometric_Survival":              V = K_STATS_Hypergeometric_Survival(A1, A2, A3, A4)
-        Case "Hypergeometric_InverseCumulative":     V = K_STATS_Hypergeometric_InverseCumulative(A1, A2, A3, A4)
-        Case "Hypergeometric_Mean":                  V = K_STATS_Hypergeometric_Mean(A1, A2, A3)
-        Case "Hypergeometric_Variance":              V = K_STATS_Hypergeometric_Variance(A1, A2, A3)
-        Case "Hypergeometric_StdDev":                V = K_STATS_Hypergeometric_StdDev(A1, A2, A3)
+            'Discrete uniform
+            Case "DiscreteUniform_PMF"
+                V = K_STATS_DiscreteUniform_PMF(A1, A2, A3)
+            Case "DiscreteUniform_LogPMF"
+                V = K_STATS_DiscreteUniform_LogPMF(A1, A2, A3)
+            Case "DiscreteUniform_Cumulative"
+                V = K_STATS_DiscreteUniform_Cumulative(A1, A2, A3)
+            Case "DiscreteUniform_Survival"
+                V = K_STATS_DiscreteUniform_Survival(A1, A2, A3)
+            Case "DiscreteUniform_InverseCumulative"
+                V = K_STATS_DiscreteUniform_InverseCumulative(A1, A2, A3)
+            Case "DiscreteUniform_Mean"
+                V = K_STATS_DiscreteUniform_Mean(A1, A2)
+            Case "DiscreteUniform_Variance"
+                V = K_STATS_DiscreteUniform_Variance(A1, A2)
+            Case "DiscreteUniform_StdDev"
+                V = K_STATS_DiscreteUniform_StdDev(A1, A2)
 
-        'Discrete uniform
-        Case "DiscreteUniform_PMF":                  V = K_STATS_DiscreteUniform_PMF(A1, A2, A3)
-        Case "DiscreteUniform_LogPMF":               V = K_STATS_DiscreteUniform_LogPMF(A1, A2, A3)
-        Case "DiscreteUniform_Cumulative":           V = K_STATS_DiscreteUniform_Cumulative(A1, A2, A3)
-        Case "DiscreteUniform_Survival":             V = K_STATS_DiscreteUniform_Survival(A1, A2, A3)
-        Case "DiscreteUniform_InverseCumulative":    V = K_STATS_DiscreteUniform_InverseCumulative(A1, A2, A3)
-        Case "DiscreteUniform_Mean":                 V = K_STATS_DiscreteUniform_Mean(A1, A2)
-        Case "DiscreteUniform_Variance":             V = K_STATS_DiscreteUniform_Variance(A1, A2)
-        Case "DiscreteUniform_StdDev":               V = K_STATS_DiscreteUniform_StdDev(A1, A2)
+            'Kernels and helpers of the four sets of #499 (delta_seam_study,
+            'beta_f_unbalanced, beta_f_inverse, density_helpers), which this
+            'exporter fills since that issue, and of main-grid rows
+            Case "PROB_LogBeta"
+                V = PROB_LogBeta(A1, A2)
+            Case "LogGamma1p"
+                V = EvaluateLogGamma1p(A1)
+            Case "F_Density"
+                V = K_STATS_F_Density(A1, A2, A3)
+            Case "LogGammaDelta"
+                V = PROB_LogGammaDelta(A1, A2)
+            Case "Normal_IntervalProbability"
+                V = K_STATS_Normal_IntervalProbability(A1, A2, 0#, A3)
 
-        'Kernels and densities that are also measured by study harnesses. The
-        'evidence_set filter in the read loop keeps those study-owned rows
-        'untouched, so these cases only serve main-grid rows.
-        Case "PROB_LogBeta":                 V = PROB_LogBeta(A1, A2)
-        Case "LogGamma1p":                   V = EvaluateLogGamma1p(A1)
-        Case "F_Density":                    V = K_STATS_F_Density(A1, A2, A3)
+            Case Else
+                EvaluateOne = "ERROR"
+                Exit Function
+        End Select
 
-        Case Else
-            EvaluateOne = "ERROR"
-            Exit Function
-    End Select
 '------------------------------------------------------------------------------
-' RETURN SUCCESS
+' RETURN VALUE
 '------------------------------------------------------------------------------
     'A worksheet-error Variant is a failed point
         If IsError(V) Then
             EvaluateOne = "ERROR"
             Exit Function
         End If
-
     'Full-precision, locale-independent decimal
         EvaluateOne = FormatFullPrecision(CDbl(V))
-    Exit Function
+
+'------------------------------------------------------------------------------
+' EXIT PROCEDURE
+'------------------------------------------------------------------------------
+    'Leave before the error handler
+        Exit Function
 
 '------------------------------------------------------------------------------
 ' ERROR HANDLER
 '------------------------------------------------------------------------------
 Err_Handler:
-    EvaluateOne = "ERROR"
+    'Record the failure as ERROR
+        EvaluateOne = "ERROR"
+
 End Function
 
 Private Function EvaluateLogGamma1p( _
