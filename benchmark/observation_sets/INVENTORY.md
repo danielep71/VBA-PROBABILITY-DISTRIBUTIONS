@@ -17,6 +17,6 @@ are filled by the main exporter (`export_main`) since #499.
 | `logbeta_study` | `logbeta_switch_grid.csv` | 90 | - | fc753d0 2026-07-18 | `Export_LogBeta_Study` (yes) | - | kept: record of the study; read only by its own analyzer and as a fidelity record |
 | `loggamma_regimes_study` | `loggamma_regimes_grid.csv`, `loggamma_regimes_holdout.csv` | 266 | - | f6c7d9f 2026-08-12 | `Export_LogGammaRegimes` (yes) | - | kept: record of the study; derive_freeze.py reads it to rebuild the freeze record of #12/#15, a record of its own date |
 
-The main exporter fills 2215 of the 2215 rows of `probability_accuracy_grid.csv`: those of `main grid` (1859) and of `beta_f_inverse` (44), `beta_f_unbalanced` (48), `delta_seam_study` (233), `density_helpers` (31). The rows of the first three are copies of rows of their study grids; the references of a copy come from its study grid (sync_study_copies.py), its observation from the main exporter.
+The main exporter fills 2219 of the 2219 rows of `probability_accuracy_grid.csv`: those of `main grid` (1863) and of `beta_f_inverse` (44), `beta_f_unbalanced` (48), `delta_seam_study` (233), `density_helpers` (31). The rows of the first three are copies of rows of their study grids; the references of a copy come from its study grid (sync_study_copies.py), its observation from the main exporter.
 
 Main-grid rows of these sets that no dispatch refreshes: 0.
