@@ -51,7 +51,7 @@ $script:StudyGridNames = @(
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
     "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
     "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
-    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbc_cost"
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost"
 )
 
 function Get-StudyGridNames {
@@ -123,7 +123,7 @@ function Get-ExportGridSpec {
                      "xfm_examples", "erb_survey", "xfl_floor",
                      "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
                      "xdn_pair", "xhg_pair", "xnb_pair",
-                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbc_cost")]
+                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -327,6 +327,12 @@ function Get-ExportGridSpec {
                 -FileName "beta_inverse_pair_polish_grid.csv" `
                 -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaInversePairPolish" `
                 -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta inverse pair polish holdout complete: "
+        }
+        "xbi_one" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbi_one" `
+                -FileName "beta_inverse_one_step_polish_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaInverseOneStepPolish" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta inverse one-step polish holdout complete: "
         }
         "xbc_cost" {
             return New-GeneratedGridSpec -Folder "pair_route_cost" -Name "xbc_cost" `

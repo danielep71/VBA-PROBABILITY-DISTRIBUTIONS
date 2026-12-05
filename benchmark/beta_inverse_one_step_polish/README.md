@@ -1,6 +1,6 @@
 # The Beta inverse at small shapes: a cheaper polish (#518, third attempt)
 
-**Status (2026-12-05): development.** No registration and no VBA yet.
+**Status (2026-12-05): registered** (`PREREGISTRATION.md`). No VBA of the rule is written.
 
 The second attempt (`../beta_inverse_pair_polish/`) reached the accuracy and
 was rejected on cost: median 24.5 times the time of before (limit 10). Here
@@ -8,6 +8,10 @@ its cost is modelled before any new VBA.
 
 | File | Role |
 | --- | --- |
+| `PREREGISTRATION.md` | the rule (R1, R2, R3' for Sa + Sb <= 0.25), the fresh holdout, rules K1 to K6, predictions |
+| `build.py` | writes `holdout.csv` (200 points, seed 51803) and `../excel_function_map/beta_inverse_one_step_polish_grid.csv` (study export `xbi_one`); `--check` |
+| `predict.py` | the model's predictions on the fresh holdout (`predictions.json`); `--check` |
+| `judge.py` | judges the candidate's export against K1 to K4 and K6, before it is applied |
 | `cost_model.py`, `cost_model.json` | the extra time of the rejected candidate fitted on the work its model counts, then variants priced and measured for accuracy |
 
 ## The fit
