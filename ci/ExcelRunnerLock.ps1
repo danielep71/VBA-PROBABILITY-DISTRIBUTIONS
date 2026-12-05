@@ -32,7 +32,8 @@ $LockPath = Join-Path $LockDirectory 'excel.lock'
 $MutexName = 'Global\ExcelRunnerLock.Guard'
 
 function Get-StartStamp([System.Diagnostics.Process]$Process) {
-    return $Process.StartTime.ToUniversalTime().ToString('o')
+    # Ticks, not a date text: ConvertFrom-Json of PowerShell 7 turns an ISO date text into a DateTime.
+    return [string]$Process.StartTime.ToUniversalTime().Ticks
 }
 
 function Get-Owner {
@@ -131,7 +132,7 @@ try {
         job        = [string]$env:GITHUB_JOB
         pid        = $owner.Id
         started    = Get-StartStamp $owner
-        taken      = (Get-Date).ToUniversalTime().ToString('o')
+        taken      = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
     }
     if (-not (Test-Path -LiteralPath $LockDirectory)) {
         New-Item -ItemType Directory -Path $LockDirectory -Force | Out-Null
