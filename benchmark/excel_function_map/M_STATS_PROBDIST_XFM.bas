@@ -824,6 +824,76 @@ Public Sub Export_BetaInverseTinyShapeHoldout()
 
 End Sub
 
+Public Sub Export_BetaInverseSmallShapeFix()
+
+'
+'------------------------------------------------------------------------------
+'               EXPORT THE BETA INVERSE SMALL-SHAPE FIX HOLDOUT
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Fills the two observation columns of
+'   beta_inverse_small_shape_fix_grid.csv
+'
+' WHY THIS EXISTS
+'   The rule registered for the Beta inverse at small shapes (#518) is judged
+'   on a fresh holdout, against BETA.INV at the same points; this grid asks
+'   Excel for both at its 200 points. It
+'   has the format of the Excel floor grid, its arguments passed exactly
+'   through cells, so the same evaluator fills both sides
+'
+' INPUTS
+'   None
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - Locates beta_inverse_small_shape_fix_grid.csv beside the workbook, or
+'     asks for it
+'   - Evaluates every formula of the grid through ExportFile
+'   - Reports the number of rows written
+'
+' ERROR POLICY
+'   ExportFile reports a failure itself and leaves the grid as found; this
+'   macro then stops without a message of its own
+'
+' DEPENDENCIES
+'   ExportFile
+'
+' NOTES
+'   ci/Export-ExcelGrids.ps1 runs it on the runner as the study export
+'   xbi_fix; benchmark/beta_inverse_small_shape_fix/judge.py judges the
+'   result
+'
+' UPDATED
+'   2026-12-04
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Path                As String          'File written
+    Dim Filled              As Long            'Rows written, or -1
+
+'------------------------------------------------------------------------------
+' EXPORT THE GRID
+'------------------------------------------------------------------------------
+    'Evaluate every formula of the grid
+        Filled = ExportFile("beta_inverse_small_shape_fix_grid.csv", _
+            "Beta inverse small-shape fix holdout", Path)
+    'Stop when the export failed or was cancelled
+        If Filled < 0 Then Exit Sub
+
+'------------------------------------------------------------------------------
+' REPORT
+'------------------------------------------------------------------------------
+    'Report the rows written
+        MsgBox "Beta inverse small-shape fix holdout complete: " & Filled & _
+            " observation(s) written to" & vbCrLf & Path, _
+            vbInformation, "Beta inverse small-shape fix holdout"
+
+End Sub
+
 Private Function ExportFile( _
     ByVal FileName As String, _
     ByVal Title As String, _

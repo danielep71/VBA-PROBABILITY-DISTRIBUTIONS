@@ -56,6 +56,7 @@ commands = (
     ("sync_study_copies.py", "--check"),
     ("observation_sets/inventory.py", "--check"),
     ("beta_inverse_tiny_shape_study/test_build_excel_grid.py",),
+    ("beta_inverse_small_shape_fix/test_judge.py",),
     ("test_sync_study_copies.py",),
     ("beta_prefactor_study/test_prefactor.py",),
     ("beta_prefactor_study/test_prefactor2.py",),

@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
-  "candidate_sha": "6424b58fcfa124b45dd90cba6c4bfec5f0f8d1e5",
+  "candidate_sha": "9569ecd80793cb34e8513e2825993fd11e31e10c",
   "execution": "automated",
-  "started_at": "2026-12-04T09:59:50.0797712Z",
-  "finished_at": "2026-12-04T10:06:56.8594226Z",
+  "started_at": "2026-12-04T19:37:33.3378059Z",
+  "finished_at": "2026-12-04T19:44:53.7142603Z",
   "runner": {
     "class": "self-hosted-excel",
     "identity": "self-hosted-excel",
     "workflow": {
       "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
       "path": ".github/workflows/excel-vba-regression.yml",
-      "sha": "6424b58fcfa124b45dd90cba6c4bfec5f0f8d1e5",
-      "run_id": 47311634223,
+      "sha": "9569ecd80793cb34e8513e2825993fd11e31e10c",
+      "run_id": 47410156784,
       "run_attempt": 1
     }
   },
@@ -89,7 +89,7 @@
   },
   "log": {
     "path": "test-result.txt",
-    "sha256": "sha256:f8ba4db22c85882d3d3319955630db6dc28ed7ca3ac46bb6fe7fe6c55ce4e911"
+    "sha256": "sha256:94e9c601cb4204110d334647551f0f7f382c128e6bfef6dc0052cef20aa95eae"
   },
   "grids": {
     "benchmark/probability_accuracy_grid.csv": {
@@ -97,14 +97,14 @@
       "sha256": "sha256:fdde38c7bbaf0069f01cf6b017b85211294d500029513fde15424281bbf5ff7a",
       "raw_sha256": "sha256:16ea98099927e001856b57af6d1a25f0d06610e3ae7d5b7a5d51e56dbe23901d",
       "row_count": 2215,
-      "exported_utc": "2026-12-04T12:23:44Z"
+      "exported_utc": "2026-12-04T20:31:46Z"
     },
     "benchmark/holdout/holdout_grid.csv": {
       "exported": true,
       "sha256": "sha256:4b2dd63b780fd22471b85206e971a213f000bbfc67eb6ddafca9ac9807121d9f",
       "raw_sha256": "sha256:b37fb92bc7e2e6e7afc5341f3525184899768903064d5bc0a0ce77068db17b53",
       "row_count": 659,
-      "exported_utc": "2026-12-04T12:23:44Z"
+      "exported_utc": "2026-12-04T20:31:46Z"
     }
   }
 }

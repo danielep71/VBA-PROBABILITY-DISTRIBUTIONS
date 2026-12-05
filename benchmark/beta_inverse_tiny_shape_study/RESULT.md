@@ -155,8 +155,8 @@ Not run; nothing above is an Excel measurement except the development rows
 marked as such:
 
 1. ~~Export the holdout~~: done on 2026-12-04, see *Measured in Excel*.
-2. After a change in VBA: the library's bits at the development and holdout
-   points, and the regression.
+2. ~~After a change in VBA~~: the registered rule (C3) was judged on
+   2026-12-04 and rejected; see `../beta_inverse_small_shape_fix/RESULT.md`.
 3. The cost per call in Excel of S, C1, C3 and the pair polish, with the
    exporter of `benchmark/pair_route_cost/`.
 
