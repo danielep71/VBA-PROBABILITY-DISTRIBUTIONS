@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-12-04T20:31:47Z",
-  "commit_sha": "9569ecd",
+  "generated_utc": "2026-12-05T14:02:42Z",
+  "commit_sha": "50cb6c8",
   "grid_schema_version": "arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -30,7 +30,7 @@
     "benchmark/envelope_probe/M_STATS_PROBDIST_ENVPROBE.bas": "sha256:dcc5879effde9b9c474a2f5fda93c1cc382f113645dd02ccd60d9065e35179c0",
     "benchmark/error_behavior/M_STATS_PROBDIST_ERB.bas": "sha256:19a2d043eff8df89d5b2e841cd13eaf838df684eca06bdf6bd78a301794a9f00",
     "benchmark/excel_comparison/M_STATS_PROBDIST_XLCMP.bas": "sha256:648ef291a4219c79a52e270208cdcb8360f28eb0c154caa73150851b0f8497e6",
-    "benchmark/excel_function_map/M_STATS_PROBDIST_XFM.bas": "sha256:f23ae76e93867c35a65274ece9f057e17fec9180c288d888fe96afb3e3b48678",
+    "benchmark/excel_function_map/M_STATS_PROBDIST_XFM.bas": "sha256:da6ce8be31429ca259147c4d9da46ef8e2239caefda6f280c1992cdab5349725",
     "benchmark/expm1_saturation/M_STATS_PROBDIST_EXPM1PROBE.bas": "sha256:3286ee04ff633a18c16d256f91c1b5b366cd591821891cc06afb25fa6ed229fc",
     "benchmark/f_envelope/M_STATS_PROBDIST_FENV.bas": "sha256:cd9fa56401f65e22b34ba34a2dcb2e98c87dc1957508377b1183417fb18824d2",
     "benchmark/f_envelope/M_STATS_PROBDIST_FENVBL.bas": "sha256:6cd12351d9c951f4c875018b8bd5daeaf04e00282ee00241391319fd4c36840b",
@@ -53,7 +53,7 @@
     "benchmark/logbeta_study/M_STATS_PROBDIST_LOGBETA_STUDY.bas": "sha256:45748a3c8475257fd28daa91775997c7549043d85a4f6bd31dffbad726e951b8",
     "benchmark/loggamma1p_study/M_STATS_PROBDIST_LOGGAMMA1P.bas": "sha256:70879c97b4ed01dd26d2bc7ddbed9edd4a9bd847ff6a5c18666ed90453ea751e",
     "benchmark/loggamma_regimes_study/M_STATS_PROBDIST_LGREGIMES.bas": "sha256:f7040e7e378c0faf23dda0653c2aa1579a890be8d1f9ddddaa1bb2c2e05e003b",
-    "benchmark/pair_route_cost/M_STATS_PROBDIST_PRC.bas": "sha256:812e4a6de2f08283adcc73a8a0dd5513837041db2c8ee4876a06fc6f7cba4602",
+    "benchmark/pair_route_cost/M_STATS_PROBDIST_PRC.bas": "sha256:32b0e021dc67e2a100521ae25e3a2e8c9ec5d4bbe63728e38c2fbda442e9ffdd",
     "benchmark/positive_ratio_subnormal/M_STATS_PROBDIST_CHISQHOLD.bas": "sha256:7f3643fd9953b1fc8f4a5103ffe9c85dc7c392b76c24fbd387c5187ccb80a3e3",
     "benchmark/positive_ratio_subnormal/M_STATS_PROBDIST_CHISQHOLD2.bas": "sha256:3ced19ec75c94a33ecbd2c64c8be2556d7ed90fe05bf6f322cf9956927c68f8f",
     "benchmark/positive_ratio_subnormal/M_STATS_PROBDIST_CHISQPROBE.bas": "sha256:a6a1caeb78506eb83595fc7c0f84a39c06c561e7a4482f54687925c228533661",
