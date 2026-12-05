@@ -36,6 +36,14 @@ function Get-StartStamp([System.Diagnostics.Process]$Process) {
     return [string]$Process.StartTime.ToUniversalTime().Ticks
 }
 
+function Test-SameStart([string]$Recorded, [System.Diagnostics.Process]$Process) {
+    # The same process, read twice, within two seconds: Windows gives one start time, Linux derives it
+    # from the uptime and gives values a few milliseconds apart. A process id is not reused that fast.
+    $ticks = [long]0
+    if (-not [long]::TryParse($Recorded, [ref]$ticks)) { return $false }
+    return [Math]::Abs($ticks - $Process.StartTime.ToUniversalTime().Ticks) -le 20000000
+}
+
 function Get-Owner {
     # The process the lock is tied to: the given one, or the Runner.Worker above this script.
     if ($OwnerProcessId -gt 0) {
@@ -68,12 +76,12 @@ function Test-HolderAlive($Holder) {
     if ($Holder.unreadable) { return $false }
     $process = Get-Process -Id ([int]$Holder.pid) -ErrorAction SilentlyContinue
     if ($null -eq $process) { return $false }
-    try { return (Get-StartStamp $process) -eq [string]$Holder.started } catch { return $true }
+    try { return Test-SameStart ([string]$Holder.started) $process } catch { return $true }
 }
 
 function Test-HolderIsOwner($Holder, [System.Diagnostics.Process]$Owner) {
     if ($null -eq $Holder -or $Holder.unreadable) { return $false }
-    return ([int]$Holder.pid -eq $Owner.Id) -and ([string]$Holder.started -eq (Get-StartStamp $Owner))
+    return ([int]$Holder.pid -eq $Owner.Id) -and (Test-SameStart ([string]$Holder.started) $Owner)
 }
 
 function Format-Holder($Holder) {
