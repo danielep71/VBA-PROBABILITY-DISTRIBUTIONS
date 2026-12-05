@@ -7,7 +7,7 @@ Option Explicit
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Measures the time per call of public probability functions at the
-'   arguments of pair_route_cost_grid.csv
+'   arguments of pair_route_cost_grid.csv and beta_inverse_cost_grid.csv
 '
 ' WHY THIS EXISTS
 '   Several functions carry their large terms as pairs of Doubles (#498,
@@ -24,6 +24,8 @@ Option Explicit
 ' BEHAVIOR
 '   - Export_PairRouteCost fills the three measurement columns of the grid:
 '     the calls timed, the microseconds per call and a note
+'   - Export_BetaInversePolishCost does the same for the cost grid of the
+'     second rule of #518
 '   - Each row names a public function and up to four arguments
 '
 ' ERROR POLICY
@@ -39,7 +41,7 @@ Option Explicit
 '   before the pair rules too
 '
 ' UPDATED
-'   2026-12-01
+'   2026-12-05
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -77,6 +79,7 @@ Option Explicit
     Private Const PRC_NEGATIVEBINOMIAL_CUMULATIVE As Long = 17  'K_STATS_NegativeBinomial_Cumulative
     Private Const PRC_F_CUMULATIVE                As Long = 18  'K_STATS_F_Cumulative
     Private Const PRC_F_SURVIVAL                  As Long = 19  'K_STATS_F_Survival
+    Private Const PRC_BETA_INVERSECUMULATIVE      As Long = 20  'K_STATS_Beta_InverseCumulative
 
 
 Public Sub Export_PairRouteCost()
@@ -138,6 +141,71 @@ Public Sub Export_PairRouteCost()
         MsgBox "Pair route cost complete: " & Filled & _
             " observation(s) written to" & vbCrLf & Path, _
             vbInformation, "Pair route cost"
+
+End Sub
+
+Public Sub Export_BetaInversePolishCost()
+
+'
+'------------------------------------------------------------------------------
+'                      EXPORT THE BETA INVERSE COST GRID
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Fills the three measurement columns of beta_inverse_cost_grid.csv
+'
+' WHY THIS EXISTS
+'   The second rule registered for the Beta inverse at small shapes (#518)
+'   bounds the time per call; this grid times K_STATS_Beta_InverseCumulative
+'   at 20 points of its holdout, before and after the change, with the
+'   timing loop of the pair route cost study
+'
+' INPUTS
+'   None
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - Locates beta_inverse_cost_grid.csv beside the workbook, or asks for it
+'   - Times every row through ExportFile
+'   - Reports the number of rows written
+'
+' ERROR POLICY
+'   ExportFile reports a failure itself and leaves the grid as found; this
+'   macro then stops without a message of its own
+'
+' DEPENDENCIES
+'   ExportFile
+'
+' NOTES
+'   ci/Export-ExcelGrids.ps1 runs it on the runner as the study export
+'   xbc_cost; benchmark/beta_inverse_pair_polish/judge.py reads the result
+'
+' UPDATED
+'   2026-12-05
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Path                As String          'File written
+    Dim Filled              As Long            'Rows written, or -1
+
+'------------------------------------------------------------------------------
+' EXPORT THE GRID
+'------------------------------------------------------------------------------
+    'Time every row of the grid
+        Filled = ExportFile("beta_inverse_cost_grid.csv", "Beta inverse cost", Path)
+    'Stop when the export failed or was cancelled
+        If Filled < 0 Then Exit Sub
+
+'------------------------------------------------------------------------------
+' REPORT
+'------------------------------------------------------------------------------
+    'Report the rows written
+        MsgBox "Beta inverse cost complete: " & Filled & _
+            " observation(s) written to" & vbCrLf & Path, _
+            vbInformation, "Beta inverse cost"
 
 End Sub
 
@@ -320,7 +388,7 @@ Private Function FunctionCode( _
 '   None
 '
 ' UPDATED
-'   2026-12-01
+'   2026-12-05
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -366,6 +434,8 @@ Private Function FunctionCode( _
                 FunctionCode = PRC_F_CUMULATIVE
             Case "F_Survival"
                 FunctionCode = PRC_F_SURVIVAL
+            Case "Beta_InverseCumulative"
+                FunctionCode = PRC_BETA_INVERSECUMULATIVE
             Case Else
                 FunctionCode = 0
         End Select
@@ -557,7 +627,7 @@ Private Function RunCall( _
 '   None
 '
 ' UPDATED
-'   2026-12-01
+'   2026-12-05
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -608,6 +678,8 @@ Private Function RunCall( _
                 Value = K_STATS_F_Cumulative(A1, A2, A3)
             Case PRC_F_SURVIVAL
                 Value = K_STATS_F_Survival(A1, A2, A3)
+            Case PRC_BETA_INVERSECUMULATIVE
+                Value = K_STATS_Beta_InverseCumulative(A1, A2, A3)
             Case Else
                 Exit Function
         End Select
