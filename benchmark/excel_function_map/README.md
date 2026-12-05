@@ -11,8 +11,8 @@ is generated here, from a list of functions and from what Excel returned.
 | `M_STATS_PROBDIST_XFM.bas` | Evaluates both formulas of every row in Excel, as a cell would, and records each result as the bits of its Double (study export `xfm_examples`) |
 | `render_map.py` | Writes the section of `docs/PUBLIC_API.md` between its two markers; `--check` fails when the page is not current |
 | `test_map.py` | The map against the public surface, the references against known values, the renderer on made-up observations |
-| `floor_build.py` | #493: writes `excel_floor_grid.csv`, the library call and every Excel formulation at each comparable point of the main grid and the two holdouts; `--check` fails when the committed grid is not current |
-| `floor_check.py` | #493: judges the exported floor grid against the rule of `CONTRIBUTING.md` ("Excel as the floor") and writes `floor_results.json`; `--check`, in the evidence suite, writes nothing and fails on an inferior point without a disposition |
+| `floor_build.py` | #493: writes `excel_floor_grid.csv`, the library call and every Excel formulation at each comparable point of the main grid and the two holdouts; an argument that 15 significant digits do not write exactly is stored as `#X` and the 16 hexadecimal digits of its Double, and the exporter passes it to both formulas through a cell (since 2026-12-02); `--check` fails when the committed grid is not current |
+| `floor_check.py` | #493: judges the exported floor grid against the rule of `CONTRIBUTING.md` ("Excel as the floor") and writes `floor_results.json` and the summary table of `CONTRIBUTING.md`; `--check`, in the evidence suite, writes nothing and fails on an inferior point without a disposition or on a summary that is not current |
 | `floor_dispositions.json` | #493: the inferior points not fixed now, each against an issue, and the functions excluded by decision; `floor_check.py` fails on an inferior point without one and on a disposition that is no longer needed |
 | `test_floor.py` | The floor tools on made-up rows, and the committed grid against its generator |
 

@@ -166,7 +166,6 @@ Err_Handler:
            "Density helpers export"
 End Sub
 
-
 Private Function HeaderIsExpected( _
     ByVal HeaderLine As String, _
     ByVal Sep As String) _
@@ -206,7 +205,6 @@ Private Function HeaderIsExpected( _
 
     HeaderIsExpected = True
 End Function
-
 
 Private Function EvaluateDensityHelper( _
     ByVal FuncName As String, _
@@ -296,7 +294,6 @@ Err_Handler:
     EvaluateDensityHelper = "ERROR"
 End Function
 
-
 Private Function ResolveGridPath() As String
 '
 '==============================================================================
@@ -344,7 +341,6 @@ Private Function ResolveGridPath() As String
     End If
 End Function
 
-
 Private Function ParseDouble(ByVal Text As String) As Double
 '
 '==============================================================================
@@ -366,7 +362,6 @@ Private Function ParseDouble(ByVal Text As String) As Double
     S = Replace(S, ",", ".")                   'Guard against a stray locale comma
     ParseDouble = Val(S)                       'Val always reads "." as decimal
 End Function
-
 
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
@@ -404,7 +399,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
 
-
 Private Function Fmt15(ByVal X As Double) As String
 '
 '==============================================================================
@@ -430,5 +424,3 @@ Private Function Fmt15(ByVal X As Double) As String
     S = Format$(X, "0.00000000000000E+000")    '1 + 14 = 15 significant digits
     Fmt15 = Replace(S, ",", ".")               'Force US decimal regardless of locale
 End Function
-
-

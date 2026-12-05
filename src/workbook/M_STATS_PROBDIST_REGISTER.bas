@@ -27,7 +27,6 @@ Public Function PROB_Register_LastCount() As Long
     PROB_Register_LastCount = mLastCount
 End Function
 
-
 Public Function PROB_Register_PublicUDFs() As Long
 '
 '==============================================================================
@@ -52,7 +51,6 @@ Public Function PROB_Register_PublicUDFs() As Long
     PROB_Register_PublicUDFs = ApplyAll(False)
 
 End Function
-
 
 Public Function PROB_Register_ClearPublicUDFs() As Long
 '
@@ -81,7 +79,6 @@ Public Function PROB_Register_ClearPublicUDFs() As Long
 
 End Function
 
-
 Public Function PROB_Register_LastReport() As String
 '
 ' One line per function that Excel rejected during the last register or
@@ -91,7 +88,6 @@ Public Function PROB_Register_LastReport() As String
 
 End Function
 
-
 Public Function PROB_Register_ManifestCount() As Long
 '
 ' Number of manifest records.
@@ -100,7 +96,6 @@ Public Function PROB_Register_ManifestCount() As Long
     PROB_Register_ManifestCount = mCount
 
 End Function
-
 
 Public Function PROB_Register_ManifestName( _
     ByVal Index As Long) _
@@ -112,7 +107,6 @@ Public Function PROB_Register_ManifestName( _
     If Index >= 1 And Index <= mCount Then PROB_Register_ManifestName = mNames(Index)
 
 End Function
-
 
 Public Function PROB_Register_ManifestArgCount( _
     ByVal Index As Long) _
@@ -129,7 +123,6 @@ Public Function PROB_Register_ManifestArgCount( _
 
 End Function
 
-
 Public Function PROB_Register_ManifestArgDescriptions( _
     ByVal Index As Long) _
     As Variant
@@ -141,7 +134,6 @@ Public Function PROB_Register_ManifestArgDescriptions( _
     If Index >= 1 And Index <= mCount Then PROB_Register_ManifestArgDescriptions = mArgDescs(Index)
 
 End Function
-
 
 '
 '------------------------------------------------------------------------------
@@ -211,7 +203,6 @@ Apply_Error:
 
 End Function
 
-
 Private Function TryApply( _
     ByVal Index As Long, _
     ByVal Clear As Boolean, _
@@ -251,7 +242,6 @@ Private Function TryApply( _
     End If
 
 End Function
-
 
 Private Function CallMacroOptions( _
     ByVal Target As String, _
@@ -295,7 +285,6 @@ Call_Error:
 
 End Function
 
-
 Private Function QualifiedName( _
     ByVal FunctionName As String) _
     As String
@@ -305,7 +294,6 @@ Private Function QualifiedName( _
     QualifiedName = "'" & Replace(ThisWorkbook.Name, "'", "''") & "'!" & FunctionName
 
 End Function
-
 
 Private Function BlankDescriptions( _
     ByVal Total As Long) _
@@ -331,7 +319,6 @@ Private Function BlankDescriptions( _
 
 End Function
 
-
 Private Sub Note( _
     ByVal Entry As String)
 '
@@ -341,7 +328,6 @@ Private Sub Note( _
     mLastReport = mLastReport & Entry
 
 End Sub
-
 
 '
 '------------------------------------------------------------------------------
@@ -393,7 +379,6 @@ Private Sub AddRecord( _
     End If
 
 End Sub
-
 
 Private Sub LoadManifest()
     mCount = 0

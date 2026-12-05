@@ -1,7 +1,7 @@
 {
  "binding": {
   "continuous:K_STATS_Beta_Cumulative": "4635ebada58095530c35db83034d99346cd883cae3f47b7c2e90328b26ac1153",
-  "continuous:K_STATS_Beta_Density": "fa6de4aafdaac489c3040f6b385cb88e119be0255bc7173554b174dcace3ebbe",
+  "continuous:K_STATS_Beta_Density": "bd640096d55486cb5d1f8fa33bf993b9ebecd156c66b40edc27d5c2a4e099864",
   "continuous:K_STATS_Beta_Survival": "d506676f2ddbca5ffded2bc02c8c92cd74cb4b05ebb720e871772f6e6ce5a0d9",
   "core:PROB_Log1p": "80f61ebba4e7f85f16a85c32df3f88ae91dc35348e6a89c389fb543db8a256ec",
   "core:PROB_TryExp": "55ccf9c562420f058a796ac195eb9fe650c81612ce5783c1e39739f340e7b13b",
@@ -9,28 +9,29 @@
   "special:PROB_LogBeta": "b7475698116da275be5f8f2fb04efe0475ae0cb0e9f2a0edec3e0c851971d8d2",
   "special:PROB_LogGamma": "26acac02356395ef7bbe5b56fab0fd463b090fa6903af0e1d36ea816153facaa",
   "special:PROB_LogGammaHalfDiff": "45464d0e3cda023f3044a7c3ebf99e808e5e24bf0d1ed56eaed2db568178f7ce",
+  "special:PROB_PairRouteNeeded": "74f7a5168ab2ea2fed592be08bc6c0745870492022c145e1bab35c67627b9f70",
   "special:PROB_StirlingError": "80c310ce6519ddecf41d2508970cbc7ee20eed9e43073884772c34ec207ed2ad",
   "special:PROB_TryBetaContinuedFraction": "19ce7288097c3ab7ad37d680e43e0266a03fd6b74339ffbc81468ae4124b6bcf",
   "special:PROB_TryBetaLogPdf": "872e689fab7923d2c56111e85dbd091f4b93e6d3d3c619054b793225c9fab623",
-  "special:PROB_TryBetaRegularized": "bc3cb31c2de138561160d12714e9328a060931ff37d9a32a8c894cc92bc8a2af",
+  "special:PROB_TryBetaRegularized": "1885bbb0641909bc0d192ac6ede99214516183a1ef71fca4dc5eded8418f65c4",
   "special:PROB_TryDeviancePart": "d075f7dd62bb9454e4454ca81b1c2fc4060b8fe0bcbaa86a03b467e644e27295"
  },
  "fidelity": {
   "by_function": {
    "Beta_Cumulative": {
-    "exact": 34,
-    "max_ulps": 0,
-    "observations": 34
+    "exact": 45,
+    "max_ulps": 1,
+    "observations": 50
    },
    "Beta_Density": {
-    "exact": 56,
-    "max_ulps": 2,
-    "observations": 57
+    "exact": 73,
+    "max_ulps": 0,
+    "observations": 73
    },
    "Beta_Survival": {
-    "exact": 34,
-    "max_ulps": 0,
-    "observations": 34
+    "exact": 43,
+    "max_ulps": 2,
+    "observations": 50
    },
    "LogBeta": {
     "exact": 1,
@@ -58,22 +59,22 @@
     "observations": 14
    }
   },
-  "exact": 245,
+  "exact": 282,
   "limit_ulps": 2,
   "max_ulps": 2,
-  "observations": 246,
+  "observations": 294,
   "predates_source": {
    "beta_f_unbalanced": {
     "exact": 0,
-    "max_ulps": 604926,
-    "observations": 88,
-    "why": "exported 2026-07-19, before the Loader dispatch of PROB_TryBetaRegularized (2026-07-29) and the later changes to PROB_TryBetaLogPdf, PROB_TryDeviancePart and PROB_StirlingError"
+    "max_ulps": 604934,
+    "observations": 44,
+    "why": "the study grid, kept as a record (#499): exported 2026-07-19, before the Loader dispatch of PROB_TryBetaRegularized (2026-07-29) and the later changes to PROB_TryBetaLogPdf, PROB_TryDeviancePart and PROB_StirlingError"
    },
    "prefactor_rule": {
-    "exact": 49,
+    "exact": 19,
     "max_ulps": 27840934413,
-    "observations": 141,
-    "why": "exported before the prefactor rule of #175 (candidate 8721b6c, 2026-11-26), which changed the dispatch of PROB_TryBetaRegularized and the far branch of PROB_TryDeviancePart; these sets have no unattended export and were not exported again in that wave"
+    "observations": 137,
+    "why": "exported before the prefactor rule of #175 (candidate 8721b6c, 2026-11-26), which changed the dispatch of PROB_TryBetaRegularized and the far branch of PROB_TryDeviancePart; these study grids have no unattended export and are kept as records of their studies (observation_sets/INVENTORY.md, #499)"
    }
   },
   "refused_not_modelled": 412
@@ -167,11 +168,11 @@
    {
     "a": "10.25",
     "b": "68.0",
-    "binary64_error": 9.849e-15,
+    "binary64_error": 5.665e-16,
     "branch": "direct",
     "contract_threshold": null,
     "function": "Beta_Cumulative",
-    "gate_error": 9.755e-15,
+    "gate_error": 5.039e-16,
     "grid": "probability_accuracy_grid.csv",
     "regime": "unbalanced",
     "value": 0.5329529,
@@ -180,11 +181,11 @@
    {
     "a": "10.25",
     "b": "68.0",
-    "binary64_error": 1.124e-14,
+    "binary64_error": 5.276e-16,
     "branch": "reflected",
     "contract_threshold": null,
     "function": "Beta_Survival",
-    "gate_error": 1.12e-14,
+    "gate_error": 5.75e-16,
     "grid": "probability_accuracy_grid.csv",
     "regime": "unbalanced",
     "value": 0.4670471,
@@ -193,11 +194,11 @@
    {
     "a": "10.25",
     "b": "68.0",
-    "binary64_error": 1.109e-14,
+    "binary64_error": 2.112e-15,
     "branch": "direct",
     "contract_threshold": null,
     "function": "Beta_Cumulative",
-    "gate_error": 1.133e-14,
+    "gate_error": 2.064e-15,
     "grid": "probability_accuracy_grid.csv",
     "regime": "unbalanced",
     "value": 0.5804271,
@@ -206,11 +207,11 @@
    {
     "a": "10.25",
     "b": "68.0",
-    "binary64_error": 1.534e-14,
+    "binary64_error": 2.922e-15,
     "branch": "reflected",
     "contract_threshold": null,
     "function": "Beta_Survival",
-    "gate_error": 1.528e-14,
+    "gate_error": 2.988e-15,
     "grid": "probability_accuracy_grid.csv",
     "regime": "unbalanced",
     "value": 0.4195729,

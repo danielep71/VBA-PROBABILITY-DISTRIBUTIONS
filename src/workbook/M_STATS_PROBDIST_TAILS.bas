@@ -31,7 +31,6 @@ Public Function TailsSheet() As Worksheet
     Err.Raise vbObjectError + 280, "TailsSheet", "Tails worksheet is missing."
 End Function
 
-
 Public Function TailsIsActive() As Boolean
     ' True when this workbook's active sheet is the Tails sheet: the Ribbon
     ' commands then act on it instead of the Explorer.
@@ -41,7 +40,6 @@ Public Function TailsIsActive() As Boolean
     End If
 End Function
 
-
 Public Function TailsReady() As Boolean
     ' True when the sheet exists with its two charts, so the commands can run.
     On Error GoTo Failed
@@ -50,7 +48,6 @@ Public Function TailsReady() As Boolean
 Failed:
     TailsReady = False
 End Function
-
 
 Public Sub ResetTailsInputs(Optional ByVal Confirm As Boolean = True)
     ' Restores the scenario shown and the study's two grade thresholds.
@@ -77,7 +74,6 @@ Failed:
     Err.Raise vbObjectError + 281, "ResetTailsInputs", Failure
 End Sub
 
-
 Public Sub TailsInputsChanged(ByVal Target As Range)
     ' Called by Workbook_SheetChange. The table, the values and the statuses
     ' follow the sheet's own formulas; a new scenario or threshold refreshes
@@ -93,7 +89,6 @@ Failed:
     MsgBox "The Tails sheet could not follow that change: " & Err.Description, vbExclamation, _
            "Extreme Tails and Numerical Limits"
 End Sub
-
 
 Public Sub TailsOpened()
     ' Called by Workbook_Open: names the Excel that now computes the sheet,
@@ -112,7 +107,6 @@ Public Sub TailsOpened()
     On Error GoTo 0
 End Sub
 
-
 Public Function TailsExcelBuild() As String
     ' The Excel that computes the sheet: version, build, bitness and operating
     ' system, as the issue asks every observation to record.
@@ -125,7 +119,6 @@ Public Function TailsExcelBuild() As String
     TailsExcelBuild = "Microsoft Excel " & Application.Version & ", build " & CStr(Application.Build) & _
                       ", " & Bitness & ", " & Application.OperatingSystem
 End Function
-
 
 Public Sub RefreshTails()
     ' Recalculates the sheet, writes the Excel that computed it and sets the
@@ -165,7 +158,6 @@ Failed:
     On Error GoTo 0
     Err.Raise vbObjectError + 282, "RefreshTails", Failure
 End Sub
-
 
 Private Sub FormatChart(ByVal Chart As Chart, ByVal Title As String, ByVal XTitle As String, _
                         ByVal YTitle As String, ByVal Digits As Boolean)

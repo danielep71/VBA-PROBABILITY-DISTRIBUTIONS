@@ -80,7 +80,6 @@ Private Function HarnessTiming( _
     End Select
 End Function
 
-
 Private Sub TimingStart(ByVal Label As String)
 '
 '==============================================================================
@@ -93,7 +92,6 @@ Private Sub TimingStart(ByVal Label As String)
     HarnessTiming "start", Label
 End Sub
 
-
 Private Sub TimingLap(ByVal Label As String)
 '
 '==============================================================================
@@ -105,10 +103,21 @@ Private Sub TimingLap(ByVal Label As String)
 '
     HarnessTiming "lap", Label
 End Sub
+
 ' END harness timing (#298)
 
 
 '''
+
+
+# The block as generated before the one-blank-line layout of #516: two blank
+# lines between its procedures and none before its closing comment. A module
+# frozen at an older commit (benchmark/_frozen_sources.py) carries this form,
+# and strip() still removes it.
+BLOCK_BEFORE_516 = (BLOCK
+                    .replace("\n\nPrivate Sub TimingStart(", "\n\n\nPrivate Sub TimingStart(")
+                    .replace("\n\nPrivate Sub TimingLap(", "\n\n\nPrivate Sub TimingLap(")
+                    .replace("End Sub\n\n' END harness timing", "End Sub\n' END harness timing"))
 
 
 class TimingError(ValueError):
@@ -122,9 +131,12 @@ def instrumented(text):
 def strip(text):
     """The module without timing: every TimingStart/TimingLap line and the block."""
     if BEGIN in text:
-        if text.count(BLOCK) != 1:
+        for block in (BLOCK, BLOCK_BEFORE_516):
+            if text.count(block) == 1:
+                text = text.replace(block, "", 1)
+                break
+        else:
             raise TimingError("the timing block differs from the generator's")
-        text = text.replace(BLOCK, "", 1)
     return INSTRUMENT.sub("", text)
 
 

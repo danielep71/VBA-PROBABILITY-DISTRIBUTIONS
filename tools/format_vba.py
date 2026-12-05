@@ -9,7 +9,7 @@ in tools/README.md):
 3. four spaces for each tab of a line's indentation;
 4. procedure declarations, their End statements and labels at the outer
    level (column one);
-5. exactly two blank lines after each procedure's End statement.
+5. exactly one blank line after each procedure's End statement.
 
 Every other line keeps its indentation, so the repository's indented comment
 headings inside procedures ('Declare, 'Invert, ...) and its continuation-line
@@ -49,7 +49,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "tools/vba_layout_baseline.json"
 EXTENSIONS = frozenset({".bas", ".cls", ".frm"})
 INDENT = "    "
-BLANK_LINES_AFTER_END = 2
+BLANK_LINES_AFTER_END = 1
 
 PROCEDURE = re.compile(r"^(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?"
                        r"(?:Sub|Function|Property\s+(?:Get|Let|Set))\s+[A-Za-z_]\w*",
@@ -144,7 +144,7 @@ def format_body(lines: Sequence[str]) -> list[str]:
                 out.append(line)
             continue
         if pending_end:
-            # Exactly two blank lines between a procedure's End and what follows it.
+            # Exactly one blank line between a procedure's End and what follows it.
             out.extend([""] * BLANK_LINES_AFTER_END)
             pending_end = False
         if outer_level(line):

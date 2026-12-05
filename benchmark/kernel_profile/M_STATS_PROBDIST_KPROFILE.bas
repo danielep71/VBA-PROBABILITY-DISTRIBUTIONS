@@ -27,7 +27,6 @@ Public Sub KP_Enter(ByVal Id As Long)
     QueryPerformanceCounter KP_Start(KP_Depth)
 End Sub
 
-
 Public Sub KP_Leave(ByVal Id As Long)
     Dim Stamp As Currency, Duration As Currency
     QueryPerformanceCounter Stamp
@@ -41,7 +40,6 @@ Public Sub KP_Leave(ByVal Id As Long)
     If KP_Depth > 0 Then KP_Child(KP_Depth) = KP_Child(KP_Depth) + Duration
 End Sub
 
-
 Private Function KP_Bits(ByVal Value As Double) As String
     Dim N As KP_Number, W As KP_Words
     N.Value = Value
@@ -49,11 +47,9 @@ Private Function KP_Bits(ByVal Value As Double) As String
     KP_Bits = Right$("00000000" & Hex$(W.High), 8) & Right$("00000000" & Hex$(W.Low), 8)
 End Function
 
-
 Private Function KP_Decimal(ByVal Value As Double) As String
     KP_Decimal = Replace(Format$(Value, "0.000000"), ",", ".")
 End Function
-
 
 Private Function KP_Evaluate(ByVal A As Double, ByVal X As Double, ByVal Route As String) As Double
     Dim V As Double, Message As String, OK As Boolean, Result As Variant
@@ -69,7 +65,6 @@ Private Function KP_Evaluate(ByVal A As Double, ByVal X As Double, ByVal Route A
     If Not OK Then Err.Raise 5, "KP", Message
     KP_Evaluate = V
 End Function
-
 
 Public Function KP_Run(ByVal A As Double, ByVal X As Double, ByVal Route As String, ByVal Repeats As Long) As String
     Dim T0 As Currency, T1 As Currency, I As Long, V As Double, Expected As String
@@ -98,7 +93,6 @@ Public Function KP_Run(ByVal A As Double, ByVal X As Double, ByVal Route As Stri
     Next I
     KP_Run = Out
 End Function
-
 
 Public Function KP_Calibrate() As String
     Dim I As Long, T0 As Currency, T1 As Currency

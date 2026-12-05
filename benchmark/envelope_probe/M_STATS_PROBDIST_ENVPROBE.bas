@@ -129,7 +129,6 @@ Err_Handler:
     MsgBox "Envelope probe failed: " & Err.Description, vbExclamation
 End Sub
 
-
 Private Function EvaluateKernel( _
     ByVal FunctionName As String, _
     ByVal S1 As String, _
@@ -193,7 +192,6 @@ Err_Handler:
     EvaluateKernel = "ERROR"
 End Function
 
-
 Private Function ResolveGridPath() As String
 '
 '==============================================================================
@@ -243,7 +241,6 @@ Private Function ResolveGridPath() As String
     End If
 End Function
 
-
 Private Function ParseDouble(ByVal Text As String) As Double
 '
 '==============================================================================
@@ -269,7 +266,6 @@ Private Function ParseDouble(ByVal Text As String) As Double
     Clean = Replace$(Clean, ",", ".")
     ParseDouble = Val(Clean)
 End Function
-
 
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
@@ -298,7 +294,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
     End If
 End Function
 
-
 Private Function Fmt15(ByVal X As Double) As String
 '
 '==============================================================================
@@ -317,5 +312,3 @@ Private Function Fmt15(ByVal X As Double) As String
 
     Fmt15 = Text
 End Function
-
-

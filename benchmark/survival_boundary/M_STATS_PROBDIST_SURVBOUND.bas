@@ -145,7 +145,6 @@ Err_Handler:
            vbExclamation, "Survival boundary export"
 End Sub
 
-
 Private Function EvaluateSurvivalBoundary( _
     ByVal FuncName As String, _
     ByVal Regime As String, _
@@ -324,7 +323,6 @@ Err_Handler:
     EvaluateSurvivalBoundary = "ERROR"
 End Function
 
-
 Private Function ResolveGridPath() As String
 '
 '==============================================================================
@@ -372,7 +370,6 @@ Private Function ResolveGridPath() As String
     End If
 End Function
 
-
 Private Function ParseDouble(ByVal Text As String) As Double
 '
 '==============================================================================
@@ -394,7 +391,6 @@ Private Function ParseDouble(ByVal Text As String) As Double
     S = Replace(S, ",", ".")                   'Guard against a stray locale comma
     ParseDouble = Val(S)                       'Val always reads "." as decimal
 End Function
-
 
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
@@ -432,7 +428,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
 
-
 Private Function Fmt15(ByVal X As Double) As String
 '
 '==============================================================================
@@ -458,5 +453,3 @@ Private Function Fmt15(ByVal X As Double) As String
     S = Format$(X, "0.00000000000000E+000")    '1 + 14 = 15 significant digits
     Fmt15 = Replace(S, ",", ".")               'Force US decimal regardless of locale
 End Function
-
-

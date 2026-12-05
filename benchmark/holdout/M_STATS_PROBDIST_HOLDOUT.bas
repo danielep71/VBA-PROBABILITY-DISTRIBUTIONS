@@ -152,7 +152,6 @@ Err_Handler:
     MsgBox "Holdout export failed: " & Err.Description, vbExclamation, "Holdout"
 End Sub
 
-
 Private Function EvaluateHoldout( _
     ByVal FuncName As String, _
     ByVal A1 As Double, _
@@ -296,7 +295,6 @@ Err_Handler:
     EvaluateHoldout = "ERROR"
 End Function
 
-
 Private Function ExtractLognormalParam( _
     ByVal Mean As Double, _
     ByVal StdDev As Double, _
@@ -336,7 +334,6 @@ Private Function ExtractLognormalParam( _
         ExtractLognormalParam = Arr(Lb1, Lb2)
     End If
 End Function
-
 
 Private Function ResolveGridPath() As String
 '
@@ -380,7 +377,6 @@ Private Function ResolveGridPath() As String
     End If
 End Function
 
-
 Private Function ParseDouble(ByVal Text As String) As Double
 '
 '==============================================================================
@@ -397,7 +393,6 @@ Private Function ParseDouble(ByVal Text As String) As Double
     S = Replace(S, ",", ".")                   'Guard against a stray locale comma
     ParseDouble = Val(S)                       'Val always reads "." as decimal
 End Function
-
 
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
@@ -428,7 +423,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
 
-
 Private Function Fmt15(ByVal X As Double) As String
 '
 '==============================================================================
@@ -449,7 +443,3 @@ Private Function Fmt15(ByVal X As Double) As String
     S = Format$(X, "0.00000000000000E+000")
     Fmt15 = Replace(S, ",", ".")               'Locale guard
 End Function
-
-
-
-

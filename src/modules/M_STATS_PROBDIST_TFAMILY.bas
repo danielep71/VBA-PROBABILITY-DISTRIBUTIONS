@@ -283,10 +283,11 @@ Public Function K_STATS_StudentT_Density( _
 '     - Validates X and DegreesFreedom.
 '     - Uses the log-density form for numerical stability.
 '     - Underflow of the far tail is a valid zero.
-'     - The density comes from PROB_TryStudentTDensityPair, Loader's form
-'       with its large terms as pairs of Doubles (#501); where that route
-'       does not apply, from PROB_TryStudentTPDF, which the paragraph above
-'       describes
+'     - The density comes from PROB_TryStudentTPDF, which the paragraph
+'       above describes. Where PROB_PairRouteNeeded says it is not enough (a
+'       large logarithm), where it underflowed or where it failed, it comes
+'       from PROB_TryStudentTDensityPair, Loader's form with its large terms
+'       as pairs of Doubles (#501, #513)
 '
 ' ERROR POLICY
 '   Invalid numeric domains return CVErr(xlErrNum).
@@ -297,6 +298,7 @@ Public Function K_STATS_StudentT_Density( _
 ' DEPENDENCIES
 '   PROB_TF_ValidateXAndDF
 '   PROB_TryStudentTDensityPair
+'   PROB_PairRouteNeeded
 '   PROB_TryStudentTPDF
 '   PROB_SetStatus
 '
@@ -307,7 +309,7 @@ Public Function K_STATS_StudentT_Density( _
 '   T.DIST(X, DegreesFreedom, FALSE)
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -315,6 +317,9 @@ Public Function K_STATS_StudentT_Density( _
 '------------------------------------------------------------------------------
     Dim Density             As Double          'Computed density
     Dim FailMsg             As String          'Detailed failure message
+    Dim PairDensity         As Double          'Density from the pair route
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the density
+    Dim NeedPair            As Boolean         'TRUE where the pair route is to answer
 
 '------------------------------------------------------------------------------
 ' INITIALIZE
@@ -339,10 +344,26 @@ Public Function K_STATS_StudentT_Density( _
 '------------------------------------------------------------------------------
 ' COMPUTE DENSITY
 '------------------------------------------------------------------------------
-    'Take Loader's form with pairs where it applies (#501); the kernel elsewhere
-        If Not PROB_TryStudentTDensityPair(X, DegreesFreedom, Density) Then
-            If Not PROB_TryStudentTPDF(X, DegreesFreedom, Density, FailMsg) Then GoTo Fail_Num
+    'Take the density from the kernel in one Double first
+        KernelOK = PROB_TryStudentTPDF(X, DegreesFreedom, Density, FailMsg)
+    'Take Loader's form with pairs (#501) where the logarithm of the density is
+    'large enough for the kernel to lose digits, where it underflowed, or where
+    'it failed (#513)
+        If Not KernelOK Then
+            NeedPair = True
+        ElseIf Density <= 0# Then
+            NeedPair = True
+        Else
+            NeedPair = PROB_PairRouteNeeded(Log(Density), 0#, PROB_PAIR_GATE_SHAPE)
         End If
+        If NeedPair Then
+            If PROB_TryStudentTDensityPair(X, DegreesFreedom, PairDensity) Then
+                Density = PairDensity
+                KernelOK = True
+                FailMsg = vbNullString
+            End If
+        End If
+        If Not KernelOK Then GoTo Fail_Num
 
     'Return the density
         K_STATS_StudentT_Density = Density
@@ -835,10 +856,11 @@ Public Function K_STATS_ChiSquare_Density( _
 '     - Returns 0 for X < 0
 '     - At X = 0 the density is 0 for df > 2, 0.5 for df = 2, and unbounded
 '       for df < 2. The unbounded case returns CVErr(xlErrNum), matching Excel
-'     - On the direct branch the density comes from PROB_TryGammaDensityPair
-'       at Shape = df / 2 and scale 2, which carries the deviance as a pair
-'       of Doubles to the exponential (#498); where that route does not
-'       apply, from PROB_TryGammaLogPdf
+'     - On the direct branch the log-density comes from PROB_TryGammaLogPdf.
+'       Where PROB_PairRouteNeeded says it is not enough (a large logarithm,
+'       or df / 2 of PROB_PAIR_GATE_SHAPE_SMALL or more), or where it failed,
+'       the density comes from PROB_TryGammaDensityPair at Shape = df / 2
+'       and scale 2, which carries the deviance as a pair (#498, #513)
 '
 ' ERROR POLICY
 '   Invalid numeric domains return CVErr(xlErrNum)
@@ -849,6 +871,7 @@ Public Function K_STATS_ChiSquare_Density( _
 '
 ' DEPENDENCIES
 '   PROB_TF_ValidateXAndDF, PROB_TryGammaDensityPair, PROB_TryGammaLogPdf,
+'   PROB_PairRouteNeeded,
 '   PROB_TryExp, PROB_SetStatus
 '
 ' NOTES
@@ -858,7 +881,7 @@ Public Function K_STATS_ChiSquare_Density( _
 '   CHISQ.DIST(X, DegreesFreedom, FALSE)
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -869,6 +892,7 @@ Public Function K_STATS_ChiSquare_Density( _
     Dim LogDensity          As Double          'Log-density value
     Dim Density             As Double          'Density value
     Dim FailMsg             As String          'Detailed failure message
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the log-density
 
 '------------------------------------------------------------------------------
 ' INITIALIZE
@@ -931,21 +955,24 @@ Public Function K_STATS_ChiSquare_Density( _
         StandardX = 0.5 * X
 
     'A positive X whose half is stored as zero, or as a subnormal below the
-    'measured cutoff, takes the log-domain form; every other argument takes the
-    'pair deviance of the Gamma density at Shape=df/2, Scale=2 (#498), or the
-    'Loader log-density of the shared Gamma kernel where the pair route does
-    'not apply (#13)
+    'measured cutoff, takes the log-domain form. Every other argument takes the
+    'Loader log-density of the shared Gamma kernel (#13), and the pair deviance
+    'of the Gamma density at Shape=df/2, Scale=2 (#498) where the logarithm or
+    'the shape is large enough for that to lose digits, or where the kernel
+    'failed (#513)
         If PROB_ClassifyPositiveRatio(True, StandardX, PROB_PRS_CUTOFF_48BIT) _
             = PROB_PRC_DIRECT Then
-            If PROB_TryGammaDensityPair(X, HalfDF, 2#, Log(X) - Log(2#), Log(2#), _
-                                        Density) Then
-                K_STATS_ChiSquare_Density = Density
-                GoTo Return_Success
+            KernelOK = PROB_TryGammaLogPdf(StandardX, HalfDF, Log(X) - Log(2#), Log(2#), _
+                                           LogDensity, FailMsg)
+            If (Not KernelOK) Or _
+                PROB_PairRouteNeeded(LogDensity, HalfDF, PROB_PAIR_GATE_SHAPE_SMALL) Then
+                If PROB_TryGammaDensityPair(X, HalfDF, 2#, Log(X) - Log(2#), Log(2#), _
+                                            Density) Then
+                    K_STATS_ChiSquare_Density = Density
+                    GoTo Return_Success
+                End If
             End If
-            If Not PROB_TryGammaLogPdf(StandardX, HalfDF, Log(X) - Log(2#), Log(2#), _
-                                       LogDensity, FailMsg) Then
-                GoTo Fail_Num
-            End If
+            If Not KernelOK Then GoTo Fail_Num
         Else
             If Not PROB_TryPositiveRatioLogPdf(HalfDF, Log(X) - Log(2#), StandardX, _
                                                Log(2#), LogDensity, FailMsg) Then
@@ -1513,10 +1540,11 @@ Public Function K_STATS_F_Density( _
 '     - Uses separate positive- and negative-log-ratio forms to prevent
 '       cancellation between large logarithmic terms.
 '     - Mathematically valid exponential underflow returns zero.
-'     - For a positive X the density comes from PROB_TryFDensityPair, which
-'       carries the Beta arguments and the deviances as pairs of Doubles to
-'       the exponential (#501); where that route does not apply, from the
-'       logarithmic form below
+'     - For a positive X the logarithmic form below answers. Where
+'       PROB_PairRouteNeeded says it is not enough (a large logarithm, or
+'       (DF1 + DF2) / 2 of PROB_PAIR_GATE_SHAPE_SMALL or more), or where it
+'       failed, the density comes from PROB_TryFDensityPair, which carries
+'       the Beta arguments and the deviances as pairs (#501, #513)
 '
 ' ERROR POLICY
 '   Invalid parameters, a density pole or density overflow return #NUM!.
@@ -1528,6 +1556,7 @@ Public Function K_STATS_F_Density( _
 '   PROB_TF_LogOnePlusExp
 '   PROB_Log1p
 '   PROB_TryFDensityPair
+'   PROB_PairRouteNeeded
 '   PROB_TryBetaLogPdf
 '   PROB_TryExp
 '   PROB_SetStatus
@@ -1543,7 +1572,7 @@ Public Function K_STATS_F_Density( _
 '   M_STATS_PROBDIST_TEST
 '
 ' UPDATED
-'   2026-11-26
+'   2026-12-01
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -1563,6 +1592,7 @@ Public Function K_STATS_F_Density( _
     Dim LogDensity          As Double          'Logarithm of the density
     Dim Density             As Double          'Returned density
     Dim FailMsg             As String          'Detailed failure message
+    Dim KernelOK            As Boolean         'TRUE when the kernel returned the log-density
 
 '------------------------------------------------------------------------------
 ' INITIALIZE
@@ -1621,12 +1651,6 @@ Public Function K_STATS_F_Density( _
 '------------------------------------------------------------------------------
 ' COMPUTE LOG-DENSITY
 '------------------------------------------------------------------------------
-    'Take the density from the pair deviances where that route applies (#501)
-        If PROB_TryFDensityPair(X, DegreesFreedom1, DegreesFreedom2, Density) Then
-            K_STATS_F_Density = Density
-            GoTo Return_Success
-        End If
-
     'Form the half-degree parameters
         HalfDF1 = 0.5 * DegreesFreedom1
         HalfDF2 = 0.5 * DegreesFreedom2
@@ -1671,12 +1695,21 @@ Public Function K_STATS_F_Density( _
     'cancels the added LogU + LogV, leaving the exact F log-density. U and V are
     'both passed: even when U rounds to 1 the kernel keeps the true complement,
     'and underflow is decided only after the full log-density is assembled.
-        If Not PROB_TryBetaLogPdf( _
-            U, V, HalfDF1, HalfDF2, LogU, LogV, BetaLogPdf, FailMsg) Then
-            GoTo Fail_Num
-        End If
+        KernelOK = PROB_TryBetaLogPdf( _
+            U, V, HalfDF1, HalfDF2, LogU, LogV, BetaLogPdf, FailMsg)
+        If KernelOK Then LogDensity = BetaLogPdf + LogU + LogV - Log(X)
 
-        LogDensity = BetaLogPdf + LogU + LogV - Log(X)
+    'Take the density from the pair deviances (#501) where the logarithm or the
+    'degrees of freedom are large enough for the kernel to lose digits, or where
+    'it failed (#513)
+        If (Not KernelOK) Or PROB_PairRouteNeeded(LogDensity, _
+            0.5 * (DegreesFreedom1 + DegreesFreedom2), PROB_PAIR_GATE_SHAPE_SMALL) Then
+            If PROB_TryFDensityPair(X, DegreesFreedom1, DegreesFreedom2, Density) Then
+                K_STATS_F_Density = Density
+                GoTo Return_Success
+            End If
+        End If
+        If Not KernelOK Then GoTo Fail_Num
 
 '------------------------------------------------------------------------------
 ' EXPONENTIATE
@@ -1724,8 +1757,8 @@ Public Function K_STATS_F_Cumulative( _
     Optional ByRef Status As String = "") _
     As Variant
 '
-'==============================================================================
-' K_STATS_F_Cumulative
+'------------------------------------------------------------------------------
+'                     RETURN THE F CUMULATIVE PROBABILITY
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Returns the left-tail F cumulative probability P(F <= X).
@@ -1736,14 +1769,18 @@ Public Function K_STATS_F_Cumulative( _
 '   so extreme degree ratios do not overflow and the complement is not recovered
 '   through subtraction.
 '
-' WORKSHEET EQUIVALENT
-'   F.DIST(X, DegreesFreedom1, DegreesFreedom2, TRUE)
-'
 ' INPUTS
-'   X                 Evaluation point. Values at or below zero return zero.
-'   DegreesFreedom1   Positive numerator degrees of freedom.
-'   DegreesFreedom2   Positive denominator degrees of freedom.
-'   Status            Optional ByRef diagnostic message.
+'   X
+'     Evaluation point. Values at or below zero return zero.
+'
+'   DegreesFreedom1
+'     Positive numerator degrees of freedom.
+'
+'   DegreesFreedom2
+'     Positive denominator degrees of freedom.
+'
+'   Status
+'     Optional ByRef diagnostic message.
 '
 ' RETURNS
 '   Variant
@@ -1759,6 +1796,9 @@ Public Function K_STATS_F_Cumulative( _
 '   - Forms the beta pair from Log(X * DegreesFreedom1 / DegreesFreedom2).
 '   - Evaluates I_BetaX(DF1 / 2, DF2 / 2).
 '   - For a small upper tail, K_STATS_F_Survival should be used directly.
+'   - At large degrees of freedom the probability comes first from
+'     PROB_TryFBetaPair, which forms the two beta arguments as pairs of
+'     Doubles (#495); where that route does not apply, from the steps above
 '
 ' ERROR POLICY
 '   - Invalid parameters or non-convergence return #NUM!.
@@ -1770,13 +1810,23 @@ Public Function K_STATS_F_Cumulative( _
 '   - PROB_F_ValidateEnvelope
 '   - PROB_TF_LogisticPair
 '   - PROB_TryBetaRegularized
+'   - PROB_TryFBetaPair
 '   - PROB_SetStatus
+'
+' NOTES
+'   None
+'
+' WORKSHEET EQUIVALENT
+'   F.DIST(X, DegreesFreedom1, DegreesFreedom2, TRUE)
 '
 ' CALLED FROM
 '   - Worksheet formulas
 '   - M_STATS_PROBDIST_TEST
-'==============================================================================
 '
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -1804,7 +1854,6 @@ Public Function K_STATS_F_Cumulative( _
             X, DegreesFreedom1, DegreesFreedom2, FailMsg) Then
             GoTo Fail_Num
         End If
-
     'Enforce the measured F accuracy envelope (incomplete-beta path only; density
     'is closed-form and carries its own separate envelope). A clean CVErr beats a
     'silent, unmeasured error.
@@ -1824,6 +1873,17 @@ Public Function K_STATS_F_Cumulative( _
         End If
 
 '------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE AT LARGE DEGREES OF FREEDOM
+'------------------------------------------------------------------------------
+    'Form the two beta arguments as pairs where the shapes multiply their
+    'rounding (#495); elsewhere the logarithmic form below answers
+        If PROB_TryFBetaPair( _
+            X, DegreesFreedom1, DegreesFreedom2, False, Value) Then
+            K_STATS_F_Cumulative = Value
+            GoTo Return_Success
+        End If
+
+'------------------------------------------------------------------------------
 ' FORM BETA ARGUMENTS
 '------------------------------------------------------------------------------
     'Form the log-ratio without direct multiplication or division
@@ -1831,7 +1891,6 @@ Public Function K_STATS_F_Cumulative( _
             Log(X) + _
             Log(DegreesFreedom1) - _
             Log(DegreesFreedom2)
-
     'Form both complementary beta arguments from the same log-ratio
         PROB_TF_LogisticPair LogRatio, BetaX, BetaY
 
@@ -1848,22 +1907,17 @@ Public Function K_STATS_F_Cumulative( _
             FailMsg) Then
             GoTo Fail_Num
         End If
-
     'Return the cumulative probability
         K_STATS_F_Cumulative = Value
 
 '------------------------------------------------------------------------------
-' RETURN SUCCESS
+' EXIT PROCEDURE
 '------------------------------------------------------------------------------
 Return_Success:
     'Clear diagnostic status
         PROB_SetStatus Status, vbNullString
     'Exit before failure and error-handler blocks
         Exit Function
-
-'------------------------------------------------------------------------------
-' FAIL - NUMERIC
-'------------------------------------------------------------------------------
 Fail_Num:
     'Write diagnostics
         PROB_SetStatus Status, FailMsg
@@ -1880,6 +1934,7 @@ Err_Handler:
         PROB_SetStatus Status, "Unexpected error in K_STATS_F_Cumulative: " & Err.Description
     'Return worksheet value error
         K_STATS_F_Cumulative = CVErr(xlErrValue)
+
 End Function
 
 Public Function K_STATS_F_Survival( _
@@ -1889,8 +1944,8 @@ Public Function K_STATS_F_Survival( _
     Optional ByRef Status As String = "") _
     As Variant
 '
-'==============================================================================
-' K_STATS_F_Survival
+'------------------------------------------------------------------------------
+'                      RETURN THE F SURVIVAL PROBABILITY
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Returns the right-tail F probability P(F > X).
@@ -1900,14 +1955,18 @@ Public Function K_STATS_F_Survival( _
 '   evaluated as the reflected incomplete beta and therefore retains a small
 '   right tail that would be lost in the subtraction 1 - CDF.
 '
-' WORKSHEET EQUIVALENT
-'   F.DIST.RT(X, DegreesFreedom1, DegreesFreedom2)
-'
 ' INPUTS
-'   X                 Evaluation point. Values at or below zero return one.
-'   DegreesFreedom1   Positive numerator degrees of freedom.
-'   DegreesFreedom2   Positive denominator degrees of freedom.
-'   Status            Optional ByRef diagnostic message.
+'   X
+'     Evaluation point. Values at or below zero return one.
+'
+'   DegreesFreedom1
+'     Positive numerator degrees of freedom.
+'
+'   DegreesFreedom2
+'     Positive denominator degrees of freedom.
+'
+'   Status
+'     Optional ByRef diagnostic message.
 '
 ' RETURNS
 '   Variant
@@ -1920,6 +1979,9 @@ Public Function K_STATS_F_Survival( _
 '   - Returns one for X <= 0.
 '   - Forms the beta pair from Log(X * DegreesFreedom1 / DegreesFreedom2).
 '   - Evaluates the reflected beta I_BetaY(DF2 / 2, DF1 / 2).
+'   - At large degrees of freedom the probability comes first from
+'     PROB_TryFBetaPair, which forms the two beta arguments as pairs of
+'     Doubles (#495); where that route does not apply, from the steps above
 '
 ' ERROR POLICY
 '   - Invalid parameters or non-convergence return #NUM!.
@@ -1931,13 +1993,23 @@ Public Function K_STATS_F_Survival( _
 '   - PROB_F_ValidateEnvelope
 '   - PROB_TF_LogisticPair
 '   - PROB_TryBetaRegularized
+'   - PROB_TryFBetaPair
 '   - PROB_SetStatus
+'
+' NOTES
+'   None
+'
+' WORKSHEET EQUIVALENT
+'   F.DIST.RT(X, DegreesFreedom1, DegreesFreedom2)
 '
 ' CALLED FROM
 '   - Worksheet formulas
 '   - M_STATS_PROBDIST_TEST
-'==============================================================================
 '
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -1965,7 +2037,6 @@ Public Function K_STATS_F_Survival( _
             X, DegreesFreedom1, DegreesFreedom2, FailMsg) Then
             GoTo Fail_Num
         End If
-
     'Enforce the measured F accuracy envelope (incomplete-beta path only; density
     'is closed-form and carries its own separate envelope). A clean CVErr beats a
     'silent, unmeasured error.
@@ -1985,6 +2056,17 @@ Public Function K_STATS_F_Survival( _
         End If
 
 '------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE AT LARGE DEGREES OF FREEDOM
+'------------------------------------------------------------------------------
+    'Form the two beta arguments as pairs where the shapes multiply their
+    'rounding (#495); elsewhere the logarithmic form below answers
+        If PROB_TryFBetaPair( _
+            X, DegreesFreedom1, DegreesFreedom2, True, Value) Then
+            K_STATS_F_Survival = Value
+            GoTo Return_Success
+        End If
+
+'------------------------------------------------------------------------------
 ' FORM BETA ARGUMENTS
 '------------------------------------------------------------------------------
     'Form the log-ratio without direct multiplication or division
@@ -1992,7 +2074,6 @@ Public Function K_STATS_F_Survival( _
             Log(X) + _
             Log(DegreesFreedom1) - _
             Log(DegreesFreedom2)
-
     'Form both complementary beta arguments from the same log-ratio
         PROB_TF_LogisticPair LogRatio, BetaX, BetaY
 
@@ -2009,22 +2090,17 @@ Public Function K_STATS_F_Survival( _
             FailMsg) Then
             GoTo Fail_Num
         End If
-
     'Return the survival probability
         K_STATS_F_Survival = Value
 
 '------------------------------------------------------------------------------
-' RETURN SUCCESS
+' EXIT PROCEDURE
 '------------------------------------------------------------------------------
 Return_Success:
     'Clear diagnostic status
         PROB_SetStatus Status, vbNullString
     'Exit before failure and error-handler blocks
         Exit Function
-
-'------------------------------------------------------------------------------
-' FAIL - NUMERIC
-'------------------------------------------------------------------------------
 Fail_Num:
     'Write diagnostics
         PROB_SetStatus Status, FailMsg
@@ -2041,6 +2117,7 @@ Err_Handler:
         PROB_SetStatus Status, "Unexpected error in K_STATS_F_Survival: " & Err.Description
     'Return worksheet value error
         K_STATS_F_Survival = CVErr(xlErrValue)
+
 End Function
 
 Public Function K_STATS_F_InverseCumulative( _
@@ -2551,8 +2628,6 @@ Private Function PROB_TryStudentTTail( _
 
 End Function
 
-
-
 Private Function PROB_TF_StudentTLargeDFTail( _
     ByVal AbsX As Double, _
     ByVal DegreesFreedom As Double) _
@@ -2665,7 +2740,6 @@ Private Function PROB_TF_StudentTLargeDFTail( _
         Correction = PROB_T_INV_SQRT_TWO_PI * PROB_ExpNegHalfSquare(AbsX) * Correction
         PROB_TF_StudentTLargeDFTail = PROB_NormalUpperTail(AbsX) + Correction
 End Function
-
 
 Private Function PROB_TryStudentTInvTail( _
     ByVal Tail As Double, _
@@ -2997,7 +3071,6 @@ Private Function PROB_TryStudentTInvTail( _
         PROB_TryStudentTInvTail = True
 End Function
 
-
 '==============================================================================
 ' PRIVATE LOGARITHMIC AND RATIO HELPERS
 '==============================================================================
@@ -3064,7 +3137,6 @@ Private Function PROB_TF_LogOnePlusExp( _
         End If
 End Function
 
-
 Private Sub PROB_TF_LogisticPair( _
     ByVal LogRatio As Double, _
     ByRef LeftValue As Double, _
@@ -3129,7 +3201,6 @@ Private Sub PROB_TF_LogisticPair( _
             RightValue = 1# / Denominator
         End If
 End Sub
-
 
 Private Function PROB_TF_TryLogOnePlusSquareRatio( _
     ByVal AbsX As Double, _
@@ -3200,7 +3271,6 @@ Private Function PROB_TF_TryLogOnePlusSquareRatio( _
         PROB_TF_TryLogOnePlusSquareRatio = PROB_IsFinite(Result)
 End Function
 
-
 Private Function PROB_TF_TrySquareRatioPair( _
     ByVal AbsX As Double, _
     ByVal DegreesFreedom As Double, _
@@ -3268,7 +3338,6 @@ Private Function PROB_TF_TrySquareRatioPair( _
     'Report a valid complementary pair
         PROB_TF_TrySquareRatioPair = True
 End Function
-
 
 Private Function PROB_TF_TryStudentTCentralMass( _
     ByVal AbsX As Double, _
@@ -3391,7 +3460,6 @@ Private Function PROB_TF_TryStudentTCentralMass( _
         PROB_TF_TryStudentTCentralMass = True
 End Function
 
-
 Private Function PROB_TF_TryStudentTInvTailSmallDF( _
     ByVal Tail As Double, _
     ByVal DegreesFreedom As Double, _
@@ -3510,7 +3578,6 @@ Private Function PROB_TF_TryStudentTInvTailSmallDF( _
         PROB_TF_TryStudentTInvTailSmallDF = True
 End Function
 
-
 '==============================================================================
 ' PRIVATE VALIDATION HELPERS
 '==============================================================================
@@ -3584,7 +3651,6 @@ Private Function PROB_TF_ValidateDF( _
         PROB_TF_ValidateDF = True
 End Function
 
-
 Private Function PROB_F_ValidateEnvelope( _
     ByVal DegreesFreedom1 As Double, _
     ByVal DegreesFreedom2 As Double, _
@@ -3627,7 +3693,6 @@ Private Function PROB_F_ValidateEnvelope( _
 
     PROB_F_ValidateEnvelope = True
 End Function
-
 
 Private Function PROB_T_ValidateEnvelope( _
     ByVal DegreesFreedom As Double, _
@@ -3676,7 +3741,6 @@ Private Function PROB_T_ValidateEnvelope( _
     PROB_T_ValidateEnvelope = True
 End Function
 
-
 Private Function PROB_CHI_ValidateEnvelope( _
     ByVal DegreesFreedom As Double, _
     ByVal MaxDf As Double, _
@@ -3721,7 +3785,6 @@ Private Function PROB_CHI_ValidateEnvelope( _
 
     PROB_CHI_ValidateEnvelope = True
 End Function
-
 
 Private Function PROB_TF_ValidateTwoDF( _
     ByVal DegreesFreedom1 As Double, _
@@ -3778,7 +3841,6 @@ Private Function PROB_TF_ValidateTwoDF( _
     'Report two valid degree parameters
         PROB_TF_ValidateTwoDF = True
 End Function
-
 
 Private Function PROB_TF_ValidateXAndDF( _
     ByVal X As Double, _
@@ -3844,7 +3906,6 @@ Private Function PROB_TF_ValidateXAndDF( _
     'Report valid inputs
         PROB_TF_ValidateXAndDF = True
 End Function
-
 
 Private Function PROB_TF_ValidateXAndTwoDF( _
     ByVal X As Double, _

@@ -377,7 +377,6 @@ Err_Handler:
 
 End Function
 
-
 Public Function K_STATS_NormalStandard_Cumulative( _
     ByVal Z As Double, _
     Optional ByRef Status As String = "") _
@@ -496,7 +495,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_NormalStandard_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_NormalStandard_Survival( _
     ByVal Z As Double, _
@@ -620,7 +618,6 @@ Err_Handler:
         K_STATS_NormalStandard_Survival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_NormalStandard_InverseCumulative( _
     ByVal Probability As Double, _
     Optional ByRef Status As String = "") _
@@ -740,7 +737,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_NormalStandard_InverseCumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_NormalStandard_InverseSurvival( _
     ByVal Probability As Double, _
@@ -863,7 +859,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_NormalStandard_InverseSurvival = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_NormalStandard_IntervalProbability( _
     ByVal LowerZ As Double, _
@@ -992,7 +987,6 @@ Err_Handler:
         K_STATS_NormalStandard_IntervalProbability = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_NormalStandard_InverseCumulativeFast( _
     ByVal Probability As Double) _
     As Double
@@ -1072,7 +1066,6 @@ Public Function K_STATS_NormalStandard_InverseCumulativeFast( _
     'Return the raw inverse standard-normal quantile
         K_STATS_NormalStandard_InverseCumulativeFast = PROB_NormalInvCDFRaw(Probability)
 End Function
-
 
 Public Function K_STATS_Normal_Density( _
     ByVal X As Double, _
@@ -1231,7 +1224,6 @@ Err_Handler:
         K_STATS_Normal_Density = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Normal_Cumulative( _
     ByVal X As Double, _
     Optional ByVal Mean As Double = 0#, _
@@ -1363,7 +1355,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Normal_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Normal_Survival( _
     ByVal X As Double, _
@@ -1505,7 +1496,6 @@ Err_Handler:
         K_STATS_Normal_Survival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Normal_InverseCumulative( _
     ByVal Probability As Double, _
     Optional ByVal Mean As Double = 0#, _
@@ -1641,7 +1631,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Normal_InverseCumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Normal_InverseSurvival( _
     ByVal Probability As Double, _
@@ -1782,7 +1771,6 @@ Err_Handler:
         K_STATS_Normal_InverseSurvival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Normal_ZScore( _
     ByVal X As Double, _
     Optional ByVal Mean As Double = 0#, _
@@ -1888,7 +1876,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Normal_ZScore = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Normal_IntervalProbability( _
     ByVal LowerBound As Double, _
@@ -2065,7 +2052,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Normal_IntervalProbability = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Lognormal_Density( _
     ByVal X As Double, _
@@ -2245,7 +2231,6 @@ Err_Handler:
         K_STATS_Lognormal_Density = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Lognormal_Cumulative( _
     ByVal X As Double, _
     ByVal MeanLog As Double, _
@@ -2394,7 +2379,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Lognormal_Cumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Lognormal_Survival( _
     ByVal X As Double, _
@@ -2553,7 +2537,6 @@ Err_Handler:
         K_STATS_Lognormal_Survival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Lognormal_InverseCumulative( _
     ByVal Probability As Double, _
     ByVal MeanLog As Double, _
@@ -2694,7 +2677,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Lognormal_InverseCumulative = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Lognormal_InverseSurvival( _
     ByVal Probability As Double, _
@@ -2845,7 +2827,6 @@ Err_Handler:
         K_STATS_Lognormal_InverseSurvival = CVErr(xlErrValue)
 End Function
 
-
 Public Function K_STATS_Lognormal_Mean( _
     ByVal MeanLog As Double, _
     ByVal StdDevLog As Double, _
@@ -2945,7 +2926,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Lognormal_Mean = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Lognormal_Variance( _
     ByVal MeanLog As Double, _
@@ -3063,7 +3043,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Lognormal_Variance = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Lognormal_StdDev( _
     ByVal MeanLog As Double, _
@@ -3185,7 +3164,6 @@ Err_Handler:
     'Return worksheet value error
         K_STATS_Lognormal_StdDev = CVErr(xlErrValue)
 End Function
-
 
 Public Function K_STATS_Lognormal_ParametersFromMeanStdDev( _
     ByVal Mean As Double, _
@@ -3368,7 +3346,6 @@ Err_Handler:
         K_STATS_Lognormal_ParametersFromMeanStdDev = CVErr(xlErrValue)
 End Function
 
-
 '==============================================================================
 ' PRIVATE NUMERICAL KERNELS
 '==============================================================================
@@ -3402,7 +3379,6 @@ Private Function PROB_NormalPDF( _
         End If
 End Function
 
-
 Private Function PROB_NormalCDF( _
     ByVal Z As Double) _
     As Double
@@ -3420,7 +3396,6 @@ Private Function PROB_NormalCDF( _
         PROB_NormalCDF = 1# - PROB_NormalUpperTail(Z)
     End If
 End Function
-
 
 Private Function PROB_NormalSurvival( _
     ByVal Z As Double) _
@@ -3440,7 +3415,6 @@ Private Function PROB_NormalSurvival( _
         PROB_NormalSurvival = 1# - PROB_NormalUpperTail(-Z)
     End If
 End Function
-
 
 Private Function PROB_NormalIntervalProbability( _
     ByVal LowerZ As Double, _
@@ -3484,7 +3458,6 @@ Private Function PROB_NormalIntervalProbability( _
 
         PROB_NormalIntervalProbability = Probability
 End Function
-
 
 Private Function PROB_NormalInvCDF( _
     ByVal Probability As Double) _
@@ -3558,7 +3531,6 @@ Private Function PROB_NormalInvCDF( _
         PROB_NormalInvCDF = X
 End Function
 
-
 Private Function PROB_NormalInvSurvival( _
     ByVal Probability As Double) _
     As Double
@@ -3583,7 +3555,6 @@ Private Function PROB_NormalInvSurvival( _
 '
     PROB_NormalInvSurvival = -PROB_NormalInvCDF(Probability)
 End Function
-
 
 '==============================================================================
 ' PRIVATE VALIDATION HELPERS
@@ -3618,7 +3589,6 @@ Private Function PROB_IsPositiveParameter( _
         PROB_IsPositiveParameter = (Value > 0#)
     End If
 End Function
-
 
 Private Function PROB_ValidateNormalInputs( _
     ByVal X As Double, _
@@ -3658,7 +3628,6 @@ Private Function PROB_ValidateNormalInputs( _
     'Return success
         PROB_ValidateNormalInputs = True
 End Function
-
 
 Private Function PROB_ValidateLogParameters( _
     ByVal MeanLog As Double, _

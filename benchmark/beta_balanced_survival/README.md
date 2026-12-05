@@ -290,6 +290,33 @@ The Beta density observations therefore no longer validate the Loader branch.
 The Beta cumulative and survival observations do, since #175 sends them there
 at every shape from 1/2.
 
+## After #495 (2026-11-30)
+
+`PROB_TryBetaRegularized` takes a pair route from `A + B` = 1E5
+(`../beta_large_shape_pair_study/RESULT.md`), and the steps this study
+measured are its fallback there. `beta_route_model.beta_cumulative` and
+`beta_survival` port that: the pair route from
+`../beta_large_shape_pair_study/ls_model.py`, then the route of before.
+`beta_regularized` keeps the source of before by default, because the
+studies of earlier sources stand on it, and takes the pair route with
+`pair=True`.
+
+Measured again on the export of the candidate of #495, the model returns
+Excel's Double at 239 of the 246 observations it evaluates and is within
+two units at the others. The observations that no dispatch exports (#499)
+predate this rule too; where their shapes reach 1E5 the model no longer
+reproduces them, and they stay counted under `fidelity.predates_source`.
+
+## After #513 (2026-12-01)
+
+`K_STATS_Beta_Density` evaluates the log-density in one Double first and
+takes the pair route only where its logarithm is at least 60 in size or
+`A + B` is at least 1E4 (`../pair_gate_study/RESULT.md`).
+`beta_route_model.beta_density` ports that. Measured again on the export of
+the candidate of #513, the model returns Excel's Double at 240 of the 246
+observations it evaluates and is within one unit at the others; at the 57
+`Beta_Density` observations it is exact.
+
 ## Reproduce
 
 ```
