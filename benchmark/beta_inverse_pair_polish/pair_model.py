@@ -83,6 +83,8 @@ with mp.workdps(60):
     ZETA3 = words(mp.zeta(3))
     # c_k = (-1)^k zeta(k) / k, k = 4 .. 30, as Doubles
     CK = {k: float((-1) ** k * mp.zeta(k) / k) for k in range(4, 31)}
+FRACTION_STOP = 2.0 ** -100   # the increment stop of the pair fraction
+STATS = {"evaluations": 0, "fraction_steps": 0}
 EXP_TAYLOR = 9      # terms of expm1 at |s| <= 2^-9
 EXP_SQUARINGS = 8
 
@@ -136,7 +138,7 @@ def log_gamma_ratio(a, b):
 
 def fraction_pair(a, b, xh, xl):
     """PROB_TryBetaContinuedFractionPair, returning its pair."""
-    stop = 2.0 ** -100
+    stop = FRACTION_STOP
     qabh, qabl = bp_add(a, 0.0, b, 0.0)
     qaph, qapl = bp_add(a, 0.0, 1.0, 0.0)
     qamh, qaml = bp_add(a, 0.0, -1.0, 0.0)
@@ -151,6 +153,7 @@ def fraction_pair(a, b, xh, xl):
     dh, dl = bp_div(1.0, 0.0, th, tl)
     hh, hl = dh, dl
     for m in range(1, 100001):
+        STATS["fraction_steps"] += 1
         md = float(m)
         m2 = 2.0 * md
         for p in (1, 2):
@@ -205,6 +208,7 @@ def fraction_pair(a, b, xh, xl):
 def residual(u, sa, sb, match_lower, target):
     """The matched tail at U, computed directly in pair arithmetic, minus its
     target (or the target minus the upper tail), rounded to a Double."""
+    STATS["evaluations"] += 1
     if not (2.0 ** -1022 <= u < 0.5):
         raise Declined("U not a normal Double below 1/2")
     yh, yl = RM.two_sum(1.0, -u)                       # 1 - U, exact
