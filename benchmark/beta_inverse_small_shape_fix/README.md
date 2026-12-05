@@ -9,6 +9,7 @@ failed; the VBA was reverted. See `RESULT.md`.
 | `build.py` | writes `holdout.csv` (200 points, seed 51801) and `../excel_function_map/beta_inverse_small_shape_fix_grid.csv` (study export `xbi_fix`); `--check` |
 | `predict.py` | the model's predictions on the fresh holdout (`predictions.json`); `--check` |
 | `judge.py` | judges the candidate's export against K1 to K4, before it is applied |
+| `test_judge.py` | the judge fails K1 to K3 on a holdout with missing rows or observations (evidence suite) |
 | `RESULT.md` | the outcome of the rules on the candidate's export |
 | `rejected_candidate_47396998424/` | the candidate's observations of the two holdouts, a record; never applied |
 

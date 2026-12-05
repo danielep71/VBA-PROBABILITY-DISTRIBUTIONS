@@ -88,6 +88,11 @@ columns `function` and `argN`, which the floor grid does not have (it has
 were corrected after the run; the corrected K4 holds. K1 and K3, which reject
 the rule, were judged by code unchanged since `bc031f6`.
 
+Later, on review, K1 to K3 gained a completeness check: a holdout with a
+missing row, or an observation that is `ERROR` or blank on either side, now
+fails (`test_judge.py`). Both holdouts of run 47396998424 are complete, so the
+outcome is the same.
+
 ## What is left for #518
 
 The defect stays open. A further attempt needs its own registration and a

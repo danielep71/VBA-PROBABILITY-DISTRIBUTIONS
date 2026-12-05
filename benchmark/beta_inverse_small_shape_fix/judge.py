@@ -63,6 +63,23 @@ def judge_fresh(path):
     return out
 
 
+FRESH_POINTS = 200
+STUDY_POINTS = 160
+
+
+def unanswered(results, expected):
+    """Why a holdout cannot pass: rows missing, or a side with no number (ERROR or
+    blank), which judge_fresh and evaluate_excel.judge leave as None and never count
+    as behind."""
+    problems = []
+    if len({r["point"] for r in results}) != expected:
+        problems.append(f"{len({r['point'] for r in results})} of {expected} points")
+    blank = [r["point"] for r in results if r["library"] is None or r["excel"] is None]
+    if blank:
+        problems.append(f"{len(blank)} point(s) without a number on both sides, first {blank[0]}")
+    return problems
+
+
 def rows(path):
     with open(path, encoding="utf-8-sig") as f:
         text = f.read()
@@ -166,21 +183,28 @@ def main(argv=None):
     verdict = True
 
     fresh = judge_fresh(os.path.join(grids, FRESH))
+    missing = unanswered(fresh, FRESH_POINTS)
     behind = [r for r in fresh if r["inferior"]]
     lib = [r["library"] for r in fresh if r["library"] is not None]
     over = [r for r in fresh if r["library"] is None or r["library"]["E"] > E_LIMIT]
+    for p in missing:
+        print(f"K1, K2 fresh holdout incomplete: {p}")
     print(f"K1 fresh holdout behind BETA.INV above {FLOOR:g}: {len(behind)} -> "
-          + ("held" if not behind else "FAILED"))
-    print(f"K2 fresh holdout E <= {E_LIMIT:g}: {len(over)} over (E max "
-          f"{max(m['E'] for m in lib):.2f}, median {sorted(m['E'] for m in lib)[len(lib) // 2]:.2f}) -> "
-          + ("held" if not over else "FAILED"))
-    verdict &= not behind and not over
+          + ("held" if not behind and not missing else "FAILED"))
+    spread = (f"E max {max(m['E'] for m in lib):.2f}, median "
+              f"{sorted(m['E'] for m in lib)[len(lib) // 2]:.2f}") if lib else "no number"
+    print(f"K2 fresh holdout E <= {E_LIMIT:g}: {len(over)} over ({spread}) -> "
+          + ("held" if not over and not missing else "FAILED"))
+    verdict &= not behind and not over and not missing
 
     study = X.judge(os.path.join(grids, STUDY_GRID))
+    missing3 = unanswered(study, STUDY_POINTS)
     behind3 = [r for r in study if r["inferior"]]
+    for p in missing3:
+        print(f"K3 study holdout incomplete: {p}")
     print(f"K3 study holdout behind BETA.INV above {FLOOR:g}: {len(behind3)} -> "
-          + ("held" if not behind3 else "FAILED"))
-    verdict &= not behind3
+          + ("held" if not behind3 and not missing3 else "FAILED"))
+    verdict &= not behind3 and not missing3
 
     changed, problems = k4(a.artifact)
     print(f"K4 other grids: {changed} observation(s) changed, {len(problems)} problem(s) -> "
