@@ -125,8 +125,10 @@ def in_region(r):
         return False
 
 
-def k4(artifact):
-    """Problems of rule K4 over every grid of the artifact but the two holdouts."""
+def k4(artifact, skip=None):
+    """Problems of rule K4 over every grid of the artifact but the holdouts in
+    skip (by default the two of this rule)."""
+    skip = (FRESH, STUDY_GRID) if skip is None else tuple(skip)
     sys.path.insert(0, BENCH)
     from _contract_eval import parse_observed, parse_reference
     problems, changed = [], 0
@@ -136,7 +138,7 @@ def k4(artifact):
             if not name.endswith(".csv"):
                 continue
             rel = os.path.relpath(os.path.join(root, name), grids).replace(os.sep, "/")
-            if rel in (FRESH, STUDY_GRID) or rel.startswith("pair_route_cost/"):
+            if rel in skip or rel.startswith("pair_route_cost/"):
                 continue
             new = rows(os.path.join(root, name))
             old = rows(os.path.join(BENCH, rel))
