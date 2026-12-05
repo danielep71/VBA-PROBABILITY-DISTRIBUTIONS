@@ -1,9 +1,9 @@
 {
  "issue": "#493",
  "floor": 1e-12,
- "points": 1581,
+ "points": 1585,
  "verdicts": {
-  "not inferior": 1513,
+  "not inferior": 1517,
   "inferior": 7,
   "not compared": 61
  },
@@ -15,7 +15,7 @@
    "not inferior": 101
   },
   "Beta_InverseCumulative": {
-   "not inferior": 79
+   "not inferior": 83
   },
   "Beta_Survival": {
    "not inferior": 78

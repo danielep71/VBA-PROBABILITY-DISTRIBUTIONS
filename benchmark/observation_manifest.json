@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-12-05T15:24:58Z",
-  "commit_sha": "782488e",
+  "generated_utc": "2026-12-05T19:40:55Z",
+  "commit_sha": "11dd6cb",
   "grid_schema_version": "arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -18,7 +18,7 @@
     "evidence_set",
     "expected_error"
   ],
-  "observation_grid_sha256": "sha256:d3e00910e505479d0080f8fe8b4e6a15942de080448db03af93cd78643da9620",
+  "observation_grid_sha256": "sha256:b57abf06fe77096088ff62e1d917a14e2e0720a928dd16a493f9f904ab1fddb1",
   "source_binding": {
     "benchmark/M_STATS_PROBDIST_ACCURACYEXPORT.bas": "sha256:1be7b5b24dbc40cb1ca255b6082476c50c00862bfc7aaf3c3f4d318921631f5c",
     "benchmark/beta_f_unbalanced/M_STATS_PROBDIST_BETAF_INV.bas": "sha256:bb3c4a26218f18b4ecd5cf3e5fa7d8bdb80241c8d41554e409a3ae7d8003f22b",
@@ -69,7 +69,7 @@
     "src/modules/M_STATS_PROBDIST_CORE.bas": "sha256:b35737e1c9e326fb45788b9b7a07c413468c000ff127f543aa4fc7bc29b6d41b",
     "src/modules/M_STATS_PROBDIST_DISCRETE.bas": "sha256:ab0ff1c34172d549804bd2ebe7071d791ccf8bd25d723d1896645a78a2019347",
     "src/modules/M_STATS_PROBDIST_NORMALFAMILY.bas": "sha256:59202397ec9c01f51dc71565b897a27e21e72c2eb513b4ae15ec4c7240eb01d1",
-    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:aff7e64a925c355633b6e8cc9fbe62972acf781da5616bf94494aa3bae525b32",
+    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:51eb562f65674bc86ec2f4f3288172214187adb0828984a84efd2d58321c90a1",
     "src/modules/M_STATS_PROBDIST_TFAMILY.bas": "sha256:521557aef1569b34ecf0d4ac528ddfb62d569493e9e077d8283f77bb067db063",
     "tests/M_STATS_PROBDIST_TEST.bas": "sha256:8818201ea57f00a61384e776dbbd732ac9208ca3e3829d0dee9bd7675b04f2c0"
   },

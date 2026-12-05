@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
-  "candidate_sha": "782488e1e9a46946d628ebb1d3dc38a7265e862e",
+  "candidate_sha": "11dd6cb61c3315889b2e5d185ba19ac315d8447e",
   "execution": "automated",
-  "started_at": "2026-12-05T15:14:57.1840583Z",
-  "finished_at": "2026-12-05T15:22:02.0785253Z",
+  "started_at": "2026-12-05T19:28:29.9587077Z",
+  "finished_at": "2026-12-05T19:37:52.5496999Z",
   "runner": {
     "class": "self-hosted-excel",
     "identity": "self-hosted-excel",
     "workflow": {
       "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
       "path": ".github/workflows/excel-vba-regression.yml",
-      "sha": "782488e1e9a46946d628ebb1d3dc38a7265e862e",
-      "run_id": 47535032417,
+      "sha": "11dd6cb61c3315889b2e5d185ba19ac315d8447e",
+      "run_id": 47559751839,
       "run_attempt": 1
     }
   },
@@ -52,7 +52,7 @@
     },
     {
       "path": "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas",
-      "sha256": "sha256:aff7e64a925c355633b6e8cc9fbe62972acf781da5616bf94494aa3bae525b32"
+      "sha256": "sha256:51eb562f65674bc86ec2f4f3288172214187adb0828984a84efd2d58321c90a1"
     },
     {
       "path": "src/modules/M_STATS_PROBDIST_TFAMILY.bas",
@@ -89,22 +89,22 @@
   },
   "log": {
     "path": "test-result.txt",
-    "sha256": "sha256:18d88c2e9f69de90e4a2b2daa8c753e1be0bfc3a5b80c2cf1b20b833b08c1811"
+    "sha256": "sha256:91a4a8781332c5d90a6a64be952ba33f481c952ab6d85078a31c9cc3181e242d"
   },
   "grids": {
     "benchmark/probability_accuracy_grid.csv": {
       "exported": true,
-      "sha256": "sha256:d3e00910e505479d0080f8fe8b4e6a15942de080448db03af93cd78643da9620",
-      "raw_sha256": "sha256:e4f8575ac5aa7fa9469cd8539ac58428386ccc344437c28e34c6ee08079326f9",
-      "row_count": 2215,
-      "exported_utc": "2026-12-05T15:24:58Z"
+      "sha256": "sha256:b57abf06fe77096088ff62e1d917a14e2e0720a928dd16a493f9f904ab1fddb1",
+      "raw_sha256": "sha256:5366c34c8fdac83c597d61458a425a524d2ecad97e548b1e7ee827d57a7c8f14",
+      "row_count": 2219,
+      "exported_utc": "2026-12-05T19:40:54Z"
     },
     "benchmark/holdout/holdout_grid.csv": {
       "exported": true,
       "sha256": "sha256:44054441a4198bbd5341e48ffbd07139838b14e965100fa887a65c99f2f3bd72",
       "raw_sha256": "sha256:3336912bb71e38bfadb21042cd5ab2da18a958bd068896afbffbaf7e5d8fcc26",
       "row_count": 659,
-      "exported_utc": "2026-12-05T15:24:58Z"
+      "exported_utc": "2026-12-05T19:40:54Z"
     }
   }
 }

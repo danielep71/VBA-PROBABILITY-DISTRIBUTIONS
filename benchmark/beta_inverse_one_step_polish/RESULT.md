@@ -38,3 +38,40 @@ The floor point recorded against #518, `holdout:L553` (shapes 0.0002 and
 `../excel_function_map/floor_dispositions.json`. The Beta family's worst
 error on the floor grid goes from 8.8E-12 to 2.8E-13, with no inferior point
 (`CONTRIBUTING.md`, generated).
+
+## Amendment after review, 2026-12-05
+
+Review of the accepted candidate found a regression the holdouts could not
+show: their quantiles lie in [0.02, 0.98]. With a quantile near zero and a
+lower-tail probability above one half, rule R2 ran the upper tail's fraction
+at an argument that is nearly one. Its step count grows like 9 / sqrt(U) and
+past 100000 it does not settle, so `K_STATS_Beta_InverseCumulative(0.75,
+0.001, 0.1)`, which answered before #518, failed.
+
+**The rule was changed after its registration.** R2 now forces the matched
+tail only where U and 1 - U are at least 2^-6 (`PROB_BETAINV_DIRECT_MIN`);
+nearer an end the mean chooses, as before #518, and the polish forms the
+upper tail as one minus the lower tail in pairs. The bound was chosen from
+the model's step counts, not from an Excel run. Candidate `043146d`; the
+evidence is of run 47559751839 on `11dd6cb`, the same source with four more
+points in the floor grid.
+
+`judge.py`, unchanged, on that run:
+
+| Id | Outcome | Measured |
+| --- | --- | --- |
+| K1 | held | 0 of 200 |
+| K2 | held | E median 0.000, max 0.131, as before the amendment |
+| K3 | held | 0 of 560 |
+| K4 | **reported as failed** | 8 observations changed, 8 problems: the four rows added to the main grid and their four floor points, which had no observation before and which the judge cannot read as a change. No observation that existed moved |
+| K5 | held | regression 3088/3088; strict accuracy gate passes |
+| K6 | held | 0.79 at the median and 0.86 at most, against the first candidate's applied cost grid, not against before: the amendment did not add cost |
+
+The judge therefore prints REJECTED on K4. It is left as registered; the
+reading above is a judgement made after the fact and is stated as one.
+
+The four new main-grid rows (regime `tiny_unbalanced_representable`) are
+within 2.1E-15 relative of their references. At (0.75, 0.001, 0.1), where
+one part in 1E15 of p moves the quantile by one part in 1E12, the library
+returns 2.07031269503873E-121, the reference to the 15 digits exported, and
+`BETA.INV` returns 1.1E-16.

@@ -309,7 +309,7 @@ Measured points of `benchmark/excel_function_map/excel_floor_grid.csv`, judged a
 
 | Family | Compared | Not compared | Library worst | Excel worst | Excel above 1E-13 | Library closer | Same error | Inferior |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Beta | 336 | 0 | 2.8E-13 | 6.8E-07 | 46 | 162 | 36 | 0 |
+| Beta | 340 | 0 | 2.8E-13 | 5.4E+104 | 48 | 165 | 37 | 0 |
 | Binomial | 157 | 0 | 9.5E-15 | 6.3E-13 | 4 | 56 | 19 | 0 |
 | ChiSquare | 138 | 20 | 3.5E-15 | 1.0E+00 | 5 | 43 | 39 | 0 |
 | Exponential | 14 | 0 | 1.1E-16 | 1.1E-16 | 0 | 1 | 13 | 0 |
@@ -324,7 +324,7 @@ Measured points of `benchmark/excel_function_map/excel_floor_grid.csv`, judged a
 | Poisson | 33 | 0 | 1.4E-15 | 1.5E-13 | 1 | 17 | 10 | 0 |
 | StudentT | 157 | 0 | 4.1E-14 | 6.9E-09 | 6 | 35 | 37 | 0 |
 | Weibull | 14 | 0 | 8.1E-16 | 3.4E-16 | 0 | 1 | 9 | 0 |
-| **All** | 1513 | 61 | | | 139 | 667 | 342 | 0 |
+| **All** | 1517 | 61 | | | 141 | 670 | 343 | 0 |
 
 Outside the rule by decision, and not counted above: `NormalStandard_InverseCumulativeFast`, approximation by design: the fast inverse is documented as approximate and is not held to Excel's accuracy (maintainer, 2026-11-25).
 
