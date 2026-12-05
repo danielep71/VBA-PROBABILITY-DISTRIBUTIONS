@@ -3,8 +3,8 @@
  "floor": 1e-12,
  "points": 1581,
  "verdicts": {
-  "not inferior": 1512,
-  "inferior": 8,
+  "not inferior": 1513,
+  "inferior": 7,
   "not compared": 61
  },
  "by_function": {
@@ -15,8 +15,7 @@
    "not inferior": 101
   },
   "Beta_InverseCumulative": {
-   "not inferior": 78,
-   "inferior": 1
+   "not inferior": 79
   },
   "Beta_Survival": {
    "not inferior": 78
@@ -303,21 +302,6 @@
    "library_rel": 4.0530860410704984e-11,
    "verdict": "inferior",
    "disposition": "function: approximation by design: the fast inverse is documented as approximate and is not held to Excel's accuracy (maintainer, 2026-11-25)"
-  },
-  {
-   "kind": "holdout:L553:Beta_InverseCumulative",
-   "source": "holdout",
-   "line": 553,
-   "function": "Beta_InverseCumulative",
-   "kstats_call": "K_STATS_Beta_InverseCumulative(#X3FC0B1DF859FD204;0.0002;3E-05)",
-   "reference": "0.43781299994800356077303",
-   "excel_formula": "BETA.INV(#X3FC0B1DF859FD204;0.0002;3E-05)",
-   "excel": 0.43781299995072104,
-   "excel_rel": 6.206935723953165e-12,
-   "library": 0.43781299995080164,
-   "library_rel": 6.391037593009952e-12,
-   "verdict": "inferior",
-   "disposition": "issue #518"
   }
  ],
  "library_error": [],
