@@ -83,6 +83,7 @@ with mp.workdps(60):
     ZETA3 = words(mp.zeta(3))
     # c_k = (-1)^k zeta(k) / k, k = 4 .. 30, as Doubles
     CK = {k: float((-1) ** k * mp.zeta(k) / k) for k in range(4, 31)}
+DIRECT_MIN = 0.0              # PROB_BETAINV_DIRECT_MIN; 0 is the rule without the guard
 FRACTION_STOP = 2.0 ** -100   # the increment stop of the pair fraction
 STATS = {"evaluations": 0, "fraction_steps": 0}
 EXP_TAYLOR = 9      # terms of expm1 at |s| <= 2^-9
@@ -221,7 +222,8 @@ def residual(u, sa, sb, match_lower, target):
     eh, el = bp_add(eh, el, dh, dl)
     fh, fl = pair_exp(eh, el)
     sh, sl = bp_sum(sa, sb)
-    if match_lower:
+    lower = match_lower or u < DIRECT_MIN
+    if lower:
         qh, ql = bp_div(sb, 0.0, sh, sl)
         ch, cl = fraction_pair(sa, sb, u, 0.0)
     else:
@@ -231,6 +233,10 @@ def residual(u, sa, sb, match_lower, target):
     fh, fl = bp_mul(fh, fl, ch, cl)
     if match_lower:
         rh, rl = bp_add(fh, fl, -target, 0.0)
+    elif lower:
+        # the upper tail as the complement of the lower one, in pairs
+        rh, rl = bp_add(target, 0.0, -1.0, 0.0)
+        rh, rl = bp_add(rh, rl, fh, fl)
     else:
         rh, rl = bp_add(target, 0.0, -fh, -fl)
     return rh + rl

@@ -218,6 +218,7 @@ Private Const PROB_BETAINV_FAST_ITER   As Long = 60       'Beta inverse: binary6
 Private Const PROB_BETAINV_FAST_EPS    As Double = 8.9E-16 'Beta inverse: stop of the binary64 fraction inside the Newton loop; admits a last change of up to 4 * 2^-52 (#359)
 Private Const PROB_BETAINV_POLISH_STOP As Long = 64       'Beta inverse polish: the pair fraction stops within 2^-64 of one (#518)
 Private Const PROB_BETAINV_POLISH_SPAN As Double = 65536#  'Beta inverse polish: a Newton step of at most this many Doubles ends it (#518)
+Private Const PROB_BETAINV_DIRECT_MIN  As Double = 0.015625 'Beta inverse: the matched tail is forced only where U and 1 - U are at least this (#518)
 Private Const PROB_BETA_TAIL_BY_MEAN   As Long = 0        'PROB_TryBetaTailsPair: the tail computed directly is chosen by the mean
 Private Const PROB_BETA_TAIL_LOWER     As Long = 1        'PROB_TryBetaTailsPair: the lower tail is computed directly (#518)
 Private Const PROB_BETA_TAIL_UPPER     As Long = 2        'PROB_TryBetaTailsPair: the upper tail is computed directly (#518)
@@ -4743,9 +4744,13 @@ Private Function PROB_TryBetaInvResidual( _
 '     FALSE => PROB_TryBetaTailsPair failed (FailMsg set)
 '
 ' BEHAVIOR
-'   - Where Sa + Sb <= PROB_LG1P_SERIES_MAX the matched tail is computed
-'     directly, never as the complement of the other one (#518); elsewhere
-'     the mean chooses, as before
+'   - Where Sa + Sb <= PROB_LG1P_SERIES_MAX and both U and 1 - U are at
+'     least PROB_BETAINV_DIRECT_MIN the matched tail is computed directly,
+'     not as the complement of the other one (#518); elsewhere the mean
+'     chooses, as before
+'   - Nearer an end the fraction of the far tail needs a number of steps
+'     that grows without bound and at last does not settle, so the mean
+'     chooses there too
 '   - Forms the matched tail minus its target, or its target minus the upper
 '     tail
 '
@@ -4759,7 +4764,7 @@ Private Function PROB_TryBetaInvResidual( _
 '   None
 '
 ' UPDATED
-'   2026-12-04
+'   2026-12-05
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -4772,14 +4777,16 @@ Private Function PROB_TryBetaInvResidual( _
 '------------------------------------------------------------------------------
 ' EVALUATE BOTH TAILS
 '------------------------------------------------------------------------------
-    'At small shape sums compute the matched tail directly (#518); elsewhere
-    'let the mean choose
+    'At small shape sums, away from both ends, compute the matched tail
+    'directly (#518); elsewhere let the mean choose
         Branch = PROB_BETA_TAIL_BY_MEAN
         If Sa + Sb <= PROB_LG1P_SERIES_MAX Then
-            If MatchLower Then
-                Branch = PROB_BETA_TAIL_LOWER
-            Else
-                Branch = PROB_BETA_TAIL_UPPER
+            If U >= PROB_BETAINV_DIRECT_MIN And 1# - U >= PROB_BETAINV_DIRECT_MIN Then
+                If MatchLower Then
+                    Branch = PROB_BETA_TAIL_LOWER
+                Else
+                    Branch = PROB_BETA_TAIL_UPPER
+                End If
             End If
         End If
     'Evaluate both tails at U
@@ -5130,6 +5137,8 @@ Private Function PROB_TryBetaInvPairResidual( _
 '     U; the upper tail is the factor times Sa / (Sa + Sb) times the fraction
 '     with the shapes swapped at 1 - U; the pair fraction stops within
 '     2^-PROB_BETAINV_POLISH_STOP of one
+'   - Below PROB_BETAINV_DIRECT_MIN the fraction at 1 - U settles slowly or
+'     not at all, so the upper tail is one minus the lower tail, as pairs
 '   - The residual is the lower tail minus its target, or the target minus
 '     the upper tail, subtracted as pairs
 '
@@ -5171,6 +5180,7 @@ Private Function PROB_TryBetaInvPairResidual( _
     Dim CL                  As Double          'Fraction, low part
     Dim RH                  As Double          'Residual, high part
     Dim RL                  As Double          'Residual, low part
+    Dim UseLower            As Boolean         'The fraction of the lower tail is used
 
 '------------------------------------------------------------------------------
 ' VALIDATE INPUTS
@@ -5198,9 +5208,11 @@ Private Function PROB_TryBetaInvPairResidual( _
 '------------------------------------------------------------------------------
 ' COMPUTE THE MATCHED TAIL
 '------------------------------------------------------------------------------
-    'The shape ratio and the fraction of the matched tail
+    'The shape ratio and the fraction of the matched tail, or of the lower
+    'tail where the upper one's fraction would be slow
+        UseLower = (MatchLower Or U < PROB_BETAINV_DIRECT_MIN)
         PROB_BP_Sum Sa, Sb, SH, SL
-        If MatchLower Then
+        If UseLower Then
             PROB_BP_Div Sb, 0#, SH, SL, QH, QL
             If Not PROB_TryBetaContinuedFractionPair( _
                 Sa, Sb, U, 0#, CH, CL, PROB_BETAINV_POLISH_STOP) Then Exit Function
@@ -5219,6 +5231,9 @@ Private Function PROB_TryBetaInvPairResidual( _
     'Subtract as pairs, then round
         If MatchLower Then
             PROB_BP_Add FH, FL, -Target, 0#, RH, RL
+        ElseIf UseLower Then
+            PROB_BP_Add Target, 0#, -1#, 0#, RH, RL
+            PROB_BP_Add RH, RL, FH, FL, RH, RL
         Else
             PROB_BP_Add Target, 0#, -FH, -FL, RH, RL
         End If
