@@ -134,7 +134,8 @@ jobs:
     # The export adapter's watchdog allows each macro 20 minutes, so it is the
     # watchdog that stops a hung Excel only while a run exports four macros or
     # fewer; a larger selection that hangs late reaches this timeout first.
-    timeout-minutes: ${{ ((github.event_name == 'workflow_dispatch' && (inputs.export_main || inputs.export_holdout || inputs.export_holdout_older || inputs.export_survival_boundary || inputs.export_tchi_large_df || inputs.export_studies != '')) || (github.event_name == 'push' && github.ref == 'refs/heads/study/307-loggamma-cache')) && 120 || 20 }}
+    # 100 of these minutes are the longest wait for the Excel runner lock (#524).
+    timeout-minutes: ${{ ((github.event_name == 'workflow_dispatch' && (inputs.export_main || inputs.export_holdout || inputs.export_holdout_older || inputs.export_survival_boundary || inputs.export_tchi_large_df || inputs.export_studies != '')) || (github.event_name == 'push' && github.ref == 'refs/heads/study/307-loggamma-cache')) && 220 || 120 }}
 
     steps:
       - name: Check out repository
@@ -142,6 +143,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Take the Excel runner lock
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\ExcelRunnerLock.ps1 -Acquire
       # Fast level (#299) only for a pull request the selection classified as
       # fast, or a dispatch that asks for it and exports nothing. A fast run
       # writes a record the evidence policy rejects.
@@ -186,3 +190,7 @@ jobs:
           path: artifacts/excel-grid-export/
           if-no-files-found: error
           retention-days: 30
+      - name: Release the Excel runner lock
+        if: always()
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\ExcelRunnerLock.ps1 -Release
