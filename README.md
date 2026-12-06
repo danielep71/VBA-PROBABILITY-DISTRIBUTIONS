@@ -80,7 +80,7 @@
 | | |
 |---:|:---|
 | **112** | worksheet-facing `K_STATS_` functions across **17** distribution surfaces |
-| **3,088** | of 3,088 deterministic VBA assertions passed in the retained Excel run on `11dd6cb`; regression sources unchanged since |
+| **3,088** | of 3,088 deterministic VBA assertions passed in the retained Excel run on `003988f`; regression sources unchanged since |
 | **13,005** | further VBA assertions declared in 8 study and slow production batteries, run on the Excel runner apart from the pull-request regression; their result is in each run's log, not in the retained record |
 | **179** | active accuracy contracts (180 registry rows; 1 characterization-only): 179 PASS, 0 FAIL, 0 PENDING |
 | **2,219** | observation rows; main grid 1,863: 1,863 claimed, 0 exempt, 0 without a disposition |
@@ -95,8 +95,8 @@
 <!-- BEGIN generated: evidence state via benchmark/render_readme_assurance.py. Do not hand-edit. -->
 **Evidence state.** Generated from the committed records listed in [benchmark/PROVENANCE.md](benchmark/PROVENANCE.md#readme-assurance-block). Documentation and tooling commits do not re-run Excel; the Excel evidence stays current only while the regression source content is unchanged.
 
-- **Excel regression** — 3,088/3,088 assertions passed on `11dd6cb` (Excel 16.0 build 20729, 64-bit; finished 2026-12-05). Regression sources are unchanged since that run.
-- **Main-grid observations** — 2,219 rows bound to the current source by `observation_manifest.json` (exported from `11dd6cb`).
+- **Excel regression** — 3,088/3,088 assertions passed on `003988f` (Excel 16.0 build 20729, 64-bit; finished 2026-12-06). Regression sources are unchanged since that run.
+- **Main-grid observations** — 2,219 rows bound to the current source by `observation_manifest.json` (exported from `003988f`).
 - **Main-grid export certification** — certified by the retained Excel record.
 - **Main-grid coverage** — complete: every one of 1,863 main-grid rows is claimed or exempt.
 - **Contract verdicts** — 179 PASS, 0 FAIL, 0 KNOWN LIMITATION, 0 PENDING; 1 characterization-only. Verdicts are scored against each contract's guarantee; 0 passing contract(s) exceed the stricter measured target, which is reported and never gates ([#327](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/327)).
@@ -720,7 +720,7 @@ The repository contains two additional assurance channels:
 1. **Excel regression automation** through a self-hosted Windows runner, desktop Excel, PowerShell, and COM.
 2. **External accuracy contracts** generated from exported numerical results and summarized in `benchmark/accuracy_summary.md`.
 
-Every accuracy contract has two numbers ([#327](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/327)). The **guarantee** is what the release promises and what the Accuracy Gate enforces: at most 1E-13 relative error for densities, CDFs and survivals, 1E-12 for inverses, and 2E-13 for the balanced Beta CDF and survival, or the contract's own looser bound where it has one. The **measured target** is the contract's registry threshold, often 5E-15: what the code achieves today. It is reported beside every verdict and never blocks a release on its own. Inputs in a worksheet rarely carry more than a few significant digits, so the difference between 5E-15 and 1E-13 is not visible in use. It was costing speed and release time.
+Every accuracy contract has two numbers ([#327](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/327)). The **guarantee** is what the release promises and what the Accuracy Gate enforces: at most 1E-13 relative error for densities, CDFs and survivals, 1E-12 for inverses, or the contract's own looser bound where it has one. The **measured target** is the contract's registry threshold, often 5E-15: what the code achieves today. It is reported beside every verdict and never blocks a release on its own. Inputs in a worksheet rarely carry more than a few significant digits, so the difference between 5E-15 and 1E-13 is not visible in use. It was costing speed and release time.
 
 Some properties gate whatever the tier: no silent wrong value (a result off by more than 1E-6, or an exact 0 or 1 where the true value differs), monotone CDFs, survivals and inverses, `P + Q = 1` within the two guarantees, and the documented `#NUM!`/`#VALUE!` behavior. [`benchmark/accuracy_tiers.py`](benchmark/accuracy_tiers.py) derives every guarantee from the registry by that rule; nobody sets one by hand.
 

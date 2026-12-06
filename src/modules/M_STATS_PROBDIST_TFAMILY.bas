@@ -1115,9 +1115,9 @@ Public Function K_STATS_ChiSquare_Cumulative( _
             GoTo Return_Success
         End If
 
-    'Enforce the chi-square envelope (a reachability cap on the incomplete-gamma
-    'path; the density is closed-form and carries its own separate envelope). A
-    'clean CVErr beats a silent error.
+    'Enforce the chi-square envelope (the end of the measured range on the
+    'incomplete-gamma path; the density is closed-form and carries its own
+    'separate envelope). A clean CVErr beats a silent error.
         If Not PROB_CHI_ValidateEnvelope(DegreesFreedom, PROB_CHI_MAX_DF, FailMsg) Then
             GoTo Fail_Num
         End If
@@ -1280,9 +1280,9 @@ Public Function K_STATS_ChiSquare_Survival( _
             GoTo Return_Success
         End If
 
-    'Enforce the chi-square envelope (a reachability cap on the incomplete-gamma
-    'path; the density is closed-form and carries its own separate envelope). A
-    'clean CVErr beats a silent error.
+    'Enforce the chi-square envelope (the end of the measured range on the
+    'incomplete-gamma path; the density is closed-form and carries its own
+    'separate envelope). A clean CVErr beats a silent error.
         If Not PROB_CHI_ValidateEnvelope(DegreesFreedom, PROB_CHI_MAX_DF, FailMsg) Then
             GoTo Fail_Num
         End If
@@ -1437,9 +1437,9 @@ Public Function K_STATS_ChiSquare_InverseCumulative( _
             GoTo Fail_Num
         End If
 
-    'Enforce the chi-square envelope (a reachability cap on the incomplete-gamma
-    'path; the density is closed-form and carries its own separate envelope). A
-    'clean CVErr beats a silent error.
+    'Enforce the chi-square envelope (the end of the measured range on the
+    'incomplete-gamma path; the density is closed-form and carries its own
+    'separate envelope). A clean CVErr beats a silent error.
         If Not PROB_CHI_ValidateEnvelope(DegreesFreedom, PROB_CHI_MAX_DF, FailMsg) Then
             GoTo Fail_Num
         End If
@@ -2641,9 +2641,10 @@ Private Function PROB_TF_StudentTLargeDFTail( _
 '   order-5 large-df expansion, to full relative precision.
 '
 ' WHY THIS EXISTS
-'   At DegreesFreedom of about 1E6 and above, the incomplete-beta continued
-'   fraction rounds faster than it converges in binary64, and the tail loses
-'   accuracy to about 1E-9 relative (#34). The expansion
+'   From DegreesFreedom of about 1E5, the measured onset, the incomplete-beta
+'   continued fraction rounds faster than it converges in binary64, and the
+'   tail loses accuracy up to about 1E-9 relative (#34). PROB_T_LDF_MIN_DF
+'   starts the expansion there. The expansion
 '
 '       S(t; df) = Q(t) + phi(t) * Sum(k = 1..5) g_k(t) / df ^ k
 '
@@ -3753,9 +3754,11 @@ Private Function PROB_CHI_ValidateEnvelope( _
 ' PURPOSE
 '   Enforces the chi-square cap PROB_CHI_MAX_DF (currently 1E8) on the
 '   incomplete-gamma path behind ChiSquare_Cumulative, ChiSquare_Survival and
-'   ChiSquare_InverseCumulative. The cap is a reachability edge, not an accuracy
-'   one: above it the lower-tail series reaches PROB_GAMMA_MAX_ITER
-'   (benchmark/envelope_probe). The earlier divergence at df 1E16
+'   ChiSquare_InverseCumulative. The cap is the end of the measured range, not
+'   a measured accuracy limit. benchmark/envelope_probe (2026-07) found the
+'   lower-tail series reaching PROB_GAMMA_MAX_ITER above it; since the routed
+'   P and Q of #314 answer first, how far the path reaches is not measured.
+'   The earlier divergence at df 1E16
 '   (benchmark/tchi_large_df) was the CR-P1-02 prefactor cancellation, not an
 '   intrinsic limit. The measured status is in benchmark/accuracy_contracts.csv
 '   and benchmark/numerical_limitations.csv (IncompleteGamma.ChiSquareLargeDF).

@@ -237,9 +237,6 @@ Option Explicit
 ' controls is unchanged.
 
 'Split expressions preserve the intended binary Double values in the VBE.
-Private Const PROB_SQRT_TWO_PI As Double = _
-    2.506628274631 + 4.44089209850063E-16
-
 Private Const PROB_INV_SQRT_TWO_PI As Double = _
     0.398942280401432 + 7.21644966006352E-16
 
