@@ -4,14 +4,5 @@
  "functions": {
   "NormalStandard_InverseCumulativeFast": "approximation by design: the fast inverse is documented as approximate and is not held to Excel's accuracy (maintainer, 2026-11-25)"
  },
- "points": [
-  {
-   "point": "holdout:L553:Beta_InverseCumulative",
-   "issue": "#518",
-   "kstats_call": "K_STATS_Beta_InverseCumulative(#X3FC0B1DF859FD204;0.0002;3E-05)",
-   "library_rel": 6.39e-12,
-   "excel_rel": 6.21e-12,
-   "reason": "ill-conditioned: one unit in the last place of p moves the quantile by 6.0E-13; v1.0.2 (2026-12-02)"
-  }
- ]
+ "points": []
 }

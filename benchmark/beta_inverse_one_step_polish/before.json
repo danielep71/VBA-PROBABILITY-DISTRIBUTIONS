@@ -1,0 +1,27 @@
+{
+ "cost_us_per_call_net": {
+  "max": 105.452,
+  "median": 73.144,
+  "points": 20
+ },
+ "excel": {
+  "E_max": 20.412,
+  "E_median": 1.732,
+  "E_over_1": 124,
+  "answered": 200,
+  "rel_max": 3.18e-11
+ },
+ "library": {
+  "E_max": 18441.914,
+  "E_median": 4.23,
+  "E_over_1": 148,
+  "answered": 200,
+  "behind_excel_above_floor": 58,
+  "rel_max": 6.62e-11,
+  "steps_from_nearest": {
+   "0": 2,
+   "1": 0,
+   "2": 198
+  }
+ }
+}

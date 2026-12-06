@@ -237,6 +237,11 @@ def regularized(x, a, b, small_factor=False):
 # ---------------------------------------------------------------------------
 # Inverse
 # ---------------------------------------------------------------------------
+# PROB_BETAINV_DIRECT_MIN: the matched tail is forced only where U and 1 - U
+# are at least this; 0 is the rule as first registered (no guard)
+DIRECT_MIN = 0.0
+
+
 def inverse(p, a, b, small_factor=False, direct_matched_tail=False):
     """K_STATS_Beta_InverseCumulative(p, a, b): x, or Failed.
 
@@ -267,7 +272,9 @@ def inverse(p, a, b, small_factor=False, direct_matched_tail=False):
     match_target = t_lower if match_lower else t_upper
 
     def residual(v):
-        branch = ("lower" if match_lower else "upper") if direct_matched_tail else None
+        branch = None
+        if direct_matched_tail and min(v, 1.0 - v) >= DIRECT_MIN:
+            branch = "lower" if match_lower else "upper"
         lo, up = tails(v, sa, sb, small_factor, branch=branch)
         return lo - match_target if match_lower else match_target - up
 
