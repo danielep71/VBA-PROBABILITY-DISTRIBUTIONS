@@ -49,12 +49,12 @@ production modules plus `src/workbook/M_STATS_PROBDIST_DEMO.bas`. README, the la
 shows the source commit and the library version. The manifest is an inventory,
 not certification.
 
-## Reference: the K-SACCR workbook template
+## Reference: the workbook template
 
-Reference inspected: K-SACCR commit `400871e`, `src/workbook/SACCR_Template.xlsx`,
-`customUI14.xml`, `M_Ribbon.bas`, `M_Main.bas` (navigation bar),
-`tools/navigation_bar.py`, `docs/workbook/RIBBON.md` and
-`docs/workbook/sheet-style.json`. The demo takes these from it:
+The demo takes the presentation of a workbook template by the same author
+(provenance and license at the end of this section). The parts inspected were
+the template workbook, its Ribbon definition and callbacks, its navigation bar
+and its sheet-style contract. The demo takes these from it:
 
 | Element | In the demo |
 | --- | --- |
@@ -73,7 +73,10 @@ stored Ribbon pointer that lets the template refresh its tab after a reset of
 the VBA state. After such a reset the demo's Navigation bar toggle keeps
 working, but its pressed state is refreshed only when the workbook is reopened.
 
-Adapted from K-SACCR, maintained by Daniele Penza, under MPL-2.0.
+Adapted from K-SACCR, maintained by Daniele Penza, under MPL-2.0, at commit
+`400871e`: `src/workbook/SACCR_Template.xlsx`, `customUI14.xml`, `M_Ribbon.bas`,
+`M_Main.bas` (navigation bar), `tools/navigation_bar.py`,
+`docs/workbook/RIBBON.md` and `docs/workbook/sheet-style.json`.
 Source: https://github.com/danielep71/K-SACCR/tree/400871e/src/workbook
 The source license is retained with the extracted parts. No SA-CCR cell
 content, command or code is included.
@@ -122,10 +125,19 @@ Record the exact commit, workbook digest, Excel build and Office bitness.
 8. Record tested environments only; do not infer 32-bit compatibility.
 
 The automated test covers opening, embedded VBA execution, mapped targets,
-navigation visibility, two-workbook isolation and save events. Actual Ribbon
-and hyperlink clicks, renamed/missing targets, visual/print review and
-screenshots remain pending. The shell does not close #253. Integrated demo
-validation remains #262; screenshots remain #250.
+navigation visibility, two-workbook isolation, save events, every Home
+hyperlink with macros disabled and the same links after a tab is renamed.
+
+Three checks need a person at desktop Excel and are recorded separately, in the
+acceptance record, not inferred from the automated runs:
+
+1. Physical clicks on the Ribbon controls, the bar buttons and the Home links.
+2. The message for a missing sheet, which is a modal dialog.
+3. Print preview of every sheet, with the bar not printed.
+
+The eight thematic sheets (#254–#261) are built and tested one by one; the
+integrated acceptance of the whole workbook is #262 and the screenshots are
+#250.
 
 ## Visual review
 
@@ -172,8 +184,8 @@ The observed comparison is retained in
 
 The distinct headless `Workbook.Save` COM path did **not** pass: its save
 callbacks ran, but navigation visibility/protection writes within them were
-ignored and the saved file retained a hidden bar. This remains an automation
-limitation under #253; do not infer support for that path from the native Save
-result. It can be reproduced explicitly with `-SaveMode Com`; the diagnostic
+ignored and the saved file retained a hidden bar. This is a documented limit
+of that automation path, not of the workbook a person saves in Excel; do not
+infer support for it from the native Save result. It can be reproduced explicitly with `-SaveMode Com`; the diagnostic
 still exits unsuccessfully on a failed assertion. The required workflow tests
 the supported native Save interaction and does not suppress a failing result.
