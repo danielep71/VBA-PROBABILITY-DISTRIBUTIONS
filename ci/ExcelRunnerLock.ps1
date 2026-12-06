@@ -11,8 +11,8 @@ param(
 # One Excel job at a time on the runner machine (#524). The machine hosts the runners of several
 # repositories, and their jobs drive Excel in the same interactive session: two at once lose their Excel
 # processes. Every such job takes this lock after its checkout and releases it in a last step that always
-# runs. The script is the same file, byte for byte, in every repository that shares the machine; the copy in
-# VBA-PROBABILITY-DISTRIBUTIONS is the reference.
+# runs. Every repository that shares the machine runs the same code; this copy is the reference. A copy may
+# differ in this opening comment, its folder and its line endings: it is compared on its code, not its bytes.
 #
 #   -Acquire   Take the lock, waiting up to WaitMinutes while another job holds it. Then wait up to
 #              ExcelWaitMinutes for any Excel that is already open to close. Exit 1 on either timeout; the
