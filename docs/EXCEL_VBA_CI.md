@@ -312,9 +312,15 @@ every job on the Excel runner takes a machine-wide lock (#524).
   `tests/test_excel_runner_lock.py` checks the steps and the timeout of every
   such job, and exercises the script without a runner or Excel.
 
-A repository that shares the machine copies `ci/ExcelRunnerLock.ps1` from
-this one byte for byte and adds the same two steps; the lock only works for
-the jobs that take it. All the runners must run under the same Windows
+A repository that shares the machine runs the same code as
+`ci/ExcelRunnerLock.ps1` and adds the same two steps; the lock only works for
+the jobs that take it. The copy here is the reference. A copy may differ in
+its opening comment, its folder and its line endings, so it is compared on
+its code, not on its bytes, and is brought back in line by hand when the
+reference changes.
+What must not differ is the lock file, the name of the guard mutex, the
+fields of the lock and the format of the start time, and the rule that
+decides whether the holder is alive. All the runners must run under the same Windows
 account. An Excel opened by hand does not take the lock.
 
 ## Hardened runner set-up
