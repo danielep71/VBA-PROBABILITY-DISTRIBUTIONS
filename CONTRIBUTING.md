@@ -259,9 +259,9 @@ When source changes, follow [the provenance procedure](benchmark/PROVENANCE.md) 
 
 Each accuracy contract carries a **guarantee** and a **measured target** (#327).
 The guarantee gates the release: `max(target, 1E-13)` for forward relative
-errors, `max(target, 1E-12)` for inverses, `max(target, 2E-13)` for the
-balanced Beta CDF and survival, and the target itself for absolute and residual
-metrics. The target is the threshold in `benchmark/accuracy_contracts.csv`; a
+errors, `max(target, 1E-12)` for inverses, and the target itself for absolute
+and residual metrics. The balanced Beta CDF and survival had `max(target,
+2E-13)` until #175 repaired their prefactor; they follow the forward rule. The target is the threshold in `benchmark/accuracy_contracts.csv`; a
 change that keeps every result inside its guarantee but misses a target is
 reported as "PASS · target missed" and does not block. Never edit
 `benchmark/accuracy_guarantees.csv`: change the registry and run

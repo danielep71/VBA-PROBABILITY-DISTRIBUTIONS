@@ -150,7 +150,7 @@ The **guarantee** gates the release; the **measured target** is the registry thr
 
 | Contract | Function | Regime | Measure | Metric | Guarantee | Measured target | Provenance |
 |---|---|---|---|---|---|---|---|
-| Beta_Cumulative.balanced.output_rel | Beta_Cumulative | balanced | output_error | relative | 2E-13 | 2E-14 | validated and frozen |
+| Beta_Cumulative.balanced.output_rel | Beta_Cumulative | balanced | output_error | relative | 1E-13 | 2E-14 | validated and frozen |
 | Beta_Cumulative.extreme_shape.output_rel | Beta_Cumulative | extreme_shape | output_error | relative | 5E-10 | 5E-10 | validated and frozen |
 | Beta_Cumulative.large_shape.output_rel | Beta_Cumulative | large_shape | output_error | relative | 1E-12 | 1E-12 | validated and frozen |
 | Beta_Cumulative.tiny_unbalanced.output | Beta_Cumulative | tiny_unbalanced | output_error | relative | 5E-13 | 5E-13 | validated and frozen |
@@ -165,7 +165,7 @@ The **guarantee** gates the release; the **measured target** is the registry thr
 | Beta_InverseCumulative.unbalanced.tail_rel | Beta_InverseCumulative | unbalanced | tail_probability_residual | relative | 1E-9 | 1E-9 | validated and frozen |
 | Beta_Mean.all.output | Beta_Mean | all | output_error | relative | 1E-13 | 5E-15 | validated and frozen |
 | Beta_StdDev.all.output | Beta_StdDev | all | output_error | relative | 1E-13 | 5E-15 | validated and frozen |
-| Beta_Survival.balanced.output_rel | Beta_Survival | balanced | output_error | relative | 2E-13 | 5E-15 | validated and frozen |
+| Beta_Survival.balanced.output_rel | Beta_Survival | balanced | output_error | relative | 1E-13 | 5E-15 | validated and frozen |
 | Beta_Survival.extreme_shape.output_rel | Beta_Survival | extreme_shape | output_error | relative | 5E-10 | 5E-10 | validated and frozen |
 | Beta_Survival.large_shape.output_rel | Beta_Survival | large_shape | output_error | relative | 1E-12 | 1E-12 | validated and frozen |
 | Beta_Survival.tiny_unbalanced.output | Beta_Survival | tiny_unbalanced | output_error | relative | 1E-13 | 5E-14 | validated and frozen |
