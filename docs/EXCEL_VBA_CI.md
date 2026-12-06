@@ -288,6 +288,35 @@ A record states the build that produced it. An export on a different build
 that changes an observation is not an error, but it is read row by row before
 it is committed.
 
+## One Excel job at a time
+
+The runner machine can host the runners of several repositories. Their Excel
+jobs drive Excel in the same interactive session, and two at once lose their
+Excel processes: the failing step reports 0x800706BA or 0x800706BE and no
+fault is recorded. `concurrency` groups do not help across repositories, so
+every job on the Excel runner takes a machine-wide lock (#524).
+
+- The lock is `C:\ProgramData\excel-runner-lock\excel.lock`. It names its
+  holder: the repository, the run, and the process id and start time of the
+  job's `Runner.Worker`.
+- `ci/ExcelRunnerLock.ps1 -Acquire` is the step after the checkout. While
+  another job holds the lock it waits, up to 90 minutes, and logs the holder.
+  A lock whose `Runner.Worker` is gone (a crash, a cancelled job, a restart)
+  is taken over.
+- With the lock held, an Excel that is still open belongs to someone who did
+  not take it. The job waits up to 10 minutes for it to close and then fails;
+  it never closes an Excel it did not start.
+- `ci/ExcelRunnerLock.ps1 -Release` is the last step and runs `if: always()`.
+  It removes the lock only if this job holds it.
+- Each Excel job's `timeout-minutes` includes 100 minutes for the two waits.
+  `tests/test_excel_runner_lock.py` checks the steps and the timeout of every
+  such job, and exercises the script without a runner or Excel.
+
+A repository that shares the machine copies `ci/ExcelRunnerLock.ps1` from
+this one byte for byte and adds the same two steps; the lock only works for
+the jobs that take it. All the runners must run under the same Windows
+account. An Excel opened by hand does not take the lock.
+
 ## Hardened runner set-up
 
 One machine runs every Excel regression and every export. It has failed in
