@@ -163,7 +163,7 @@ Option Private Module
 '     The gamma series is therefore the binding kernel: it exhausts a 100000
 '     budget while the beta CF is still in the low thousands. The scaled
 '     double-double pair behind the public P and Q (#26) stops more tightly and
-'     needs about 1.32 times the series' terms, so it reaches its own 100000 cap
+'     needs about 1.5 times the series' terms, so it reaches its own 100000 cap
 '     first (near x = a from a of about 1.07E8, where the series still converges
 '     to about 1.9E8); the public P and Q then fall back to the series. Since
 '     #314 the binary64 route answers first wherever its tail can be trusted
@@ -210,7 +210,7 @@ Private Const PROB_GAMMAINV_FAST_MIN_SHAPE As Double = 0.01 'Gamma inverse: the 
 'elsewhere and is unchanged above A = 1E6), so they keep PROB_NUM_EPS.
 'Since #314 the public P and Q try the binary64 route first; where it declines
 'they delegate to the scaled double-double pair (#26). The pair's
-'series stops at 2^-68 and needs about 1.32 times these terms (67921 at df 1E8),
+'series stops at 2^-68 and needs about 1.5 times these terms (67921 at df 1E8),
 'still inside its own 100000 cap; this series answers where the pair is not.
 Private Const PROB_GAMMA_SERIES_EPS    As Double = PROB_MACH_EPS 'Stop for the ascending gamma series only; see the note above
 Private Const PROB_INV_MAX_ITER        As Long = 200      'Safeguarded Newton iterations
@@ -269,7 +269,7 @@ Public Enum PROB_PositiveRatioClass
     PROB_PRC_PRECISION_RECOVERY = 1    'Positive subnormal below the cutoff
     PROB_PRC_HARD_UNDERFLOW = 2        'Positive ratio stored as zero
 End Enum
-Private Const PROB_IBETA_LOADER_MIN_SHAPE As Double = 1000# 'A + B at or above which the incomplete-beta factor uses the Loader decomposition instead of the literal form (measured crossover; see the COMPUTE COMMON FACTOR comment in PROB_TryBetaRegularized and benchmark/cdf_large_shape)
+Private Const PROB_IBETA_LOADER_MIN_SHAPE As Double = 1000# 'A + B at or above which the incomplete-beta factor always uses the Loader decomposition (measured; benchmark/cdf_large_shape). Below it, PROB_IBetaUsesLoader takes it when both shapes are at least PROB_IBETA_LOADER_MIN_EACH
 Private Const PROB_IBETA_LOADER_MIN_EACH As Double = 0.5 'Both shapes at or above which the incomplete-beta factor uses the Loader decomposition at any A + B (#175)
 Private Const PROB_IBETA_PAIR_MIN_SHAPE As Double = 100000# 'A + B at or above which the incomplete beta takes its arguments, its factor and its fraction as pairs of Doubles (#495)
 Public Const PROB_PAIR_GATE_LOG As Double = 60# 'Absolute logarithm of a mass or density from which its pair route answers (#513)
