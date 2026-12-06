@@ -86,7 +86,7 @@ each rule over the spilled grid took Excel 40 to 80 seconds to add. A density th
 point (a pole) is `#N/A` by the library's design.
 
 Every input cell has an input message and an error alert, in the style of
-the K-SACCR template: a title and a text that say what the cell holds, its
+the reference template: a title and a text that say what the cell holds, its
 unit and its limits, and an error that says what to enter instead. The
 parameter cells D7:D10 take the messages of the selected family's parameters,
 written in `explorer-families.json` (`help`, and `note` for a constraint
