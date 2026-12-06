@@ -346,6 +346,13 @@ Save the workbook as `.xlsm` or `.xlsb`.
 Density is a height; probability is an area under the density. The four panels use the same Standard Normal example and full-precision probability for inversion.
 [Accessible explanation and worksheet examples](docs/visuals/probability-functions.md) · [Editable SVG](assets/probability-functions.svg).
 
+### Why small upper tails need the direct function
+
+![Relative error of 1 − F(z) and of direct Survival for the Standard Normal upper tail against an 80-digit reference: 1 − F(z) rounds to zero at z = 8.3, direct Survival stays below 2e-13 up to z = 37 and loses digits only in the subnormal range near its underflow.](assets/tail-aware.png)
+
+Subtracting a rounded cumulative probability from one loses a small upper tail long before it leaves the Double range; the direct Survival function keeps it far deeper, until the Double range itself runs out. Binary64 illustration, not certified accuracy.
+[Accessible explanation and worksheet mapping](docs/visuals/tail-aware.md) · [Editable SVG](assets/tail-aware.svg).
+
 ### Standard Normal cumulative probability
 
 ```excel
