@@ -1,6 +1,6 @@
 # Why tail-aware functions matter
 
-![Relative error of 1 − F(z) and of direct Survival for the Standard Normal upper tail, z from 0 to 40, against an 80-digit reference. 1 − F(z) loses accuracy as z grows and rounds to zero at z = 8.3; direct Survival stays below 2e-13 until it underflows near z = 38. A table gives four worked values and a panel shows a Poisson log-probability that stays representable when the probability underflows.](../../assets/tail-aware.png)
+![Relative error of 1 − F(z) and of direct Survival for the Standard Normal upper tail, z from 0 to 40, against an 80-digit reference. 1 − F(z) loses accuracy as z grows and rounds to zero at z = 8.3; direct Survival stays below 2e-13 up to z = 37, loses digits in the subnormal range from about z = 37.5 and is zero from z = 38.5. A table gives four worked values and a panel shows a Poisson log-probability that stays representable when the probability underflows.](../../assets/tail-aware.png)
 
 [Editable SVG](../../assets/tail-aware.svg) · [PNG](../../assets/tail-aware.png) · [Probability functions](probability-functions.md) · [Public API](../PUBLIC_API.txt)
 
@@ -24,8 +24,10 @@ ways:
   and a Double could hold the right answer.
 - **Direct Survival:** compute the tail itself, as `K_STATS_NormalStandard_Survival`
   is meant to be used. In the Python illustration (`math.erfc`) the relative
-  error stays below 2e-13 up to z = 37; the library's own measured accuracy is
-  in the contracts above.
+  error stays below 2e-13 up to z = 37 (verified). Beyond that, the result enters
+  the subnormal range, where a Double keeps fewer digits (3.1e-9 at z = 38, about
+  5% at z = 38.4), and it is 0 from z = 38.5. The library's own measured
+  accuracy is in the contracts above.
 
 | z | S(z), 80-digit reference | 1 − F(z) (relative error) | direct S(z) (relative error) | Reading |
 | --- | --- | --- | --- | --- |
@@ -38,8 +40,8 @@ ways:
 ordinary Double: only the subtraction lost it. At z = 40 the true tail is below
 the smallest positive Double (4.9e-324), so every formula returns 0. That is a
 **representability limit**, not a rounding defect, and the direct route has it
-too. Direct evaluation also carries a finite relative error; it is small, not
-zero.
+too. Direct evaluation also carries a finite relative error, small in the verified
+range and growing in the subnormal range just before the underflow.
 
 ## Log space
 
@@ -84,7 +86,8 @@ python docs/visuals/generate_tail_aware.py --check --png --verify-reference
 
 `--verify-reference` recomputes with mpmath 1.3.0 at 80 digits: all 401 plotted
 thresholds (z = 0 to 40 in steps of 0.1), the four table rows, the worst direct
-error for z ≤ 37 (below 2e-13; measured 1.8e-13), the Poisson `LogPMF` (tolerance 1e-10)
+error for z ≤ 37 (below 2e-13; measured 1.8e-13), the subnormal-range
+annotation (z = 38 to 38.5), the Poisson `LogPMF` (tolerance 1e-10)
 and the two underflow annotations. A failure stops generation with a nonzero
 exit. The three public function names are checked against the API manifest.
 

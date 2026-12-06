@@ -348,9 +348,9 @@ Density is a height; probability is an area under the density. The four panels u
 
 ### Why small upper tails need the direct function
 
-![Relative error of 1 − F(z) and of direct Survival for the Standard Normal upper tail against an 80-digit reference: 1 − F(z) rounds to zero at z = 8.3, direct Survival stays below 2e-13 until it underflows near z = 38.](assets/tail-aware.png)
+![Relative error of 1 − F(z) and of direct Survival for the Standard Normal upper tail against an 80-digit reference: 1 − F(z) rounds to zero at z = 8.3, direct Survival stays below 2e-13 up to z = 37 and loses digits only in the subnormal range near its underflow.](assets/tail-aware.png)
 
-Subtracting a rounded cumulative probability from one loses a small upper tail long before it leaves the Double range; the direct Survival function keeps it until it truly underflows. Binary64 illustration, not certified accuracy.
+Subtracting a rounded cumulative probability from one loses a small upper tail long before it leaves the Double range; the direct Survival function keeps it far deeper, until the Double range itself runs out. Binary64 illustration, not certified accuracy.
 [Accessible explanation and worksheet mapping](docs/visuals/tail-aware.md) · [Editable SVG](assets/tail-aware.svg).
 
 ### Standard Normal cumulative probability

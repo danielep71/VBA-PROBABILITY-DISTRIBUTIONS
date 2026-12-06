@@ -77,6 +77,8 @@ def verify_reference():
         worst = max(relerr(direct(x), reference(x)) for x in grid() if x <= 37)
         if worst > 2e-13:
             raise ValueError(f'Direct survival exceeds 2e-13 for z <= 37: {worst:.3g}')
+        if not (relerr(direct(38), reference(38)) > 1e-9 and direct(38.4) > 0 and direct(38.5) == 0.0):
+            raise ValueError('Subnormal-range annotation (z = 38 to 38.5) is wrong')
         for x in TABLE_X:
             ref = reference(x)
             if x < 37 and relerr(direct(x), ref) > 3e-14:
@@ -106,7 +108,7 @@ def build_svg():
     import mpmath as mp
     out = ['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1130" viewBox="0 0 1200 1130" role="img" aria-labelledby="title desc">',
            '<title id="title">Why tail-aware functions matter: 1 − CDF versus direct survival</title>',
-           '<desc id="desc">Standard Normal upper tail in binary64 against an 80-digit reference. The relative error of 1 − F(z) grows with z to total loss at z=8.3 where it rounds to zero, while direct survival stays below 2e-13 until it underflows near z=38. At z=40 both are zero because the true value 3.66e-350 is below the smallest positive Double. A Poisson example shows the log-probability being representable when the probability underflows.</desc>',
+           '<desc id="desc">Standard Normal upper tail in binary64 against an 80-digit reference. The relative error of 1 − F(z) grows with z to total loss at z=8.3 where it rounds to zero, while direct survival stays below 2e-13 up to z=37, loses digits in the subnormal range from about z=37.5 and is zero from z=38.5. At z=40 both are zero because the true value 3.66e-350 is below the smallest positive Double. A Poisson example shows the log-probability being representable when the probability underflows.</desc>',
            '<rect width="1200" height="1130" fill="white"/>',
            '<g font-family="DejaVu Sans, Arial, sans-serif">']
 
@@ -156,7 +158,7 @@ def build_svg():
         d = 'M' + ' L'.join('{:.3f},{:.3f}'.format(*point(s[0], min(s[idx], 1.0))) for s in series)
         out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2.5"/>')
     text(x0+330, y0+70, '1 − F(z): rounds to zero near z = 8.3', 17, AMBER, True)
-    text(x0+330, y0+170, 'direct Survival: below 2e-13 until it underflows', 17, BLUE, True)
+    text(x0+330, y0+170, 'direct Survival: below 2e-13 up to z = 37', 17, BLUE, True)
     px, py = point(8.3, 1.0)
     out.append(f'<circle cx="{px:.3f}" cy="{py:.3f}" r="5" fill="{AMBER}"/>')
     text(px+10, py+20, 'z = 8.3', 16, AMBER, True)
@@ -164,7 +166,7 @@ def build_svg():
     out.append(f'<circle cx="{ux:.3f}" cy="{uy:.3f}" r="5" fill="{BLUE}"/>')
     text(point(37.2, 1.0)[0], uy+22, 'z = 40: true underflow', 16, BLUE, True, 'end')
     text(54, 665, 'The amber curve is cancellation: F(z) is rounded to a Double close to 1 before it is subtracted from 1.', 16)
-    text(54, 685, 'The blue curve reaches 1 only where S(z) leaves the Double range; there no formula can return the value.', 16)
+    text(54, 685, 'Beyond z = 37 the blue curve loses digits as S(z) enters the subnormal range, then reaches 1 where it leaves the Double range.', 16)
 
     # Panel B: table.
     rect(36, 712, 1128, 232, '#F0F5FB')
