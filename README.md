@@ -316,6 +316,13 @@ The current release is **[v1.0.0](https://github.com/danielep71/VBA-PROBABILITY-
 
 Coming from Excel's own functions? [The function map](docs/PUBLIC_API.md#coming-from-excels-functions) gives, for each of `NORM.DIST`, `T.INV`, `CHISQ.DIST.RT`, `GAMMA.DIST`, `BINOM.INV` and the others, the `K_STATS_` call that replaces it, what differs in argument order or parameterization, and an example evaluated on both sides.
 
+### From inputs to results
+
+![Six steps from a question to a checked result: choose the distribution, supply its parameters, select the function and the tail, calculate in a worksheet or in VBA, interpret the result and handle #NUM! and #VALUE! with the Status message. Worked example: the 95th percentile of a Gamma waiting time with shape 2 and scale 1.5 is 7.1158.](assets/inputs-to-results.png)
+
+One worked example through the six steps, from the choice of a distribution to the handling of errors.
+[Accessible explanation and step table](docs/visuals/inputs-to-results.md) · [Editable SVG](assets/inputs-to-results.svg).
+
 ## 1. Import the production modules
 
 Import the files in this order:
