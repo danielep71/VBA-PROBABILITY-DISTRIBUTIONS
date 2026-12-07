@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="940" viewBox="0 0 1200 940" role="img" aria-labelledby="title desc">
+<title id="title">How the source modules fit together</title>
+<desc id="desc">Six production modules in three layers. CORE is the shared foundation, SPECIALFUNCS holds the special-function kernels, and four family modules hold the 112 public K_STATS functions. Every family module uses CORE and SPECIALFUNCS; no family module uses another family module. Import order is CORE, SPECIALFUNCS, then the families.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2B3A4E"/></marker></defs>
+<rect width="1200" height="940" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="36" y="40" font-size="17" fill="#1F5AA6" font-weight="bold" text-anchor="start">VBA PROBABILITY DISTRIBUTIONS</text>
+<text x="36" y="91" font-size="38" fill="#0B2A5B" font-weight="bold" text-anchor="start">How the source modules fit together</text>
+<text x="36" y="131" font-size="23" fill="#2B3A4E" font-weight="normal" text-anchor="start">Six production modules  •  three layers  •  dependencies read from the source</text>
+<rect x="36" y="154" width="1128" height="44" rx="9" fill="#EAF1FA"/>
+<text x="54" y="183" font-size="17" fill="#0B2A5B" font-weight="normal" text-anchor="start">Illustration of the repository layout. Dependency counts are read from src/modules; not a runtime trace.</text>
+<rect x="36" y="220" width="1128" height="500" rx="9" fill="#F0F5FB"/>
+<text x="54" y="252" font-size="15" fill="#0B2A5B" font-weight="bold" text-anchor="start">LAYER 3 · DISTRIBUTION FAMILIES (worksheet-visible)</text>
+<rect x="54" y="262" width="255" height="150" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="68" y="290" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">NORMALFAMILY</text>
+<text x="68" y="314" font-size="15" fill="#1F5AA6" font-weight="bold" text-anchor="start">23 public functions</text>
+<text x="68" y="338" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Lognormal, Normal,</text>
+<text x="68" y="357" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">NormalStandard</text>
+<text x="68" y="402" font-size="13" fill="#2B3A4E" font-weight="normal" text-anchor="start">uses CORE 14 · SPECIALFUNCS 1</text>
+<path d="M181.50,412.00 L181.50,452.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="333" y="262" width="255" height="150" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="347" y="290" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">TFAMILY</text>
+<text x="347" y="314" font-size="15" fill="#1F5AA6" font-weight="bold" text-anchor="start">12 public functions</text>
+<text x="347" y="338" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">ChiSquare, F, StudentT</text>
+<text x="347" y="402" font-size="13" fill="#2B3A4E" font-weight="normal" text-anchor="start">uses CORE 13 · SPECIALFUNCS 25</text>
+<path d="M460.50,412.00 L460.50,452.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="612" y="262" width="255" height="150" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="626" y="290" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">CONTINUOUS</text>
+<text x="626" y="314" font-size="15" fill="#1F5AA6" font-weight="bold" text-anchor="start">29 public functions</text>
+<text x="626" y="338" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Beta, Exponential, Gamma,</text>
+<text x="626" y="357" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Uniform, Weibull</text>
+<text x="626" y="402" font-size="13" fill="#2B3A4E" font-weight="normal" text-anchor="start">uses CORE 12 · SPECIALFUNCS 20</text>
+<path d="M739.50,412.00 L739.50,452.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="891" y="262" width="255" height="150" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="905" y="290" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">DISCRETE</text>
+<text x="905" y="314" font-size="15" fill="#1F5AA6" font-weight="bold" text-anchor="start">48 public functions</text>
+<text x="905" y="338" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Binomial, DiscreteUniform,</text>
+<text x="905" y="357" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Geometric, Hypergeometric,</text>
+<text x="905" y="376" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">NegativeBinomial, Poisson</text>
+<text x="905" y="402" font-size="13" fill="#2B3A4E" font-weight="normal" text-anchor="start">uses CORE 12 · SPECIALFUNCS 12</text>
+<path d="M1018.50,412.00 L1018.50,452.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="54" y="452" width="1092" height="80" rx="9" fill="white" stroke="#096D72" stroke-width="2"/>
+<text x="72" y="482" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">LAYER 2 · SPECIALFUNCS</text>
+<text x="72" y="508" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">log-gamma and log-beta, incomplete gamma and beta, and their inverses</text>
+<text x="1128" y="482" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">uses CORE 16 symbols</text>
+<path d="M600.00,532.00 L600.00,584.00" fill="none" stroke="#096D72" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="54" y="584" width="1092" height="80" rx="9" fill="white" stroke="#0B2A5B" stroke-width="2"/>
+<text x="72" y="614" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">LAYER 1 · CORE</text>
+<text x="72" y="640" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">constants, finite and magnitude checks, guarded arithmetic, Log1p and Expm1, diagnostics</text>
+<text x="1128" y="614" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">not a distribution family</text>
+<text x="54" y="700" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Each arrow means &quot;calls Public members of&quot;. The counts are distinct Public members of the lower module that the upper module references.</text>
+<rect x="36" y="740" width="1128" height="140" rx="9" fill="#F0F5FB"/>
+<text x="54" y="772" font-size="22" fill="#0B2A5B" font-weight="bold" text-anchor="start">Import order</text>
+<rect x="54" y="790" width="210" height="50" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="68" y="822" font-size="16" fill="#0B2A5B" font-weight="bold" text-anchor="start">1  CORE</text>
+<path d="M264.00,815.00 L298.00,815.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="298" y="790" width="210" height="50" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="312" y="822" font-size="16" fill="#0B2A5B" font-weight="bold" text-anchor="start">2  SPECIALFUNCS</text>
+<path d="M508.00,815.00 L542.00,815.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="542" y="790" width="400" height="50" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="556" y="822" font-size="16" fill="#0B2A5B" font-weight="bold" text-anchor="start">3  the four family modules, any order</text>
+<text x="54" y="868" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">No family module calls another family module. No class modules, forms or Windows API declarations.</text>
+<text x="36" y="918" font-size="16" fill="#0B2A5B" font-weight="normal" text-anchor="start">Public surface: 112 K_STATS_ functions across the four family modules (docs/PUBLIC_API.txt).</text>
+</g>
+</svg>
