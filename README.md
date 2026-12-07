@@ -360,6 +360,8 @@ Subtracting a rounded cumulative probability from one loses a small upper tail l
 Each panel varies one public-API parameter over three values and fixes the others; Gamma uses a scale, not a rate. Density heights are not probabilities. Binary64 illustration, not certified accuracy.
 [Accessible explanation and worksheet mapping](docs/visuals/parameter-effects.md) · [Editable SVG](assets/parameter-effects.svg).
 
+Four explanatory diagrams (module map, anatomy of a call, accuracy tiers, evidence pipeline) are described in [docs/visuals/wiki-diagrams.md](docs/visuals/wiki-diagrams.md).
+
 ### Standard Normal cumulative probability
 
 ```excel
