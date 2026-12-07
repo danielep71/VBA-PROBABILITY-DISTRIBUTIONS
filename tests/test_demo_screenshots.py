@@ -14,6 +14,8 @@ import render_screenshots  # noqa: E402
 
 WORKFLOW = ROOT / ".github" / "workflows" / "demo-explorer.yml"
 SCRIPT = ROOT / "ci" / "Export-DemoScreenshots.ps1"
+ASSETS = ROOT / "assets"
+NOTE = ROOT / "docs" / "visuals" / "demo-screenshots.md"
 
 
 def tiny_png(path, width, height):
@@ -107,6 +109,35 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn(".Save(", script)
         self.assertNotIn("CopyPicture", script)
         self.assertIn("ExportAsFixedFormat(0, $file, 0, $false, $true)", script)
+
+
+class PublishedImageTests(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads((ASSETS / "demo-screenshots.json").read_text(encoding="utf-8"))
+        self.note = NOTE.read_text(encoding="utf-8")
+
+    def test_every_published_image_matches_its_record(self):
+        import hashlib
+        files = {p.name for p in ASSETS.glob("demo-*.png")}
+        self.assertEqual(files, {i["file"] for i in self.record["images"]})
+        for image in self.record["images"]:
+            path = ASSETS / image["file"]
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), image["sha256"], image["file"])
+            self.assertEqual(path.stat().st_size, image["bytes"], image["file"])
+            self.assertEqual(render_screenshots.png_size(path), (image["width"], image["height"]), image["file"])
+
+    def test_the_note_gives_every_image_alt_text_and_the_run(self):
+        import re
+        for image in self.record["images"]:
+            alt = re.search(r"!\[([^\]]{40,})\]\(\.\./\.\./assets/" + re.escape(image["file"]) + r"\)", self.note)
+            self.assertIsNotNone(alt, image["file"])
+        self.assertIn(str(self.record["run"]), self.note)
+        self.assertIn(self.record["commit"][:7], self.note)
+        self.assertIn(f"build {self.record['excel_build']}", self.note)
+
+    def test_the_readme_sheet_is_not_published(self):
+        self.assertNotIn("README", {i["sheet"] for i in self.record["images"]})
+        self.assertEqual(len(self.record["images"]), 9)
 
 
 if __name__ == "__main__":

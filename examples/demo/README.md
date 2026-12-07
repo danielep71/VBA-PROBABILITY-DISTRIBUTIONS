@@ -212,3 +212,8 @@ completed workbook for the documentation (#535). Run it by hand with the
 The images are uploaded as the `demo-screenshots` artifact. They are
 documentation, not evidence, and are not byte-reproducible: regenerate them
 when the workbook changes.
+
+The images chosen for the documentation, the first page of nine sheets, are the
+`assets/demo-*.png` files, described in
+[docs/visuals/demo-screenshots.md](../../docs/visuals/demo-screenshots.md);
+`tools/demobuild/select_screenshots.py` takes them from the artifact.

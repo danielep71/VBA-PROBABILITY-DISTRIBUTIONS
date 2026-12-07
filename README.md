@@ -362,6 +362,8 @@ Each panel varies one public-API parameter over three values and fixes the other
 
 Four explanatory diagrams (module map, anatomy of a call, accuracy tiers, evidence pipeline) are described in [docs/visuals/wiki-diagrams.md](docs/visuals/wiki-diagrams.md).
 
+Screenshots of nine sheets of the demo workbook, as desktop Excel computed them, are in [docs/visuals/demo-screenshots.md](docs/visuals/demo-screenshots.md).
+
 ### Standard Normal cumulative probability
 
 ```excel
