@@ -72,8 +72,10 @@ try {
         $setup.PrintGridlines = $false
         $setup.CenterHorizontally = $true
         $file = Join-Path $output ('{0:D2}-{1}.pdf' -f $order, $slug)
-        # xlTypePDF, xlQualityStandard, no document properties, print areas kept.
-        $sheet.ExportAsFixedFormat(0, $file, 0, $false, $false)
+        # xlTypePDF, xlQualityStandard, no document properties, print areas
+        # ignored: a saved print area (Explorer's starts at column B) would
+        # leave the navigation bar in column A off the page.
+        $sheet.ExportAsFixedFormat(0, $file, 0, $false, $true)
         if (-not (Test-Path -LiteralPath $file)) { throw "No PDF written for $($sheet.Name)" }
         $manifest.sheets += [ordered]@{
             order = $order

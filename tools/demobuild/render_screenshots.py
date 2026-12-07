@@ -3,9 +3,11 @@
 
 ci/Export-DemoScreenshots.ps1 writes one PDF per sheet and export-manifest.json
 on the Excel runner. This script, run on Linux, checks that manifest, renders
-every PDF page to PNG with poppler's pdftoppm and writes screenshots.json:
-per sheet, its pages with their file names and pixel sizes, and the commit,
-workbook hash and Excel build the images come from.
+every PDF page that carries text to PNG with poppler's pdftoppm and writes
+screenshots.json: per sheet, its pages with their file names and pixel sizes,
+how many blank pages were left out, and the commit, workbook hash and Excel
+build the images come from. A blank page is one where pdftotext finds no text:
+formatted but empty cells below a table print as such pages.
 
     python tools/demobuild/render_screenshots.py --input DIR --output DIR [--dpi 150]
 """
@@ -62,6 +64,26 @@ def pages_for(output: str | Path, stem: str) -> list[Path]:
     return [path for _, path in sorted(found)]
 
 
+def page_count(pdf: Path) -> int:
+    """Number of pages, from poppler's pdfinfo."""
+    info = subprocess.run(['pdfinfo', str(pdf)], check=True, capture_output=True, text=True).stdout
+    for line in info.splitlines():
+        if line.startswith('Pages:'):
+            return int(line.split(':', 1)[1])
+    raise ValueError(f'pdfinfo gave no page count for {pdf.name}')
+
+
+def page_text(pdf: Path, page: int) -> str:
+    """Text of one page, from poppler's pdftotext."""
+    return subprocess.run(['pdftotext', '-f', str(page), '-l', str(page), str(pdf), '-'],
+                          check=True, capture_output=True, text=True).stdout
+
+
+def kept_pages(texts: list[str]) -> list[int]:
+    """1-based numbers of the pages that carry text."""
+    return [number for number, text in enumerate(texts, 1) if text.strip()]
+
+
 def render(input_dir: str | Path, output_dir: str | Path, dpi: int) -> dict[str, Any]:
     manifest = load_manifest(input_dir)
     output = Path(output_dir)
@@ -71,14 +93,23 @@ def render(input_dir: str | Path, output_dir: str | Path, dpi: int) -> dict[str,
     result['sheets'] = []
     for sheet in manifest['sheets']:
         stem = Path(sheet['pdf']).stem
-        subprocess.run(['pdftoppm', '-png', '-r', str(dpi), str(Path(input_dir) / sheet['pdf']), str(output / stem)],
-                       check=True)
+        pdf = Path(input_dir) / sheet['pdf']
+        total = page_count(pdf)
+        keep = kept_pages([page_text(pdf, n) for n in range(1, total + 1)])
+        if not keep:
+            raise ValueError(f'no page with text for {sheet["sheet"]}')
+        # Kept pages are numbered 1, 2, ... in order, without gaps.
+        for index, number in enumerate(keep, 1):
+            subprocess.run(['pdftoppm', '-png', '-r', str(dpi), '-f', str(number), '-l', str(number), '-singlefile',
+                            str(pdf), str(output / f'{stem}-{index}')], check=True)
         pages = pages_for(output, stem)
-        if not pages:
-            raise ValueError(f'pdftoppm wrote no page for {sheet["sheet"]}')
+        if len(pages) != len(keep):
+            raise ValueError(f'expected {len(keep)} pages for {sheet["sheet"]}, found {len(pages)}')
         result['sheets'].append({
             'order': sheet['order'],
             'sheet': sheet['sheet'],
+            'pdf_pages': total,
+            'blank_pages_left_out': total - len(keep),
             'pages': [{'png': p.name, 'width': png_size(p)[0], 'height': png_size(p)[1]} for p in pages],
         })
     (output / 'screenshots.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
@@ -93,7 +124,8 @@ def main() -> None:
     args = parser.parse_args()
     result = render(args.input, args.output, args.dpi)
     pages = sum(len(s['pages']) for s in result['sheets'])
-    print(f"PASS: {len(result['sheets'])} sheets, {pages} pages at {args.dpi} dpi")
+    blank = sum(s['blank_pages_left_out'] for s in result['sheets'])
+    print(f"PASS: {len(result['sheets'])} sheets, {pages} pages at {args.dpi} dpi, {blank} blank pages left out")
 
 
 if __name__ == '__main__':

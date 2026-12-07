@@ -79,6 +79,11 @@ class PageTests(unittest.TestCase):
             self.assertEqual([p.name for p in pages], ["03-tails-1.png", "03-tails-2.png", "03-tails-10.png"])
             self.assertEqual(render_screenshots.png_size(pages[-1]), (14, 3))
 
+    def test_pages_without_text_are_left_out(self):
+        texts = ["Home\n", "", " \n\f", "table end", "\f"]
+        self.assertEqual(render_screenshots.kept_pages(texts), [1, 4])
+        self.assertEqual(render_screenshots.kept_pages(["", "\f"]), [])
+
     def test_a_non_png_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "x.png"
@@ -101,7 +106,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("$book.Close($false)", script)
         self.assertNotIn(".Save(", script)
         self.assertNotIn("CopyPicture", script)
-        self.assertIn("ExportAsFixedFormat(0, $file, 0, $false, $false)", script)
+        self.assertIn("ExportAsFixedFormat(0, $file, 0, $false, $true)", script)
 
 
 if __name__ == "__main__":

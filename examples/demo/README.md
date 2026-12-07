@@ -199,10 +199,13 @@ completed workbook for the documentation (#535). Run it by hand with the
 1. On the Excel runner, `ci/Export-DemoScreenshots.ps1` opens the checked
    workbook read-only, makes the navigation bar printable, fits each sheet to
    one page wide in landscape and exports it as a PDF, without document
-   properties. Nothing is saved and nothing passes through the clipboard, so
+   properties and ignoring saved print areas, so the bar in column A is on
+   every page. Nothing is saved and nothing passes through the clipboard, so
    no window, user name, path or other workbook can appear.
-2. A Linux job renders the PDFs to PNG with poppler (`pdftoppm`, 150 dpi) and
-   writes `screenshots.json`: per sheet, its pages and pixel sizes, with the
+2. A Linux job renders the PDFs to PNG with poppler (`pdftoppm`, 150 dpi),
+   leaving out pages without text (formatted empty cells below a table), and
+   writes `screenshots.json`: per sheet, its pages and pixel sizes and the
+   number of blank pages left out, with the
    commit, the workbook hash and the Excel build they come from
    (`tools/demobuild/render_screenshots.py`).
 
