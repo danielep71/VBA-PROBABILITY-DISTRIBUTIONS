@@ -672,9 +672,8 @@ there are no open findings.
 
 ## Provenance
 
-These four files are imported **verbatim** from the portfolio template
-[`danielep71/EXCEL-VBA-PROJECT-TEMPLATE`](https://github.com/danielep71/EXCEL-VBA-PROJECT-TEMPLATE)
-at commit `b903fe4` (template v1.3.0). Fix defects upstream and re-import, so the
+These four files are imported **verbatim** from the portfolio template, by the
+same author, at commit `b903fe4` (template v1.3.0). Fix defects upstream and re-import, so the
 copies stay identical to a published template revision.
 
 | File | SHA-256 at import |

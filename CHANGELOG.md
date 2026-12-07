@@ -129,7 +129,7 @@ Use only the categories needed by a release.
 
 - The Probabilities and Quantiles sheet (#255), built on the Explorer's family table: for any of the 16 distributions, P(X <= a), P(X > a), P(X <= b), P(X > b), P(a < X <= b) (taken in the tail that keeps its digits), the quantile at p, F(Q(p)) with a round-trip verdict and a chart that shades the two regions (columns for a discrete family, whose conventions are stated on the sheet). `ci/Test-Probabilities.ps1` checks 112 mpmath cases in Excel. Above p = 0.999 the library's quantile contract has ended and the sheet says so: the Normal and Lognormal quantiles at p = 1 - 1E-12 differ from the reference by about 1E-9 relative.
 
-- Add the K-Pricing-style registration module and automatic Explorer startup, with complete worksheet function descriptions and argument help (Refs #329).
+- Add the registration module, adapted from an earlier one by the same author, and automatic Explorer startup, with complete worksheet function descriptions and argument help (Refs #329).
 
 - Added the source-built development demo shell (#253), with Home, reserved
   thematic sheets, README, workbook-scoped Ribbon navigation and macro-disabled
@@ -144,7 +144,7 @@ Use only the categories needed by a release.
 
 ### Changed
 
-- The documentation, the code comments, the demo workbook and its macro-free template no longer name the repository the workbook template comes from, nor the repository template that several tools and checks were adapted from (#540): the README sheet says only that the layout follows a workbook template by the same author, and the copy of that repository's license in `examples/demo/reference/` is removed, since the adapted parts have the same author. The layout, the styles, the Ribbon and the navigation are unchanged.
+- The documentation, the code comments, the demo workbook and its macro-free template no longer name the repository the workbook template comes from, nor the repository templates and the registration module that several tools, checks and modules were adapted from (#540): the README sheet says only that the layout follows a workbook template by the same author, and the copy of that repository's license in `examples/demo/reference/` is removed, since the adapted parts have the same author. The layout, the styles, the Ribbon and the navigation are unchanged.
 - The Excel record, the export manifest and the documents name an Excel runner by an alias, `excel-runner-a` or `excel-runner-b`, never by its machine name (#491). `ci/Run-ExcelVbaTests.ps1` and `ci/Export-ExcelGrids.ps1` write the name the runner is registered under only when it differs from the machine name, and `self-hosted-excel` otherwise; a manual run writes `local`. A new static check, `tools/check_machine_names.py`, fails when a tracked file holds a machine name.
 - Aligned the demo with a workbook template by the same author: its style table and
   theme, its page, its sectioned navigation bar with the Navigation bar toggle,
