@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1150" viewBox="0 0 1200 1150" role="img" aria-labelledby="title desc">
 <title id="title">Anatomy of a public call</title>
-<desc id="desc">Flowchart of K_STATS_Gamma_Density: clear Status, validate inputs, check the validated envelope, handle the support boundary, compute with guarded kernels, return a Double. Invalid inputs, an unsupported magnitude, a density pole and a failed kernel return #NUM!; any unexpected runtime error returns #VALUE!; a valid underflow returns zero. Every failure writes a readable message to the optional Status argument.</desc>
+<desc id="desc">Flowchart of K_STATS_Gamma_Density: clear Status, validate inputs, check the validated envelope, handle the support boundary, compute with guarded kernels, return a Double. Invalid inputs, an unsupported magnitude, a density pole and a failed kernel return #NUM!; at x = 0 the result is 1/ScaleParam for Shape = 1 and 0 for Shape above 1; any unexpected runtime error returns #VALUE!; a valid underflow returns zero. Every failure writes a readable message to the optional Status argument.</desc>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2B3A4E"/></marker></defs>
 <rect width="1200" height="1150" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
@@ -44,9 +44,10 @@
 <text x="72" y="718" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">below the support the density is 0; at x = 0 it depends on Shape</text>
 <path d="M354.00,746.00 L354.00,766.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
 <path d="M654.00,706.00 L700.00,706.00" fill="none" stroke="#096D72" stroke-width="2" marker-end="url(#arr)"/>
-<rect x="700" y="676" width="446" height="60" rx="9" fill="white" stroke="#096D72" stroke-width="2"/>
-<text x="716" y="702" font-size="18" fill="#096D72" font-weight="bold" text-anchor="start">0 or #NUM!</text>
-<text x="716" y="722" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">x &lt; 0 gives 0; x = 0 with Shape &lt; 1 is a pole</text>
+<rect x="700" y="670" width="446" height="72" rx="9" fill="white" stroke="#096D72" stroke-width="2"/>
+<text x="716" y="694" font-size="18" fill="#096D72" font-weight="bold" text-anchor="start">0, 1/ScaleParam or #NUM!</text>
+<text x="716" y="712" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">x &lt; 0 gives 0; at x = 0 it depends on Shape:</text>
+<text x="716" y="730" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">1/ScaleParam if Shape = 1, 0 if above 1, #NUM! if below</text>
 <rect x="54" y="766" width="600" height="80" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
 <text x="72" y="794" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">6  Compute with guarded kernels</text>
 <text x="72" y="818" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">log-density via PROB_TryGammaLogPdf; pair route</text>

@@ -165,7 +165,7 @@ CALL_TOKENS = ('On Error GoTo Err_Handler', 'PROB_SetStatus Status, vbNullString
 
 def fig_call_flow():
     c = Canvas(1150, 'Anatomy of a public call',
-               'Flowchart of K_STATS_Gamma_Density: clear Status, validate inputs, check the validated envelope, handle the support boundary, compute with guarded kernels, return a Double. Invalid inputs, an unsupported magnitude, a density pole and a failed kernel return #NUM!; any unexpected runtime error returns #VALUE!; a valid underflow returns zero. Every failure writes a readable message to the optional Status argument.')
+               'Flowchart of K_STATS_Gamma_Density: clear Status, validate inputs, check the validated envelope, handle the support boundary, compute with guarded kernels, return a Double. Invalid inputs, an unsupported magnitude, a density pole and a failed kernel return #NUM!; at x = 0 the result is 1/ScaleParam for Shape = 1 and 0 for Shape above 1; any unexpected runtime error returns #VALUE!; a valid underflow returns zero. Every failure writes a readable message to the optional Status argument.')
     c.header('Anatomy of a public call', 'K_STATS_Gamma_Density as the worked example  •  one path in, a Double or a typed error out',
              'Read from the source of M_STATS_PROBDIST_CONTINUOUS (the Gamma density). Not an Excel run.')
     c.rect(36, 220, 1128, 864, CARD)
@@ -176,7 +176,7 @@ def fig_call_flow():
         ('2  Initialize', 'On Error GoTo Err_Handler; Status is cleared', None),
         ('3  Validate inputs', 'PROB_CN_ValidateXShapeScale: X, Shape and ScaleParam under their numerical contracts', ('#NUM!', 'invalid domain', AMBER)),
         ('4  Check the validated envelope', 'Shape above PROB_DENSITY_SHAPE_MAX is rejected, not answered inaccurately', ('#NUM!', 'outside the measured envelope', AMBER)),
-        ('5  Handle the support boundary', 'below the support the density is 0; at x = 0 it depends on Shape', ('0 or #NUM!', 'x < 0 gives 0; x = 0 with Shape < 1 is a pole', TEAL)),
+        ('5  Handle the support boundary', 'below the support the density is 0; at x = 0 it depends on Shape', ('0, 1/ScaleParam or #NUM!', ('x < 0 gives 0; at x = 0 it depends on Shape:', '1/ScaleParam if Shape = 1, 0 if above 1, #NUM! if below'), TEAL)),
         ('6  Compute with guarded kernels', 'log-density via PROB_TryGammaLogPdf; pair route PROB_TryGammaDensityPair where needed', ('#NUM!', 'kernel failed or overflow', AMBER)),
         ('7  Return', 'a finite Double; valid exponential underflow is returned as 0', ('Double', 'a number, or 0 on valid underflow', TEAL)),
     )
@@ -190,9 +190,15 @@ def fig_call_flow():
         if out:
             label, sub, col = out
             c.line(654, y+bh/2, 700, y+bh/2, col, 2, arrow=True)
-            c.rect(700, y+10, 446, bh-20, 'white', col)
-            c.text(716, y+36, label, 18, col, True)
-            c.text(716, y+56, sub, 14)
+            if isinstance(sub, tuple):
+                c.rect(700, y+4, 446, bh-8, 'white', col)
+                c.text(716, y+28, label, 18, col, True)
+                c.text(716, y+46, sub[0], 14)
+                c.text(716, y+64, sub[1], 14)
+            else:
+                c.rect(700, y+10, 446, bh-20, 'white', col)
+                c.text(716, y+36, label, 18, col, True)
+                c.text(716, y+56, sub, 14)
         y += bh + gap
     hy = y + 6
     c.rect(54, hy, 600, 70, 'white', RED)
@@ -214,8 +220,8 @@ def verify_call_flow():
     for t in CALL_TOKENS:
         if t not in body:
             raise ValueError(f'K_STATS_Gamma_Density no longer contains {t!r}')
-    for phrase in ('below the support', 'returns #NUM! for Shape < 1', 'Mathematically valid exponential underflow returns zero'):
-        if phrase not in body.replace("\n'     ", ' ').replace("\n'       ", ' '):
+    for phrase in ('below the support', 'returns #NUM! for Shape < 1, 1 / ScaleParam for Shape = 1, and zero for Shape > 1', 'Mathematically valid exponential underflow returns zero'):
+        if phrase not in re.sub(r"\n'[ ]*", ' ', body):
             raise ValueError(f'Header text changed: {phrase!r}')
     if 'Optional ByRef Status As String' not in body:
         raise ValueError('Status parameter changed')
