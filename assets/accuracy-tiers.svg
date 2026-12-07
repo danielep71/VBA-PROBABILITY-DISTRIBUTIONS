@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1130" viewBox="0 0 1200 1130" role="img" aria-labelledby="title desc">
+<title id="title">Measured target and guarantee</title>
+<desc id="desc">Scatter of 179 accuracy contracts on log axes, measured target on the horizontal axis and guarantee on the vertical axis. Forward relative-error contracts are raised to a floor of 1E-13 and inverse contracts to 1E-12; absolute and residual contracts keep their target. No guarantee is ever stricter than its target. One contract has no numeric threshold.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2B3A4E"/></marker></defs>
+<rect width="1200" height="1130" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="36" y="40" font-size="17" fill="#1F5AA6" font-weight="bold" text-anchor="start">VBA PROBABILITY DISTRIBUTIONS</text>
+<text x="36" y="91" font-size="38" fill="#0B2A5B" font-weight="bold" text-anchor="start">Measured target and guarantee</text>
+<text x="36" y="131" font-size="23" fill="#2B3A4E" font-weight="normal" text-anchor="start">180 accuracy contracts  •  the guarantee is derived from the target by a fixed rule</text>
+<rect x="36" y="154" width="1128" height="44" rx="9" fill="#EAF1FA"/>
+<text x="54" y="183" font-size="17" fill="#0B2A5B" font-weight="normal" text-anchor="start">Read from benchmark/accuracy_guarantees.csv. A policy picture, not a measurement of any function.</text>
+<rect x="36" y="220" width="1128" height="150" rx="9" fill="#F0F5FB"/>
+<text x="54" y="252" font-size="22" fill="#0B2A5B" font-weight="bold" text-anchor="start">The rule (fixed, never chosen by hand)</text>
+<rect x="54" y="270" width="12" height="12" rx="2" fill="#1F5AA6"/>
+<text x="74" y="281" font-size="15" fill="#1F5AA6" font-weight="bold" text-anchor="start">forward relative error: 131 contracts</text>
+<text x="74" y="303" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">max(target, 1E-13)</text>
+<text x="74" y="325" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">81 of 131 sit on the floor (target below it)</text>
+<rect x="470" y="270" width="12" height="12" rx="2" fill="#096D72"/>
+<text x="490" y="281" font-size="15" fill="#096D72" font-weight="bold" text-anchor="start">inverse: 29 contracts</text>
+<text x="490" y="303" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">max(target, 1E-12)</text>
+<text x="490" y="325" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">18 of 29 sit on the floor (target below it)</text>
+<rect x="780" y="270" width="12" height="12" rx="2" fill="#B45309"/>
+<text x="800" y="281" font-size="15" fill="#B45309" font-weight="bold" text-anchor="start">absolute or residual metric: 19 contracts</text>
+<text x="800" y="303" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">guarantee = target</text>
+<text x="800" y="325" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">tolerances kept as measured</text>
+<text x="54" y="352" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">1 contract has no numeric threshold and therefore no guarantee.</text>
+<rect x="36" y="392" width="1128" height="640" rx="9" fill="#F0F5FB"/>
+<text x="54" y="424" font-size="22" fill="#0B2A5B" font-weight="bold" text-anchor="start">Each dot is one contract</text>
+<path d="M130.00,876.15 L1110.00,876.15" fill="none" stroke="#D5DFED" stroke-width="1.5"/>
+<text x="120" y="881.1538461538462" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">1e-16</text>
+<text x="205.3846153846154" y="934" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="middle">1e-16</text>
+<path d="M130.00,808.46 L1110.00,808.46" fill="none" stroke="#D5DFED" stroke-width="1.5"/>
+<text x="120" y="813.4615384615385" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">1e-14</text>
+<text x="356.1538461538462" y="934" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="middle">1e-14</text>
+<path d="M130.00,740.77 L1110.00,740.77" fill="none" stroke="#D5DFED" stroke-width="1.5"/>
+<text x="120" y="745.7692307692307" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">1e-12</text>
+<text x="506.92307692307696" y="934" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="middle">1e-12</text>
+<path d="M130.00,673.08 L1110.00,673.08" fill="none" stroke="#D5DFED" stroke-width="1.5"/>
+<text x="120" y="678.0769230769231" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">1e-10</text>
+<text x="657.6923076923076" y="934" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="middle">1e-10</text>
+<path d="M130.00,605.38 L1110.00,605.38" fill="none" stroke="#D5DFED" stroke-width="1.5"/>
+<text x="120" y="610.3846153846155" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">1e-8</text>
+<text x="808.4615384615385" y="934" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="middle">1e-8</text>
+<path d="M130.00,537.69 L1110.00,537.69" fill="none" stroke="#D5DFED" stroke-width="1.5"/>
+<text x="120" y="542.6923076923076" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">1e-6</text>
+<text x="959.2307692307692" y="934" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="middle">1e-6</text>
+<path d="M130.00,470.00 L1110.00,470.00" fill="none" stroke="#D5DFED" stroke-width="1.5"/>
+<text x="120" y="475.0" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">1e-4</text>
+<text x="1110.0" y="934" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="middle">1e-4</text>
+<path d="M130.00,910.00 L1110.00,910.00" fill="none" stroke="#2B3A4E" stroke-width="1.5"/>
+<path d="M130.00,470.00 L130.00,910.00" fill="none" stroke="#2B3A4E" stroke-width="1.5"/>
+<text x="130" y="458" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">guarantee (gates the release)</text>
+<text x="1110" y="958" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="end">measured target (reported, never a release blocker on its own)</text>
+<path d="M130.00,910.00 L1110.00,470.00" fill="none" stroke="#2B3A4E" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1100.0" y="546.0" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="end">guarantee = target</text>
+<path d="M130.00,774.62 L1110.00,774.62" fill="none" stroke="#1F5AA6" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1104" y="768.6153846153846" font-size="14" fill="#1F5AA6" font-weight="bold" text-anchor="end">forward floor 1e-13</text>
+<path d="M130.00,740.77 L1110.00,740.77" fill="none" stroke="#096D72" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1104" y="734.7692307692307" font-size="14" fill="#096D72" font-weight="bold" text-anchor="end">inverse floor 1e-12</text>
+<circle cx="378.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="710.38" cy="649.42" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="506.92" cy="740.77" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="657.69" cy="673.08" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="356.15" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="1034.62" cy="503.85" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="408.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="552.31" cy="720.39" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="356.15" cy="808.46" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="657.69" cy="673.08" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="733.08" cy="639.23" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="710.38" cy="649.42" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="506.92" cy="740.77" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="408.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="680.39" cy="662.89" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="861.15" cy="581.73" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="733.08" cy="639.23" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="431.54" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="506.92" cy="740.77" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="861.15" cy="581.73" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="688.97" cy="659.03" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="529.62" cy="730.58" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="431.54" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="431.54" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="557.59" cy="718.02" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="506.92" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="356.15" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="356.15" cy="808.46" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="688.97" cy="659.03" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="529.62" cy="730.58" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="733.08" cy="639.23" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="605.00" cy="696.73" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="660.81" cy="671.68" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="431.54" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="559.61" cy="717.11" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="1087.31" cy="480.19" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="408.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="506.92" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="431.54" cy="774.62" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="680.39" cy="662.89" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="680.39" cy="662.89" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="605.00" cy="696.73" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="408.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="660.81" cy="671.68" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="316.74" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="529.62" cy="730.58" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="378.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="378.85" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="356.15" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="356.15" cy="808.46" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="733.08" cy="639.23" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="303.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="408.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="733.08" cy="639.23" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="378.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="243.47" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="408.85" cy="784.80" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="484.23" cy="750.96" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="258.08" cy="852.50" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="408.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="378.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="392.12" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="356.15" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="733.08" cy="639.23" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="605.00" cy="696.73" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="733.08" cy="639.23" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="529.62" cy="730.58" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="635.00" cy="683.27" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="258.08" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="657.69" cy="673.08" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="785.77" cy="615.57" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="258.08" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="657.69" cy="673.08" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="356.15" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="258.08" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="680.39" cy="662.89" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="408.85" cy="784.80" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="733.08" cy="639.23" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="303.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="356.15" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="454.23" cy="764.43" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="431.54" cy="774.62" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="515.51" cy="736.91" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="378.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="559.61" cy="717.11" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="542.89" cy="724.62" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="130.00" cy="910.00" r="4" fill="#B45309" fill-opacity="0.55"/>
+<circle cx="515.51" cy="736.91" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="740.77" r="4" fill="#096D72" fill-opacity="0.55"/>
+<circle cx="378.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="333.46" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<circle cx="378.85" cy="774.62" r="4" fill="#1F5AA6" fill-opacity="0.55"/>
+<text x="200" y="902" font-size="13" fill="#2B3A4E" font-weight="normal" text-anchor="start">1 contract with target 0 sits on the left edge (log scale)</text>
+<text x="54" y="1004" font-size="15" fill="#0B2A5B" font-weight="normal" text-anchor="start">Dots above the dashed diagonal were raised to a floor; dots on it keep their target. None lies below it.</text>
+<text x="36" y="1076" font-size="17" fill="#0B2A5B" font-weight="normal" text-anchor="start">The floors set the guaranteed accuracy; the measured targets show what the contracts demonstrate today.</text>
+</g>
+</svg>
