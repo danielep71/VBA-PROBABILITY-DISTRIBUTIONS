@@ -182,7 +182,7 @@ try {
     $decimals.Validation.Delete()
     $decimals.Validation.Add(3, 1, 1, $plan.validation.decimals_list)
     $decimals.Validation.ShowError = $true
-    # Input and error messages of the fixed inputs, in the K-SACCR style; the
+    # Input and error messages of the fixed inputs; the
     # parameter cells get theirs from the Explorer module when a family loads.
     foreach ($entry in $plan.messages.PSObject.Properties) {
         $rule = $sheet.Range($entry.Name).Validation

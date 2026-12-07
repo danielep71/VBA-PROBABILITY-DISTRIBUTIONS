@@ -51,8 +51,8 @@ not certification.
 
 ## Reference: the workbook template
 
-The demo takes the presentation of a workbook template by the same author
-(provenance and license at the end of this section). The parts inspected were
+The demo takes the presentation of a workbook template by the same author.
+The parts inspected were
 the template workbook, its Ribbon definition and callbacks, its navigation bar
 and its sheet-style contract. The demo takes these from it:
 
@@ -72,14 +72,6 @@ button with its menu, CSV import, evidence export, the Status labels, and the
 stored Ribbon pointer that lets the template refresh its tab after a reset of
 the VBA state. After such a reset the demo's Navigation bar toggle keeps
 working, but its pressed state is refreshed only when the workbook is reopened.
-
-Adapted from K-SACCR, maintained by Daniele Penza, under MPL-2.0, at commit
-`400871e`: `src/workbook/SACCR_Template.xlsx`, `customUI14.xml`, `M_Ribbon.bas`,
-`M_Main.bas` (navigation bar), `tools/navigation_bar.py`,
-`docs/workbook/RIBBON.md` and `docs/workbook/sheet-style.json`.
-Source: https://github.com/danielep71/K-SACCR/tree/400871e/src/workbook
-The source license is retained with the extracted parts. No SA-CCR cell
-content, command or code is included.
 
 The old `examples/STATS-Distributions demo.xlsm` was removed intentionally by
 commit `6d919e97765b79085bfb6b2ffb23d0a8b753127f` for v1.0.0: its embedded VBA

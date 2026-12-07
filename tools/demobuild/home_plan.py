@@ -170,8 +170,8 @@ def readme() -> dict[str, Any]:
                                           "workbook is educational and integration evidence, not a certification."),
                 row("Tested", "{excel}. Other builds, older versions, 32-bit Excel and Excel for Mac are not "
                               "tested."),
-                row("Layout", "The page, the styles, the navigation bar and the Ribbon structure follow the K-SACCR "
-                              "workbook template, under the MPL-2.0."),
+                row("Layout", "The page, the styles, the navigation bar and the Ribbon structure follow a "
+                              "workbook template by the same author."),
             ]),
         ],
     }

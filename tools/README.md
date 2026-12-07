@@ -777,14 +777,3 @@ Mozilla Public License 2.0.
 | `tools/check_vba_identifiers.py` | `tools/check_vba_identifiers.py`, with its rules unchanged and one correction (a comma inside a date literal no longer splits a declaration), on this repository's `vba_lexer.py` and `check_vba_conditionals.py`, which already provide every function it imports. Added: `Scale` on the keyword list, and `ACCEPTED_KEYWORD_NAMES` for one local of the released source. The form, class and document-module rules are kept; `src/workbook/ThisWorkbook.cls` is the one document module tracked here |
 | `tools/check_vba_calls.py` | `tools/check_vba_calls.py`, unchanged. Advisory in the template; blocking here, since the tracked source has no finding |
 | `tests/test_check_vba_names.py` | The identifier and call fixtures and cases of `tests/test_check_vba.py`, without the form, class and document-module cases; with cases for `Scale`, for the accepted name and for this repository's own source |
-
-### Adapted from `danielep71/k-saccr` at `400871e`
-
-The VBA synchronization (#438), adapted from revision
-`400871e` of the K-SACCR repository, by the same author.
-
-| File | Adaptation |
-| --- | --- |
-| `tools/Sync-PROBDIST-VBA.ps1` | `tools/Sync-SACCR-VBA.ps1`: the same functions for names, encodings, document modules, folder imports and the template, with the components read from `src/`, `src/workbook/` and `tests/` instead of a manifest, the project prefix `M_STATS_PROBDIST_`, the template `src/workbook/PROBDIST_Template.xlsx`, and without the list of retired K-SACCR components |
-| `tools/Sync-PROBDIST-VBA.cmd` | `tools/Sync-SACCR-VBA.cmd`, with this repository's names and development workbook |
-| `tools/Sync-PROBDIST-VBA-Downloads.cmd` | `tools/Sync-SACCR-VBA-Downloads.cmd`, with this repository's names |
