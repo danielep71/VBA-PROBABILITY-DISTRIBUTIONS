@@ -353,6 +353,13 @@ Density is a height; probability is an area under the density. The four panels u
 Subtracting a rounded cumulative probability from one loses a small upper tail long before it leaves the Double range; the direct Survival function keeps it far deeper, until the Double range itself runs out. Binary64 illustration, not certified accuracy.
 [Accessible explanation and worksheet mapping](docs/visuals/tail-aware.md) · [Editable SVG](assets/tail-aware.svg).
 
+### How parameters change a distribution
+
+![Six small multiples varying one parameter at a time: Normal Mean and StdDev, Student t DegreesFreedom, Gamma Shape and ScaleParam, and Poisson Mean, with a table of each effect.](assets/parameter-effects.png)
+
+Each panel varies one public-API parameter over three values and fixes the others; Gamma uses a scale, not a rate. Density heights are not probabilities. Binary64 illustration, not certified accuracy.
+[Accessible explanation and worksheet mapping](docs/visuals/parameter-effects.md) · [Editable SVG](assets/parameter-effects.svg).
+
 ### Standard Normal cumulative probability
 
 ```excel
