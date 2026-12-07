@@ -1,0 +1,187 @@
+{
+  "source": "comparison-report.json of the Distribution Explorer workflow, run 47860207443",
+  "run": 47860207443,
+  "commit": "c87d8555dfd9363aed5bf90d4c480171a3160990",
+  "excel_version": "16.0",
+  "excel_build": 20729,
+  "workbook_sha256": "C909E1E56CF3352370358CE546C462B7B2A0E06DECFBEDF94D63DFBCFCA2E9CA",
+  "reference": "mpmath at 50 significant digits (benchmark/excel_comparison/generate_excel_comparison.py)",
+  "scipy": "SciPy 1.17.1, NumPy 2.4.6, Python 3.11.17 (examples/demo/comparison-cases.json)",
+  "digits": "-log10 of the relative difference from the reference, at most 16",
+  "observations": [
+    {
+      "label": "normal cdf, body",
+      "excel_digits": 15.924561148958889,
+      "library_digits": 15.924561148958889,
+      "scipy_digits": 16
+    },
+    {
+      "label": "normal survival, z = 8",
+      "excel_digits": 0,
+      "library_digits": 15.799947002372908,
+      "scipy_digits": 14.15649432588672
+    },
+    {
+      "label": "normal survival, z = 15",
+      "excel_digits": 0,
+      "library_digits": 16,
+      "scipy_digits": 13.846896759650184
+    },
+    {
+      "label": "normal inverse survival",
+      "excel_digits": null,
+      "library_digits": 16,
+      "scipy_digits": 15.951393864749564
+    },
+    {
+      "label": "lognormal cdf, body",
+      "excel_digits": 15.8330491768852,
+      "library_digits": 15.8330491768852,
+      "scipy_digits": 16
+    },
+    {
+      "label": "lognormal survival, deep",
+      "excel_digits": 0,
+      "library_digits": 14.685953940699884,
+      "scipy_digits": 14.243594792239433
+    },
+    {
+      "label": "t survival, body",
+      "excel_digits": 15.295713751115528,
+      "library_digits": 14.626706970156953,
+      "scipy_digits": 15.47180501017121
+    },
+    {
+      "label": "t survival, deep tail",
+      "excel_digits": 15.78750133095188,
+      "library_digits": 15.78750133095188,
+      "scipy_digits": 15.78750133095188
+    },
+    {
+      "label": "t survival, large df",
+      "excel_digits": 15.51569393037453,
+      "library_digits": 16,
+      "scipy_digits": 15.816723926038511
+    },
+    {
+      "label": "chi-square sf, deep tail",
+      "excel_digits": 14.276793417213272,
+      "library_digits": 16,
+      "scipy_digits": 14.232589754721218
+    },
+    {
+      "label": "chi-square cdf, large df",
+      "excel_digits": 16,
+      "library_digits": 15.05166310210378,
+      "scipy_digits": 16
+    },
+    {
+      "label": "F survival, deep tail",
+      "excel_digits": 14.553915003773005,
+      "library_digits": 14.586099687144406,
+      "scipy_digits": 15.399013043787262
+    },
+    {
+      "label": "F survival, extreme ratio",
+      "excel_digits": 15.136700682092542,
+      "library_digits": 15.738760673420504,
+      "scipy_digits": 15.136700682092542
+    },
+    {
+      "label": "gamma cdf, body",
+      "excel_digits": 16,
+      "library_digits": 16,
+      "scipy_digits": 16
+    },
+    {
+      "label": "gamma survival, deep",
+      "excel_digits": 0,
+      "library_digits": 16,
+      "scipy_digits": 14.861560357133213
+    },
+    {
+      "label": "gamma cdf, large shape",
+      "excel_digits": 16,
+      "library_digits": 15.05161527346305,
+      "scipy_digits": 16
+    },
+    {
+      "label": "beta cdf, body",
+      "excel_digits": 15.797573240313222,
+      "library_digits": 15.797573240313222,
+      "scipy_digits": 15.797573240313222
+    },
+    {
+      "label": "beta survival, near 1",
+      "excel_digits": 7.793795278417069,
+      "library_digits": 15.20701254665894,
+      "scipy_digits": 16
+    },
+    {
+      "label": "exponential survival, deep",
+      "excel_digits": 0,
+      "library_digits": 16,
+      "scipy_digits": 16
+    },
+    {
+      "label": "weibull survival, deep",
+      "excel_digits": 0,
+      "library_digits": 13.369670272421931,
+      "scipy_digits": 16
+    },
+    {
+      "label": "uniform cdf",
+      "excel_digits": null,
+      "library_digits": 16,
+      "scipy_digits": 16
+    },
+    {
+      "label": "binomial cdf, body",
+      "excel_digits": 16,
+      "library_digits": 15.448080496608373,
+      "scipy_digits": 16
+    },
+    {
+      "label": "binomial survival, deep",
+      "excel_digits": 0,
+      "library_digits": 14.613516255259057,
+      "scipy_digits": 15.935735549992977
+    },
+    {
+      "label": "binomial log-pmf",
+      "excel_digits": null,
+      "library_digits": 15.513937433376928,
+      "scipy_digits": 14.66883939336267
+    },
+    {
+      "label": "poisson cdf, body",
+      "excel_digits": 15.887633152617667,
+      "library_digits": 16,
+      "scipy_digits": 16
+    },
+    {
+      "label": "poisson survival, deep",
+      "excel_digits": 0,
+      "library_digits": 15.382097708065517,
+      "scipy_digits": 13.455240999115825
+    },
+    {
+      "label": "negative binomial cdf",
+      "excel_digits": 16,
+      "library_digits": 16,
+      "scipy_digits": 16
+    },
+    {
+      "label": "hypergeometric pmf",
+      "excel_digits": 15.40141619985249,
+      "library_digits": 15.57750745890817,
+      "scipy_digits": 15.87853745457215
+    },
+    {
+      "label": "discrete uniform cdf",
+      "excel_digits": null,
+      "library_digits": 16,
+      "scipy_digits": 16
+    }
+  ]
+}
