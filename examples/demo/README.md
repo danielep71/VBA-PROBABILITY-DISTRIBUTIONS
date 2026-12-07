@@ -189,3 +189,23 @@ of that automation path, not of the workbook a person saves in Excel; do not
 infer support for it from the native Save result. It can be reproduced explicitly with `-SaveMode Com`; the diagnostic
 still exits unsuccessfully on a failed assertion. The required workflow tests
 the supported native Save interaction and does not suppress a failing result.
+
+## Documentation screenshots
+
+The Distribution Explorer workflow can also export every sheet of the
+completed workbook for the documentation (#535). Run it by hand with the
+`screenshots` input set; pull-request runs never export.
+
+1. On the Excel runner, `ci/Export-DemoScreenshots.ps1` opens the checked
+   workbook read-only, makes the navigation bar printable, fits each sheet to
+   one page wide in landscape and exports it as a PDF, without document
+   properties. Nothing is saved and nothing passes through the clipboard, so
+   no window, user name, path or other workbook can appear.
+2. A Linux job renders the PDFs to PNG with poppler (`pdftoppm`, 150 dpi) and
+   writes `screenshots.json`: per sheet, its pages and pixel sizes, with the
+   commit, the workbook hash and the Excel build they come from
+   (`tools/demobuild/render_screenshots.py`).
+
+The images are uploaded as the `demo-screenshots` artifact. They are
+documentation, not evidence, and are not byte-reproducible: regenerate them
+when the workbook changes.
