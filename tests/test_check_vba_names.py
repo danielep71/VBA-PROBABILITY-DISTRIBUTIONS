@@ -8,7 +8,7 @@ and a qualified call to a ``Private`` procedure. The valid fixtures hold the
 constructs the checks must not report.
 
 The fixtures and the cases are those of tests/test_check_vba.py of
-danielep71/K-TEMPLATE at 9fef90ddd20b8f8c43b39b964a63ed186079b7a4, without its
+the repository template at 9fef90ddd20b8f8c43b39b964a63ed186079b7a4, without its
 form, class and document-module cases: this repository tracks standard modules
 only. The cases for ``Scale``, for the accepted name and for this repository's
 own source are added here.
