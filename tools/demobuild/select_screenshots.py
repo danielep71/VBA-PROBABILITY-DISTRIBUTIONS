@@ -19,7 +19,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
 
 # Sheet name -> published file name, in workbook order.
 CHOSEN = {
@@ -41,10 +40,13 @@ def sha256(path: Path) -> str:
 
 def reencode(source: Path, target: Path) -> tuple[int, int]:
     """Losslessly re-encode one PNG; refuse if any pixel changed."""
+    # Pillow is needed only to regenerate the published images; the CI's
+    # type check runs without it.
+    from PIL import Image  # type: ignore[import-not-found,unused-ignore]
     with Image.open(source) as image:
         image.load()
         image.save(target, format='PNG', optimize=True)
-        size = image.size
+        size = (int(image.size[0]), int(image.size[1]))
         before = image.convert('RGBA').tobytes()
     with Image.open(target) as again:
         if again.convert('RGBA').tobytes() != before:
