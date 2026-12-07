@@ -1,9 +1,4 @@
 {
-  "reference": {
-    "repository": "https://github.com/danielep71/K-SACCR",
-    "commit": "400871e",
-    "parts": "src/workbook/SACCR_Template.xlsx: xl/styles.xml, xl/theme/theme1.xml"
-  },
   "sections": [
     {
       "title": "Start",

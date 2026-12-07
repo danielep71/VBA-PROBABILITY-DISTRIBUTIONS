@@ -1,8 +1,7 @@
 # Source
 
-The VBA source of the library and of the Explorer workbook. The layout
-follows the K-SACCR repository: `modules/` for the library, and `workbook/`
-for what one workbook needs besides it.
+The VBA source of the library and of the Explorer workbook: `modules/` for the library, and
+`workbook/` for what one workbook needs besides it.
 
 ```text
 src/

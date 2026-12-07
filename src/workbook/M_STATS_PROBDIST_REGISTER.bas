@@ -1,7 +1,7 @@
 Attribute VB_Name = "M_STATS_PROBDIST_REGISTER"
 '==============================================================================
 ' Function Wizard metadata for the complete public K_STATS_* worksheet API.
-' Adapted from danielep71/K-PRICING, KPR_REGISTER_PUBLIC_UDFS (MPL-2.0).
+' Adapted from an earlier registration module by the same author (MPL-2.0).
 ' Register/clear are repeatable, best effort, workbook-qualified, and restore
 ' ThisWorkbook.Saved. No calculation, selection, alerts or event changes.
 ' Clear resets help/category; Excel cannot unregister a loaded VBA function.

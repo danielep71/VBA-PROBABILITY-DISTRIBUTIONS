@@ -672,9 +672,8 @@ there are no open findings.
 
 ## Provenance
 
-These four files are imported **verbatim** from the portfolio template
-[`danielep71/EXCEL-VBA-PROJECT-TEMPLATE`](https://github.com/danielep71/EXCEL-VBA-PROJECT-TEMPLATE)
-at commit `b903fe4` (template v1.3.0). Fix defects upstream and re-import, so the
+These four files are imported **verbatim** from the portfolio template, by the
+same author, at commit `b903fe4` (template v1.3.0). Fix defects upstream and re-import, so the
 copies stay identical to a published template revision.
 
 | File | SHA-256 at import |
@@ -698,7 +697,7 @@ only when the profile sets `"mode": "template"`, so the merge commits that
 [`tests/test_release_history_scope.py`](../tests/test_release_history_scope.py)
 fails if that changes.
 
-### Adapted from `danielep71/MyTemplate` at `9ff7670`
+### Adapted from the repository template at `9ff7670`
 
 These files adapt a template solution to this repository's own names, checks and
 layout; they are not verbatim copies.
@@ -738,7 +737,7 @@ layout; they are not verbatim copies.
 | `tests/test_traffic_alert.py` | The alert cases of `tests/test_traffic_history.py`, rewritten for this repository's CSV files, plus a check that the generated issue passes `check_issues.py`. |
 | `.github/workflows/daily-traffic.yml` (alert job) | The `alert` job of `.github/workflows/traffic-history.yml`: no environment, milestone lookup and duplicate check, `gh issue create` with assignee, labels and milestone. |
 
-### Adapted from `danielep71/MyTemplate` at `6927f23`
+### Adapted from the repository template at `6927f23`
 
 Label management, adapted from template revision
 `6927f233b8bd23479dc7f0cfb045e59139814b40` (#201, #202, #203). Both repositories
@@ -752,7 +751,7 @@ are licensed under the Mozilla Public License 2.0.
 | `docs/repo_governance/ISSUE_LABELS.md` | The structure of the template's guide: the pruning paragraph, the usage tables, closing issues and the catalogue table. It is rewritten for this repository's 28 labels, with an Areas table for its 8 repository-specific labels, and keeps this repository's issue rules, `External condition:` example, milestone automation and self-test commands. |
 | `tests/test_issue_labels.py` | The catalogue, usage, label-count and Dependabot checks of the template's `tests/test_repository_consistency.py`. They are extended to the common/repository-specific split, a rule for each area label, the closing-issues section, the assignee of all four issue forms, and flow-style YAML lists. |
 
-### Adapted from `danielep71/MyTemplate` at `627bdb0`
+### Adapted from the repository template at `627bdb0`
 
 Repository settings, adapted from template revision `627bdb0` on its
 `release/1.0.0` branch (#206). Both repositories are licensed under the Mozilla
@@ -765,11 +764,11 @@ template skips those features with a note, and does not read Actions settings.
 | `tools/setup_repository.py` | The template's handling of paused Dependabot security updates. `automated-security-fixes` is always read, and the feature counts as on only when it is enabled and not paused. Pause notes say how to resume the feature, the read-back fails while it stays paused, and turning it off still issues the DELETE. It is applied to this repository's observe, assess and plan steps and its JSON evidence (`"on (paused)"`, a `paused` field), with an unreadable endpoint falling back to `security_and_analysis` and stating that the paused state is unknown. |
 | `tests/test_setup_repository.py` | The template's paused-updates cases (paused is drift, enabled and not paused matches, an apply that does not resume fails), on this repository's recorded responses, plus the unreadable-endpoint and turn-off cases. |
 
-### Adapted from `danielep71/K-TEMPLATE` at `9fef90d`
+### Adapted from the repository template at `9fef90d`
 
 The checks of VBA names and calls (#291), adapted from template revision
-`9fef90ddd20b8f8c43b39b964a63ed186079b7a4`. The template was named `MyTemplate`
-when the sections above were written. Both repositories are licensed under the
+`9fef90ddd20b8f8c43b39b964a63ed186079b7a4`, the same template as the sections
+above, by the same author. Both repositories are licensed under the
 Mozilla Public License 2.0.
 
 | File | Adaptation |
@@ -777,14 +776,3 @@ Mozilla Public License 2.0.
 | `tools/check_vba_identifiers.py` | `tools/check_vba_identifiers.py`, with its rules unchanged and one correction (a comma inside a date literal no longer splits a declaration), on this repository's `vba_lexer.py` and `check_vba_conditionals.py`, which already provide every function it imports. Added: `Scale` on the keyword list, and `ACCEPTED_KEYWORD_NAMES` for one local of the released source. The form, class and document-module rules are kept; `src/workbook/ThisWorkbook.cls` is the one document module tracked here |
 | `tools/check_vba_calls.py` | `tools/check_vba_calls.py`, unchanged. Advisory in the template; blocking here, since the tracked source has no finding |
 | `tests/test_check_vba_names.py` | The identifier and call fixtures and cases of `tests/test_check_vba.py`, without the form, class and document-module cases; with cases for `Scale`, for the accepted name and for this repository's own source |
-
-### Adapted from `danielep71/k-saccr` at `400871e`
-
-The VBA synchronization (#438), adapted from revision
-`400871e` of the K-SACCR repository, by the same author.
-
-| File | Adaptation |
-| --- | --- |
-| `tools/Sync-PROBDIST-VBA.ps1` | `tools/Sync-SACCR-VBA.ps1`: the same functions for names, encodings, document modules, folder imports and the template, with the components read from `src/`, `src/workbook/` and `tests/` instead of a manifest, the project prefix `M_STATS_PROBDIST_`, the template `src/workbook/PROBDIST_Template.xlsx`, and without the list of retired K-SACCR components |
-| `tools/Sync-PROBDIST-VBA.cmd` | `tools/Sync-SACCR-VBA.cmd`, with this repository's names and development workbook |
-| `tools/Sync-PROBDIST-VBA-Downloads.cmd` | `tools/Sync-SACCR-VBA-Downloads.cmd`, with this repository's names |
