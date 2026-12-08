@@ -117,6 +117,27 @@ function Complete-DialogWorker($Job) {
     return (Receive-Job $Job -ErrorAction Stop)
 }
 
+# The formulas and constants of every sheet, one string per CodeName: inputs are constants, so a reset shows here,
+# and recalculated values do not.
+function Get-Snapshot {
+    $snapshot = [ordered]@{}
+    foreach ($item in $book.Worksheets) {
+        $formulas = $item.UsedRange.Formula
+        if ($formulas -is [array]) {
+            $snapshot[$item.CodeName] = (@($formulas) | ForEach-Object { [string]$_ }) -join [string][char]1
+        } else {
+            $snapshot[$item.CodeName] = [string]$formulas
+        }
+    }
+    return $snapshot
+}
+
+# A COM call is rejected while Excel finishes a command started from the Ribbon.
+function Wait-ExcelReady {
+    for ($wait = 0; $wait -lt 240; $wait++) { try { if ($excel.Ready) { return } } catch { }; Start-Sleep -Milliseconds 250 }
+    throw 'Excel did not become ready'
+}
+
 function Read-Inputs($Sheet) {
     return @(6..11 | ForEach-Object { $Sheet.Range('D' + $_).Value2 })
 }
@@ -222,6 +243,63 @@ try {
         }
         if (-not $excel.EnableEvents) { throw 'Ribbon reset leaked events state' }
     }
+
+    # Reset inputs on the seven other sheets with inputs, through the native Ribbon button and the real
+    # confirmation dialog. Each sheet's own test checks the restored values after edits; here Cancel must leave
+    # every sheet unchanged, OK must change no other sheet, and a second OK must change nothing more.
+    $resetDialogs = [ordered]@{
+        shProbability = @('Probabilities and Quantiles', 'Reset only the Probabilities inputs to Normal(0,1)?')
+        shParameters  = @('Parameter Effects', 'Reset only the Parameter Effects inputs to Normal(0,1)?')
+        shComparison  = @('Excel vs VBA vs Python', "Reset only the Comparison inputs to the first tail case and the study's grades?")
+        shTails       = @('Extreme Tails and Numerical Limits', "Reset only the Tails inputs to the Standard Normal scenario and the study's grades?")
+        shDiscrete    = @('Discrete Distributions', 'Reset only the Discrete inputs to the default example (100 loans, default probability 2%)?')
+        shRisk        = @('Risk Applications', 'Reset only the Risk inputs to the default example (1,000,000 over 10 days at 99%, 100 loans)?')
+        shDiagnostics = @('Errors and Diagnostics', 'Reset only the Diagnostics inputs to the default example (the Gamma quantile at 0.95)?')
+    }
+    $resetBySheet = [ordered]@{}
+    foreach ($code in $resetDialogs.Keys) {
+        $target = $null
+        foreach ($item in $book.Worksheets) { if ($item.CodeName -eq $code) { $target = $item } }
+        if ($null -eq $target) { throw "No sheet with CodeName $code" }
+        $target.Activate()
+        $enabled = $false
+        for ($wait = 0; $wait -lt 20; $wait++) {
+            $enabled = (Find-Shown 'Reset inputs').Current.IsEnabled
+            if ($enabled) { break }
+            Start-Sleep -Milliseconds 250
+        }
+        if (-not $enabled) { throw "Reset inputs is not enabled on $code" }
+        $title, $prompt = $resetDialogs[$code]
+        $before = Get-Snapshot
+        $dialogJob = Start-DialogWorker $title $prompt @(2)
+        Invoke-Control (Find-Control 'Reset inputs')
+        [void](Complete-DialogWorker $dialogJob)
+        Remove-Job $dialogJob
+        $dialogJob = $null
+        Wait-ExcelReady
+        $afterCancel = Get-Snapshot
+        foreach ($key in $before.Keys) {
+            if ($before[$key] -ne $afterCancel[$key]) { throw "Cancel on $code changed $key" }
+        }
+        $passes = @()
+        foreach ($pass in 1..2) {
+            $dialogJob = Start-DialogWorker $title $prompt @(1)
+            Invoke-Control (Find-Control 'Reset inputs')
+            [void](Complete-DialogWorker $dialogJob)
+            Remove-Job $dialogJob
+            $dialogJob = $null
+            Wait-ExcelReady
+            $passes += ,(Get-Snapshot)
+        }
+        foreach ($key in $before.Keys) {
+            if ($key -ne $code -and $before[$key] -ne $passes[0][$key]) { throw "Reset on $code changed $key" }
+        }
+        if ($passes[0][$code] -ne $passes[1][$code]) { throw "A second reset on $code changed it again" }
+        if (-not $excel.EnableEvents) { throw "Reset on $code leaked events state" }
+        $resetBySheet[$code] = 'PASS'
+    }
+    $report.reset_dialog_by_sheet = $resetBySheet
+    $sheet.Activate()
 
     # A renamed tab and a missing sheet, in this read-only copy (nothing is saved). Go to opens a sheet by its
     # CodeName, so the renamed tab is still reached; an entry whose sheet is gone shows a message and changes

@@ -138,7 +138,9 @@ recovery of a file saved in that state, while watching for any dialog.
 `ci/Test-ExplorerUI.ps1` drives the real Ribbon through Windows UI Automation
 in an owned Excel process: Recalculate, Home, the Go to destinations, the
 navigation toggle, Reset inputs disabled on Home and README, the reset dialog,
-Cancel and OK, a renamed tab and a deleted sheet.
+Cancel and OK, on the Explorer and on the seven other sheets with inputs, a
+renamed tab and a deleted sheet. `ci/Test-DemoBarAndPrint.ps1` follows every
+navigation bar button on every sheet and exports the printed pages.
 `ci/Test-HandlerErrors.ps1` induces two errors in the Explorer's input handler with a
 second workbook open, each after a routine has unprotected the sheet (the input messages,
 then the number formats, where the handler used to fail before saving the events state), and checks that
