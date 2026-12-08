@@ -208,7 +208,8 @@ try {
         $usedBottom = $used.Row + $used.Rows.Count - 1
         foreach ($anchor in $anchors) {
             $column = ($anchor -replace '\$\d+$', '')
-            $ends += "ROW($quoted$anchor)+COUNTA($quoted$anchor`:$column`$$usedBottom)-1"
+            $anchorRow = [int]($anchor -replace '^\$[A-Z]+\$', '')
+            $ends += "$($anchorRow - 1)+COUNTA($quoted$anchor`:$column`$$usedBottom)"
         }
         $refers = "=$quoted`$B`$1:INDEX($quoted`$A:`$$columnLetter,MAX(" + ($ends -join ',') + "),$lastColumn)"
         # Names.Add reads English function names with the list separator of
@@ -219,7 +220,18 @@ try {
         Write-Output ("  {0}: {1}" -f $sheet.Name, [string]$stored.RefersTo)
         $target = $null
         try { $target = $stored.RefersToRange } catch { }
-        if ($null -eq $target) { throw "The print area of $($sheet.Name) is not a range: $refers" }
+        if ($null -eq $target) {
+            # Fallback: a fixed print area down to the last value shown now,
+            # spilled cells included (xlValues), recorded as such.
+            $shown = $area.Find('*', $area.Cells.Item(1, 1), -4163, 2, 1, 2)
+            $fixedRow = $lastRow
+            if ($null -ne $shown) { $fixedRow = [Math]::Max($fixedRow, $shown.Row) }
+            $stored.Delete()
+            $sheet.PageSetup.PrintArea = '$B$1:$' + $columnLetter + '$' + $fixedRow
+            Write-Output ("    dynamic formula not resolved; fixed print area " + [string]$sheet.PageSetup.PrintArea)
+            $refers = 'fixed ' + [string]$sheet.PageSetup.PrintArea
+            $target = $sheet.Range('B1:' + $columnLetter + $fixedRow)
+        }
         Write-Output ("    -> " + [string]$target.Address($true, $true))
         if ($target.Column -ne 2) { throw "The print area of $($sheet.Name) does not start in column B: $refers" }
         $printAreas[$sheet.Name] = $refers
