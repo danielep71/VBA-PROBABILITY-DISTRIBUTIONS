@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render the project banner (#251): the project name, a subtitle and the
-standard Normal density with its upper 5% tail shaded.
+standard Normal density with its lower 5% tail shaded, the tail that risk
+measures read.
 
 The curve is computed, not drawn by hand: every point is the standard Normal
 density. --verify checks the counts in the subtitle against
@@ -24,12 +25,13 @@ W, H = 1600, 400
 DEEP = '#061A3A'                       # lower stop of the background
 WHITE, PALE, SKY, GOLD, GRID = '#FFFFFF', '#D6E4F5', '#8EC5FF', '#F5B942', '#5E7FA8'
 FUNCTIONS, DISTRIBUTIONS = 112, 17
-Z, TAIL = '1.6449', '0.0500'           # P(Z > 1.6449), rounded to 4 decimals
+Z, TAIL = '-1.6449', '0.0500'          # P(Z < -1.6449), rounded to 4 decimals
+ZTEXT = Z.replace('-', '−')
 TITLE = 'VBA Probability Distributions'
 SUBTITLE = 'Densities, distribution functions, direct tails and inverses'
 COUNTS = f'{DISTRIBUTIONS} distributions  •  {FUNCTIONS} worksheet functions  •  native Excel VBA'
 ALT = (f'{TITLE}: {SUBTITLE.lower()} for {DISTRIBUTIONS} distributions, {FUNCTIONS} worksheet functions, '
-       f'native Excel VBA. The standard Normal density, with the upper 5% tail beyond z = {Z} shaded.')
+       f'native Excel VBA. The standard Normal density, with the lower 5% tail below z = {ZTEXT} shaded.')
 # Text colours drawn on the background; each must reach WCAG AA (4.5:1).
 TEXT_COLOURS = {'title': WHITE, 'subtitle': PALE, 'label': SKY, 'tail': GOLD, 'axis': PALE}
 
@@ -80,13 +82,13 @@ def verify():
         raise ValueError(f'API has {len(names)} functions and {len(families)} families')
     import mpmath
     mpmath.mp.dps = 40
-    z = -mpmath.sqrt(2) * mpmath.erfinv(2 * mpmath.mpf('0.05') - 1)
+    z = mpmath.sqrt(2) * mpmath.erfinv(2 * mpmath.mpf('0.05') - 1)
     if mpmath.nstr(z, 5) != Z:
-        raise ValueError(f'Upper 5% point is {z}, not {Z}')
-    tail = mpmath.ncdf(-mpmath.mpf(Z))
+        raise ValueError(f'Lower 5% point is {z}, not {Z}')
+    tail = mpmath.ncdf(mpmath.mpf(Z))
     if f'{float(tail):.4f}' != TAIL:
-        raise ValueError(f'P(Z > {Z}) is {tail}, not {TAIL}')
-    if f'alt="{ALT}"' not in read('README.md'):
+        raise ValueError(f'P(Z < {Z}) is {tail}, not {TAIL}')
+    if f'alt="{ALT}"' not in (ROOT / 'README.md').read_text(encoding='utf-8'):
         raise ValueError('README alt text differs from the banner description')
     for name, colour in TEXT_COLOURS.items():
         for back in (NAVY, DEEP):
@@ -114,19 +116,19 @@ def build_svg():
     text(104, 192, TITLE, 48, WHITE, True)
     text(104, 248, SUBTITLE, 25, PALE)
     text(104, 290, COUNTS, 20, PALE)
-    # Right: the standard Normal density, upper 5% tail shaded.
+    # Right: the standard Normal density, lower 5% tail shaded.
     for k in range(-3, 4):
         o.append(f'<path d="M{px(k):.2f},{TOP - 6} L{px(k):.2f},{BASE}" stroke="{GRID}" stroke-width="1" stroke-dasharray="3 5" opacity="0.6"/>')
         text(f'{px(k):.2f}', BASE + 30, '0' if k == 0 else f'{k:+d}'.replace('-', '−'), 16, PALE, anchor='middle')
     o.append(f'<path d="{path(-4, 4, True)}" fill="{SKY}" opacity="0.16"/>')
-    o.append(f'<path d="{path(float(Z), 4, True)}" fill="{GOLD}" opacity="0.85"/>')
+    o.append(f'<path d="{path(-4, float(Z), True)}" fill="{GOLD}" opacity="0.85"/>')
     o.append(f'<path d="M{X0},{BASE} L{X1},{BASE}" stroke="{PALE}" stroke-width="1.5"/>')
     o.append(f'<path d="{path(-4, 4, False)}" fill="none" stroke="{SKY}" stroke-width="4" stroke-linejoin="round"/>')
     zx = px(float(Z))
     o.append(f'<path d="M{zx:.2f},{py(density(float(Z))) - 4:.2f} L{zx:.2f},{BASE}" stroke="{GOLD}" stroke-width="2"/>')
-    text(X1, 158, f'P(Z > {Z})', 18, GOLD, True, 'end')
-    text(X1, 182, f'= {TAIL}', 18, GOLD, True, 'end')
-    text(X1, 206, 'upper 5% tail', 16, GOLD, anchor='end')
+    text(X0, 158, f'P(Z < {ZTEXT})', 18, GOLD, True)
+    text(X0, 182, f'= {TAIL}', 18, GOLD, True)
+    text(X0, 206, 'lower 5% tail', 16, GOLD)
     text(X1, 380, 'Standard Normal density, computed', 15, PALE, anchor='end')
     return '\n'.join(o + ['</g>', '</svg>', ''])
 

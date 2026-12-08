@@ -59,7 +59,7 @@
 
 <p align="center">
   <img src="assets/banner.png"
-       alt="VBA Probability Distributions: densities, distribution functions, direct tails and inverses for 17 distributions, 112 worksheet functions, native Excel VBA. The standard Normal density, with the upper 5% tail beyond z = 1.6449 shaded."
+       alt="VBA Probability Distributions: densities, distribution functions, direct tails and inverses for 17 distributions, 112 worksheet functions, native Excel VBA. The standard Normal density, with the lower 5% tail below z = −1.6449 shaded."
        width="100%">
 </p>
 

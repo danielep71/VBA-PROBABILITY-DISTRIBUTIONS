@@ -1,16 +1,17 @@
 # Project banner
 
-![VBA Probability Distributions: densities, distribution functions, direct tails and inverses for 17 distributions, 112 worksheet functions, native Excel VBA. The standard Normal density, with the upper 5% tail beyond z = 1.6449 shaded.](../../assets/banner.png)
+![VBA Probability Distributions: densities, distribution functions, direct tails and inverses for 17 distributions, 112 worksheet functions, native Excel VBA. The standard Normal density, with the lower 5% tail below z = −1.6449 shaded.](../../assets/banner.png)
 
 [SVG](../../assets/banner.svg) · [PNG](../../assets/banner.png)
 
 **Alt text:** VBA Probability Distributions: densities, distribution functions,
 direct tails and inverses for 17 distributions, 112 worksheet functions, native
-Excel VBA. The standard Normal density, with the upper 5% tail beyond
-z = 1.6449 shaded.
+Excel VBA. The standard Normal density, with the lower 5% tail below
+z = −1.6449 shaded.
 
 The curve is the standard Normal density, computed point by point; the shaded
-area is P(Z > 1.6449) = 0.0500. It is an illustration, not an Excel run and not
+area is P(Z < −1.6449) = 0.0500, the lower tail that risk measures such as a
+95% value at risk read. It is an illustration, not an Excel run and not
 certified accuracy.
 
 ## Dimensions and fonts
@@ -30,8 +31,8 @@ the other figures: navy `#0B2A5B` fading to `#061A3A`, with `#FFFFFF`,
 
 - `docs/PUBLIC_API.txt` lists 112 `K_STATS_` functions over 17 distributions,
   the counts in the subtitle;
-- the upper 5% point of the standard Normal, computed with mpmath at 40 digits,
-  rounds to 1.6449, and P(Z > 1.6449) rounds to 0.0500;
+- the lower 5% point of the standard Normal, computed with mpmath at 40 digits,
+  rounds to −1.6449, and P(Z < −1.6449) rounds to 0.0500;
 - the README's alt text is the banner's description;
 - every text colour has a contrast of at least 4.5:1 (WCAG AA) against both
   ends of the background; the lowest is 7.7:1.
