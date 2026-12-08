@@ -108,6 +108,7 @@ Use only the categories needed by a release.
 
 ### Added
 
+- The project banner (#251), an editable SVG with a matching PNG (3200 × 800) and a companion note (`docs/visuals/banner.md`): the project name, a subtitle and the standard Normal density with its upper 5% tail shaded. `docs/visuals/generate_banner.py --verify` checks the function and distribution counts against `docs/PUBLIC_API.txt`, recomputes P(Z > 1.6449) with mpmath and checks the contrast of every text colour. It is the image at the top of the README; `assets/social3.jpg` stays the social preview.
 - The "From inputs to results" workflow diagram (#249), an editable SVG with a matching PNG and an accessible companion note (`docs/visuals/inputs-to-results.md`): choose the distribution, supply the parameters, select the function and the tail, calculate in a worksheet or in VBA, interpret the result and handle errors, with one worked example (the 0.95 quantile of Gamma(2, scale 1.5), 7.1158). `docs/visuals/generate_inputs_to_results.py --verify` checks every signature, default and failure message drawn against `docs/PUBLIC_API.txt` and the module source, and recomputes the example with mpmath. Linked from the README Quick start. It is an illustration, not an Excel run and not certified accuracy.
 - The "Why tail-aware functions matter" figure (#248), an editable SVG with a matching PNG and an accessible companion note (`docs/visuals/tail-aware.md`): the relative error of 1 - F(z) and of direct Survival for the Standard Normal upper tail, z from 0 to 40, against an 80-digit mpmath reference; four worked values; and a Poisson `LogPMF` example. It separates cancellation (z = 10, where the true tail is an ordinary Double) from true underflow (z = 40) and says there is no log-survival function. It is a binary64 illustration, not a VBA or Excel run and not certified accuracy. `docs/visuals/generate_tail_aware.py --verify-reference` recomputes every plotted point.
 - The "How parameters change a distribution" figure (#247), an editable SVG with a matching PNG and an accessible companion note (`docs/visuals/parameter-effects.md`): six small multiples (Normal Mean and StdDev, Student t DegreesFreedom, Gamma Shape and ScaleParam, Poisson Mean), one parameter varied at a time over three values, with the fixed parameters stated, scale versus rate explained and a table of the effect of each parameter. It is a binary64 illustration, not a VBA or Excel run and not certified accuracy. `docs/visuals/generate_parameter_effects.py --verify-reference` recomputes all 3672 plotted points against an 80-digit mpmath reference and checks that every density integrates to 1.
@@ -193,6 +194,7 @@ Use only the categories needed by a release.
 
 ### Removed
 
+- `assets/banner2.png` (#251), an unused 4.2 MB banner image that no page linked, replaced by `assets/banner.svg` and `assets/banner.png`.
 - The `.gitignore` exception for the demonstration workbook, which v1.0.0 does not ship, and the empty `examples/` folder.
 
 ## [1.0.0] - 2026-11-15
