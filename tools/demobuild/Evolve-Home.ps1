@@ -207,8 +207,10 @@ try {
         # the regional settings (as Localize-Formula in the other Evolve
         # scripts). The formula holds no text and no decimal number.
         [void]$sheet.Names.Add('Print_Area', $refers.Replace(',', [string]$excel.International(5)))
-        $target = $sheet.Names.Item('Print_Area').RefersToRange
-        if ($target.Column -ne 2) { throw "The print area of $($sheet.Name) does not start in column B" }
+        $stored = $sheet.Names.Item('Print_Area')
+        $target = $stored.RefersToRange
+        Write-Output ("  {0}: {1} -> {2}" -f $sheet.Name, [string]$stored.RefersTo, [string]$target.Address($true, $true))
+        if ($target.Column -ne 2) { throw "The print area of $($sheet.Name) does not start in column B: $refers" }
         $printAreas[$sheet.Name] = $refers
     }
     $printAreas | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $directory 'print-areas.json')
