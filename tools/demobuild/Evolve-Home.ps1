@@ -203,7 +203,10 @@ try {
         $ends = @([string]$lastRow)
         foreach ($anchor in $anchors) { $ends += "ROW($quoted$anchor)+ROWS($quoted$anchor#)-1" }
         $refers = "=$quoted`$B`$1:INDEX($quoted`$A:`$$columnLetter,MAX(" + ($ends -join ',') + "),$lastColumn)"
-        [void]$sheet.Names.Add('Print_Area', $refers)
+        # Names.Add reads English function names with the list separator of
+        # the regional settings (as Localize-Formula in the other Evolve
+        # scripts). The formula holds no text and no decimal number.
+        [void]$sheet.Names.Add('Print_Area', $refers.Replace(',', [string]$excel.International(5)))
         $target = $sheet.Names.Item('Print_Area').RefersToRange
         if ($target.Column -ne 2) { throw "The print area of $($sheet.Name) does not start in column B" }
         $printAreas[$sheet.Name] = $refers
