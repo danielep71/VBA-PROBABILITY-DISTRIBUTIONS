@@ -115,6 +115,11 @@ try {
             }
         }
         if ($printable.Count -gt 0) { throw "Bar shapes print on $($sheet.Name): $($printable -join ', ')" }
+        # Every sheet has a print area, and it starts in column B: column A is
+        # the dark band under the bar.
+        if (-not [string]$setup.PrintArea) { throw "No print area on $($sheet.Name)" }
+        $printStart = $sheet.Names.Item('Print_Area').RefersToRange
+        if ($printStart.Column -ne 2) { throw "The print area of $($sheet.Name) starts in column $($printStart.Column)" }
         $orientation = 'portrait'
         if ($setup.Orientation -eq 2) { $orientation = 'landscape' }
         $file = Join-Path $printDirectory ('{0:D2}-{1}.pdf' -f $order, (Get-Slug $sheet.Name))
@@ -136,6 +141,7 @@ try {
         }
     }
     $report.bar_not_printed = 'PASS'
+    $report.print_area_from_column_b = 'PASS'
     $report.print = $print
     $report.scope = 'Bar buttons followed through their shape hyperlinks and print layout exported as PDF, in an owned read-only Excel process; nothing is saved. Physical clicks and visual judgement of the PDFs remain a person''s.'
     $report.status = 'PASS'

@@ -156,6 +156,60 @@ try {
         $sheet.ExportAsFixedFormat(0, (Join-Path $directory ($spec.sheet + '-preview.pdf')))
         $sheet.Protect()
     }
+    # A print area for every sheet that has none, from column B: column A is
+    # the dark band under the navigation bar and is not printed. The last
+    # column is the last visible one with content or a chart. The last row is
+    # the last row of content or of a chart, or of a spilled range if that is
+    # longer, so a table that grows with its inputs is printed whole and the
+    # formatted empty rows below it are not (#253). Explorer keeps its own.
+    Step 'print areas'
+    $printAreas = [ordered]@{}
+    foreach ($sheet in $book.Worksheets) {
+        if ([string]$sheet.PageSetup.PrintArea) { $printAreas[$sheet.Name] = [string]$sheet.PageSetup.PrintArea; continue }
+        $lastColumn = 2
+        $lastRow = 1
+        $used = $sheet.UsedRange
+        $usedLast = $used.Column + $used.Columns.Count - 1
+        for ($column = 2; $column -le $usedLast; $column++) {
+            $whole = $sheet.Columns.Item($column)
+            if (-not $whole.Hidden -and $excel.WorksheetFunction.CountA($whole) -gt 0) { $lastColumn = $column }
+        }
+        foreach ($chart in $sheet.ChartObjects()) {
+            $corner = $chart.BottomRightCell
+            $lastColumn = [Math]::Max($lastColumn, $corner.Column)
+            $lastRow = [Math]::Max($lastRow, $corner.Row)
+        }
+        $area = $sheet.Range($sheet.Cells.Item(1, 2), $sheet.Cells.Item($sheet.Rows.Count, $lastColumn))
+        # Formulas and constants (xlFormulas), searched backwards by rows: spilled cells are not found.
+        $found = $area.Find('*', $area.Cells.Item(1, 1), -4123, 2, 1, 2)
+        if ($null -ne $found) { $lastRow = [Math]::Max($lastRow, $found.Row) }
+        # Spill anchors among the formulas of the used range, read in one call
+        # (SpecialCells is refused on a protected sheet).
+        $anchors = @()
+        $grid = $used.Formula
+        if ($grid -is [array]) {
+            for ($r = 0; $r -lt $grid.GetLength(0); $r++) {
+                for ($c = 0; $c -lt $grid.GetLength(1); $c++) {
+                    $column = $used.Column + $c
+                    if ($column -lt 2 -or $column -gt $lastColumn) { continue }
+                    if (-not ([string]$grid[($r + 1), ($c + 1)]).StartsWith('=')) { continue }
+                    $cell = $used.Cells.Item($r + 1, $c + 1)
+                    if ($cell.HasSpill) { $anchors += $cell.Address($true, $true) }
+                }
+            }
+        }
+        $quoted = "'" + $sheet.Name.Replace("'", "''") + "'!"
+        $columnLetter = ($sheet.Cells.Item(1, $lastColumn).Address($false, $false)) -replace '\d', ''
+        $ends = @([string]$lastRow)
+        foreach ($anchor in $anchors) { $ends += "ROW($quoted$anchor)+ROWS($quoted$anchor#)-1" }
+        $refers = "=$quoted`$B`$1:INDEX($quoted`$A:`$$columnLetter,MAX(" + ($ends -join ',') + "),$lastColumn)"
+        [void]$sheet.Names.Add('Print_Area', $refers)
+        $target = $sheet.Names.Item('Print_Area').RefersToRange
+        if ($target.Column -ne 2) { throw "The print area of $($sheet.Name) does not start in column B" }
+        $printAreas[$sheet.Name] = $refers
+    }
+    $printAreas | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $directory 'print-areas.json')
+
     if ($structure) { $book.Protect([Type]::Missing, $true) }
 
     # Read the sheets back: every field filled, the nine links in place.

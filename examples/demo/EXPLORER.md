@@ -248,6 +248,8 @@ Rows 21 to 33 give the call with its values, the value returned (and beside it, 
 
 Home is the start page (#253), and README is the build record. Both are written in desktop Excel by `tools/demobuild/Evolve-Home.ps1`, after every other sheet, from `home-plan.json`. The plan is made by `tools/demobuild/home_plan.py`. Each sheet keeps its two title bands. Its tables are rewritten from row 5, in the template's own table styles.
 
+The same script then gives every sheet without one a print area (`print-areas.json` records them). It starts in column B, so the dark band of column A under the navigation bar is not printed. It ends at the last visible column with content or a chart, and at the last row of content, of a chart or of a spilled range, whichever is lower: a table that grows with its inputs, such as the Discrete counts, is printed whole, and the formatted empty rows below it are not. The Explorer keeps its own print area. `ci/Test-DemoBarAndPrint.ps1` checks that every print area starts in column B and exports the printed pages; the workflow's `print-pages` job fails on a blank page (`tools/demobuild/check_print_pages.py`).
+
 - **Home** has five tables:
   - *What this workbook shows*, with the line between these worked examples and the library's validation, and the version and commit of the package;
   - *What it needs*: the Excel versions, macros, a downloaded file to unblock, and Python, which is not needed;
