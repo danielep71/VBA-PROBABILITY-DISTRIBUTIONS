@@ -201,15 +201,26 @@ try {
         $quoted = "'" + $sheet.Name.Replace("'", "''") + "'!"
         $columnLetter = ($sheet.Cells.Item(1, $lastColumn).Address($false, $false)) -replace '\d', ''
         $ends = @([string]$lastRow)
-        foreach ($anchor in $anchors) { $ends += "ROW($quoted$anchor)+ROWS($quoted$anchor#)-1" }
+        # A spill's last row without the # operator, which a Print_Area name
+        # does not resolve to a range: the spilled cells are contiguous from
+        # the anchor, so count the filled cells down to the end of the used
+        # range (the formatted table reaches its largest size).
+        $usedBottom = $used.Row + $used.Rows.Count - 1
+        foreach ($anchor in $anchors) {
+            $column = ($anchor -replace '\$\d+$', '')
+            $ends += "ROW($quoted$anchor)+COUNTA($quoted$anchor`:$column`$$usedBottom)-1"
+        }
         $refers = "=$quoted`$B`$1:INDEX($quoted`$A:`$$columnLetter,MAX(" + ($ends -join ',') + "),$lastColumn)"
         # Names.Add reads English function names with the list separator of
         # the regional settings (as Localize-Formula in the other Evolve
         # scripts). The formula holds no text and no decimal number.
         [void]$sheet.Names.Add('Print_Area', $refers.Replace(',', [string]$excel.International(5)))
         $stored = $sheet.Names.Item('Print_Area')
-        $target = $stored.RefersToRange
-        Write-Output ("  {0}: {1} -> {2}" -f $sheet.Name, [string]$stored.RefersTo, [string]$target.Address($true, $true))
+        Write-Output ("  {0}: {1}" -f $sheet.Name, [string]$stored.RefersTo)
+        $target = $null
+        try { $target = $stored.RefersToRange } catch { }
+        if ($null -eq $target) { throw "The print area of $($sheet.Name) is not a range: $refers" }
+        Write-Output ("    -> " + [string]$target.Address($true, $true))
         if ($target.Column -ne 2) { throw "The print area of $($sheet.Name) does not start in column B: $refers" }
         $printAreas[$sheet.Name] = $refers
     }
