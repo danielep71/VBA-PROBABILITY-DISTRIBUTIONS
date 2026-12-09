@@ -1,6 +1,7 @@
 /* Probability Lab exploratory browser engine — MPL-2.0. Not VBA certification. */
 function buildEngine() {
   "use strict";
+  const advanced=typeof module !== "undefined" && module.exports ? require("./advanced.js") : ProbabilityLabAdvanced;
   const SQRT2PI=Math.sqrt(2*Math.PI), LOG_SQRT_PI=0.5*Math.log(Math.PI);
   const clamp=p=>Math.max(0,Math.min(1,p));
   // Q(z) for z>=0: incomplete-gamma series or continued fraction.
@@ -50,7 +51,7 @@ function buildEngine() {
   const mean=param("Mean",0,-10000,10000,0.1);
   const positive=param("Rate λ",1,0.001,1000,0.1);
   const bound=(label,initial,integer=false)=>param(label,initial,-10000,10000,integer?1:0.1,integer);
-  const definitions=[
+  const baseDefinitions=[
     {id:"normal-standard",api:"NormalStandard",name:"Standard Normal",kind:"continuous",params:[],x:1,support:"All real numbers",note:"Standardised shocks and z-scores.",directInverse:true},
     {id:"normal",api:"Normal",name:"Normal",kind:"continuous",params:[mean,sd],x:1,support:"All real numbers",note:"Location and scale; symmetric distribution.",directInverse:true},
     {id:"lognormal",api:"Lognormal",name:"Lognormal",kind:"continuous",params:[param("Log mean μ",0,-10,10),param("Log standard deviation σ",0.5,0.05,5)],x:1,support:"x > 0",note:"Positive prices and multiplicative changes. Parameters refer to log X.",directInverse:true},
@@ -60,6 +61,7 @@ function buildEngine() {
     {id:"geometric",api:"Geometric",name:"Geometric",kind:"discrete",params:[param("Success probability p",0.2,0.001,0.999,0.01)],x:4,support:"k = 0, 1, 2, …",note:"Number of failures before the first success. Integer threshold in this lab."},
     {id:"discrete-uniform",api:"DiscreteUniform",name:"Discrete Uniform",kind:"discrete",params:[bound("Lower integer a",-3,true),bound("Upper integer b",5,true)],x:2,support:"Integer k in [a, b]",note:"Equiprobable integer outcomes; CDF includes the threshold."}
   ];
+  const definitions=[...baseDefinitions,...advanced.definitions].sort((a,b)=>Number(a.kind==="discrete")-Number(b.kind==="discrete"));
   const byId=id=>{const d=definitions.find(d=>d.id===id);if(!d)throw new RangeError("Unknown distribution");return d;};
   function validate(id,params,x,p) {
     const d=byId(id);
@@ -69,10 +71,12 @@ function buildEngine() {
     if(id==="discrete-uniform"&&params[1]<params[0])throw new RangeError("Upper bound must be at least lower bound");
     if(x!==undefined&&(!Number.isFinite(x)||(d.kind==="discrete"&&!Number.isSafeInteger(x))))throw new RangeError("Threshold must be "+(d.kind==="discrete"?"a safe integer":"finite"));
     if(p!==undefined&&(!Number.isFinite(p)||p<1e-300||p>=1))throw new RangeError("Probability must be at least 1e-300 and strictly below 1");
+    if(advanced.byId(id))advanced.validate(id,params,x,p);
     return d;
   }
   function evaluate(id,a,x) {
     validate(id,a,x);
+    if(advanced.byId(id))return advanced.evaluate(id,a,x);
     const zero={density:0,cdf:0,survival:1},one={density:0,cdf:1,survival:0};
     switch(id){
       case "normal-standard":return normal(x);
@@ -88,6 +92,7 @@ function buildEngine() {
   }
   function quantile(id,a,p,upper=false) {
     const d=validate(id,a,undefined,p);
+    if(advanced.byId(id))return advanced.quantile(id,a,p,upper);
     // Keep small p or q intact; complement only when it is safe to do so.
     const small=upper?(p<=0.5?p:1-p):(p<=0.5?p:1-p);
     const right=upper?p<=0.5:p>=0.5;
@@ -116,8 +121,9 @@ function buildEngine() {
   function plotDomain(id,a) {
     const d=validate(id,a);
     let lo=quantile(id,a,0.001),hi=quantile(id,a,0.001,true);
-    if(["lognormal","exponential","weibull","geometric"].includes(id))lo=0;
+    if(["lognormal","exponential","weibull","geometric","chi-square","gamma","f"].includes(id))lo=0;
     if(id==="uniform"||id==="discrete-uniform"){lo=a[0];hi=a[1];}
+    if(id==="beta"){lo=0;hi=1;}
     if(d.kind==="discrete"){lo=Math.floor(lo);hi=Math.ceil(hi);}
     if(!(hi>lo)){lo-=1;hi+=1;}
     return [lo,hi];
@@ -127,7 +133,8 @@ function buildEngine() {
     const f=(operation,args)=>"=K_STATS_"+d.api+"_"+operation+"("+args.join(",")+")";
     return {density:f(d.kind==="discrete"?"PMF":"Density",[x,...a]),cdf:f("Cumulative",[x,...a]),survival:f("Survival",[x,...a]),quantile:upper&&!d.directInverse?null:f(upper?"InverseSurvival":"InverseCumulative",[p,...a])};
   }
-  return {definitions,validate,evaluate,quantile,plotDomain,formula};
+  function probabilityRange(id){byId(id);return advanced.byId(id)?[1e-12,1-1e-12]:[1e-300,1-Number.EPSILON/2];}
+  return {definitions,validate,evaluate,quantile,plotDomain,formula,probabilityRange};
 }
 const ProbabilityLabEngine = buildEngine();
 if (typeof module !== 'undefined' && module.exports) module.exports = ProbabilityLabEngine;
