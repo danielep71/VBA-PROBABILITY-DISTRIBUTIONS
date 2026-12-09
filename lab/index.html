@@ -15,6 +15,9 @@
   <script defer src="parameters-ui.js"></script>
   <script defer src="tails.js"></script>
   <script defer src="tails-ui.js"></script>
+  <script defer src="comparison-data.js"></script>
+  <script defer src="comparison.js"></script>
+  <script defer src="comparison-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,7 +31,8 @@
       <a href="#parameter-effects">03 <span>Parameter Effects</span></a>
       <a href="#tails">04 <span>Tail comparison</span></a>
       <a href="#extreme-tails">05 <span>Extreme Tails Lab</span></a>
-      <a href="#roadmap">06 <span>Lab roadmap</span></a>
+      <a href="#comparison">06 <span>Excel / VBA / Python</span></a>
+      <a href="#roadmap">07 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -170,13 +174,60 @@
           <p class="help">The extended log-input inverse is implemented for Standard Normal, Normal, Lognormal, Exponential, Weibull and Geometric only. Other families retain their existing preview inverse range; no artificial VBA API or extrapolated certification is implied.</p>
         </div>
       </section>
+      <section id="comparison" aria-labelledby="cmp-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">05 / Excel · VBA · Python</p><h2 id="cmp-heading">Compare implementations against retained reference evidence</h2></div><button id="cmp-reset" class="secondary" type="button">Reset filters</button></div>
+        <p>Inspect recorded Excel and VBA results alongside independent Python/mpmath reference values and, where the inputs and operation are mapped, a live browser replay. The recorded values are not recalculated here. They are historical observations, not proof of the current release's accuracy.</p>
+        <div id="cmp-sources" class="cmp-sources" aria-label="Source provenance"></div>
+        <div class="panel controls pe-output">
+          <div class="pe-grid pe-top">
+            <div><label for="cmp-source">Evidence study</label><select id="cmp-source"><option value="all">All studies</option><option value="map">Excel function map</option><option value="historical">Historical comparison</option></select></div>
+            <div><label for="cmp-family">Distribution</label><select id="cmp-family"><option value="all">All families</option></select></div>
+            <div><label for="cmp-kind">Case type</label><select id="cmp-kind"><option value="all">All case types</option><option value="example">Mapped example</option><option value="probe">Fractional argument probe</option><option value="edge">Deliberate edge case</option><option value="historical">Historical comparison</option></select></div>
+            <div><label for="cmp-mode">Show</label><select id="cmp-mode"><option value="all">All results</option><option value="difference">Above comparison threshold</option><option value="unavailable">At least one unavailable route</option></select></div>
+          </div>
+          <div class="pe-grid pe-top cmp-filter-row">
+            <div><label for="cmp-tolerance">Descriptive error threshold</label><select id="cmp-tolerance"><option value="1e-6">1e-6</option><option value="1e-9">1e-9</option><option value="1e-12" selected>1e-12</option><option value="1e-15">1e-15</option></select></div>
+            <div class="cmp-search"><label for="cmp-query">Search cases or formulas</label><input id="cmp-query" type="search" placeholder="e.g. survival, df, ex002"></div>
+          </div>
+          <p id="cmp-status" role="status" class="status"></p>
+          <p class="help">Thresholds are user-selected descriptive filters, not library contracts. For a zero reference, relative difference is undefined; the threshold instead applies to absolute difference.</p>
+        </div>
+        <div class="metrics cmp-metrics" aria-label="Filtered evidence counts">
+          <article class="metric"><p>Retained cases</p><output id="cmp-count">—</output><small>Within current filters</small></article>
+          <article class="metric"><p>Observed discrepancies</p><output id="cmp-discrepancies">—</output><small>At least one numerical route above threshold</small></article>
+          <article class="metric"><p>Browser replays</p><output id="cmp-replayed">—</output><small>Live results within preview domain</small></article>
+        </div>
+        <div class="panel pe-output">
+          <div class="controls"><label for="cmp-case">Inspect case</label><select id="cmp-case"></select></div>
+          <p id="cmp-empty" class="help" hidden>No cases match these filters. Reset the filters or select another study.</p>
+          <div id="cmp-detail">
+            <div class="section-head compact cmp-detail-heading"><div><p class="eyebrow">SELECTED EVIDENCE CASE</p><h3 id="cmp-case-title"></h3><p id="cmp-case-label" class="help"></p></div><a id="cmp-case-link" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS">Source CSV</a></div>
+            <div class="cmp-formulas">
+              <article><h4>Native Excel · recorded formula</h4><pre id="cmp-excel-formula"></pre></article>
+              <article><h4>VBA · recorded formula</h4><pre id="cmp-vba-formula"></pre></article>
+              <article><h4>Python · suggested SciPy equivalent (not executed)</h4><pre id="cmp-python-formula"></pre></article>
+            </div>
+            <p class="cmp-reference-label">Python/mpmath mathematical reference · retained decimal string</p><output id="cmp-reference" class="cmp-reference"></output>
+            <div class="table-wrap" role="region" aria-label="Selected case values and differences" tabindex="0"><table><caption>Comparison against the same retained decimal reference</caption><thead><tr><th scope="col">Route</th><th scope="col">Value</th><th scope="col">Absolute difference</th><th scope="col">Relative difference</th><th scope="col">Availability</th><th scope="col">Threshold observation</th></tr></thead><tbody id="cmp-detail-results"></tbody></table></div>
+            <svg id="cmp-chart" viewBox="0 0 760 220" role="img" aria-labelledby="cmp-chart-title cmp-chart-desc"><title id="cmp-chart-title">Relative differences</title><desc id="cmp-chart-desc">Choose an evidence case to see the chart.</desc></svg>
+            <p id="cmp-chart-note" class="help"></p><p id="cmp-case-note" class="help"></p>
+            <details class="cmp-provenance"><summary>Raw observations and source provenance</summary><p id="cmp-case-source" class="help"></p><div class="cmp-raw"><div><h4>Excel observation as stored</h4><pre id="cmp-raw-excel"></pre></div><div><h4>VBA observation as stored</h4><pre id="cmp-raw-vba"></pre></div></div></details>
+          </div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Evidence inventory</h3><p class="help">Select a case ID to inspect its formulas and provenance. All retained rows are shown unless filtered, including recorded errors, missing counterparts, and historical observations favouring Excel.</p>
+          <div class="table-wrap cmp-table" role="region" aria-label="Evidence case inventory" tabindex="0"><table><caption>Absolute relative differences from the retained Python reference</caption><thead><tr><th scope="col">Case</th><th scope="col">Family</th><th scope="col">Type</th><th scope="col">Reference</th><th scope="col">Excel</th><th scope="col">VBA</th><th scope="col">Browser</th><th scope="col">Observation</th></tr></thead><tbody id="cmp-rows"></tbody></table></div>
+          <p class="help">A zero is a numerical observation, not a missing value. — means unavailable or undefined. Compound expressions and some historical parameter ranges are not replayed by the browser. Fractional count and degree-of-freedom semantics may differ; compare the exact formulas before interpreting discrepancies. The SciPy snippets are suggestions for independent reproduction, not measured SciPy results.</p>
+        </div>
+      </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">05 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">06 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Extreme Tails Lab</h3><p>All 17 families, direct log-probabilities, cancellation and underflow diagnostics, plus log-input inverse experiments for six families.</p></article>
-          <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation &amp; comparison</h3><p>Versioned Excel/VBA/Python evidence, independent references and measured accuracy boundaries.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Excel / VBA / Python Comparison</h3><p>91 source-bound cases, retained Excel and VBA measurements, Python references, live browser replay and descriptive error comparisons.</p></article>
+          <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation Dashboard</h3><p>Source-bound regression, accuracy contracts, holdout and measured-target evidence.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Risk applications &amp; run register</h3><p>Financial risk examples, local run history, validated JSON import/export and reproducibility.</p></article>
         </div>
         <p class="help">See <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">issue #520</a> for the full acceptance criteria. No VBA kernels or certification contracts are changed by this lab.</p>
