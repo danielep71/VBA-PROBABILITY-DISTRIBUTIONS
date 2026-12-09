@@ -37,6 +37,9 @@ function startLab(){
     current=engine.definitions.find(d=>d.id===$("distribution").value);
     $("description").textContent=current.note;
     $("support").textContent=current.support;
+    const [minP,maxP]=engine.probabilityRange(current.id);
+    $("probability-help").textContent=minP===1e-300?"1e-300 ≤ probability < 1. Endpoints are not accepted.":"Preview inverse range: 1e-12 ≤ probability ≤ 1 − 1e-12. Threshold magnitude for continuous families: at most 1e100.";
+
     $("parameters").replaceChildren();
     fields=current.params.map((p,i)=>{
       const label=document.createElement("label"), input=document.createElement("input"), help=document.createElement("p");
@@ -127,7 +130,8 @@ function startLab(){
       });
       const threshold=readNumber($("threshold"),"Threshold"),p=readNumber($("probability"),"Probability");
       if(current.kind==="discrete"&&!Number.isSafeInteger(threshold))$("threshold").setAttribute("aria-invalid","true");
-      if(p<1e-300||p>=1)$("probability").setAttribute("aria-invalid","true");
+      const [minP,maxP]=engine.probabilityRange(current.id);
+      if(p<minP||p>maxP)$("probability").setAttribute("aria-invalid","true");
       engine.validate(current.id,a,threshold,p);
       const upper=$("inverse-mode").value==="upper", value=engine.evaluate(current.id,a,threshold);
       const q=engine.quantile(current.id,a,p,upper);
@@ -148,6 +152,11 @@ function startLab(){
       if(value.density===Infinity)flags.push("Density has an infinite boundary value.");
       if(value.cdf===0||value.survival===0)flags.push("A zero may represent an exact support boundary or numerical underflow.");
       if(!Number.isFinite(q))flags.push("Quantile exceeds the representable browser range.");
+      else if(!discrete){
+        const attained=engine.evaluate(current.id,a,q),small=p<=0.5?p:1-p,right=upper?p<=0.5:p>=0.5;
+        const actual=right?attained.survival:attained.cdf;
+        if(Math.abs(actual-small)>1e-6*small)flags.push("Quantile is rounded or unresolved at browser precision. Achieved "+(right?"upper":"lower")+" tail: "+fmt(actual)+", target: "+fmt(small)+".");
+      }
       status.textContent=flags.length?flags.join(" "):"Valid inputs · independent browser result";
     }catch(error){
       elements.forEach(id=>$(id).textContent="—");$("formulas").textContent="Enter valid inputs to generate worksheet calls.";
