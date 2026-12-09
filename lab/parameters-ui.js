@@ -75,7 +75,7 @@ function startParameterLab(){
   function drawComparison(profile,threshold,operation,log){
     const chart=$("pe-chart"),label=operation==="density"?(profile.discrete?"Probability mass":"Probability density"):operation==="cdf"?"Cumulative probability":"Survival probability";
     resetChart(chart,current.name+" · "+label,"Three scenarios share x and y scales. A is baseline. "+(log?"Logarithmic vertical axis. ":"")+"Numerical results are in the comparison table.");
-    $("pe-chart-title").textContent=current.name+" · "+label;
+    $("pe-chart-heading").textContent=current.name+" · "+label;
     const transform=y=>Number.isFinite(y)&&(!log||y>0)?(log?Math.log10(y):y):null;
     const ys=profile.series.flatMap(s=>s.points.map(p=>transform(p.y))).filter(y=>y!==null&&Number.isFinite(y));
     if(!ys.length){$("pe-chart-note").textContent="No finite values in this plot window for the selected axis.";return;}
