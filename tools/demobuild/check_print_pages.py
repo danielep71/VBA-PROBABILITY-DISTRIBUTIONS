@@ -15,24 +15,25 @@ import subprocess
 import sys
 
 
-def pages(pdf):
+def pages(pdf: Path) -> int:
     info = subprocess.run(['pdfinfo', str(pdf)], check=True, capture_output=True, text=True).stdout
     return int(next(line.split()[1] for line in info.splitlines() if line.startswith('Pages:')))
 
 
-def text(pdf, page):
+def text(pdf: Path, page: int) -> str:
     return subprocess.run(['pdftotext', '-f', str(page), '-l', str(page), str(pdf), '-'],
                           check=True, capture_output=True, text=True).stdout
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('directory', type=Path)
     args = parser.parse_args()
     pdfs = sorted(args.directory.glob('*.pdf'))
     if len(pdfs) != 10:
         sys.exit(f'Expected ten printed sheets, found {len(pdfs)}')
-    report, failures = {}, []
+    report: dict[str, dict[str, object]] = {}
+    failures: list[str] = []
     for pdf in pdfs:
         count = pages(pdf)
         blank = [page for page in range(1, count + 1) if not text(pdf, page).strip()]
