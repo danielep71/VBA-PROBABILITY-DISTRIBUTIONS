@@ -243,7 +243,95 @@ function buildAdvanced() {
     }
     return positiveInverse(reached);
   }
-  return {definitions,byId,validate,evaluate,quantile};
+
+  // Log-domain observation path for Extreme Tails Lab. Existing evaluate()
+  // and quantile() return values and contracts are unchanged.
+  function logComplement(l){
+    if(l===-Infinity)return 0;
+    if(l>=0)return -Infinity;
+    return l<-Math.LN2?Math.log1p(-Math.exp(l)):Math.log(-Math.expm1(l));
+  }
+  function logLower(l){l=Math.min(0,l);return [l,logComplement(l)];}
+  function logUpper(l){l=Math.min(0,l);return [logComplement(l),l];}
+  function gammaLogPair(a,x,logX=Math.log(x)){
+    if(x===Infinity)return [0,-Infinity];
+    if(logX===-Infinity)return [-Infinity,0];
+    const pref=a*logX-x-logGamma(a);
+    if(x<a+1){
+      let term=1/a,sum=term;
+      for(let i=1;i<=20000;i++){
+        term*=x/(a+i);sum+=term;
+        if(Math.abs(term)<=EPS*Math.abs(sum))return logLower(pref+Math.log(sum));
+      }
+    }else{
+      let b=x+1-a,c=1/TINY,d=1/protect(b),h=d;
+      for(let i=1;i<=20000;i++){
+        const an=-i*(i-a);b+=2;
+        d=1/protect(an*d+b);c=protect(b+an/c);
+        const delta=d*c;h*=delta;
+        if(Math.abs(delta-1)<=EPS&&h>0)return logUpper(pref+Math.log(h));
+      }
+    }
+    throw Error("Log incomplete gamma did not converge");
+  }
+  function betaLogPair(a,b,x,y=1-x,logX,logY){
+    const lx=logX===undefined?(x<0.5?Math.log(x):Math.log1p(-y)):logX;
+    const ly=logY===undefined?(y<0.5?Math.log(y):Math.log1p(-x)):logY;
+    if(lx===-Infinity)return [-Infinity,0];
+    if(ly===-Infinity)return [0,-Infinity];
+    const pref=a*lx+b*ly-logBeta(a,b);
+    return x<(a+1)/(a+b+2)?logLower(pref+Math.log(betaFraction(a,b,x))-Math.log(a)):
+      logUpper(pref+Math.log(betaFraction(b,a,y))-Math.log(b));
+  }
+  function logTails(id,a,x){
+    const zero=[-Infinity,0],one=[0,-Infinity];
+    switch(id){
+      case "student-t":{
+        if(x===0)return [-Math.LN2,-Math.LN2];
+        const lr=2*Math.log(Math.abs(x))-Math.log(a[0]);
+        const ld=lr>0?lr+Math.log1p(Math.exp(-lr)):Math.log1p(Math.exp(lr));
+        const l=betaLogPair(a[0]/2,0.5,Math.exp(-ld),Math.exp(lr-ld),-ld,lr-ld)[0]-Math.LN2;
+        return x<0?logLower(l):logUpper(l);
+      }
+      case "chi-square":case "gamma":{
+        if(x<=0)return zero;
+        const shape=id==="gamma"?a[0]:a[0]/2,scale=id==="gamma"?a[1]:2;
+        return gammaLogPair(shape,x/scale,Math.log(x)-Math.log(scale));
+      }
+      case "f":{
+        if(x<=0)return zero;
+        const lr=Math.log(x)+Math.log(a[0]/a[1]);
+        const ld=lr>0?lr+Math.log1p(Math.exp(-lr)):Math.log1p(Math.exp(lr));
+        return betaLogPair(a[0]/2,a[1]/2,Math.exp(lr-ld),Math.exp(-ld),lr-ld,-ld);
+      }
+      case "beta":return x<=0?zero:x>=1?one:betaLogPair(a[0],a[1],x);
+      case "binomial":{
+        const [n,p]=a;
+        if(x<0)return zero;if(x>=n)return one;
+        if(x===0)return logLower(n*Math.log1p(-p));
+        if(x===n-1)return logUpper(n*Math.log(p));
+        return betaLogPair(n-x,x+1,1-p,p,Math.log1p(-p),Math.log(p));
+      }
+      case "poisson":{
+        if(x<0)return zero;
+        const g=gammaLogPair(x+1,a[0]);return [g[1],g[0]];
+      }
+      case "negative-binomial":{
+        if(x<0)return zero;
+        return betaLogPair(a[0],x+1,a[1],1-a[1],Math.log(a[1]),Math.log1p(-a[1]));
+      }
+      case "hypergeometric":{
+        const [n,K,N]=a,lo=Math.max(0,n+K-N),hi=Math.min(n,K);
+        if(x<lo)return zero;if(x>=hi)return one;
+        hypergeometric(a,x);
+        const {prefix,suffix,total}=hyperCache,i=x-lo;
+        const l=prefix[i]-total,s=suffix[i+1]-total;
+        return l<s?logLower(l):logUpper(s);
+      }
+      default:throw RangeError("Unknown advanced log-tail distribution");
+    }
+  }
+  return {definitions,byId,validate,evaluate,quantile,gammaLogPair,logTails};
 }
 const ProbabilityLabAdvanced = buildAdvanced();
 if (typeof module !== 'undefined' && module.exports) module.exports = ProbabilityLabAdvanced;

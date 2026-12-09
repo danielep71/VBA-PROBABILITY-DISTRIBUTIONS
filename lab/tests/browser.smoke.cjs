@@ -39,7 +39,7 @@ async function check(browser, origin, name, options, failures) {
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
 
-  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'roadmap']) {
+  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
   }
   const ids = await page.$$eval('#distribution option', o => o.map(x => x.value));
@@ -77,6 +77,34 @@ async function check(browser, origin, name, options, failures) {
     }));
     if (!/Comparison complete/.test(r.status) || r.rows < 3 || r.sweep < 2) fail(`Parameter Effects ${id}: ${r.status.trim()}`);
   }
+  const tailFamilies = await page.$$eval('#et-distribution option', o => o.map(x => x.value));
+  if (tailFamilies.length !== 17) fail(`expected 17 Extreme Tails families, found ${tailFamilies.length}`);
+  for (const id of tailFamilies) {
+    await page.selectOption('#et-distribution', id);
+    await page.click('#et-run');
+    const r = await page.evaluate(() => ({
+      status: document.getElementById('et-status').textContent,
+      rows: document.querySelectorAll('#et-rows tr').length,
+      marks: document.querySelectorAll('#et-chart path, #et-chart circle').length,
+    }));
+    if (!/Scan complete/.test(r.status) || r.rows < 2 || r.marks < 1) fail(`Extreme Tails ${id}: ${r.status.trim()}`);
+  }
+  await page.selectOption('#et-distribution', 'normal-standard');
+  await page.fill('#et-exponent', '-400');
+  await page.click('#et-inverse-run');
+  const deep = await page.evaluate(() => ({
+    q: document.getElementById('et-q').textContent,
+    complement: document.getElementById('et-complement').textContent,
+    notes: document.getElementById('et-inverse-note').textContent,
+    status: document.getElementById('et-inverse-status').textContent,
+    rows: document.querySelectorAll('#et-inverse-rows tr').length,
+  }));
+  if (!/0 \(rounded\)/.test(deep.q) || !/1 \(rounded\)/.test(deep.complement) || !/Inverse experiment complete/.test(deep.status) || deep.rows !== 3) fail('log-input inverse did not preserve the deep target');
+  await page.fill('#et-min', '50');
+  await page.fill('#et-max', '10');
+  await page.click('#et-run');
+  if (/Scan complete/.test(await page.textContent('#et-status'))) fail('inverted tail scan accepted');
+  await page.click('#et-reset');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
@@ -101,5 +129,5 @@ async function check(browser, origin, name, options, failures) {
     console.error(failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families)');
+  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families)');
 })().catch(e => { console.error(e); process.exit(1); });

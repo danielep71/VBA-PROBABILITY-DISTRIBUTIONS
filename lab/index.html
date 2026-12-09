@@ -13,6 +13,8 @@
   <script defer src="app.js"></script>
   <script defer src="parameters.js"></script>
   <script defer src="parameters-ui.js"></script>
+  <script defer src="tails.js"></script>
+  <script defer src="tails-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -25,7 +27,8 @@
       <a href="#explorer">02 <span>Distribution Explorer</span></a>
       <a href="#parameter-effects">03 <span>Parameter Effects</span></a>
       <a href="#tails">04 <span>Tail comparison</span></a>
-      <a href="#roadmap">05 <span>Lab roadmap</span></a>
+      <a href="#extreme-tails">05 <span>Extreme Tails Lab</span></a>
+      <a href="#roadmap">06 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -124,12 +127,56 @@
           <p class="help">Relative difference is measured against the direct browser result, not a separately certified reference. A zero from subtraction does not establish that the exact tail is zero.</p>
         </div>
       </section>
+      <section id="extreme-tails" aria-labelledby="et-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">04 / Extreme Tails Lab</p><h2 id="et-heading">When probability becomes too small to represent</h2></div><button id="et-reset" class="secondary" type="button">Reset experiment</button></div>
+        <p>Separate subtraction-induced cancellation, subnormal numbers, underflow and exact support zeros. Compare ordinary binary64 values against a direct log-domain observation path, including probabilities smaller than the minimum positive floating-point value.</p>
+        <div class="panel controls">
+          <div class="pe-grid pe-top">
+            <div><label for="et-distribution">Distribution</label><select id="et-distribution"></select></div>
+            <div><label for="et-side">Tail convention</label><select id="et-side"><option value="upper">Upper · P(X &gt; x)</option><option value="lower">Lower · P(X ≤ x)</option></select></div>
+            <div><p class="help"><strong>Support</strong><br><span id="et-support"></span></p></div>
+          </div>
+          <div id="et-parameters" class="pe-grid pe-top et-parameters"></div>
+          <div class="pe-grid pe-top et-scan-controls">
+            <div><label for="et-min">Threshold from</label><input id="et-min" type="number" step="any"></div>
+            <div><label for="et-max">Threshold to</label><input id="et-max" type="number" step="any"></div>
+            <div><label for="et-count">Scan points (2–81)</label><input id="et-count" type="number" min="2" max="81" step="1"></div>
+            <div><label for="et-spacing">Threshold spacing</label><select id="et-spacing"><option value="linear">Linear</option><option value="log">Logarithmic (positive only)</option></select></div>
+          </div>
+          <p class="help">Preview scan limits: |x| ≤ 1e100 for continuous distributions; |k| ≤ 1e6 for discrete distributions. Integer thresholds only for discrete families. Parameters retain the Explorer's preview limits.</p>
+          <div class="pe-actions"><button class="pe-primary" id="et-run" type="button">Run tail scan</button><p id="et-status" role="status" class="status"></p></div>
+        </div>
+        <div class="metrics et-metrics" aria-label="Numerical diagnostics">
+          <article class="metric"><p>Cancellation / precision loss</p><output id="et-cancellation">—</output><small>Count of affected thresholds</small></article>
+          <article class="metric"><p>Subnormal values</p><output id="et-subnormal">—</output><small>Below binary64 normal range</small></article>
+          <article class="metric"><p>Underflow to zero</p><output id="et-underflow">—</output><small>Positive mathematical tail</small></article>
+        </div>
+        <div class="panel pe-output">
+          <h3 id="et-chart-heading">Tail probability profile</h3>
+          <div class="pe-legend et-legend"><span><strong>━</strong> Direct log tail</span><span><strong>○</strong> Log of direct probability</span><span><strong>×</strong> Log of subtracted probability</span></div>
+          <svg id="et-chart" viewBox="0 0 760 330" role="img" aria-labelledby="et-chart-title et-chart-desc"><title id="et-chart-title">Extreme tail probability profile</title><desc id="et-chart-desc">Run a scan to see the plot.</desc></svg>
+          <p id="et-chart-note" class="help"></p><p id="et-summary" class="help"></p>
+          <div class="table-wrap et-table" role="region" aria-label="Extreme tail scan results" tabindex="0"><table><caption>Exploratory binary64 and log-domain observations</caption><thead><tr><th scope="col">Threshold</th><th scope="col">Direct tail</th><th scope="col">By subtraction</th><th scope="col">Direct log10 tail</th><th scope="col">Relative difference vs direct</th><th scope="col">|ln(direct) − ln tail|</th><th scope="col">Diagnostic</th></tr></thead><tbody id="et-rows"></tbody></table></div>
+          <p class="help">The relative difference compares subtraction with the rounded direct probability, not a certified reference. The log difference compares two browser computation paths. A missing value (—) is not a zero. −∞ denotes an exact zero from the mathematical support. Classification is mutually exclusive; a subnormal value can also suffer cancellation.</p>
+        </div>
+        <div class="panel pe-output">
+          <div class="section-head compact"><div><p class="eyebrow">INVERSE SURVIVAL / INPUT REPRESENTATION</p><h3>Can you recover the threshold from a tiny upper-tail probability?</h3></div></div>
+          <p>Enter log10(q), without first converting the target probability to an ordinary number. Compare three routes to the upper-tail threshold.</p>
+          <div class="controls et-inverse-controls"><div><label for="et-exponent">log10(q), −1000 to −1</label><input id="et-exponent" type="number" min="-1000" max="-1" step="any" value="-20"></div><button id="et-inverse-run" class="pe-primary" type="button">Run inverse experiment</button></div>
+          <p id="et-inverse-status" role="status" class="status"></p>
+          <div class="metrics et-inverse-metrics"><article class="metric"><p>q in binary64</p><output id="et-q">—</output></article><article class="metric"><p>1 − q in binary64</p><output id="et-complement">—</output></article></div>
+          <div class="table-wrap" role="region" aria-label="Inverse survival routes" tabindex="0"><table><caption>Same mathematical upper-tail target</caption><thead><tr><th scope="col">Route</th><th scope="col">Threshold</th><th scope="col">Attained log10(q)</th><th scope="col">Absolute ln-tail error</th></tr></thead><tbody id="et-inverse-rows"></tbody></table></div>
+          <p id="et-inverse-note" class="help"></p>
+          <p class="help">The extended log-input inverse is implemented for Standard Normal, Normal, Lognormal, Exponential, Weibull and Geometric only. Other families retain their existing preview inverse range; no artificial VBA API or extrapolated certification is implied.</p>
+        </div>
+      </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">04 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">05 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
-          <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation &amp; extreme tails</h3><p>Versioned Excel/VBA/Python evidence, independent references and measured accuracy boundaries.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Extreme Tails Lab</h3><p>All 17 families, direct log-probabilities, cancellation and underflow diagnostics, plus log-input inverse experiments for six families.</p></article>
+          <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation &amp; comparison</h3><p>Versioned Excel/VBA/Python evidence, independent references and measured accuracy boundaries.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Risk applications &amp; run register</h3><p>Financial risk examples, local run history, validated JSON import/export and reproducibility.</p></article>
         </div>
         <p class="help">See <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">issue #520</a> for the full acceptance criteria. No VBA kernels or certification contracts are changed by this lab.</p>
