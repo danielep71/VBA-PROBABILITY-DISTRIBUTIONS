@@ -27,7 +27,7 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `tests/advanced.test.cjs`: independent fixed SciPy 1.17.0 observations, two cases per added family.
 - `tests/edges.test.cjs`: preview-domain parameter edges, inverse brackets, expected representational limits and exact discrete probability jumps.
 
-## Scope of increments 1–4
+## Scope of increments 1–5
 
 All 17 distribution surfaces: Standard Normal, Normal, Lognormal, Student t, Chi-square, F, Gamma, Beta, Exponential, Weibull, Uniform, Binomial, Poisson, Geometric, Negative Binomial, Hypergeometric and Discrete Uniform. The Explorer supports PDF/PMF, CDF, direct survival, lower- and upper-tail thresholds and linear/logarithmic plots. Browser inverse survival is not a claim that the corresponding VBA API exists: unsupported direct inverse worksheet calls are explicitly marked. Geometric counts failures before first success; discrete input thresholds must be safe integers. Original eight-family inverse probability inputs are interior binary64 values from 1e-300 to strictly below one. The nine additional families deliberately constrain inverse inputs to [1e-12, 1 − 1e-12] and continuous thresholds to |x| ≤ 1e100. These are exploratory preview limits, not VBA domains. Negative Binomial counts failures before the r-th success; Hypergeometric parameters follow the library order (sample size, population successes, population size). At extreme Beta shapes, an inverse threshold can round to a support boundary; a continuous-quantile diagnostic reports an attained-tail mismatch. The direct gamma/beta methods calculate the numerically preferred tail without subtracting from one, then complement it for the other tail. Hypergeometric sums both sides independently in log space. Poisson and Negative Binomial thresholds above 1e7 are treated as numerically saturated in the constrained preview parameter ranges.
 
@@ -42,6 +42,12 @@ Available at `lab/#parameter-effects`. Compare three editable scenarios for the 
 Available at `lab/#extreme-tails` (the existing `#tails` Normal comparison remains). All 17 families have upper/lower-tail scans with 2–81 points, linear or positive log-spaced thresholds, integer counts for discrete families, shared logarithmic probability plots and diagnostic tables. The direct log path retains the gamma/beta prefactors and continued fractions before exponentiation, with log-space hypergeometric sums and closed forms for other families. It does not change existing `evaluate()` or `quantile()` methods. When a mathematical tail is zero outside support, show −∞; if a finite log value cannot be evaluated, show unavailable, not a support zero. The normal/subnormal/underflow labels refer to binary64. The relative difference from subtraction is measured against the rounded direct value; it is not error against an independent oracle. The scan limits are |x| ≤ 1e100 (continuous), |k| ≤ 1e6 (discrete); parameter ranges remain unchanged. Positive probabilities whose logs cannot be represented are not reported as exact zeros.
 
 The inverse experiment accepts log10(q) in [−1000, −1] for upper tails, and separately compares ordinary q, 1−q and an extended log-input inverse. Only Standard Normal, Normal, Lognormal, Exponential, Weibull and Geometric implement the extended route; the other families retain their existing inverse range. The attained log-tail error is reported only for continuous inverses, and unavailable routes remain unavailable. In discrete families the inverse is a jump threshold, not an equality. Extremely large transformed quantiles may exceed scan/attainment limits.
+
+## Excel / VBA / Python Comparison
+
+Available at `lab/#comparison`. The module exposes 91 retained cases from two public study grids, rather than inventing fresh Excel or VBA measurements. The 62-row function map is pinned to PR #416's final head, with recorded Excel runs 43948412882 and 43953736439 (Excel 16.0 build 20710, 64-bit). The 29-row historical study is pinned to the published source snapshot; its precise measured revision and environment are not asserted, and some values predate later VBA improvements. Both datasets retain the exact source formulas, decimal reference strings, and raw observation fields. The Python results are retained high-precision references, not a new Python execution. Suggested SciPy snippets are not measured SciPy results.
+
+`comparison-build.cjs` generates `comparison-data.js` offline, verifying the source Git blob hashes and the exact generated output. The check fails if source evidence changes without reviewed provenance updates. Excel function-map values are decoded from exact binary64 bit strings; historical high/low pairs are summed in decimal before conversion to binary64, following the original analyzer. Absolute differences from the retained decimal reference use integer decimal arithmetic before conversion for display. Relative difference is undefined for a zero reference. Only explicitly mapped numerical formulas are replayed by the browser; out-of-domain parameters, compound formulas, unsupported operations and recorded errors remain unavailable. Search, filters, case drill-down, error comparisons and pinned source links distinguish observed, live, and unavailable routes. A selected comparison threshold is descriptive, not a certification contract.
 
 ## Reproduce validation
 
@@ -58,6 +64,8 @@ node lab/tests/advanced.test.cjs
 node lab/tests/edges.test.cjs
 node lab/tests/parameters.test.cjs
 node lab/tests/tails.test.cjs
+node lab/comparison-build.cjs --check
+node lab/tests/comparison.test.cjs
 node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
 
@@ -69,9 +77,11 @@ Increment 3: 809 deterministic parameter-effect checks passed in the authoring J
 
 Increment 4: 251 deterministic checks passed in the authoring JavaScript runtime. Twenty natural-log probability reference observations were independently generated using mpmath 1.3.0 with 90 decimal digits (direct regularized gamma/beta tails, erfc or exact closed forms). All 20 matched within the absolute natural-log tolerance of 2e-8; maximum observed difference 4.547473508864641e-13. The checks include all 17 families, support zeros, cancellation, subnormal values, underflow, log-input inversion to 1e-1000 and input rejection. The subnormal hazard retains its unrounded logarithm, and attainment outside the preview scan range is explicitly disclosed. This is limited browser-model evidence, not VBA certification. The prior preview was published through PR #545; its real-browser workflow passed, and the new increment requires its own CI and deployment evidence.
 
+Increment 5: 643 deterministic comparison checks passed in the authoring JavaScript runtime. The generated snapshot reproduced byte-for-byte from the committed source texts. The inventory includes 91 cases, 87 recorded Excel values, 89 recorded VBA values, 73 browser replays and 81 suggested SciPy expressions. At the default 1e-12 descriptive threshold, 16 cases show a difference on at least one numerical route; 21 cases have at least one unavailable route. These counts describe the retained dataset, not the current VBA release or universal accuracy.
+
 ## Remaining scope
 
-- Source-bound Excel/VBA/Python evidence snapshot and cross-engine validation.
+- Expanded source-bound validation dashboard: regression, accuracy contracts, holdout and measured-target misses.
 - Dedicated discrete diagnostics and risk applications.
 - Local-only run register with validated JSON import/export.
 - Accessibility review and manual checks on physical devices; the automated Chromium smoke test does not replace them.

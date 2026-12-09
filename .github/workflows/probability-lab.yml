@@ -48,6 +48,8 @@ jobs:
           node lab/tests/edges.test.cjs
           node lab/tests/parameters.test.cjs
           node lab/tests/tails.test.cjs
+          node lab/comparison-build.cjs --check
+          node lab/tests/comparison.test.cjs
       - name: Install Playwright and Chromium
         working-directory: ${{ runner.temp }}
         run: |
