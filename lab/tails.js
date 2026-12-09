@@ -21,8 +21,9 @@ function buildTailLab(engine,advanced){
   }
   function hazardLogs(logH){
     const h=Math.exp(logH);
-    // When the hazard itself underflows, log(1-exp(-h)) ~ log(h).
-    if(h===0)return [logH,-0];
+    // Preserve the unrounded log hazard even when h is subnormal.
+    // For h < 1e-8, (1-exp(-h))/h = 1-h/2+h²/6+O(h³).
+    if(h<1e-8)return [logH+Math.log1p(-h/2+h*h/6),-h];
     if(!Number.isFinite(h))return [0,null];
     return upper(-h);
   }
@@ -124,9 +125,15 @@ function buildTailLab(engine,advanced){
     const [min,max]=engine.probabilityRange(id);
     let direct=null,naive=null,logQuantile=null;
     const notes=[];
-    if(q>=min&&q<=max)direct=engine.quantile(id,a,q,true);else notes.push("Direct probability inverse outside current engine range");
+    if(q>=min&&q<=max){
+      try{direct=engine.quantile(id,a,q,true);}
+      catch(e){notes.push("Direct probability inverse unavailable: "+e.message);}
+    }else notes.push("Direct probability inverse outside current engine range");
     if(p===1)notes.push("1 − q rounded to one; lower-tail inverse unavailable");
-    else if(p>=min&&p<=max)naive=engine.quantile(id,a,p,false);else notes.push("Complement outside current inverse range");
+    else if(p>=min&&p<=max){
+      try{naive=engine.quantile(id,a,p,false);}
+      catch(e){notes.push("Complement inverse unavailable: "+e.message);}
+    }else notes.push("Complement outside current inverse range");
     if(q===0)notes.push("q rounded to zero in binary64");
     if(logInverseFamilies.has(id)){
       switch(id){
@@ -153,9 +160,14 @@ function buildTailLab(engine,advanced){
         return {log10:l/LN10,logError:Math.abs(l-logQ),discrete:d.kind==="discrete"};
       }catch{return null;}
     }
+    const directAttained=attainment(direct),naiveAttained=attainment(naive),logAttained=attainment(logQuantile);
+    for(const [name,value,observed] of [["Direct",direct,directAttained],["Complement",naive,naiveAttained],["Extended log-input",logQuantile,logAttained]]){
+      if(value!==null&&!Number.isFinite(value))notes.push(name+" threshold is not representable");
+      else if(Number.isFinite(value)&&observed===null)notes.push(name+" attained log tail unavailable (support boundary or preview evaluation limit)");
+    }
     return {exponent,q,p,direct:Number.isFinite(direct)?direct:null,naive:Number.isFinite(naive)?naive:null,
-      logQuantile:Number.isFinite(logQuantile)?logQuantile:null,directAttained:attainment(direct),
-      naiveAttained:attainment(naive),logAttained:attainment(logQuantile),notes,discrete:d.kind==="discrete",
+      logQuantile:Number.isFinite(logQuantile)?logQuantile:null,directAttained,
+      naiveAttained,logAttained,notes,discrete:d.kind==="discrete",
       directVba:d.directInverse===true};
   }
   return {analyze,scan,preset,inverse,logPair};
