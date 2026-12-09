@@ -1,0 +1,59 @@
+name: Probability Lab
+# Tests of the browser-only Probability Lab (#520): the numerical suites in
+# Node, then a real-browser smoke test in Chromium at desktop, phone and
+# tablet sizes. The Lab is an exploratory preview; these tests do not run or
+# certify the VBA library.
+on:
+  pull_request:
+    branches: [main, "release/**"]
+    paths:
+      - "lab/**"
+      - "index.html"
+      - "assets/**"
+      - ".github/workflows/probability-lab.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/**"
+      - "index.html"
+      - ".github/workflows/probability-lab.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  NODE_VERSION: "22"
+  PLAYWRIGHT_VERSION: "1.63.0"
+concurrency:
+  group: probability-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lab:
+    name: Probability Lab (Node suites and browser smoke test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Check the scripts parse
+        run: |
+          for f in lab/*.js lab/tests/*.cjs; do node --check "$f"; done
+      - name: Numerical suites
+        run: |
+          node lab/tests/engine.test.cjs
+          node lab/tests/advanced.test.cjs
+          node lab/tests/edges.test.cjs
+          node lab/tests/parameters.test.cjs
+      - name: Install Playwright and Chromium
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        env:
+          NODE_PATH: ${{ runner.temp }}/node_modules
+        run: node lab/tests/browser.smoke.cjs

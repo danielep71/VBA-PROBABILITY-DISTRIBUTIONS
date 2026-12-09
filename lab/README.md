@@ -47,7 +47,10 @@ node lab/tests/engine.test.cjs
 node lab/tests/advanced.test.cjs
 node lab/tests/edges.test.cjs
 node lab/tests/parameters.test.cjs
+node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
+
+The workflow `.github/workflows/probability-lab.yml` runs these checks on every pull request that touches the Lab, and on main. The browser smoke test opens the Lab in Chromium at desktop, phone and tablet sizes. It renders all 17 distributions in every quantile mode on linear and logarithmic scales, and runs Parameter Effects for all 16 families. It fails on a script error, an external request, a horizontal page scroll, a missing module anchor or an accepted invalid input.
 
 Increment 1 passed 165 deterministic assertions. After integration of the additional families, the same suite expanded to 309 assertions; all passed in the authoring JavaScript runtime on 2026-12-09. A separate set of 90 comparisons with independent SciPy 1.17.0 reference values (18 parameter/threshold cases; PDF/PMF, CDF, survival, 95% quantile and 1% inverse survival) passed at a 2e-9 relative tolerance, with maximum observed relative difference 7.880831178507623e-13. They include fixed Normal reference values through z=37, inverse-tail checks, exact/closed-form examples, complement and inverse consistency, discrete quantile brackets, API mapping and invalid-input rejection. This is limited browser-engine evidence, not the repository's certified Excel regression or holdout suite. The edge suite passed 146 further checks, including 2 expected Beta thresholds rounded to one (explicit representational limitations, not accurate inversions); the largest relative attained-tail residual among the other continuous edge inverses was 2.2356181522429922e-13. Discrete inverse inputs numerically close to a jump produce a UI diagnostic. 71 distinct generated worksheet function names were checked against the committed public API inventory. The UI's static ID bindings were checked against its HTML; browser visual, keyboard, clipboard, mobile, deployment and full repository CI checks remain outstanding.
 
@@ -58,7 +61,7 @@ Increment 3: 809 deterministic parameter-effect checks passed in the authoring J
 - Source-bound Excel/VBA/Python evidence snapshot and cross-engine validation.
 - Dedicated extreme-tail experiments, discrete diagnostics and risk applications.
 - Local-only run register with validated JSON import/export.
-- Full browser, accessibility, responsive and repository CI checks.
+- Accessibility review and manual checks on physical devices; the automated Chromium smoke test does not replace them.
 - Verify the public lab URL and navigation after preview integration; link from the Wiki after live verification.
 
 No production VBA, benchmark contracts, release artifacts or existing CI configuration are modified.
