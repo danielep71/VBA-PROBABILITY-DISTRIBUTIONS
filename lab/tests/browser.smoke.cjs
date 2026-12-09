@@ -77,7 +77,7 @@ async function check(browser, origin, name, options, failures) {
     }));
     if (!/Comparison complete/.test(r.status) || r.rows < 3 || r.sweep < 2) fail(`Parameter Effects ${id}: ${r.status.trim()}`);
   }
-  const tailFamilies = await page.$eval('#et-distribution option', o => o.map(x => x.value));
+  const tailFamilies = await page.$$eval('#et-distribution option', o => o.map(x => x.value));
   if (tailFamilies.length !== 17) fail(`expected 17 Extreme Tails families, found ${tailFamilies.length}`);
   for (const id of tailFamilies) {
     await page.selectOption('#et-distribution', id);
