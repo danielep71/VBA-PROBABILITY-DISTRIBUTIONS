@@ -39,7 +39,7 @@ async function check(browser, origin, name, options, failures) {
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
 
-  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'roadmap']) {
+  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
   }
   const ids = await page.$$eval('#distribution option', o => o.map(x => x.value));
@@ -162,6 +162,31 @@ async function check(browser, origin, name, options, failures) {
   await page.click('#dd-run');
   if (/Experiment complete/.test(await page.textContent('#dd-status')) || await page.locator('#dd-event-rows tr').count() !== 0) fail('invalid discrete quantile accepted');
   await page.click('#dd-reset');
+  const riskApps = await page.$$eval('#fr-application option', o => o.map(x => x.value));
+  if (riskApps.length !== 4) fail('expected four financial risk applications');
+  for (const id of riskApps) {
+    await page.selectOption('#fr-application', id);
+    await page.click('#fr-run');
+    const r = await page.evaluate(() => ({
+      status: document.getElementById('fr-status').textContent,
+      rows: document.querySelectorAll('#fr-rows tr').length,
+      chart: document.querySelectorAll('#fr-chart path, #fr-chart rect, #fr-chart circle').length,
+      values: [0,1,2,3].map(i => document.getElementById('fr-value-'+i).textContent),
+    }));
+    if (!/Application complete/.test(r.status) || r.rows < 2 || r.chart < 1 || r.values.some(x => x === '—')) fail('risk application ' + id + ': ' + r.status);
+  }
+  await page.selectOption('#fr-application', 'market');
+  await page.fill('#fr-param-3', '2');
+  await page.click('#fr-run');
+  if (/Application complete/.test(await page.textContent('#fr-status')) || await page.locator('#fr-rows tr').count() !== 0) fail('undefined Student t variance accepted');
+  await page.selectOption('#fr-application', 'credit');
+  await page.fill('#fr-param-3', '0');
+  await page.click('#fr-run');
+  const zero = await page.evaluate(() => [0,1,2,3].map(i => document.getElementById('fr-value-'+i).textContent));
+  if (zero.some(x => x !== '0')) fail('zero LGD monetary loss not degenerate');
+  await page.selectOption('#fr-application', 'operational');
+  if (!(await page.textContent('#fr-rows')).includes('Omitted probability') || !(await page.textContent('#fr-diagnostics')).includes('truncation bounds')) fail('compound truncation disclosure absent');
+  await page.click('#fr-reset');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
@@ -186,5 +211,5 @@ async function check(browser, origin, name, options, failures) {
     console.error(failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families)');
+  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications)');
 })().catch(e => { console.error(e); process.exit(1); });
