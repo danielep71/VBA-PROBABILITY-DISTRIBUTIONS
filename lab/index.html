@@ -11,6 +11,8 @@
   <script defer src="advanced.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="parameters.js"></script>
+  <script defer src="parameters-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,8 +23,9 @@
       <p class="nav-caption">WORKSPACE</p>
       <a href="#start">01 <span>Start here</span></a>
       <a href="#explorer">02 <span>Distribution Explorer</span></a>
-      <a href="#tails">03 <span>Tail comparison</span></a>
-      <a href="#roadmap">04 <span>Lab roadmap</span></a>
+      <a href="#parameter-effects">03 <span>Parameter Effects</span></a>
+      <a href="#tails">04 <span>Tail comparison</span></a>
+      <a href="#roadmap">05 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -75,18 +78,57 @@
           </div>
         </div>
       </section>
+      <section id="parameter-effects" aria-labelledby="pe-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">02 / Parameter Effects</p><h2 id="pe-heading">Compare parameters, not just distributions</h2></div><button id="pe-reset" class="secondary" type="button">Reset scenarios</button></div>
+        <div class="panel controls pe-controls">
+          <div class="pe-grid pe-top">
+            <div><label for="pe-distribution">Distribution</label><select id="pe-distribution"></select></div>
+            <div><label for="pe-threshold">Common threshold x / k</label><input id="pe-threshold" type="number" step="any"></div>
+            <div><label for="pe-inverse-mode">Quantile input</label><select id="pe-inverse-mode"><option value="lower">Lower tail p = F(x)</option><option value="upper">Upper tail q = S(x)</option></select></div>
+            <div><label for="pe-probability">Probability</label><input id="pe-probability" type="text" aria-describedby="pe-probability-help"></div>
+          </div>
+          <p class="help" id="pe-probability-help"></p><p id="pe-preset-note" class="help"></p>
+          <div id="pe-scenarios" class="pe-grid pe-scenarios"></div>
+          <p class="help">Standard Normal has no free parameters; use the Normal family with mean 0 and standard deviation 1 as the baseline if needed.</p>
+          <div class="pe-grid pe-top">
+            <div><label for="pe-operation">Comparison function</label><select id="pe-operation"><option value="density">PDF / PMF</option><option value="cdf">CDF</option><option value="survival">Survival</option></select></div>
+            <div><label for="pe-range-mode">Plot window</label><select id="pe-range-mode"><option value="auto">Shared automatic window</option><option value="manual">Manual bounds</option></select></div>
+            <div class="pe-range-fields" id="pe-range-fields" hidden><div><label for="pe-range-min">Minimum x / k</label><input id="pe-range-min" type="number" step="any"></div><div><label for="pe-range-max">Maximum x / k</label><input id="pe-range-max" type="number" step="any"></div></div>
+            <div class="pe-log"><label class="check"><input id="pe-log-scale" type="checkbox"> Log y</label></div>
+          </div>
+          <h3 class="pe-subheading">One-factor sweep</h3>
+          <div class="pe-grid pe-top">
+            <div><label for="pe-sweep-parameter">Vary parameter</label><select id="pe-sweep-parameter"></select></div>
+            <div><label for="pe-sweep-min">From</label><input id="pe-sweep-min" type="number" step="any"></div>
+            <div><label for="pe-sweep-max">To</label><input id="pe-sweep-max" type="number" step="any"></div>
+            <div><label for="pe-sweep-measure">Sweep plot</label><select id="pe-sweep-measure"><option value="survival">Survival</option><option value="cdf">CDF</option><option value="quantile">Quantile</option></select></div>
+          </div>
+          <p id="pe-sweep-help" class="help"></p>
+          <div class="pe-actions"><button class="pe-primary" id="pe-run" type="button">Run comparison &amp; sweep</button><p id="pe-status" role="status" class="status"></p></div>
+        </div>
+        <div class="panel pe-output">
+          <h3 id="pe-chart-heading">Scenario comparison</h3><div id="pe-legend" class="pe-legend" aria-label="Scenario legend"></div>
+          <svg id="pe-chart" viewBox="0 0 760 330" role="img" aria-labelledby="pe-chart-title pe-chart-desc"><title id="pe-chart-title">Scenario comparison</title><desc id="pe-chart-desc">Run a comparison to see the plot.</desc></svg>
+          <p id="pe-chart-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Scenario results" tabindex="0"><table><caption id="pe-results-caption">Common threshold and probability · A is baseline</caption><thead><tr><th scope="col">Scenario</th><th scope="col">Parameters</th><th scope="col">PDF / PMF</th><th scope="col">CDF</th><th scope="col">Survival</th><th scope="col">Quantile</th><th scope="col">Δ survival</th><th scope="col">Survival / A</th><th scope="col">Δ quantile</th><th scope="col">Diagnostics</th></tr></thead><tbody id="pe-results"></tbody></table></div>
+          <p class="help">Differences are absolute, not percentages. Ratios involving a zero or an unrepresentable result and unresolved quantile differences are shown as unavailable. These are exploratory JavaScript values.</p>
+        </div>
+        <div class="panel pe-output"><h3>One-factor sensitivity · baseline A</h3><svg id="pe-sweep-chart" viewBox="0 0 760 330" role="img" aria-labelledby="pe-sweep-chart-title pe-sweep-chart-desc"><title id="pe-sweep-chart-title">Parameter sweep</title><desc id="pe-sweep-chart-desc">Run a sweep to see the plot.</desc></svg><p id="pe-sweep-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Parameter sweep results" tabindex="0"><table><caption>Up to 11 distinct parameter values; other parameters held fixed</caption><thead><tr><th scope="col">Parameter value</th><th scope="col">CDF</th><th scope="col">Survival</th><th scope="col">Quantile</th><th scope="col">Diagnostics</th></tr></thead><tbody id="pe-sweep-results"></tbody></table></div>
+        </div>
+      </section>
       <section id="tails" aria-labelledby="tails-heading">
-        <div class="section-head"><div><p class="eyebrow">02 / Numerical behaviour</p><h2 id="tails-heading">Direct tails vs subtraction</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">03 / Numerical behaviour</p><h2 id="tails-heading">Direct tails vs subtraction</h2></div></div>
         <div class="panel"><p>When a cumulative probability is rounded to one in binary64, subtracting it from one can destroy a small but representable upper-tail probability. This demonstration uses the independent Standard Normal browser calculation.</p>
           <div class="table-wrap"><table><caption>Standard Normal upper-tail comparison · live browser values</caption><thead><tr><th scope="col">z</th><th scope="col">Direct S(z)</th><th scope="col">1 − F(z)</th><th scope="col">Relative error vs direct</th></tr></thead><tbody id="tail-rows"><tr><td colspan="4">Enable JavaScript to calculate the table.</td></tr></tbody></table></div>
           <p class="help">Relative difference is measured against the direct browser result, not a separately certified reference. A zero from subtraction does not establish that the exact tail is zero.</p>
         </div>
       </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">03 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">04 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
-          <article class="panel"><span class="tag pending">PLANNED</span><h3>Parameter Effects</h3><p>Multi-curve comparisons, distribution shape and parameter sensitivity.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation &amp; extreme tails</h3><p>Versioned Excel/VBA/Python evidence, independent references and measured accuracy boundaries.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Risk applications &amp; run register</h3><p>Financial risk examples, local run history, validated JSON import/export and reproducibility.</p></article>
         </div>
