@@ -27,7 +27,7 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `tests/advanced.test.cjs`: independent fixed SciPy 1.17.0 observations, two cases per added family.
 - `tests/edges.test.cjs`: preview-domain parameter edges, inverse brackets, expected representational limits and exact discrete probability jumps.
 
-## Scope of increments 1–5
+## Scope of increments 1–6
 
 All 17 distribution surfaces: Standard Normal, Normal, Lognormal, Student t, Chi-square, F, Gamma, Beta, Exponential, Weibull, Uniform, Binomial, Poisson, Geometric, Negative Binomial, Hypergeometric and Discrete Uniform. The Explorer supports PDF/PMF, CDF, direct survival, lower- and upper-tail thresholds and linear/logarithmic plots. Browser inverse survival is not a claim that the corresponding VBA API exists: unsupported direct inverse worksheet calls are explicitly marked. Geometric counts failures before first success; discrete input thresholds must be safe integers. Original eight-family inverse probability inputs are interior binary64 values from 1e-300 to strictly below one. The nine additional families deliberately constrain inverse inputs to [1e-12, 1 − 1e-12] and continuous thresholds to |x| ≤ 1e100. These are exploratory preview limits, not VBA domains. Negative Binomial counts failures before the r-th success; Hypergeometric parameters follow the library order (sample size, population successes, population size). At extreme Beta shapes, an inverse threshold can round to a support boundary; a continuous-quantile diagnostic reports an attained-tail mismatch. The direct gamma/beta methods calculate the numerically preferred tail without subtracting from one, then complement it for the other tail. Hypergeometric sums both sides independently in log space. Poisson and Negative Binomial thresholds above 1e7 are treated as numerically saturated in the constrained preview parameter ranges.
 
@@ -49,6 +49,12 @@ Available at `lab/#comparison`. The module exposes 91 retained cases from two pu
 
 `comparison-build.cjs` generates `comparison-data.js` offline, verifying the source Git blob hashes and the exact generated output. The check fails if source evidence changes without reviewed provenance updates. Excel function-map values are decoded from exact binary64 bit strings; historical high/low pairs are summed in decimal before conversion to binary64, following the original analyzer. Absolute differences from the retained decimal reference use integer decimal arithmetic before conversion for display. Relative difference is undefined for a zero reference. Only explicitly mapped numerical formulas are replayed by the browser; out-of-domain parameters, compound formulas, unsupported operations and recorded errors remain unavailable. Search, filters, case drill-down, error comparisons and pinned source links distinguish observed, live, and unavailable routes. A selected comparison threshold is descriptive, not a certification contract.
 
+## Discrete Distributions Lab
+
+Available at `lab/#discrete`. Binomial, Poisson, Geometric, Negative Binomial, Hypergeometric and Discrete Uniform support real event thresholds with explicit floor and ceiling-minus-one conversions. A non-integer threshold has zero point mass; `P(X≤x)=F(floor(x))`, `P(X<x)=F(ceil(x)-1)`, and the corresponding survival values use the same integer. Mathematical support extensions are handled in the browser rather than emitting out-of-domain VBA calls. Geometric and Negative Binomial count failures. Worksheet formula examples map to existing integer-input APIs.
+
+Quantiles display the two adjacent probabilities and check the smaller-tail bracket, with a separate warning for numerical proximity to a jump. Upper-tail inversion is browser-only for these families; no unavailable direct VBA inverse API is invented. Plots show consecutive counts (up to 121), with a right-continuous CDF or survival step profile, not a continuous density interpolation. Direct log-PMF uses bounded combinatorial products, closed forms and a log-factorial/Stirling expression for Poisson; it does not depend on the rounded PMF. Closed intervals are clipped to integer support and summed by log-sum-exp (up to 2,001 support points), alongside CDF and survival differences. Positive masses may underflow in binary64; the direct logarithm remains informative. The moments use closed forms. The default Binomial case is an illustrative independent, homogeneous default-count model, not a full portfolio credit model.
+
 ## Reproduce validation
 
 ```sh
@@ -66,6 +72,7 @@ node lab/tests/parameters.test.cjs
 node lab/tests/tails.test.cjs
 node lab/comparison-build.cjs --check
 node lab/tests/comparison.test.cjs
+node lab/tests/discrete.test.cjs
 node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
 
@@ -79,10 +86,12 @@ Increment 4: 251 deterministic checks passed in the authoring JavaScript runtime
 
 Increment 5: 643 deterministic comparison checks passed in the authoring JavaScript runtime. The generated snapshot reproduced byte-for-byte from the committed source texts. The inventory includes 91 cases, 87 recorded Excel values, 89 recorded VBA values, 73 browser replays and 81 suggested SciPy expressions. At the default 1e-12 descriptive threshold, 16 cases show a difference on at least one numerical route; 21 cases have at least one unavailable route. These counts describe the retained dataset, not the current VBA release or universal accuracy.
 
+Increment 6: 570 deterministic checks passed in the authoring JavaScript runtime. All six families, integer/fractional event conventions, quantile brackets, direct log mass, interval identities, moments, plot bounds and invalid inputs were exercised. Independent closed-form and finite combinatorial fixtures include exact fair Binomial jumps, Hypergeometric probabilities and rare Geometric intervals. The largest observed absolute log-PMF difference versus the existing engine on the sampled ordinary cases was 1.0658141036401503e-14. This is exploratory numerical evidence, not a new Excel certification.
+
 ## Remaining scope
 
 - Expanded source-bound validation dashboard: regression, accuracy contracts, holdout and measured-target misses.
-- Dedicated discrete diagnostics and risk applications.
+- Financial risk applications (beyond the illustrative discrete count preset).
 - Local-only run register with validated JSON import/export.
 - Accessibility review and manual checks on physical devices; the automated Chromium smoke test does not replace them.
 - Extend Wiki and manual discoverability; verify public deployment of each new increment.
