@@ -21,11 +21,13 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `app.js`: DOM controls, result cards, SVG plots, input diagnostics, clipboard and direct-tail comparison.
 - `parameters.js` and `parameters-ui.js`: three-scenario comparison, common plotting grids, one-factor sweeps, diagnostics and independent UI controls.
 - `tests/parameters.test.cjs`: deterministic checks for all 16 parameterized distributions, shared grids, scenario deltas, sweeps and invalid inputs.
+- `tails.js` and `tails-ui.js`: upper/lower-tail scans, non-exponentiated log-probabilities, binary64 diagnostics and inverse representation experiments.
+- `tests/tails.test.cjs`: 20 independently generated mpmath log-tail fixtures and cross-family scan, boundary and inverse checks.
 - `tests/engine.test.cjs`: dependency-free deterministic numerical checks across all 17 families.
 - `tests/advanced.test.cjs`: independent fixed SciPy 1.17.0 observations, two cases per added family.
 - `tests/edges.test.cjs`: preview-domain parameter edges, inverse brackets, expected representational limits and exact discrete probability jumps.
 
-## Scope of increments 1–3
+## Scope of increments 1–4
 
 All 17 distribution surfaces: Standard Normal, Normal, Lognormal, Student t, Chi-square, F, Gamma, Beta, Exponential, Weibull, Uniform, Binomial, Poisson, Geometric, Negative Binomial, Hypergeometric and Discrete Uniform. The Explorer supports PDF/PMF, CDF, direct survival, lower- and upper-tail thresholds and linear/logarithmic plots. Browser inverse survival is not a claim that the corresponding VBA API exists: unsupported direct inverse worksheet calls are explicitly marked. Geometric counts failures before first success; discrete input thresholds must be safe integers. Original eight-family inverse probability inputs are interior binary64 values from 1e-300 to strictly below one. The nine additional families deliberately constrain inverse inputs to [1e-12, 1 − 1e-12] and continuous thresholds to |x| ≤ 1e100. These are exploratory preview limits, not VBA domains. Negative Binomial counts failures before the r-th success; Hypergeometric parameters follow the library order (sample size, population successes, population size). At extreme Beta shapes, an inverse threshold can round to a support boundary; a continuous-quantile diagnostic reports an attained-tail mismatch. The direct gamma/beta methods calculate the numerically preferred tail without subtracting from one, then complement it for the other tail. Hypergeometric sums both sides independently in log space. Poisson and Negative Binomial thresholds above 1e7 are treated as numerically saturated in the constrained preview parameter ranges.
 
@@ -35,6 +37,12 @@ All calculations are exploratory; this does not execute or certify VBA or Excel.
 
 Available at `lab/#parameter-effects`. Compare three editable scenarios for the same family at a common threshold and inverse probability; A is the baseline. All 16 parameterized distributions have one-factor presets. Standard Normal is fixed, so use the Normal family for location or scale experiments. Overlay PDF/PMF, CDF or direct survival on a common linear or log-y scale; automatic windows combine the central windows, or use explicit bounds. A separate one-factor sweep evaluates up to 11 distinct values, holds all other A parameters fixed, and reports invalid or unresolved points without fabricating values. Survival multiples are unavailable if either tail is zero; quantile deltas are unavailable if a quantile is unresolved. The finite sweep is not a derivative or interpolated response. Discrete profiles use steps or sampled points; infinite densities and logarithmic zeros are omitted. Comparison tables retain diagnostics.
 
+## Extreme Tails Lab
+
+Available at `lab/#extreme-tails` (the existing `#tails` Normal comparison remains). All 17 families have upper/lower-tail scans with 2–81 points, linear or positive log-spaced thresholds, integer counts for discrete families, shared logarithmic probability plots and diagnostic tables. The direct log path retains the gamma/beta prefactors and continued fractions before exponentiation, with log-space hypergeometric sums and closed forms for other families. It does not change existing `evaluate()` or `quantile()` methods. When a mathematical tail is zero outside support, show −∞; if a finite log value cannot be evaluated, show unavailable, not a support zero. The normal/subnormal/underflow labels refer to binary64. The relative difference from subtraction is measured against the rounded direct value; it is not error against an independent oracle. The scan limits are |x| ≤ 1e100 (continuous), |k| ≤ 1e6 (discrete); parameter ranges remain unchanged. Positive probabilities whose logs cannot be represented are not reported as exact zeros.
+
+The inverse experiment accepts log10(q) in [−1000, −1] for upper tails, and separately compares ordinary q, 1−q and an extended log-input inverse. Only Standard Normal, Normal, Lognormal, Exponential, Weibull and Geometric implement the extended route; the other families retain their existing inverse range. The attained log-tail error is reported only for continuous inverses, and unavailable routes remain unavailable. In discrete families the inverse is a jump threshold, not an equality. Extremely large transformed quantiles may exceed scan/attainment limits.
+
 ## Reproduce validation
 
 ```sh
@@ -43,10 +51,13 @@ node --check lab/engine.js
 node --check lab/app.js
 node --check lab/parameters.js
 node --check lab/parameters-ui.js
+node --check lab/tails.js
+node --check lab/tails-ui.js
 node lab/tests/engine.test.cjs
 node lab/tests/advanced.test.cjs
 node lab/tests/edges.test.cjs
 node lab/tests/parameters.test.cjs
+node lab/tests/tails.test.cjs
 node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
 
@@ -56,12 +67,14 @@ Increment 1 passed 165 deterministic assertions. After integration of the additi
 
 Increment 3: 809 deterministic parameter-effect checks passed in the authoring JavaScript runtime. They cover all 16 parameterized families, both inverse conventions, independent fixed Normal and Exponential examples, common-grid point fidelity, narrow curves, integer sweep deduplication, relational constraints and unresolved quantiles.
 
+Increment 4: 248 deterministic checks passed in the authoring JavaScript runtime. Twenty natural-log probability reference observations were independently generated using mpmath 1.3.0 with 90 decimal digits (direct regularized gamma/beta tails, erfc or exact closed forms). All 20 matched within the absolute natural-log tolerance of 2e-8; maximum observed difference 4.547473508864641e-13. The checks include all 17 families, support zeros, cancellation, subnormal values, underflow, log-input inversion to 1e-1000 and input rejection. This is limited browser-model evidence, not VBA certification. The prior preview was published through PR #545; its real-browser workflow passed, and the new increment requires its own CI and deployment evidence.
+
 ## Remaining scope
 
 - Source-bound Excel/VBA/Python evidence snapshot and cross-engine validation.
-- Dedicated extreme-tail experiments, discrete diagnostics and risk applications.
+- Dedicated discrete diagnostics and risk applications.
 - Local-only run register with validated JSON import/export.
 - Accessibility review and manual checks on physical devices; the automated Chromium smoke test does not replace them.
-- Verify the public lab URL and navigation after preview integration; link from the Wiki after live verification.
+- Extend Wiki and manual discoverability; verify public deployment of each new increment.
 
 No production VBA, benchmark contracts, release artifacts or existing CI configuration are modified.
