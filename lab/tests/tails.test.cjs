@@ -229,6 +229,10 @@ function runTailTests(engine,lab,cases){
   assert(lab.analyze("normal-standard",[],8).relative>0.01,"visible precision loss");
   const tiny=lab.analyze("exponential",[.001],Number.MIN_VALUE,"lower");
   assert(tiny.status==="underflow"&&Number.isFinite(tiny.log),"underflowed hazard still has log");
+  const sub=lab.analyze("exponential",[0.9],Number.MIN_VALUE,"lower");
+  assert(sub.status==="subnormal","subnormal hazard classification");
+  assert(Math.abs(sub.log-(Math.log(0.9)+Math.log(Number.MIN_VALUE)))<2e-12,"subnormal log hazard retains unrounded prefactor");
+  assert(lab.inverse("geometric",[0.001],-1000).notes.some(n=>n.includes("preview evaluation limit")),"out-of-range attained threshold disclosed");
   for(const exponent of [-20,-300,-400,-1000]){
     const r=lab.inverse("normal-standard",[],exponent);
     assert(r.logQuantile>0&&Math.abs(r.logAttained.log10-exponent)<1e-9,"log inverse "+exponent);
