@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062453">
+  <meta name="description" content="An exploratory, tail-aware probability laboratory for statistical computing and financial risk.">
+  <title>Probability Lab | VBA Probability Distributions</title>
+  <link rel="icon" href="../assets/probability-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="advanced.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="parameters.js"></script>
+  <script defer src="parameters-ui.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="../"><span class="mark" aria-hidden="true">P</span><span>Probability Lab<small>VBA Probability Distributions</small></span></a>
+    <nav aria-label="Lab modules">
+      <p class="nav-caption">WORKSPACE</p>
+      <a href="#start">01 <span>Start here</span></a>
+      <a href="#explorer">02 <span>Distribution Explorer</span></a>
+      <a href="#parameter-effects">03 <span>Parameter Effects</span></a>
+      <a href="#tails">04 <span>Tail comparison</span></a>
+      <a href="#roadmap">05 <span>Lab roadmap</span></a>
+      <p class="nav-caption">PROJECT</p>
+      <a href="../">Project website <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">Development issue #520 <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="sidebar-note"><strong>Exploratory browser engine</strong><p>Local calculations only. No Excel or VBA runtime. No telemetry.</p></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header id="start" class="hero">
+      <div class="topline"><span>STATISTICAL COMPUTING / LAB 01</span><span class="version">Development preview</span></div>
+      <h1>Explore the distribution.<br><em>Understand the tail.</em></h1>
+      <p>Investigate probabilities, quantiles and numerical behaviour, then translate your experiment into the equivalent VBA worksheet calls.</p>
+      <div class="hero-foot"><span><strong>17 / 17</strong> distribution surfaces</span><span><strong>4</strong> probability operations</span><span><strong>Local</strong> independent browser engine</span></div>
+    </header>
+    <div class="content">
+      <aside class="boundary"><strong>Evidence boundary</strong><span>Browser results are educational calculations, not measured Excel/VBA results or certified accuracy. The parameter limits below describe this preview, not the VBA library's domain.</span></aside>
+      <noscript><p class="boundary">JavaScript is required for the interactive explorer. The project website and API reference remain available.</p></noscript>
+      <section id="explorer" aria-labelledby="explorer-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">01 / Distribution Explorer</p><h2 id="explorer-heading">Explore a distribution</h2></div><button id="reset" class="secondary" type="button">Reset example</button></div>
+        <div class="workspace">
+          <div class="panel controls">
+            <h3>Experiment inputs</h3>
+            <label for="distribution">Distribution</label><select id="distribution"></select>
+            <p id="description" class="help"></p>
+            <p class="support"><strong>Support</strong><span id="support"></span></p>
+            <div id="parameters"></div>
+            <label for="threshold">Threshold x / k</label><input id="threshold" type="number" step="any" value="1">
+            <label for="inverse-mode">Quantile input</label><select id="inverse-mode"><option value="lower">Lower tail p = F(x)</option><option value="upper">Upper tail q = S(x)</option></select>
+            <label for="probability">Probability (scientific notation allowed)</label><input id="probability" type="text" inputmode="text" value="0.95" aria-describedby="probability-help">
+            <p id="probability-help" class="help">1e-300 ≤ probability &lt; 1. Endpoints are not accepted.</p>
+            <p id="input-status" role="status" class="status"></p>
+          </div>
+          <div class="analysis">
+            <div class="metrics" aria-label="Calculated results">
+              <article class="metric"><p id="density-title">Density · f(x)</p><output id="density">—</output><small id="density-caption">Height, not probability</small></article>
+              <article class="metric"><p>Cumulative · F(x)</p><output id="cdf">—</output><small>P(X ≤ x)</small></article>
+              <article class="metric"><p>Survival · S(x)</p><output id="survival">—</output><small>P(X &gt; x)</small></article>
+              <article class="metric"><p id="quantile-title">Quantile · F⁻¹(p)</p><output id="quantile">—</output><small id="quantile-caption">Lower-tail threshold</small></article>
+            </div>
+            <div class="panel plot-panel">
+              <div class="plot-head"><div><h3 id="chart-title">Distribution profile</h3><p class="help">Central plotting window, not the full support</p></div><div class="plot-controls"><label for="plot-operation">Function</label><select id="plot-operation"><option value="density">PDF / PMF</option><option value="cdf">CDF</option><option value="survival">Survival</option></select><label class="check"><input type="checkbox" id="log-scale"> Log y</label></div></div>
+              <svg id="plot" viewBox="0 0 760 330" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Distribution plot</title><desc id="plot-desc">Values will appear after valid inputs.</desc></svg>
+              <p id="plot-note" class="help"></p>
+            </div>
+            <div class="panel formula-panel">
+              <div class="section-head compact"><div><p class="eyebrow">TRANSLATE TO EXCEL</p><h3>Equivalent worksheet calls</h3></div><button id="copy" class="secondary" type="button">Copy formulas</button></div>
+              <p class="help">These are API examples, not executions of VBA. An unavailable direct inverse is explicitly marked.</p>
+              <pre id="formulas" tabindex="0">—</pre><p id="copy-status" role="status" class="help"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="parameter-effects" aria-labelledby="pe-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">02 / Parameter Effects</p><h2 id="pe-heading">Compare parameters, not just distributions</h2></div><button id="pe-reset" class="secondary" type="button">Reset scenarios</button></div>
+        <div class="panel controls pe-controls">
+          <div class="pe-grid pe-top">
+            <div><label for="pe-distribution">Distribution</label><select id="pe-distribution"></select></div>
+            <div><label for="pe-threshold">Common threshold x / k</label><input id="pe-threshold" type="number" step="any"></div>
+            <div><label for="pe-inverse-mode">Quantile input</label><select id="pe-inverse-mode"><option value="lower">Lower tail p = F(x)</option><option value="upper">Upper tail q = S(x)</option></select></div>
+            <div><label for="pe-probability">Probability</label><input id="pe-probability" type="text" aria-describedby="pe-probability-help"></div>
+          </div>
+          <p class="help" id="pe-probability-help"></p><p id="pe-preset-note" class="help"></p>
+          <div id="pe-scenarios" class="pe-grid pe-scenarios"></div>
+          <p class="help">Standard Normal has no free parameters; use the Normal family with mean 0 and standard deviation 1 as the baseline if needed.</p>
+          <div class="pe-grid pe-top">
+            <div><label for="pe-operation">Comparison function</label><select id="pe-operation"><option value="density">PDF / PMF</option><option value="cdf">CDF</option><option value="survival">Survival</option></select></div>
+            <div><label for="pe-range-mode">Plot window</label><select id="pe-range-mode"><option value="auto">Shared automatic window</option><option value="manual">Manual bounds</option></select></div>
+            <div class="pe-range-fields" id="pe-range-fields" hidden><div><label for="pe-range-min">Minimum x / k</label><input id="pe-range-min" type="number" step="any"></div><div><label for="pe-range-max">Maximum x / k</label><input id="pe-range-max" type="number" step="any"></div></div>
+            <div class="pe-log"><label class="check"><input id="pe-log-scale" type="checkbox"> Log y</label></div>
+          </div>
+          <h3 class="pe-subheading">One-factor sweep</h3>
+          <div class="pe-grid pe-top">
+            <div><label for="pe-sweep-parameter">Vary parameter</label><select id="pe-sweep-parameter"></select></div>
+            <div><label for="pe-sweep-min">From</label><input id="pe-sweep-min" type="number" step="any"></div>
+            <div><label for="pe-sweep-max">To</label><input id="pe-sweep-max" type="number" step="any"></div>
+            <div><label for="pe-sweep-measure">Sweep plot</label><select id="pe-sweep-measure"><option value="survival">Survival</option><option value="cdf">CDF</option><option value="quantile">Quantile</option></select></div>
+          </div>
+          <p id="pe-sweep-help" class="help"></p>
+          <div class="pe-actions"><button class="pe-primary" id="pe-run" type="button">Run comparison &amp; sweep</button><p id="pe-status" role="status" class="status"></p></div>
+        </div>
+        <div class="panel pe-output">
+          <h3 id="pe-chart-heading">Scenario comparison</h3><div id="pe-legend" class="pe-legend" aria-label="Scenario legend"></div>
+          <svg id="pe-chart" viewBox="0 0 760 330" role="img" aria-labelledby="pe-chart-title pe-chart-desc"><title id="pe-chart-title">Scenario comparison</title><desc id="pe-chart-desc">Run a comparison to see the plot.</desc></svg>
+          <p id="pe-chart-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Scenario results" tabindex="0"><table><caption id="pe-results-caption">Common threshold and probability · A is baseline</caption><thead><tr><th scope="col">Scenario</th><th scope="col">Parameters</th><th scope="col">PDF / PMF</th><th scope="col">CDF</th><th scope="col">Survival</th><th scope="col">Quantile</th><th scope="col">Δ survival</th><th scope="col">Survival / A</th><th scope="col">Δ quantile</th><th scope="col">Diagnostics</th></tr></thead><tbody id="pe-results"></tbody></table></div>
+          <p class="help">Differences are absolute, not percentages. Ratios involving a zero or an unrepresentable result and unresolved quantile differences are shown as unavailable. These are exploratory JavaScript values.</p>
+        </div>
+        <div class="panel pe-output"><h3>One-factor sensitivity · baseline A</h3><svg id="pe-sweep-chart" viewBox="0 0 760 330" role="img" aria-labelledby="pe-sweep-chart-title pe-sweep-chart-desc"><title id="pe-sweep-chart-title">Parameter sweep</title><desc id="pe-sweep-chart-desc">Run a sweep to see the plot.</desc></svg><p id="pe-sweep-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Parameter sweep results" tabindex="0"><table><caption>Up to 11 distinct parameter values; other parameters held fixed</caption><thead><tr><th scope="col">Parameter value</th><th scope="col">CDF</th><th scope="col">Survival</th><th scope="col">Quantile</th><th scope="col">Diagnostics</th></tr></thead><tbody id="pe-sweep-results"></tbody></table></div>
+        </div>
+      </section>
+      <section id="tails" aria-labelledby="tails-heading">
+        <div class="section-head"><div><p class="eyebrow">03 / Numerical behaviour</p><h2 id="tails-heading">Direct tails vs subtraction</h2></div></div>
+        <div class="panel"><p>When a cumulative probability is rounded to one in binary64, subtracting it from one can destroy a small but representable upper-tail probability. This demonstration uses the independent Standard Normal browser calculation.</p>
+          <div class="table-wrap"><table><caption>Standard Normal upper-tail comparison · live browser values</caption><thead><tr><th scope="col">z</th><th scope="col">Direct S(z)</th><th scope="col">1 − F(z)</th><th scope="col">Relative error vs direct</th></tr></thead><tbody id="tail-rows"><tr><td colspan="4">Enable JavaScript to calculate the table.</td></tr></tbody></table></div>
+          <p class="help">Relative difference is measured against the direct browser result, not a separately certified reference. A zero from subtraction does not establish that the exact tail is zero.</p>
+        </div>
+      </section>
+      <section id="roadmap" aria-labelledby="roadmap-heading">
+        <div class="section-head"><div><p class="eyebrow">04 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="roadmap">
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
+          <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation &amp; extreme tails</h3><p>Versioned Excel/VBA/Python evidence, independent references and measured accuracy boundaries.</p></article>
+          <article class="panel"><span class="tag pending">PLANNED</span><h3>Risk applications &amp; run register</h3><p>Financial risk examples, local run history, validated JSON import/export and reproducibility.</p></article>
+        </div>
+        <p class="help">See <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">issue #520</a> for the full acceptance criteria. No VBA kernels or certification contracts are changed by this lab.</p>
+      </section>
+      <footer><span>Probability Lab · MPL-2.0</span><a href="../">Back to project website</a></footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>
