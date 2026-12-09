@@ -163,7 +163,26 @@ function buildAdvanced() {
       case "binomial":{
         const [n,p]=a;
         if(x<0)return ZERO;if(x>n)return ONE;
+        // Bernoulli and small fair-binomial cases admit exact or direct
+        // arithmetic; this also resolves common exact quantile-jump ties.
+        if(n===1)return x===0?{density:1-p,cdf:1-p,survival:p}:{density:p,cdf:1,survival:0};
+        if(p===0.5&&n<=52){
+          const choose=(N,k)=>{
+            k=Math.min(k,N-k);
+            let c=1n;
+            for(let j=1;j<=k;j++)c=c*BigInt(N-j+1)/BigInt(j);
+            return Number(c);
+          };
+          const denominator=2**n,density=choose(n,x)/denominator;
+          let l=0,r=0;
+          for(let j=0;j<=x;j++)l+=choose(n,j);
+          for(let j=x+1;j<=n;j++)r+=choose(n,j);
+          return {density,cdf:l/denominator,survival:r/denominator};
+        }
         const density=Math.exp(logChoose(n,x)+x*Math.log(p)+(n-x)*Math.log1p(-p));
+        if(p===0.5&&n%2===1&&x===(n-1)/2)return {density,cdf:0.5,survival:0.5};
+        if(x===0){const logMass=n*Math.log1p(-p);return {density:Math.exp(logMass),cdf:Math.exp(logMass),survival:-Math.expm1(logMass)};}
+        if(x===n-1)return {density,cdf:-Math.expm1(n*Math.log(p)),survival:Math.exp(n*Math.log(p))};
         return {density,...(x===n?upper(0):betaPair(n-x,x+1,1-p,p))};
       }
       case "poisson":{
