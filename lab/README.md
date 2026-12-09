@@ -27,7 +27,7 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `tests/advanced.test.cjs`: independent fixed SciPy 1.17.0 observations, two cases per added family.
 - `tests/edges.test.cjs`: preview-domain parameter edges, inverse brackets, expected representational limits and exact discrete probability jumps.
 
-## Scope of increments 1–6
+## Scope of increments 1–7
 
 All 17 distribution surfaces: Standard Normal, Normal, Lognormal, Student t, Chi-square, F, Gamma, Beta, Exponential, Weibull, Uniform, Binomial, Poisson, Geometric, Negative Binomial, Hypergeometric and Discrete Uniform. The Explorer supports PDF/PMF, CDF, direct survival, lower- and upper-tail thresholds and linear/logarithmic plots. Browser inverse survival is not a claim that the corresponding VBA API exists: unsupported direct inverse worksheet calls are explicitly marked. Geometric counts failures before first success; discrete input thresholds must be safe integers. Original eight-family inverse probability inputs are interior binary64 values from 1e-300 to strictly below one. The nine additional families deliberately constrain inverse inputs to [1e-12, 1 − 1e-12] and continuous thresholds to |x| ≤ 1e100. These are exploratory preview limits, not VBA domains. Negative Binomial counts failures before the r-th success; Hypergeometric parameters follow the library order (sample size, population successes, population size). At extreme Beta shapes, an inverse threshold can round to a support boundary; a continuous-quantile diagnostic reports an attained-tail mismatch. The direct gamma/beta methods calculate the numerically preferred tail without subtracting from one, then complement it for the other tail. Hypergeometric sums both sides independently in log space. Poisson and Negative Binomial thresholds above 1e7 are treated as numerically saturated in the constrained preview parameter ranges.
 
@@ -55,6 +55,17 @@ Available at `lab/#discrete`. Binomial, Poisson, Geometric, Negative Binomial, H
 
 Quantiles display the two adjacent probabilities and check the smaller-tail bracket, with a separate warning for numerical proximity to a jump. Upper-tail inversion is browser-only for these families; no unavailable direct VBA inverse API is invented. Plots show consecutive counts (up to 121), with a right-continuous CDF or survival step profile, not a continuous density interpolation. Direct log-PMF uses bounded combinatorial products, closed forms and a log-factorial/Stirling expression for Poisson; it does not depend on the rounded PMF. Closed intervals are clipped to integer support and summed by log-sum-exp (up to 2,001 support points), alongside CDF and survival differences. Positive masses may underflow in binary64; the direct logarithm remains informative. The moments use closed forms. The default Binomial case is an illustrative independent, homogeneous default-count model, not a full portfolio credit model.
 
+## Financial Risk Applications
+
+Available at `lab/#financial-risk`. All four cases are educational one-period positive-loss models in a consistent monetary unit. Confidence is restricted to [0.90, 0.9999]. VaR is the lower quantile of loss, and Expected Shortfall is the integral of upper quantiles divided by the tail probability, equivalently `v + E[(L-v)+]/(1-p)` at a VaR threshold v.
+
+- Market: Normal and Student t losses at identical mean and standard deviation. Student t scale is standard deviation times sqrt((df-2)/df); df is restricted to [2.1,100]. Analytical ES uses the density at the upper quantile. No time scaling or calibration.
+- Credit: Binomial count for 1–2,000 independent homogeneous obligors; fixed EAD and LGD. The direct expected excess over the integer VaR is summed from log-PMF, correctly accounting for a partial quantile atom in ES. The reported difference VaR minus expected loss is descriptive, not regulatory capital. At zero LGD the monetary distribution is degenerate; the count remains random. No correlation, stochastic LGD, migration or discounting.
+- Operational: N ~ Poisson(lambda), iid independent Gamma(shape, scale) severities, aggregate L. The conditional aggregate given N=n is Gamma(n*shape, scale). The n=0 atom is treated exactly; for x>=0 survival is the weighted sum of conditional survivals. The omitted frequency weight is bounded by the Poisson tail and omitted expected loss by EL times the shifted Poisson tail. Quantile and ES truncation intervals follow the lower mixture with omitted mass moved to zero; the true stop-loss objective is no more than the lower objective at its minimizer plus omitted mean divided by tail probability. These are analytical truncation bounds in exact arithmetic, evaluated numerically; they do not bound floating-point, special-function or model error. Preview frequency [0.1,8], shape [0.25,2], scale [1,1e8]; the mixture enforces the Gamma-kernel shape budget and rejects unresolved input combinations.
+- Model risk: fixed mean and variance with Normal versus Student t VaR and ES at a confidence grid and selected level. Shape sensitivity is not a calibrated model-risk capital charge; the difference need not always be positive.
+
+The displayed worksheet examples name existing probability kernels, not a new VBA risk API. No historical Excel execution, regulatory model approval, empirical calibration or capital certification is implied.
+
 ## Reproduce validation
 
 ```sh
@@ -73,6 +84,7 @@ node lab/tests/tails.test.cjs
 node lab/comparison-build.cjs --check
 node lab/tests/comparison.test.cjs
 node lab/tests/discrete.test.cjs
+node lab/tests/risk.test.cjs
 node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
 
@@ -88,10 +100,11 @@ Increment 5: 643 deterministic comparison checks passed in the authoring JavaScr
 
 Increment 6: 570 deterministic checks passed in the authoring JavaScript runtime. All six families, integer/fractional event conventions, quantile brackets, direct log mass, interval identities, moments, plot bounds and invalid inputs were exercised. Independent closed-form and finite combinatorial fixtures include exact fair Binomial jumps, Hypergeometric probabilities and rare Geometric intervals. The largest observed absolute log-PMF difference versus the existing engine on the sampled ordinary cases was 1.0658141036401503e-14. This is exploratory numerical evidence, not a new Excel certification.
 
+Increment 7: 485 deterministic financial-risk checks passed in the authoring JavaScript runtime. Independent local SciPy 1.17.0 references cover Normal and variance-matched Student t VaR/ES at 99% and a 79-term Poisson-Gamma mixture at 99.5% using scipy.optimize.brentq. Tests also cover discrete atom-adjusted ES, zero LGD, location/scale invariance, the compound zero atom, truncation budgets, monotonic survival, moment identities, model-risk sensitivity and invalid inputs. Reference mixture values are tested within the truncation intervals with an explicit 1e-6 absolute floating-point allowance. Not a VBA or regulatory certification.
+
 ## Remaining scope
 
 - Expanded source-bound validation dashboard: regression, accuracy contracts, holdout and measured-target misses.
-- Financial risk applications (beyond the illustrative discrete count preset).
 - Local-only run register with validated JSON import/export.
 - Accessibility review and manual checks on physical devices; the automated Chromium smoke test does not replace them.
 - Extend Wiki and manual discoverability; verify public deployment of each new increment.
