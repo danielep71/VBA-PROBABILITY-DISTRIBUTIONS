@@ -20,6 +20,8 @@
   <script defer src="comparison-ui.js"></script>
   <script defer src="discrete.js"></script>
   <script defer src="discrete-ui.js"></script>
+  <script defer src="risk.js"></script>
+  <script defer src="risk-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,7 +37,8 @@
       <a href="#extreme-tails">05 <span>Extreme Tails Lab</span></a>
       <a href="#comparison">06 <span>Excel / VBA / Python</span></a>
       <a href="#discrete">07 <span>Discrete Distributions</span></a>
-      <a href="#roadmap">08 <span>Lab roadmap</span></a>
+      <a href="#financial-risk">08 <span>Financial Risk</span></a>
+      <a href="#roadmap">09 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -280,8 +283,37 @@
           <p class="help">The default Binomial case assumes identical and independent Bernoulli defaults. It is an educational count model, not a portfolio credit risk model with dependence, exposure or LGD.</p>
         </div>
       </section>
+      <section id="financial-risk" aria-labelledby="fr-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">07 / Financial Risk Applications</p><h2 id="fr-heading">From probability distributions to loss metrics</h2></div><button id="fr-reset" class="secondary" type="button">Reset application</button></div>
+        <p>Four illustrative one-period loss models connect the statistical kernels to risk measurement. Positive values denote losses; all monetary inputs use the same user-selected unit. VaR is the lower quantile of loss and ES is the average of the worst 1 − p probability mass, including a partial quantile atom when necessary.</p>
+        <div class="panel controls">
+          <div class="pe-grid pe-top"><div><label for="fr-application">Risk application</label><select id="fr-application"></select></div></div>
+          <p id="fr-preset" class="help"></p>
+          <div id="fr-parameters" class="pe-grid pe-top fr-parameters"></div>
+          <div class="pe-actions"><button id="fr-run" class="pe-primary" type="button">Run risk application</button><p id="fr-status" class="status" role="status"></p></div>
+          <p class="help">Confidence: 90% to 99.99%. Inputs have deliberately bounded numerical domains. These models are educational, not regulatory capital, a trading recommendation or an approved model implementation.</p>
+        </div>
+        <div class="metrics fr-metrics" aria-label="Risk indicators">
+          <article class="metric"><p id="fr-label-0">Result</p><output id="fr-value-0">—</output></article>
+          <article class="metric"><p id="fr-label-1">Result</p><output id="fr-value-1">—</output></article>
+          <article class="metric"><p id="fr-label-2">Result</p><output id="fr-value-2">—</output></article>
+          <article class="metric"><p id="fr-label-3">Result</p><output id="fr-value-3">—</output></article>
+        </div>
+        <div class="panel pe-output">
+          <h3 id="fr-result-heading">Application results</h3>
+          <svg id="fr-chart" viewBox="0 0 760 310" role="img" aria-labelledby="fr-chart-title fr-chart-desc"><title id="fr-chart-title">Financial risk chart</title><desc id="fr-chart-desc">Run an application to see the loss metrics.</desc></svg>
+          <p id="fr-chart-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Financial risk result details" tabindex="0"><table><caption>Exploratory results and diagnostics</caption><thead id="fr-head"></thead><tbody id="fr-rows"></tbody></table></div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Model specification and limitations</h3>
+          <p id="fr-diagnostics" class="help"></p>
+          <pre id="fr-formulas" class="fr-formulas"></pre>
+          <p class="help">The worksheet expressions identify existing probability kernels, not a new VBA VaR or ES API. The browser risk models do not execute Excel or inherit its certified accuracy contracts. There is no model calibration, regulatory validation or empirical backtesting in this module.</p>
+        </div>
+      </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">07 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">08 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
@@ -289,7 +321,8 @@
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Excel / VBA / Python Comparison</h3><p>91 source-bound cases, retained Excel and VBA measurements, Python references, live browser replay and descriptive error comparisons.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation Dashboard</h3><p>Source-bound regression, accuracy contracts, holdout and measured-target evidence.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Discrete Distributions Lab</h3><p>Six discrete families, event conventions, quantile jumps, direct log mass, interval comparisons and count moments.</p></article>
-          <article class="panel"><span class="tag pending">PLANNED</span><h3>Risk applications &amp; run register</h3><p>Financial risk examples, local run history, validated JSON import/export and reproducibility.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Financial Risk Applications</h3><p>Market, credit, operational and model risk examples; VaR, Expected Shortfall, discrete atoms and frequency-severity loss mixtures.</p></article>
+          <article class="panel"><span class="tag pending">PLANNED</span><h3>Run register</h3><p>Local run history, validated JSON import/export and reproducibility.</p></article>
         </div>
         <p class="help">See <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">issue #520</a> for the full acceptance criteria. No VBA kernels or certification contracts are changed by this lab.</p>
       </section>
