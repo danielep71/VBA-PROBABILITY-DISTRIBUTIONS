@@ -21,6 +21,7 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `app.js`: DOM controls, result cards, SVG plots, input diagnostics, clipboard and direct-tail comparison.
 - `tests/engine.test.cjs`: dependency-free deterministic numerical checks across all 17 families.
 - `tests/advanced.test.cjs`: independent fixed SciPy 1.17.0 observations, two cases per added family.
+- `tests/edges.test.cjs`: preview-domain parameter edges, inverse brackets, expected representational limits and exact discrete probability jumps.
 
 ## Scope of increments 1–2
 
@@ -36,9 +37,10 @@ node --check lab/engine.js
 node --check lab/app.js
 node lab/tests/engine.test.cjs
 node lab/tests/advanced.test.cjs
+node lab/tests/edges.test.cjs
 ```
 
-Increment 1 passed 165 deterministic assertions. After integration of the additional families, the same suite expanded to 309 assertions; all passed in the authoring JavaScript runtime on 2026-12-09. A separate set of 90 comparisons with independent SciPy 1.17.0 reference values (18 parameter/threshold cases; PDF/PMF, CDF, survival, 95% quantile and 1% inverse survival) passed at a 2e-9 relative tolerance, with maximum observed relative difference 7.880831178507623e-13. They include fixed Normal reference values through z=37, inverse-tail checks, exact/closed-form examples, complement and inverse consistency, discrete quantile brackets, API mapping and invalid-input rejection. This is limited browser-engine evidence, not the repository's certified Excel regression or holdout suite. The UI's static ID bindings were checked against its HTML; browser visual, keyboard, clipboard, mobile, deployment and full repository CI checks remain outstanding.
+Increment 1 passed 165 deterministic assertions. After integration of the additional families, the same suite expanded to 309 assertions; all passed in the authoring JavaScript runtime on 2026-12-09. A separate set of 90 comparisons with independent SciPy 1.17.0 reference values (18 parameter/threshold cases; PDF/PMF, CDF, survival, 95% quantile and 1% inverse survival) passed at a 2e-9 relative tolerance, with maximum observed relative difference 7.880831178507623e-13. They include fixed Normal reference values through z=37, inverse-tail checks, exact/closed-form examples, complement and inverse consistency, discrete quantile brackets, API mapping and invalid-input rejection. This is limited browser-engine evidence, not the repository's certified Excel regression or holdout suite. The edge suite passed 146 further checks, including 2 expected Beta thresholds rounded to one (explicit representational limitations, not accurate inversions); the largest relative attained-tail residual among the other continuous edge inverses was 2.2356181522429922e-13. Discrete inverse inputs numerically close to a jump produce a UI diagnostic. 71 distinct generated worksheet function names were checked against the committed public API inventory. The UI's static ID bindings were checked against its HTML; browser visual, keyboard, clipboard, mobile, deployment and full repository CI checks remain outstanding.
 
 ## Remaining scope
 
