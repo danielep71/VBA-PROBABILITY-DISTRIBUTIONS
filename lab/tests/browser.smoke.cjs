@@ -39,7 +39,7 @@ async function check(browser, origin, name, options, failures) {
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
 
-  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'roadmap']) {
+  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
   }
   const ids = await page.$$eval('#distribution option', o => o.map(x => x.value));
@@ -105,6 +105,25 @@ async function check(browser, origin, name, options, failures) {
   await page.click('#et-run');
   if (/Scan complete/.test(await page.textContent('#et-status'))) fail('inverted tail scan accepted');
   await page.click('#et-reset');
+  const comparison = await page.evaluate(() => ({
+    count: document.getElementById('cmp-count').textContent,
+    replayed: document.getElementById('cmp-replayed').textContent,
+    rows: document.querySelectorAll('#cmp-rows tr').length,
+    details: document.querySelectorAll('#cmp-detail-results tr').length,
+    excel: document.getElementById('cmp-excel-formula').textContent,
+  }));
+  if (comparison.count !== '91' || comparison.replayed !== '73' || comparison.rows !== 91 || comparison.details !== 3 || !comparison.excel.includes('NORM.S.DIST(9')) fail('comparison default inventory or selected case did not render');
+  await page.selectOption('#cmp-source', 'map');
+  await page.selectOption('#cmp-kind', 'edge');
+  if (await page.textContent('#cmp-count') !== '2') fail('comparison edge filter');
+  await page.selectOption('#cmp-case', 'map-ed000');
+  if (!(await page.textContent('#cmp-detail-results')).includes('recorded error')) fail('recorded error not displayed');
+  await page.fill('#cmp-query', 'definitely absent');
+  if (await page.textContent('#cmp-count') !== '0' || !(await page.isVisible('#cmp-empty'))) fail('empty comparison filter');
+  await page.click('#cmp-reset');
+  await page.selectOption('#cmp-mode', 'difference');
+  if (await page.textContent('#cmp-count') !== '16') fail('comparison discrepancy filter');
+  await page.click('#cmp-reset');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
@@ -129,5 +148,5 @@ async function check(browser, origin, name, options, failures) {
     console.error(failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families)');
+  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases)');
 })().catch(e => { console.error(e); process.exit(1); });
