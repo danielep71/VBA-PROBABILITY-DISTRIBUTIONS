@@ -152,10 +152,13 @@ function startLab(){
       if(value.density===Infinity)flags.push("Density has an infinite boundary value.");
       if(value.cdf===0||value.survival===0)flags.push("A zero may represent an exact support boundary or numerical underflow.");
       if(!Number.isFinite(q))flags.push("Quantile exceeds the representable browser range.");
-      else if(!discrete){
+      else {
         const attained=engine.evaluate(current.id,a,q),small=p<=0.5?p:1-p,right=upper?p<=0.5:p>=0.5;
         const actual=right?attained.survival:attained.cdf;
-        if(Math.abs(actual-small)>1e-6*small)flags.push("Quantile is rounded or unresolved at browser precision. Achieved "+(right?"upper":"lower")+" tail: "+fmt(actual)+", target: "+fmt(small)+".");
+        if(discrete){
+          const previous=engine.evaluate(current.id,a,q-1),before=right?previous.survival:previous.cdf;
+          if(Math.min(Math.abs(actual-small),Math.abs(before-small))<=1e-11*small)flags.push("Target is at or numerically close to a discrete probability jump; verify the adjacent thresholds against a reference.");
+        }else if(Math.abs(actual-small)>1e-6*small)flags.push("Quantile is rounded or unresolved at browser precision. Achieved "+(right?"upper":"lower")+" tail: "+fmt(actual)+", target: "+fmt(small)+".");
       }
       status.textContent=flags.length?flags.join(" "):"Valid inputs · independent browser result";
     }catch(error){
