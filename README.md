@@ -37,6 +37,8 @@
 
 [Project website](https://danielep71.github.io/VBA-PROBABILITY-DISTRIBUTIONS/)
 &nbsp;·&nbsp;
+[Probability Lab — development preview](https://danielep71.github.io/VBA-PROBABILITY-DISTRIBUTIONS/lab/)
+&nbsp;·&nbsp;
 [Quick start](#installation)
 &nbsp;·&nbsp;
 [Distributions](#-distribution-catalogue)
