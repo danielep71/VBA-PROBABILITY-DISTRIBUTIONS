@@ -81,13 +81,18 @@ an Excel process it owns, with no global keyboard or mouse input. It checks:
 - Reset inputs disabled on Home and README and enabled on Probabilities and the
   Explorer;
 - the Explorer's confirmation dialog, Cancel then OK;
+- on the seven other sheets with inputs, the sheet's own confirmation dialog:
+  Cancel changes no sheet, OK changes no other sheet, and a second OK changes
+  nothing more;
 - a renamed tab, still reached;
 - a deleted sheet: the message is shown and the active sheet does not change.
 
 The renamed tab and the deleted sheet are changed only in a copy opened
 read-only, which is never saved. `ci/Test-DemoPackage.ps1` follows every Home
 link with macros disabled, and again after a tab is renamed. Each sheet's own
-test checks its reset.
+test checks its reset. `ci/Test-DemoBarAndPrint.ps1` follows every button of
+the navigation bar on every sheet, checks the current-sheet mark, checks that
+the bar does not print and exports each sheet's printed pages as PDF.
 
 The Reset dialogs of the other seven sheets are checked through their modules,
 not by clicking the Ribbon.

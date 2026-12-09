@@ -156,6 +156,88 @@ try {
         $sheet.ExportAsFixedFormat(0, (Join-Path $directory ($spec.sheet + '-preview.pdf')))
         $sheet.Protect()
     }
+    # A print area for every sheet that has none, from column B: column A is
+    # the dark band under the navigation bar and is not printed. The last
+    # column is the last visible one with content or a chart. The last row is
+    # the last row of content or of a chart, or of a spilled range if that is
+    # longer, so a table that grows with its inputs is printed whole and the
+    # formatted empty rows below it are not (#253). Explorer keeps its own.
+    Step 'print areas'
+    $printAreas = [ordered]@{}
+    foreach ($sheet in $book.Worksheets) {
+        if ([string]$sheet.PageSetup.PrintArea) { $printAreas[$sheet.Name] = [string]$sheet.PageSetup.PrintArea; continue }
+        $lastColumn = 2
+        $lastRow = 1
+        $used = $sheet.UsedRange
+        $usedLast = $used.Column + $used.Columns.Count - 1
+        for ($column = 2; $column -le $usedLast; $column++) {
+            $whole = $sheet.Columns.Item($column)
+            if (-not $whole.Hidden -and $excel.WorksheetFunction.CountA($whole) -gt 0) { $lastColumn = $column }
+        }
+        foreach ($chart in $sheet.ChartObjects()) {
+            $corner = $chart.BottomRightCell
+            $lastColumn = [Math]::Max($lastColumn, $corner.Column)
+            $lastRow = [Math]::Max($lastRow, $corner.Row)
+        }
+        $area = $sheet.Range($sheet.Cells.Item(1, 2), $sheet.Cells.Item($sheet.Rows.Count, $lastColumn))
+        # Formulas and constants (xlFormulas), searched backwards by rows: spilled cells are not found.
+        $found = $area.Find('*', $area.Cells.Item(1, 1), -4123, 2, 1, 2)
+        if ($null -ne $found) { $lastRow = [Math]::Max($lastRow, $found.Row) }
+        # Spill anchors among the formulas of the used range, read in one call
+        # (SpecialCells is refused on a protected sheet).
+        $anchors = @()
+        $grid = $used.Formula
+        if ($grid -is [array]) {
+            for ($r = 0; $r -lt $grid.GetLength(0); $r++) {
+                for ($c = 0; $c -lt $grid.GetLength(1); $c++) {
+                    $column = $used.Column + $c
+                    if ($column -lt 2 -or $column -gt $lastColumn) { continue }
+                    if (-not ([string]$grid[($r + 1), ($c + 1)]).StartsWith('=')) { continue }
+                    $cell = $used.Cells.Item($r + 1, $c + 1)
+                    if ($cell.HasSpill) { $anchors += $cell.Address($true, $true) }
+                }
+            }
+        }
+        $quoted = "'" + $sheet.Name.Replace("'", "''") + "'!"
+        $columnLetter = ($sheet.Cells.Item(1, $lastColumn).Address($false, $false)) -replace '\d', ''
+        $ends = @([string]$lastRow)
+        # A spill's last row without the # operator, which a Print_Area name
+        # does not resolve to a range: the spilled cells are contiguous from
+        # the anchor, so count the filled cells down to the end of the used
+        # range (the formatted table reaches its largest size).
+        $usedBottom = $used.Row + $used.Rows.Count - 1
+        foreach ($anchor in $anchors) {
+            $column = ($anchor -replace '\$\d+$', '')
+            $anchorRow = [int]($anchor -replace '^\$[A-Z]+\$', '')
+            $ends += "$($anchorRow - 1)+COUNTA($quoted$anchor`:$column`$$usedBottom)"
+        }
+        $refers = "=$quoted`$B`$1:INDEX($quoted`$A:`$$columnLetter,MAX(" + ($ends -join ',') + "),$lastColumn)"
+        # Names.Add reads English function names with the list separator of
+        # the regional settings (as Localize-Formula in the other Evolve
+        # scripts). The formula holds no text and no decimal number.
+        [void]$sheet.Names.Add('Print_Area', $refers.Replace(',', [string]$excel.International(5)))
+        $stored = $sheet.Names.Item('Print_Area')
+        Write-Output ("  {0}: {1}" -f $sheet.Name, [string]$stored.RefersTo)
+        $target = $null
+        try { $target = $stored.RefersToRange } catch { }
+        if ($null -eq $target) {
+            # Fallback: a fixed print area down to the last value shown now,
+            # spilled cells included (xlValues), recorded as such.
+            $shown = $area.Find('*', $area.Cells.Item(1, 1), -4163, 2, 1, 2)
+            $fixedRow = $lastRow
+            if ($null -ne $shown) { $fixedRow = [Math]::Max($fixedRow, $shown.Row) }
+            $stored.Delete()
+            $sheet.PageSetup.PrintArea = '$B$1:$' + $columnLetter + '$' + $fixedRow
+            Write-Output ("    dynamic formula not resolved; fixed print area " + [string]$sheet.PageSetup.PrintArea)
+            $refers = 'fixed ' + [string]$sheet.PageSetup.PrintArea
+            $target = $sheet.Range('B1:' + $columnLetter + $fixedRow)
+        }
+        Write-Output ("    -> " + [string]$target.Address($true, $true))
+        if ($target.Column -ne 2) { throw "The print area of $($sheet.Name) does not start in column B: $refers" }
+        $printAreas[$sheet.Name] = $refers
+    }
+    $printAreas | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $directory 'print-areas.json')
+
     if ($structure) { $book.Protect([Type]::Missing, $true) }
 
     # Read the sheets back: every field filled, the nine links in place.

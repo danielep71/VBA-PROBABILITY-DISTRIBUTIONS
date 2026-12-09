@@ -138,7 +138,9 @@ recovery of a file saved in that state, while watching for any dialog.
 `ci/Test-ExplorerUI.ps1` drives the real Ribbon through Windows UI Automation
 in an owned Excel process: Recalculate, Home, the Go to destinations, the
 navigation toggle, Reset inputs disabled on Home and README, the reset dialog,
-Cancel and OK, a renamed tab and a deleted sheet.
+Cancel and OK, on the Explorer and on the seven other sheets with inputs, a
+renamed tab and a deleted sheet. `ci/Test-DemoBarAndPrint.ps1` follows every
+navigation bar button on every sheet and exports the printed pages.
 `ci/Test-HandlerErrors.ps1` induces two errors in the Explorer's input handler with a
 second workbook open, each after a routine has unprotected the sheet (the input messages,
 then the number formats, where the handler used to fail before saving the events state), and checks that
@@ -245,6 +247,8 @@ Rows 21 to 33 give the call with its values, the value returned (and beside it, 
 ## Home and README
 
 Home is the start page (#253), and README is the build record. Both are written in desktop Excel by `tools/demobuild/Evolve-Home.ps1`, after every other sheet, from `home-plan.json`. The plan is made by `tools/demobuild/home_plan.py`. Each sheet keeps its two title bands. Its tables are rewritten from row 5, in the template's own table styles.
+
+The same script then gives every sheet without one a print area (`print-areas.json` records them). It starts in column B, so the dark band of column A under the navigation bar is not printed. It ends at the last visible column with content or a chart, and at the last row of content, of a chart or of a spilled range, whichever is lower: a table that grows with its inputs, such as the Discrete counts, is printed whole, and the formatted empty rows below it are not. The print area is a sheet-level `Print_Area` formula that counts the filled cells below each spill anchor; where Excel does not resolve that formula to a range (a name longer than its limit, as on Tails), the area is fixed to the last value shown, which is the whole table when its size does not depend on the inputs, as on Tails. The Explorer keeps its own print area. `ci/Test-DemoBarAndPrint.ps1` checks that every print area starts in column B and exports the printed pages; the workflow's `print-pages` job fails on a blank page (`tools/demobuild/check_print_pages.py`).
 
 - **Home** has five tables:
   - *What this workbook shows*, with the line between these worked examples and the library's validation, and the version and commit of the package;
