@@ -10,7 +10,8 @@ old routine. The candidate, holdout, criteria and predictions are in
 | --- | --- |
 | `build_grid.py` | Writes or checks `beta_inverse_tiny_tail_holdout_grid.csv` (167 rows, 120-digit references) |
 | `M_STATS_PROBDIST_BTH.bas` | Excel exporter, study export `bth_holdout`; records runtime faults with their number and description |
-| `judge.py` | Judges the candidate export against the baseline (criteria H1 to H4) |
+| `judge.py` | Judges the candidate export against the baseline (criteria H1 to H4 and D) |
+| `RESULTS.md`, `results.json` | The verdict on the candidate wave: accept |
 
 ```sh
 python3 build_grid.py --check
