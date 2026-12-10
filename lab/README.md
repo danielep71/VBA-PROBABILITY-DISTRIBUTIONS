@@ -19,6 +19,7 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `engine.js`: browser-only distribution catalogue, original eight-family kernels, input validation, dispatch, chart domains and worksheet API mapping.
 - `advanced.js`: incomplete gamma and beta kernels, nine additional distribution families, safeguarded inverses and discrete log-space summation.
 - `app.js`: DOM controls, result cards, SVG plots, input diagnostics, clipboard and direct-tail comparison.
+- `probabilities-ui.js`: worked examples in the Probabilities & Quantiles section (`#probabilities`) that load the Distribution Explorer; it performs no calculation. The Start here module index (`#start-modules`) links every module with a one-line purpose.
 - `parameters.js` and `parameters-ui.js`: three-scenario comparison, common plotting grids, one-factor sweeps, diagnostics and independent UI controls.
 - `tests/parameters.test.cjs`: deterministic checks for all 16 parameterized distributions, shared grids, scenario deltas, sweeps and invalid inputs.
 - `tails.js` and `tails-ui.js`: upper/lower-tail scans, non-exponentiated log-probabilities, binary64 diagnostics and inverse representation experiments.
@@ -96,6 +97,7 @@ Regenerate the source identity with `node lab/register-build.cjs --write` after 
 node --check lab/advanced.js
 node --check lab/engine.js
 node --check lab/app.js
+node --check lab/probabilities-ui.js
 node --check lab/parameters.js
 node --check lab/parameters-ui.js
 node --check lab/tails.js
