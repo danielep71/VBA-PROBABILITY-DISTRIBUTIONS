@@ -18,6 +18,8 @@
   <script defer src="comparison-data.js"></script>
   <script defer src="comparison.js"></script>
   <script defer src="comparison-ui.js"></script>
+  <script defer src="discrete.js"></script>
+  <script defer src="discrete-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,7 +34,8 @@
       <a href="#tails">04 <span>Tail comparison</span></a>
       <a href="#extreme-tails">05 <span>Extreme Tails Lab</span></a>
       <a href="#comparison">06 <span>Excel / VBA / Python</span></a>
-      <a href="#roadmap">07 <span>Lab roadmap</span></a>
+      <a href="#discrete">07 <span>Discrete Distributions</span></a>
+      <a href="#roadmap">08 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -220,14 +223,72 @@
           <p class="help">A zero is a numerical observation, not a missing value. — means unavailable or undefined. Compound expressions and some historical parameter ranges are not replayed by the browser. Fractional count and degree-of-freedom semantics may differ; compare the exact formulas before interpreting discrepancies. The SciPy snippets are suggestions for independent reproduction, not measured SciPy results.</p>
         </div>
       </section>
+      <section id="discrete" aria-labelledby="dd-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">06 / Discrete Distributions Lab</p><h2 id="dd-heading">A probability is a mass. A quantile is a jump.</h2></div><button id="dd-reset" class="secondary" type="button">Reset experiment</button></div>
+        <p>Inspect the integer support, strict and inclusive probability events, adjacent quantile values and moments for all six discrete families. Compare direct interval summation in log space with differences of cumulative and survival probabilities.</p>
+        <div class="panel controls">
+          <div class="pe-grid pe-top">
+            <div><label for="dd-distribution">Distribution</label><select id="dd-distribution"></select></div>
+            <div><label for="dd-threshold">Event threshold x (real number)</label><input id="dd-threshold" type="number" step="any"></div>
+            <div><label for="dd-mode">Quantile convention</label><select id="dd-mode"><option value="lower">Smallest k with F(k) ≥ p</option><option value="upper">Smallest k with S(k) ≤ q</option></select></div>
+            <div><label for="dd-probability">Probability p or q</label><input id="dd-probability" type="text" aria-describedby="dd-probability-help"></div>
+          </div>
+          <p id="dd-probability-help" class="help"></p><p id="dd-preset" class="help"></p><p class="support"><strong>Support</strong><span id="dd-support"></span></p>
+          <div id="dd-parameters" class="pe-grid pe-top"></div>
+          <div class="pe-grid pe-top dd-subcontrols">
+            <div><label for="dd-interval-min">Closed interval from a</label><input id="dd-interval-min" type="number" step="any"></div>
+            <div><label for="dd-interval-max">Closed interval to b</label><input id="dd-interval-max" type="number" step="any"></div>
+            <div><label for="dd-window">Plot window</label><select id="dd-window"><option value="auto">Automatic integer window</option><option value="manual">Manual integer bounds</option></select></div>
+            <div id="dd-window-fields" class="pe-range-fields" hidden><div><label for="dd-window-min">First count</label><input id="dd-window-min" type="number" step="1"></div><div><label for="dd-window-max">Last count</label><input id="dd-window-max" type="number" step="1"></div></div>
+          </div>
+          <p class="help">Thresholds and quantiles within ±1e6. Direct interval sum limited to 2,001 support integers; plot limited to 121 consecutive counts. Parameter and inverse ranges are those of the browser preview, not VBA domains.</p>
+          <div class="pe-actions"><button id="dd-run" class="pe-primary" type="button">Run discrete experiment</button><p id="dd-status" class="status" role="status"></p></div>
+        </div>
+        <div class="metrics dd-metrics" aria-label="Discrete distribution results">
+          <article class="metric"><p>Expected count</p><output id="dd-mean">—</output><small>Mean of X</small></article>
+          <article class="metric"><p>Variance</p><output id="dd-variance">—</output><small>Count squared</small></article>
+          <article class="metric"><p>Integer quantile</p><output id="dd-quantile">—</output><small>Selected inverse convention</small></article>
+          <article class="metric"><p>Log point mass</p><output id="dd-logmass">—</output><small>Natural log of P(X = x)</small></article>
+        </div>
+        <div class="panel pe-output">
+          <h3>Event conventions at the same threshold</h3>
+          <div class="table-wrap dd-table" role="region" aria-label="Discrete event probabilities" tabindex="0"><table><caption>Strict and inclusive events use different adjacent integers</caption><thead><tr><th scope="col">Event</th><th scope="col">Browser value</th><th scope="col">Convention / diagnostic</th><th scope="col">Worksheet example</th></tr></thead><tbody id="dd-event-rows"></tbody></table></div>
+          <p id="dd-event-note" class="help"></p>
+          <p class="help">The mathematical floor/ceiling convention is applied explicitly before generating worksheet examples. No claim is made that every VBA function accepts fractional or out-of-support arguments. Log mass is evaluated directly, not by taking the logarithm of a rounded zero.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Quantile jump and integer profile</h3>
+          <div class="pe-legend dd-legend"><span>━━ PMF / cumulative function</span><span>┄ Event threshold</span><span>┄ Quantile</span></div>
+          <div class="dd-charts">
+            <div><h4>Probability mass</h4><svg id="dd-pmf-chart" viewBox="0 0 760 300" role="img" aria-labelledby="dd-pmf-chart-title dd-pmf-chart-desc"><title id="dd-pmf-chart-title">Discrete probability mass</title><desc id="dd-pmf-chart-desc">Run experiment to see consecutive integer masses.</desc></svg></div>
+            <div><h4>Right-continuous probability steps</h4><svg id="dd-tail-chart" viewBox="0 0 760 300" role="img" aria-labelledby="dd-tail-chart-title dd-tail-chart-desc"><title id="dd-tail-chart-title">Discrete cumulative probability</title><desc id="dd-tail-chart-desc">Run experiment to see the quantile jump.</desc></svg></div>
+          </div>
+          <p id="dd-plot-note" class="help"></p>
+          <div class="table-wrap dd-table" role="region" aria-label="Adjacent quantile probabilities" tabindex="0"><table><caption>Inspect the two adjacent integer thresholds at full displayed precision</caption><thead><tr><th scope="col">Adjacent point</th><th scope="col">Count</th><th scope="col">F(k)</th><th scope="col">S(k)</th><th scope="col">Smaller-tail check</th></tr></thead><tbody id="dd-jump-rows"></tbody></table></div>
+          <p id="dd-jump-note" class="help"></p>
+          <p class="help">A discrete quantile need not achieve the target exactly. At or near a probability jump, rounding may affect the selected integer. The browser flags that ambiguity rather than certifying an exact inverse.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Probability of a closed interval · P(a ≤ X ≤ b)</h3>
+          <div class="table-wrap" role="region" aria-label="Interval probability methods" tabindex="0"><table><caption>Three routes to the same mathematical probability</caption><thead><tr><th scope="col">Route</th><th scope="col">Browser value</th></tr></thead><tbody id="dd-interval-rows"></tbody></table></div>
+          <p id="dd-interval-note" class="help"></p>
+          <p class="help">After clipping the interval to integer support, a and b in the displayed difference formulas denote the first and last included integer. A finite log probability can remain meaningful when an ordinary probability underflows to zero.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Moments and worksheet examples</h3>
+          <div class="table-wrap dd-table" role="region" aria-label="Discrete moments" tabindex="0"><table><caption>Mathematical moments calculated in the browser</caption><thead><tr><th scope="col">Moment</th><th scope="col">Browser value</th><th scope="col">Worksheet example</th></tr></thead><tbody id="dd-moment-rows"></tbody></table></div>
+          <p class="help">The default Binomial case assumes identical and independent Bernoulli defaults. It is an educational count model, not a portfolio credit risk model with dependence, exposure or LGD.</p>
+        </div>
+      </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">06 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">07 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Extreme Tails Lab</h3><p>All 17 families, direct log-probabilities, cancellation and underflow diagnostics, plus log-input inverse experiments for six families.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Excel / VBA / Python Comparison</h3><p>91 source-bound cases, retained Excel and VBA measurements, Python references, live browser replay and descriptive error comparisons.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation Dashboard</h3><p>Source-bound regression, accuracy contracts, holdout and measured-target evidence.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Discrete Distributions Lab</h3><p>Six discrete families, event conventions, quantile jumps, direct log mass, interval comparisons and count moments.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Risk applications &amp; run register</h3><p>Financial risk examples, local run history, validated JSON import/export and reproducibility.</p></article>
         </div>
         <p class="help">See <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">issue #520</a> for the full acceptance criteria. No VBA kernels or certification contracts are changed by this lab.</p>

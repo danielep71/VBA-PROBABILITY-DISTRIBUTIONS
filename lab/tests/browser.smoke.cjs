@@ -39,7 +39,7 @@ async function check(browser, origin, name, options, failures) {
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
 
-  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'roadmap']) {
+  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
   }
   const ids = await page.$$eval('#distribution option', o => o.map(x => x.value));
@@ -124,6 +124,44 @@ async function check(browser, origin, name, options, failures) {
   await page.selectOption('#cmp-mode', 'difference');
   if (await page.textContent('#cmp-count') !== '16') fail('comparison discrepancy filter');
   await page.click('#cmp-reset');
+  const discreteFamilies = await page.$$eval('#dd-distribution option', o => o.map(x => x.value));
+  if (discreteFamilies.length !== 6) fail('expected six Discrete Distributions families');
+  for (const id of discreteFamilies) {
+    await page.selectOption('#dd-distribution', id);
+    await page.click('#dd-run');
+    const r = await page.evaluate(() => ({
+      status: document.getElementById('dd-status').textContent,
+      events: document.querySelectorAll('#dd-event-rows tr').length,
+      jump: document.querySelectorAll('#dd-jump-rows tr').length,
+      interval: document.querySelectorAll('#dd-interval-rows tr').length,
+      pmf: document.querySelectorAll('#dd-pmf-chart circle').length,
+      step: document.querySelectorAll('#dd-tail-chart path').length,
+    }));
+    if (!/Experiment complete/.test(r.status) || r.events !== 6 || r.jump !== 2 || r.interval !== 4 || r.pmf < 1 || r.step < 1) fail('discrete experiment ' + id + ': ' + r.status);
+    await page.selectOption('#dd-mode', 'upper');
+    await page.fill('#dd-probability', '0.01');
+    await page.click('#dd-run');
+    if (!/Experiment complete/.test(await page.textContent('#dd-status'))) fail('discrete upper quantile ' + id);
+  }
+  await page.selectOption('#dd-distribution', 'discrete-uniform');
+  await page.fill('#dd-threshold', '-1.5');
+  await page.click('#dd-run');
+  if (!(await page.textContent('#dd-event-note')).includes('floor(x) = -2; ceil(x) − 1 = -2')) fail('negative fractional threshold convention');
+  await page.selectOption('#dd-distribution', 'geometric');
+  await page.fill('#dd-param-0', '0.5');
+  await page.fill('#dd-interval-min', '100');
+  await page.fill('#dd-interval-max', '105');
+  await page.click('#dd-run');
+  const rare = await page.$$eval('#dd-interval-rows tr', rows => rows.map(r => r.cells[1].textContent));
+  if (!(Number(rare[0]) > 0) || rare[1] !== '0' || !(Number(rare[2]) > 0)) fail('rare discrete interval did not distinguish subtraction cancellation');
+  await page.fill('#dd-interval-min', '10');
+  await page.fill('#dd-interval-max', '1');
+  await page.click('#dd-run');
+  if (!(await page.textContent('#dd-interval-note')).includes('Interval unavailable') || await page.locator('#dd-event-rows tr').count() !== 6) fail('invalid interval should retain valid event results');
+  await page.fill('#dd-probability', '1');
+  await page.click('#dd-run');
+  if (/Experiment complete/.test(await page.textContent('#dd-status')) || await page.locator('#dd-event-rows tr').count() !== 0) fail('invalid discrete quantile accepted');
+  await page.click('#dd-reset');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
@@ -148,5 +186,5 @@ async function check(browser, origin, name, options, failures) {
     console.error(failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases)');
+  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families)');
 })().catch(e => { console.error(e); process.exit(1); });
