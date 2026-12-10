@@ -1,0 +1,56 @@
+'use strict';
+const lab=require('../diagnostics.js'),snapshot=require('../diagnostics-data.js');
+function runDiagnosticsTests(lab,snapshot){
+  let count=0;const assert=(ok,label)=>{if(!ok)throw Error(label);count++;};
+  const expect=(name,input,status)=>{const r=lab.evaluate(name,input);assert(r.status===status,name+" "+input+": "+r.status+" != "+status);return r;};
+  assert(snapshot.schema===1&&snapshot.names.length===112,"inventory");
+  assert(lab.rows.length===2431&&new Set(lab.rows.map(r=>r.id)).size===2431,"survey rows");
+  assert(lab.replayable.length===95,"browser mapping");
+  assert(lab.counts.number===506&&lab.counts["#NUM!"]===1648&&lab.counts["#VALUE!"]===273&&lab.counts.type===3&&lab.counts.raised===1,"recorded outcome counts");
+  assert(lab.filter({kind:"valid"}).length===112,"valid baselines");
+  assert(lab.filter({outcome:"#NUM!"}).length===1648,"outcome filter");
+  assert(lab.filter({name:"K_STATS_Beta_Cumulative",kind:"nan"}).length===3,"combined filter");
+  assert(lab.filter({query:"e0000"}).some(r=>r.id==="e0000"),"id search");
+  assert(lab.filter({query:"unmatched search text"}).length===0,"empty filter");
+  for(const [hex,value] of [["3FF0000000000000",1],["BFF0000000000000",-1],["0000000000000001",Number.MIN_VALUE],["8000000000000000",-0]])assert(Object.is(lab.observation(hex).value,value),"decode "+hex);
+  assert(lab.observation("7FF0000000000000").kind==="nonfinite","infinite observation");
+  assert(lab.observation("#NUM!").kind==="#NUM!"&&lab.observation("#VALUE!").value===null,"worksheet errors");
+  assert(lab.observation("TYPE8197").kind==="type"&&lab.observation("RAISED6").kind==="raised","raw non-scalar and raised return");
+  assert(lab.observation("").kind==="unavailable","unrecognized observation");
+  const dispositions={};
+  for(const row of lab.rows){
+    const recorded=lab.observation(row.raw);
+    assert(recorded.raw===row.raw&&recorded.kind===row.outcome,"raw observation "+row.id);
+    assert(recorded.kind==="number"?Number.isFinite(recorded.value):recorded.value===null,"recorded value "+row.id);
+    const r=lab.evaluate(row.name,row.args);
+    assert(typeof r.message==="string"&&r.message.length>0&&(r.value===null||Number.isFinite(r.value)),"safe browser replay "+row.id);
+    assert(lab.mapping(row.name)?r.status!=="unmapped":r.status==="unmapped","mapped or explicit unavailable "+row.id);
+    dispositions[r.status]=(dispositions[r.status]||0)+1;
+  }
+  for(const name of snapshot.names)assert(typeof lab.baseline(name)==="string","valid source baseline "+name);
+  const normal="K_STATS_NormalStandard_Survival",cdf="K_STATS_NormalStandard_Cumulative",inv="K_STATS_NormalStandard_InverseCumulative";
+  const c=expect(normal,"9","cancellation");assert(c.value>0&&c.complement===0&&c.relative===1,"retained tail and cancellation");
+  const u=expect(normal,"40","underflow");assert(u.value===0&&u.log< -746,"finite log after underflow");
+  expect(normal,"38","subnormal");
+  for(const token of ["NAN","PINF","-Infinity","1e999"])expect(cdf,token,"nonfinite-input");
+  expect(cdf,"1e-999","input-underflow");
+  for(const token of ["EMPTY","","TEXT","1+2","0;1"])expect(cdf,token,"invalid-input");
+  assert(expect(cdf,"0e-999","finite").value===.5,"actual zero literal");
+  expect("K_STATS_Normal_Cumulative","1;0;0","validation-rejected");
+  expect(inv,"1","validation-rejected");expect(inv,"-0.1","validation-rejected");
+  expect("K_STATS_Binomial_Cumulative","2.5;10;0.3","validation-rejected");
+  expect("K_STATS_Binomial_PMF","11;10;0.3","exact-zero");
+  expect("K_STATS_Binomial_LogPMF","11;10;0.3","exact-log-zero");
+  assert(Math.abs(expect("K_STATS_Binomial_LogPMF","2000;2000;0.5","finite").value+2000*Math.LN2)<1e-10,"direct log mass");
+  const q=expect("K_STATS_Beta_InverseCumulative","0.999999999999;100;0.25","unresolved-inverse");assert(q.value===1&&q.attained===0&&q.target>0,"Beta rounded quantile");
+  const jump=expect("K_STATS_Binomial_InverseCumulative","0.5;1;0.5","probability-jump");assert(jump.value===0&&jump.attained===.5,"fair Bernoulli jump");
+  expect("K_STATS_Weibull_Density","0;0.5;1","singular-density");
+  expect("K_STATS_Binomial_Mean","100;0.02","finite");
+  expect("K_STATS_NormalStandard_InverseCumulativeFast","0.95","unmapped");
+  expect("K_STATS_Lognormal_ParametersFromMeanStdDev","1;2","unmapped");
+  expect("not a public API","1","unmapped");
+  assert(lab.examples.every(e=>lab.mapping(e.name)&&lab.evaluate(e.name,e.input).status!=="unmapped"),"curated examples");
+  return {count,dispositions};
+}
+const result=runDiagnosticsTests(lab,snapshot);
+console.log('PASS: '+result.count+' diagnostic survey and browser checks');
