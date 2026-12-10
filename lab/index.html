@@ -28,6 +28,9 @@
   <script defer src="validation-data.js"></script>
   <script defer src="validation.js"></script>
   <script defer src="validation-ui.js"></script>
+  <script defer src="register-revision.js"></script>
+  <script defer src="register.js"></script>
+  <script defer src="register-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,7 +49,8 @@
       <a href="#financial-risk">08 <span>Financial Risk</span></a>
       <a href="#diagnostics">09 <span>Errors &amp; Diagnostics</span></a>
       <a href="#validation-dashboard">10 <span>Validation Dashboard</span></a>
-      <a href="#roadmap">11 <span>Lab roadmap</span></a>
+      <a href="#run-register">11 <span>Run Register</span></a>
+      <a href="#roadmap">12 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -450,8 +454,48 @@
           <div class="table-wrap" role="region" aria-label="Snapshot source files" tabindex="0"><table><thead><tr><th scope="col">Repository source</th><th scope="col">Git blob SHA</th></tr></thead><tbody id="vd-source-rows"></tbody></table></div>
         </div>
       </section>
+      <section id="run-register" aria-labelledby="rr-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">10 / Run Register</p><h2 id="rr-heading">Save, replay and compare experiments</h2></div></div>
+        <p>Save an experiment's current controls and recalculate its summary values on demand. The register keeps inputs, selected numerical outputs, UTC timestamp and the exact calculation/evidence file identities. It does not record every chart point or automatically collect browsing activity.</p>
+        <div class="panel pe-output">
+          <h3>Local workspace</h3><p id="rr-storage" role="status" class="help"></p>
+          <p class="help">No account, network transmission, telemetry or server synchronization. Browser local storage is scoped to the website origin and is not encrypted by the Lab; other scripts on that origin may have access. Do not enter confidential portfolio, customer or personal data. Export only files you intend to retain or share.</p>
+          <div class="controls dg-controls"><div class="pe-grid dg-play-grid">
+            <div><label for="rr-source">Experiment to capture</label><select id="rr-source"></select></div>
+            <div><label for="rr-filter">History filter</label><select id="rr-filter"><option value="all">All experiments</option></select></div>
+          </div>
+          <p class="help">Configure the selected module first. Capture uses its current controls, not possibly stale displayed results. All relevant calculation inputs are retained; chart or sweep summaries are selective. Free text is not retained in diagnostic runs (use the documented probe tokens instead).</p>
+          <div class="pe-actions"><button id="rr-save" class="pe-primary" type="button">Calculate &amp; save current inputs</button><button id="rr-export" class="secondary" type="button">Export JSON</button><button id="rr-clear" class="secondary rr-destructive" type="button">Clear local history</button></div>
+          <div class="rr-import-line"><label for="rr-import">Import a register JSON file</label><input id="rr-import" type="file" accept=".json,application/json" aria-describedby="rr-import-help"></div>
+          <p id="rr-import-help" class="help">Versioned schema · maximum 100 runs and 1 MiB. Imports are untrusted claims, structurally validated without execution. Identical duplicate IDs are skipped; conflicting IDs or invalid payloads reject the entire import. Replay is a separate explicit action.</p>
+          <p id="rr-status" class="status" role="status"></p></div>
+          <div class="section-head compact"><div><h3 id="rr-count">0 / 100 runs</h3><p id="rr-inventory-note" class="help"></p></div></div>
+          <div class="table-wrap rr-scroll" role="region" aria-label="Local saved experiments" tabindex="0"><table><caption>Choose a saved run to inspect its inputs and recorded summary</caption><thead><tr><th scope="col">Created</th><th scope="col">Experiment</th><th scope="col">Case / family</th><th scope="col">Classification</th><th scope="col">Origin</th><th scope="col">Source identity</th></tr></thead><tbody id="rr-rows"></tbody></table></div>
+          <p id="rr-empty" class="help">No runs selected. Save a configured experiment or import a valid JSON register.</p>
+        </div>
+        <div id="rr-detail" hidden>
+          <div class="panel pe-output">
+            <h3 id="rr-title" class="dg-wrap">Selected experiment</h3><p id="rr-provenance" class="help"></p>
+            <div class="pe-actions"><button id="rr-replay" class="pe-primary" type="button">Replay with current engine</button><button id="rr-restore" class="secondary" type="button">Restore inputs in module</button><button id="rr-delete" class="secondary rr-destructive" type="button">Delete selected run</button><a id="rr-module-link" href="#explorer">Open module</a></div>
+            <h4>Recorded inputs</h4><pre id="rr-inputs" class="fr-formulas rr-pre"></pre>
+            <details><summary>Recorded source identities (ordered Git blob SHAs)</summary><pre id="rr-revision" class="fr-formulas rr-pre"></pre></details>
+            <h4>Recorded summary values</h4>
+            <div class="table-wrap" role="region" aria-label="Recorded experiment values" tabindex="0"><table><thead><tr><th scope="col">Metric</th><th scope="col">Recorded value</th></tr></thead><tbody id="rr-detail-rows"></tbody></table></div>
+            <p class="help">For evidence cases the recorded numbers are summary projections of retained source observations, not fresh Excel/VBA executions. Open the source module for full reference strings and provenance. An unavailable value remains unavailable; explicit infinity sentinels preserve mathematical log zeros or boundary densities.</p>
+          </div>
+          <div class="panel pe-output">
+            <h3>Replay result</h3><p id="rr-replay-note" class="help"></p>
+            <div class="table-wrap" role="region" aria-label="Replay differences" tabindex="0"><table><caption>Current browser summary minus recorded summary</caption><thead><tr><th scope="col">Metric</th><th scope="col">Recorded</th><th scope="col">Replayed</th><th scope="col">Difference</th><th scope="col">Equality</th></tr></thead><tbody id="rr-replay-rows"></tbody></table></div>
+            <p class="help">Equality is exact for the stored binary64 values and classification; it is not an accuracy tolerance or independent certification. A different source identity is disclosed even if the replay agrees. The original record is never overwritten by replay.</p>
+          </div>
+          <div class="panel pe-output">
+            <h3>Compare saved experiments</h3><div class="controls"><label for="rr-compare-select">Run B (selected run is A)</label><select id="rr-compare-select"></select></div><p id="rr-compare-note" class="help"></p>
+            <div class="table-wrap" role="region" aria-label="Saved run comparison" tabindex="0"><table><thead><tr><th scope="col">Metric</th><th scope="col">Run A</th><th scope="col">Run B</th><th scope="col">B − A</th><th scope="col">Equality</th></tr></thead><tbody id="rr-compare-rows"></tbody></table></div>
+          </div>
+        </div>
+      </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">10 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">11 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
@@ -461,7 +505,7 @@
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Validation Dashboard</h3><p>Retained Excel regression, source bindings, full contract and holdout verdicts, measured-target misses, numerical limitations and readiness evidence.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Discrete Distributions Lab</h3><p>Six discrete families, event conventions, quantile jumps, direct log mass, interval comparisons and count moments.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Financial Risk Applications</h3><p>Market, credit, operational and model risk examples; VaR, Expected Shortfall, discrete atoms and frequency-severity loss mixtures.</p></article>
-          <article class="panel"><span class="tag pending">PLANNED</span><h3>Run register</h3><p>Local run history, validated JSON import/export and reproducibility.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Run Register</h3><p>Explicit local history, replay with source identity, input restoration, saved-run comparison and strictly validated JSON import/export.</p></article>
         </div>
         <p class="help">See <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">issue #520</a> for the full acceptance criteria. No VBA kernels or certification contracts are changed by this lab.</p>
       </section>
