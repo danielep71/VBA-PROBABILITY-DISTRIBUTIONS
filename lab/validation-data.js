@@ -14,6 +14,11 @@ const ProbabilityLabValidationData = {
     "docs/PUBLIC_API.txt": "9982e0bb84bc6671f5a82ade7d43805aadf89354",
     "VERSION": "3eefcb9dd5b38e2c1dc061052455dd97bcd51e6c"
   },
+  "binding": {
+    "regression": "exact",
+    "main": "exact",
+    "holdout": "exact"
+  },
   "api": {
     "functions": 112,
     "surfaces": 17
