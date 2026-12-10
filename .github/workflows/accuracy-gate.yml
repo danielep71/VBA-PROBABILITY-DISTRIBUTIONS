@@ -224,6 +224,12 @@ jobs:
         working-directory: benchmark
         run: python render_readme_assurance.py --check
 
+      - name: Verify the public Lab validation projection
+        # The existing assurance model remains authoritative. Fail if the
+        # read-only snapshot has drifted or claims a different source state.
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python lab/validation_verify.py
+
   study:
     name: Positive-ratio study proofs
     needs: select
