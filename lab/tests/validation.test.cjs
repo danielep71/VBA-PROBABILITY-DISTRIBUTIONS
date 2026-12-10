@@ -1,0 +1,53 @@
+'use strict';
+const lab=require('../validation.js'),data=require('../validation-data.js');
+function runValidationTests(lab,data){
+  let count=0;const assert=(ok,label)=>{if(!ok)throw Error(label);count++;};
+  const rows=data.contracts,m=data.main,h=data.holdout,e=data.regression,s=lab.summary();
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  assert(data.schema===1&&Object.keys(data.sourceBlobs).length===11,"schema and source inventory");
+  assert(Object.values(data.sourceBlobs).every(x=>/^[a-f0-9]{40}$/.test(x)),"source blob identities");
+  assert(data.api.functions>=data.api.surfaces&&data.api.surfaces>0,"public inventory");
+  assert(rows.length>0&&new Set(rows.map(r=>r.id)).size===rows.length,"registry");
+  assert(Number.isSafeInteger(e.assertions)&&e.assertions===e.passed+e.failed,"regression accounting");
+  assert(/^[a-f0-9]{40}$/.test(e.candidate)&&Number.isSafeInteger(e.runId),"candidate and run");
+  assert(Number.isFinite(Date.parse(e.finishedAt))&&e.environment.build,"original date/build");
+  assert(Object.values(data.binding).every(v=>["exact","carried","stale"].includes(v)),"binding states");
+  assert(m.coverage.claimed+m.coverage.exempt+m.coverage.missing===m.coverage.main&&m.coverage.main<=m.coverage.total,"coverage accounting");
+  assert(sum(m.verdicts)===rows.length,"main verdict inventory");
+  assert(h.contracts===sum(h.verdicts)&&h.contracts===rows.filter(r=>r.holdout!==null).length,"holdout inventory");
+  assert(h.observations>0&&m.manifest.sourceCount>0&&h.manifest.sourceCount>0,"manifest evidence");
+  assert(m.manifest.registrySha256===h.manifest.registrySha256,"shared registry");
+  assert(data.limitations.length===new Set(data.limitations.map(r=>r.id)).size,"limitations inventory");
+  assert(s.active===rows.filter(r=>r.status==="active").length&&s.registry===rows.length&&s.holdoutContracts===h.contracts,"derived counts");
+  assert(s.stale===Object.values(data.binding).includes("stale")&&s.carried===Object.values(data.binding).includes("carried"),"derived binding state");
+  assert(s.releaseCertified===data.release.certified&&s.releaseMatchesVersion===(data.release.recordedRelease==="v"+data.release.version),"readiness distinction");
+  assert(s.open===data.release.blockers.filter(b=>b.status==="open").length,"open blockers");
+  assert(s.gates===m.checks.concat(h.checks).reduce((a,c)=>a+c.violations,0),"always-gating checks");
+  const missed=rows.filter(r=>r.main.targetMissed||r.holdout?.target==="missed");
+  assert(lab.filter({state:"target-missed"}).length===missed.length,"target filter");
+  assert(lab.filter({state:"FAIL"}).length===m.verdicts.FAIL,"failure filter");
+  assert(lab.filter({state:"not-pass"}).length===rows.length-m.verdicts.PASS,"characterization distinct");
+  assert(lab.filter({evidence:"holdout"}).length===h.contracts&&lab.filter({evidence:"main-only"}).length===rows.length-h.contracts,"coverage filter");
+  assert(lab.filter({query:"definitely absent"}).length===0,"empty query");
+  assert(lab.filter({family:rows[0].family,metric:rows[0].metric}).every(r=>r.family===rows[0].family&&r.metric===rows[0].metric),"combined filters");
+  assert(rows.filter(r=>r.main.targetMissed).length===m.targetMissed,"main target tally");
+  assert(rows.filter(r=>r.holdout?.target==="missed").length===h.targetMissed,"holdout target tally");
+  for(const row of rows){
+    assert(row.domain.length>0&&row.provenance.length>0,"domain "+row.id);
+    assert(row.main.verdict&&row.main.points!==undefined,"main retained "+row.id);
+    assert(row.holdout===null||typeof row.holdout.worst==="string","holdout retained "+row.id);
+    assert(!row.main.targetMissed||row.main.verdict==="PASS","target miss distinct from FAIL "+row.id);
+    for(const r of Object.values(lab.ratios(row)))assert(r.value===null||Number.isFinite(r.value)&&r.value>=0,"descriptive ratio "+row.id);
+  }
+  const fixture={guarantee:"2e-13",target:"2e-14",main:{worst:"1.34e-13"},holdout:null};
+  assert(Math.abs(lab.ratios(fixture).mainGuarantee.value-.67)<1e-14&&Math.abs(lab.ratios(fixture).mainTarget.value-6.7)<1e-12,"ratio is relative to selected tier");
+  assert(lab.ratios({...fixture,guarantee:"0",main:{worst:"0"}}).mainGuarantee.state==="exact-zero","zero threshold");
+  assert(lab.ratios({...fixture,guarantee:"0"}).mainGuarantee.state==="zero-threshold","nonzero vs zero threshold");
+  assert(lab.ratios({...fixture,guarantee:""}).mainGuarantee.state==="unavailable","no invented characterization threshold");
+  assert(lab.ratios(fixture).holdoutGuarantee.state==="not-covered","not covered is not FAIL");
+  const family=lab.familySummary();
+  assert(family.reduce((a,r)=>a+r.contracts,0)===rows.length&&family.reduce((a,r)=>a+r.pass,0)===m.verdicts.PASS&&family.reduce((a,r)=>a+r.holdout,0)===h.contracts,"family aggregation");
+  assert(!Object.hasOwn(data.regression,"runner")&&!Object.hasOwn(data.regression,"identity")&&!Object.hasOwn(data.regression.environment,"windows"),"machine metadata omitted");
+  return count;
+}
+console.log('PASS: '+runValidationTests(lab,data)+' validation-dashboard checks');

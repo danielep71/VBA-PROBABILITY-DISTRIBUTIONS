@@ -25,6 +25,9 @@
   <script defer src="diagnostics-data.js"></script>
   <script defer src="diagnostics.js"></script>
   <script defer src="diagnostics-ui.js"></script>
+  <script defer src="validation-data.js"></script>
+  <script defer src="validation.js"></script>
+  <script defer src="validation-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +45,8 @@
       <a href="#discrete">07 <span>Discrete Distributions</span></a>
       <a href="#financial-risk">08 <span>Financial Risk</span></a>
       <a href="#diagnostics">09 <span>Errors &amp; Diagnostics</span></a>
-      <a href="#roadmap">10 <span>Lab roadmap</span></a>
+      <a href="#validation-dashboard">10 <span>Validation Dashboard</span></a>
+      <a href="#roadmap">11 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -371,15 +375,90 @@
           </div>
         </div>
       </section>
+      <section id="validation-dashboard" aria-labelledby="vd-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">09 / Validation Dashboard</p><h2 id="vd-heading">Numerical assurance: evidence, guarantees and targets</h2></div></div>
+        <p>Inspect the repository's retained Excel/VBA regression record, regime-aware accuracy contracts, independent holdout, source binding and documented limitations. This is a read-only projection of committed assurance evidence, not a live Excel run or certification of the browser engine.</p>
+        <div class="panel pe-output">
+          <div class="section-head compact"><div><p class="eyebrow">RETAINED ASSURANCE STATE</p><h3 id="vd-release"></h3><p id="vd-version" class="help"></p></div><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/blob/main/benchmark/PROVENANCE.md">Evidence policy</a></div>
+          <p id="vd-status" class="status" role="status"></p>
+          <div class="metrics vd-metrics" aria-label="Retained assurance indicators">
+            <article class="metric"><p>Excel regression</p><output id="vd-excel">—</output><small>Passed / recorded assertions</small></article>
+            <article class="metric"><p>Accuracy contracts</p><output id="vd-contracts">—</output><small>Main PASS / active registry</small></article>
+            <article class="metric"><p>Independent holdout</p><output id="vd-holdout">—</output><small>PASS / scored contracts</small></article>
+            <article class="metric"><p>Measured-target misses</p><output id="vd-targets">—</output><small>Main-grid passing contracts</small></article>
+          </div>
+          <p class="help">A guarantee gates the numerical release; the measured target is a separate, often stricter threshold. A passing guarantee can miss its measured target. Characterization-only rows carry no numerical promise. These counts are not the Lab's JavaScript test counts.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Excel execution and source identity</h3>
+          <p class="help">Certified candidate SHA (retained record)</p><p id="vd-candidate" class="vd-hash"></p>
+          <p class="cmp-links"><a id="vd-run" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/actions">Recorded Excel run</a><a id="vd-candidate-link" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS">Candidate commit</a></p>
+          <div class="table-wrap" role="region" aria-label="Retained Excel regression record" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Retained observation</th></tr></thead><tbody id="vd-regression-rows"></tbody></table></div>
+          <h3 class="vd-subhead">Main-grid and holdout export bindings</h3>
+          <div class="table-wrap" role="region" aria-label="Grid export provenance" tabindex="0"><table><thead><tr><th scope="col">Evidence</th><th scope="col">Source commit</th><th scope="col">Export time (UTC)</th><th scope="col">Recorded rows</th><th scope="col">Bound modules</th><th scope="col">Source binding</th><th scope="col">Retained export</th></tr></thead><tbody id="vd-grid-rows"></tbody></table></div>
+          <p class="help">A documentation or Lab commit does not create new Excel evidence. Dates and the candidate are preserved. Exact/carried/stale source states follow the repository's generated assurance model and are checked by its Accuracy Gate. The static page is not a live validation of any later revision.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Coverage and always-gating checks</h3>
+          <div class="table-wrap" role="region" aria-label="Grid coverage" tabindex="0"><table><thead><tr><th scope="col">Coverage field</th><th scope="col">Count / status</th></tr></thead><tbody id="vd-coverage-rows"></tbody></table></div>
+          <h3 class="vd-subhead">Always-gating observations</h3>
+          <div class="table-wrap" role="region" aria-label="Always-gating checks" tabindex="0"><table><thead><tr><th scope="col">Evidence</th><th scope="col">Check</th><th scope="col">Evaluated</th><th scope="col">Violations</th><th scope="col">Notes</th></tr></thead><tbody id="vd-check-rows"></tbody></table></div>
+          <p class="help">Counts can refer to overlapping observations and should not be added as independent reference points. Monotonicity allowances are shown rather than suppressed.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Measured-target exceptions</h3>
+          <p id="vd-target-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Measured target exceptions" tabindex="0"><table><thead><tr><th scope="col">Contract</th><th scope="col">Guarantee</th><th scope="col">Measured target</th><th scope="col">Main worst</th><th scope="col">Main verdict</th><th scope="col">Holdout target</th></tr></thead><tbody id="vd-target-rows"></tbody></table></div>
+          <h3 class="vd-subhead">Contract families</h3>
+          <div class="table-wrap vd-scroll" role="region" aria-label="Contract family counts" tabindex="0"><table><thead><tr><th scope="col">Family / kernel</th><th scope="col">Registry rows</th><th scope="col">Main PASS</th><th scope="col">Target misses</th><th scope="col">Holdout covered</th><th scope="col">Holdout PASS</th></tr></thead><tbody id="vd-family-rows"></tbody></table></div>
+        </div>
+        <div class="panel pe-output">
+          <div class="section-head compact"><div><p class="eyebrow">CONTRACT INVENTORY</p><h3>Inspect the official verdicts</h3></div><button id="vd-reset" class="secondary" type="button">Reset filters</button></div>
+          <div class="controls dg-controls">
+            <div class="pe-grid pe-top">
+              <div><label for="vd-family">Family / kernel</label><select id="vd-family"><option value="all">All families</option></select></div>
+              <div><label for="vd-metric">Metric</label><select id="vd-metric"><option value="all">All metrics</option></select></div>
+              <div><label for="vd-filter-state">Main verdict / target</label><select id="vd-filter-state"><option value="all">All rows</option><option value="PASS">PASS</option><option value="target-missed">Measured-target miss</option><option value="not-pass">Non-PASS (includes characterization)</option><option value="FAIL">FAIL</option><option value="PENDING">PENDING</option><option value="KNOWN LIMITATION">KNOWN LIMITATION</option><option value="CHARACTERIZATION ONLY">Characterization only</option></select></div>
+              <div><label for="vd-evidence">Holdout coverage</label><select id="vd-evidence"><option value="all">All rows</option><option value="holdout">In holdout</option><option value="main-only">Not in holdout</option></select></div>
+            </div>
+            <label for="vd-query">Search contract, regime or domain</label><input id="vd-query" type="search" maxlength="160" placeholder="e.g. Beta, inverse, balanced">
+            <p id="vd-filter-status" role="status" class="status"></p>
+          </div>
+          <div class="table-wrap vd-scroll" role="region" aria-label="Accuracy contract inventory" tabindex="0"><table><caption>Official main-grid and holdout verdicts. Blank thresholds are not invented.</caption><thead><tr><th scope="col">Contract</th><th scope="col">Metric</th><th scope="col">Guarantee</th><th scope="col">Measured target</th><th scope="col">Main worst</th><th scope="col">Main verdict</th><th scope="col">Holdout verdict</th></tr></thead><tbody id="vd-rows"></tbody></table></div>
+          <div class="dg-pagination"><button id="vd-prev" class="secondary" type="button">Previous</button><p id="vd-page" class="help" role="status"></p><button id="vd-next" class="secondary" type="button">Next</button></div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Selected contract</h3><p id="vd-empty" class="help" hidden>No contracts match these filters.</p>
+          <div id="vd-detail">
+            <h4 id="vd-case" class="dg-wrap" tabindex="-1"></h4><p id="vd-meta" class="help dg-wrap"></p><p id="vd-domain" class="vd-domain"></p>
+            <div class="table-wrap" role="region" aria-label="Selected contract evidence" tabindex="0"><table><thead><tr><th scope="col">Evidence field</th><th scope="col">Main grid</th><th scope="col">Independent holdout</th></tr></thead><tbody id="vd-detail-rows"></tbody></table></div>
+            <svg id="vd-ratio-chart" viewBox="0 0 760 260" role="img" aria-labelledby="vd-ratio-title vd-ratio-desc"><title id="vd-ratio-title">Error to threshold ratios</title><desc id="vd-ratio-desc">Select a contract to see descriptive ratios.</desc></svg>
+            <p id="vd-ratio-note" class="help"></p><p id="vd-holdout-provenance" class="help"></p>
+            <h4>Guarantee basis</h4><p id="vd-basis" class="help dg-wrap"></p>
+            <h4>Registry notes</h4><p id="vd-notes" class="help dg-wrap"></p>
+          </div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Numerical limitations and release readiness</h3><p id="vd-limit-count" class="help"></p>
+          <div class="table-wrap vd-scroll" role="region" aria-label="Numerical limitations register" tabindex="0"><table class="vd-long-table"><thead><tr><th scope="col">Limitation</th><th scope="col">Status</th><th scope="col">Affected functions</th><th scope="col">Domain</th><th scope="col">Observed effect</th><th scope="col">Evidence</th><th scope="col">Notes</th></tr></thead><tbody id="vd-limit-rows"></tbody></table></div>
+          <h3 class="vd-subhead">Retained release blocker register</h3><p id="vd-blocker-note" class="help"></p>
+          <div class="table-wrap vd-scroll" role="region" aria-label="Release blockers" tabindex="0"><table class="vd-long-table"><thead><tr><th scope="col">Issue</th><th scope="col">Class</th><th scope="col">Status</th><th scope="col">Summary</th></tr></thead><tbody id="vd-blocker-rows"></tbody></table></div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Snapshot provenance</h3>
+          <p class="help">Git blob identities of the committed public authorities used to generate this dashboard. Links point to the current repository file, while the recorded blob identifies the precise snapshot content. The existing required Accuracy Gate cross-checks this projection against the authoritative source-bound model; the Lab CI regenerates it byte-for-byte. The snapshot does not contain runner identity or machine paths.</p>
+          <div class="table-wrap" role="region" aria-label="Snapshot source files" tabindex="0"><table><thead><tr><th scope="col">Repository source</th><th scope="col">Git blob SHA</th></tr></thead><tbody id="vd-source-rows"></tbody></table></div>
+        </div>
+      </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">09 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">10 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Extreme Tails Lab</h3><p>All 17 families, direct log-probabilities, cancellation and underflow diagnostics, plus log-input inverse experiments for six families.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Excel / VBA / Python Comparison</h3><p>91 source-bound cases, retained Excel and VBA measurements, Python references, live browser replay and descriptive error comparisons.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Errors &amp; Diagnostics</h3><p>2,431 retained API error-survey cases, 112 functions, mapped browser replays and a live numerical diagnostic playground.</p></article>
-          <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation Dashboard</h3><p>Source-bound regression, accuracy contracts, holdout and measured-target evidence.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Validation Dashboard</h3><p>Retained Excel regression, source bindings, full contract and holdout verdicts, measured-target misses, numerical limitations and readiness evidence.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Discrete Distributions Lab</h3><p>Six discrete families, event conventions, quantile jumps, direct log mass, interval comparisons and count moments.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Financial Risk Applications</h3><p>Market, credit, operational and model risk examples; VaR, Expected Shortfall, discrete atoms and frequency-severity loss mixtures.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Run register</h3><p>Local run history, validated JSON import/export and reproducibility.</p></article>
