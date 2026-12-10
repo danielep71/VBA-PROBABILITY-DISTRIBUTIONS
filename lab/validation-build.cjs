@@ -130,7 +130,23 @@ function buildValidationSnapshot(inputs,sourceBlobs){
   need(new Set(blockers.map(b=>b.issue)).size===blockers.length&&blockers.every(b=>["open","resolved"].includes(b.status)),"Malformed blocker register");
   need(limits.every(l=>l.limitation_id&&l.status)&&new Set(limits.map(l=>l.limitation_id)).size===limits.length,"Malformed limitations");
   const blobs=Object.fromEntries(Object.values(P).map(path=>{need(/^[a-f0-9]{40}$/.test(sourceBlobs[path]||""),"Missing Git blob identity "+path);return [path,sourceBlobs[path]];}));
-  return {schema:1,sourceBlobs:blobs,api:{functions:apiNames.length,surfaces:new Set(apiNames.map(n=>n.split("_")[2])).size},release:{version,recordedRelease:ready.release,certified:ready.certified,reviewed:ready.reviewed,trackerIssue:ready.tracker_issue,blockers},regression:{candidate:rec.candidate_sha,execution:rec.execution,startedAt:rec.started_at,finishedAt:rec.finished_at,runId:workflow.run_id,attempt:workflow.run_attempt,environment:{version:env.excel_version,build:env.excel_build,bitness:env.office_bitness},assertions:h.assertions,passed:h.passed,failed:h.failed,stages,sourceCount:rec.sources.length,logSha256:rec.log.sha256},main:{manifest:mainManifest,coverage,verdicts:mainTally,targetMissed:missed.length,checks:mainChecks},holdout:{manifest:holdManifest,observations:hm.observation_row_count,contracts:holdRows.length,verdicts:holdTally,targetMissed:holdMisses,checks:holdChecks},contracts:rows,limitations:limits.map(l=>({id:l.limitation_id,functions:l.affected_functions,domain:l.domain,cause:l.cause,effect:l.observed_effect,evidence:l.evidence,status:l.status,notes:l.notes}))};
+  // This is the generated README evidence-state block, not editorial prose.
+  // The required Accuracy Gate independently checks these states against
+  // render_readme_assurance.build_model(), including carried-code identity.
+  const stateText=get("README.md"),startMarker="<!-- BEGIN generated: evidence state via benchmark/render_readme_assurance.py. Do not hand-edit. -->",endMarker="<!-- END generated: evidence state -->";
+  need(stateText.split(startMarker).length===2&&stateText.split(endMarker).length===2,"Missing or duplicate generated evidence state");
+  const block=stateText.split(startMarker)[1].split(endMarker)[0];
+  function bindingState(label,exactPhrase){
+    const lines=block.split("\n").filter(l=>l.startsWith("- **"+label+"**"));
+    need(lines.length===1,"Missing binding state: "+label);
+    const line=lines[0];
+    if(line.includes("**STALE**"))return "stale";
+    if(line.includes("**Carried"))return "carried";
+    need(line.includes(exactPhrase),"Unrecognized binding state: "+label);
+    return "exact";
+  }
+  const binding={regression:bindingState("Excel regression","Regression sources are unchanged since that run."),main:bindingState("Main-grid observations","rows bound to the current source"),holdout:bindingState("Independent holdout","observations bound to the current source")};
+  return {schema:1,sourceBlobs:blobs,binding,api:{functions:apiNames.length,surfaces:new Set(apiNames.map(n=>n.split("_")[2])).size},release:{version,recordedRelease:ready.release,certified:ready.certified,reviewed:ready.reviewed,trackerIssue:ready.tracker_issue,blockers},regression:{candidate:rec.candidate_sha,execution:rec.execution,startedAt:rec.started_at,finishedAt:rec.finished_at,runId:workflow.run_id,attempt:workflow.run_attempt,environment:{version:env.excel_version,build:env.excel_build,bitness:env.office_bitness},assertions:h.assertions,passed:h.passed,failed:h.failed,stages,sourceCount:rec.sources.length,logSha256:rec.log.sha256},main:{manifest:mainManifest,coverage,verdicts:mainTally,targetMissed:missed.length,checks:mainChecks},holdout:{manifest:holdManifest,observations:hm.observation_row_count,contracts:holdRows.length,verdicts:holdTally,targetMissed:holdMisses,checks:holdChecks},contracts:rows,limitations:limits.map(l=>({id:l.limitation_id,functions:l.affected_functions,domain:l.domain,cause:l.cause,effect:l.observed_effect,evidence:l.evidence,status:l.status,notes:l.notes}))};
 }
 function render(snapshot){
   return "/* Generated from committed VBA evidence. Do not edit; see validation-build.cjs. MPL-2.0. */\nconst ProbabilityLabValidationData = "+JSON.stringify(snapshot,null,2)+";\nif (typeof module !== 'undefined' && module.exports) module.exports=ProbabilityLabValidationData;\n";
@@ -145,6 +161,7 @@ function main(mode){
     // These committed textual inputs use canonical LF Git bytes.
     blobs[p]=crypto.createHash('sha1').update('blob '+normalized.length+'\0').update(normalized).digest('hex');
   }
+  inputs["README.md"]=fs.readFileSync(path.join(root,"README.md"),"utf8");
   const snapshot=buildValidationSnapshot(inputs,blobs),target=path.join(__dirname,'validation-data.js'),output=render(snapshot);
   if(mode==='--write')fs.writeFileSync(target,output);
   else if(fs.readFileSync(target,'utf8')!==output)throw Error('Validation snapshot is stale; review source evidence and run --write');
