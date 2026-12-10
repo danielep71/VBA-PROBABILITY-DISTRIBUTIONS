@@ -10,6 +10,7 @@ the quantile is above 1/2. The design, predictions and decision rule are in
 | `build_grid.py` | Writes or checks `beta_inverse_tiny_tail_grid.csv` (250 rows, 120-digit references) |
 | `M_STATS_PROBDIST_BTR.bas` | Excel exporter, study export `btr_regime`: both pair members and the public result |
 | `analyze.py` | Judges the export against the references and applies the decision rule |
+| `RESULTS.md`, `results.json` | Outcome of the export and the decision |
 
 ```sh
 python3 build_grid.py --check
