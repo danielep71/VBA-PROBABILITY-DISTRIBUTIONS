@@ -52,12 +52,10 @@ function startValidationLab(){
     const limitRows=$("vd-limit-rows");for(const l of data.limitations)row(limitRows,[l.id,l.status,l.functions,l.domain,l.effect,l.evidence,l.notes]);
     const blockers=$("vd-blocker-rows");for(const b of r.blockers)row(blockers,[link("#"+b.issue,repo+"/issues/"+b.issue),b.class,b.status,b.summary]);
     $("vd-blocker-note").textContent=summary.open+" open blocker(s) in the retained readiness record, reviewed "+r.reviewed+".";
-    const sourceRows=$("vd-source-rows");for(const [path,sha] of Object.entries(data.sourceBlobs))row(sourceRows,[link(path,repo+"/blob/"+sha+"/"+path),sha]);
-    // Git blob identities are not commit SHAs. Link to the public file at main,
-    // with the exact blob identity separately displayed for audit.
-    for(const tr of sourceRows.children){
-      const a=tr.children[0].children[0];a.href=repo+"/blob/main/"+a.textContent;
-    }
+    const sourceRows=$("vd-source-rows");
+    // Git blob identities are not commit SHAs. Link to main and display the
+    // recorded blob identity separately for exact audit.
+    for(const [path,sha] of Object.entries(data.sourceBlobs))row(sourceRows,[link(path,repo+"/blob/main/"+path),sha]);
   }
   function ratioText(r){return r.state==="exact-zero"?"Exact-zero threshold":r.state==="zero-threshold"?"Positive error vs zero threshold":r.value===null?"—":r.value.toPrecision(4)+"×";}
   function renderRatio(row){
