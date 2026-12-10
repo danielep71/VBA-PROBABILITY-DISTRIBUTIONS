@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
   "evidence_kind": "independent_holdout",
-  "generated_utc": "2026-12-10T20:07:10Z",
-  "commit_sha": "2e7584e",
+  "generated_utc": "2026-12-10T21:47:21Z",
+  "commit_sha": "cc76bcd",
   "grid_schema_version": "holdout/arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",

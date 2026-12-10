@@ -2,6 +2,6 @@
   "excel_version": "16.0",
   "excel_build": "20802",
   "office_bitness": "64",
-  "commit_sha": "2e7584e7af11ecf47ecf556656d67a561b653a41",
+  "commit_sha": "cc76bcdf54a43e8692d6f203d3ae686348a9edef",
   "commit_sha_recorded_by": "ci/Export-ExcelGrids.ps1"
 }
