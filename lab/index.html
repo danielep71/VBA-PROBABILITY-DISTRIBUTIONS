@@ -11,6 +11,7 @@
   <script defer src="advanced.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="probabilities-ui.js"></script>
   <script defer src="parameters.js"></script>
   <script defer src="parameters-ui.js"></script>
   <script defer src="tails.js"></script>
@@ -40,17 +41,18 @@
     <nav aria-label="Lab modules">
       <p class="nav-caption">WORKSPACE</p>
       <a href="#start">01 <span>Start here</span></a>
-      <a href="#explorer">02 <span>Distribution Explorer</span></a>
-      <a href="#parameter-effects">03 <span>Parameter Effects</span></a>
-      <a href="#tails">04 <span>Tail comparison</span></a>
-      <a href="#extreme-tails">05 <span>Extreme Tails Lab</span></a>
-      <a href="#comparison">06 <span>Excel / VBA / Python</span></a>
-      <a href="#discrete">07 <span>Discrete Distributions</span></a>
-      <a href="#financial-risk">08 <span>Financial Risk</span></a>
-      <a href="#diagnostics">09 <span>Errors &amp; Diagnostics</span></a>
-      <a href="#validation-dashboard">10 <span>Validation Dashboard</span></a>
-      <a href="#run-register">11 <span>Run Register</span></a>
-      <a href="#roadmap">12 <span>Lab roadmap</span></a>
+      <a href="#probabilities">02 <span>Probabilities &amp; Quantiles</span></a>
+      <a href="#explorer">03 <span>Distribution Explorer</span></a>
+      <a href="#parameter-effects">04 <span>Parameter Effects</span></a>
+      <a href="#tails">05 <span>Tail comparison</span></a>
+      <a href="#extreme-tails">06 <span>Extreme Tails Lab</span></a>
+      <a href="#comparison">07 <span>Excel / VBA / Python</span></a>
+      <a href="#discrete">08 <span>Discrete Distributions</span></a>
+      <a href="#financial-risk">09 <span>Financial Risk</span></a>
+      <a href="#diagnostics">10 <span>Errors &amp; Diagnostics</span></a>
+      <a href="#validation-dashboard">11 <span>Validation Dashboard</span></a>
+      <a href="#run-register">12 <span>Run Register</span></a>
+      <a href="#roadmap">13 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -68,8 +70,45 @@
     <div class="content">
       <aside class="boundary"><strong>Evidence boundary</strong><span>Browser results are educational calculations, not measured Excel/VBA results or certified accuracy. The parameter limits below describe this preview, not the VBA library's domain.</span></aside>
       <noscript><p class="boundary">JavaScript is required for the interactive explorer. The project website and API reference remain available.</p></noscript>
+      <nav id="start-modules" class="module-index" aria-labelledby="start-modules-heading">
+        <p class="eyebrow">01 / Start here</p><h2 id="start-modules-heading">Choose a module</h2>
+        <ol>
+          <li><a href="#probabilities"><strong>Probabilities &amp; Quantiles</strong><span>What f(x), F(x), S(x) and the lower and upper quantiles mean, with worked examples.</span></a></li>
+          <li><a href="#explorer"><strong>Distribution Explorer</strong><span>Evaluate any of the 17 distributions at a threshold or probability and copy the worksheet calls.</span></a></li>
+          <li><a href="#parameter-effects"><strong>Parameter Effects</strong><span>Compare up to three parameter scenarios and sweep one parameter.</span></a></li>
+          <li><a href="#tails"><strong>Tail comparison</strong><span>See why a direct survival function beats 1 − CDF in the upper tail.</span></a></li>
+          <li><a href="#extreme-tails"><strong>Extreme Tails Lab</strong><span>Push probabilities towards underflow and recover thresholds from tiny tails.</span></a></li>
+          <li><a href="#comparison"><strong>Excel / VBA / Python</strong><span>Inspect retained Excel, VBA and Python reference evidence case by case.</span></a></li>
+          <li><a href="#discrete"><strong>Discrete Distributions</strong><span>Masses, jumps and event conventions for the six discrete families.</span></a></li>
+          <li><a href="#financial-risk"><strong>Financial Risk</strong><span>VaR, Expected Shortfall and loss-model examples built on the distributions.</span></a></li>
+          <li><a href="#diagnostics"><strong>Errors &amp; Diagnostics</strong><span>Tell invalid inputs, numerical limits and observed errors apart.</span></a></li>
+          <li><a href="#validation-dashboard"><strong>Validation Dashboard</strong><span>The retained assurance state: contracts, verdicts and known limitations.</span></a></li>
+          <li><a href="#run-register"><strong>Run Register</strong><span>Save, replay, compare and export your experiments locally.</span></a></li>
+          <li><a href="#roadmap"><strong>Lab roadmap</strong><span>What is available in this preview and what is planned.</span></a></li>
+        </ol>
+      </nav>
+      <section id="probabilities" aria-labelledby="probabilities-heading">
+        <div class="section-head"><div><p class="eyebrow">02 / Probabilities &amp; Quantiles</p><h2 id="probabilities-heading">Four questions you can ask a distribution</h2></div></div>
+        <div class="roadmap prob-grid">
+          <article class="panel"><span class="tag">DENSITY · f(x)</span><h3>How concentrated is it here?</h3><p>The height of the density (continuous) or the probability mass P(X = k) (discrete). A density is not a probability and can exceed 1.</p></article>
+          <article class="panel"><span class="tag">CUMULATIVE · F(x)</span><h3>How likely is a value at or below x?</h3><p>F(x) = P(X ≤ x), the lower tail. It rises from 0 to 1 across the support.</p></article>
+          <article class="panel"><span class="tag">SURVIVAL · S(x)</span><h3>How likely is a value above x?</h3><p>S(x) = P(X &gt; x) = 1 − F(x), the upper tail. Computed directly, it stays accurate where 1 − F(x) rounds to zero.</p></article>
+          <article class="panel"><span class="tag">QUANTILE · F⁻¹(p) / S⁻¹(q)</span><h3>Which threshold matches a probability?</h3><p>The lower quantile finds x with F(x) = p; the upper quantile finds x with S(x) = q. For discrete families it is the smallest k that reaches the target.</p></article>
+        </div>
+        <div class="panel prob-presets">
+          <h3>Try it in the Explorer</h3>
+          <p class="help">Each example loads the Distribution Explorer with default parameters. Results there are exploratory browser values, not certified VBA results.</p>
+          <div class="prob-buttons">
+            <button class="secondary" type="button" data-preset="normal-standard|1.96|lower|0.975">Standard Normal · F(1.96) and the 97.5% quantile</button>
+            <button class="secondary" type="button" data-preset="normal-standard|6|upper|1e-9">Standard Normal · S(6) and the upper quantile for q = 1e-9</button>
+            <button class="secondary" type="button" data-preset="student-t|2.5|upper|0.025">Student t · S(2.5) and the upper 2.5% quantile</button>
+            <button class="secondary" type="button" data-preset="poisson|12|lower|0.95">Poisson · P(X ≤ 12) and the smallest k with F(k) ≥ 0.95</button>
+          </div>
+          <p id="prob-status" role="status" class="help"></p>
+        </div>
+      </section>
       <section id="explorer" aria-labelledby="explorer-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">01 / Distribution Explorer</p><h2 id="explorer-heading">Explore a distribution</h2></div><button id="reset" class="secondary" type="button">Reset example</button></div>
+        <div class="section-head"><div><p class="eyebrow">03 / Distribution Explorer</p><h2 id="explorer-heading">Explore a distribution</h2></div><button id="reset" class="secondary" type="button">Reset example</button></div>
         <div class="workspace">
           <div class="panel controls">
             <h3>Experiment inputs</h3>
@@ -104,7 +143,7 @@
         </div>
       </section>
       <section id="parameter-effects" aria-labelledby="pe-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">02 / Parameter Effects</p><h2 id="pe-heading">Compare parameters, not just distributions</h2></div><button id="pe-reset" class="secondary" type="button">Reset scenarios</button></div>
+        <div class="section-head"><div><p class="eyebrow">04 / Parameter Effects</p><h2 id="pe-heading">Compare parameters, not just distributions</h2></div><button id="pe-reset" class="secondary" type="button">Reset scenarios</button></div>
         <div class="panel controls pe-controls">
           <div class="pe-grid pe-top">
             <div><label for="pe-distribution">Distribution</label><select id="pe-distribution"></select></div>
@@ -143,14 +182,14 @@
         </div>
       </section>
       <section id="tails" aria-labelledby="tails-heading">
-        <div class="section-head"><div><p class="eyebrow">03 / Numerical behaviour</p><h2 id="tails-heading">Direct tails vs subtraction</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">05 / Numerical behaviour</p><h2 id="tails-heading">Direct tails vs subtraction</h2></div></div>
         <div class="panel"><p>When a cumulative probability is rounded to one in binary64, subtracting it from one can destroy a small but representable upper-tail probability. This demonstration uses the independent Standard Normal browser calculation.</p>
           <div class="table-wrap"><table><caption>Standard Normal upper-tail comparison · live browser values</caption><thead><tr><th scope="col">z</th><th scope="col">Direct S(z)</th><th scope="col">1 − F(z)</th><th scope="col">Relative error vs direct</th></tr></thead><tbody id="tail-rows"><tr><td colspan="4">Enable JavaScript to calculate the table.</td></tr></tbody></table></div>
           <p class="help">Relative difference is measured against the direct browser result, not a separately certified reference. A zero from subtraction does not establish that the exact tail is zero.</p>
         </div>
       </section>
       <section id="extreme-tails" aria-labelledby="et-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">04 / Extreme Tails Lab</p><h2 id="et-heading">When probability becomes too small to represent</h2></div><button id="et-reset" class="secondary" type="button">Reset experiment</button></div>
+        <div class="section-head"><div><p class="eyebrow">06 / Extreme Tails Lab</p><h2 id="et-heading">When probability becomes too small to represent</h2></div><button id="et-reset" class="secondary" type="button">Reset experiment</button></div>
         <p>Separate subtraction-induced cancellation, subnormal numbers, underflow and exact support zeros. Compare ordinary binary64 values against a direct log-domain observation path, including probabilities smaller than the minimum positive floating-point value.</p>
         <div class="panel controls">
           <div class="pe-grid pe-top">
@@ -193,7 +232,7 @@
         </div>
       </section>
       <section id="comparison" aria-labelledby="cmp-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">05 / Excel · VBA · Python</p><h2 id="cmp-heading">Compare implementations against retained reference evidence</h2></div><button id="cmp-reset" class="secondary" type="button">Reset filters</button></div>
+        <div class="section-head"><div><p class="eyebrow">07 / Excel · VBA · Python</p><h2 id="cmp-heading">Compare implementations against retained reference evidence</h2></div><button id="cmp-reset" class="secondary" type="button">Reset filters</button></div>
         <p>Inspect recorded Excel and VBA results alongside independent Python/mpmath reference values and, where the inputs and operation are mapped, a live browser replay. The recorded values are not recalculated here. They are historical observations, not proof of the current release's accuracy.</p>
         <div id="cmp-sources" class="cmp-sources" aria-label="Source provenance"></div>
         <div class="panel controls pe-output">
@@ -239,7 +278,7 @@
         </div>
       </section>
       <section id="discrete" aria-labelledby="dd-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">06 / Discrete Distributions Lab</p><h2 id="dd-heading">A probability is a mass. A quantile is a jump.</h2></div><button id="dd-reset" class="secondary" type="button">Reset experiment</button></div>
+        <div class="section-head"><div><p class="eyebrow">08 / Discrete Distributions Lab</p><h2 id="dd-heading">A probability is a mass. A quantile is a jump.</h2></div><button id="dd-reset" class="secondary" type="button">Reset experiment</button></div>
         <p>Inspect the integer support, strict and inclusive probability events, adjacent quantile values and moments for all six discrete families. Compare direct interval summation in log space with differences of cumulative and survival probabilities.</p>
         <div class="panel controls">
           <div class="pe-grid pe-top">
@@ -296,7 +335,7 @@
         </div>
       </section>
       <section id="financial-risk" aria-labelledby="fr-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">07 / Financial Risk Applications</p><h2 id="fr-heading">From probability distributions to loss metrics</h2></div><button id="fr-reset" class="secondary" type="button">Reset application</button></div>
+        <div class="section-head"><div><p class="eyebrow">09 / Financial Risk Applications</p><h2 id="fr-heading">From probability distributions to loss metrics</h2></div><button id="fr-reset" class="secondary" type="button">Reset application</button></div>
         <p>Four illustrative one-period loss models connect the statistical kernels to risk measurement. Positive values denote losses; all monetary inputs use the same user-selected unit. VaR is the lower quantile of loss and ES is the average of the worst 1 − p probability mass, including a partial quantile atom when necessary.</p>
         <div class="panel controls">
           <div class="pe-grid pe-top"><div><label for="fr-application">Risk application</label><select id="fr-application"></select></div></div>
@@ -325,7 +364,7 @@
         </div>
       </section>
       <section id="diagnostics" aria-labelledby="dg-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">08 / Errors &amp; Diagnostics</p><h2 id="dg-heading">Distinguish invalid inputs, numerical limits and observed errors</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">10 / Errors &amp; Diagnostics</p><h2 id="dg-heading">Distinguish invalid inputs, numerical limits and observed errors</h2></div></div>
         <p>Investigate the numerical behaviour of the browser engine, then inspect the retained Excel/VBA error survey. These are different evidence routes: the live diagnostic is not an Excel error-code emulator, and the historical survey records returned observations, not the VBA Status argument.</p>
         <div class="panel pe-output">
           <div class="section-head compact"><div><p class="eyebrow">LIVE BROWSER</p><h3>Diagnostic playground</h3></div><button id="dg-play-reset" class="secondary" type="button">Reset example</button></div>
@@ -380,7 +419,7 @@
         </div>
       </section>
       <section id="validation-dashboard" aria-labelledby="vd-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">09 / Validation Dashboard</p><h2 id="vd-heading">Numerical assurance: evidence, guarantees and targets</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">11 / Validation Dashboard</p><h2 id="vd-heading">Numerical assurance: evidence, guarantees and targets</h2></div></div>
         <p>Inspect the repository's retained Excel/VBA regression record, regime-aware accuracy contracts, independent holdout, source binding and documented limitations. This is a read-only projection of committed assurance evidence, not a live Excel run or certification of the browser engine.</p>
         <div class="panel pe-output">
           <div class="section-head compact"><div><p class="eyebrow">RETAINED ASSURANCE STATE</p><h3 id="vd-release"></h3><p id="vd-version" class="help"></p></div><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/blob/main/benchmark/PROVENANCE.md">Evidence policy</a></div>
@@ -455,7 +494,7 @@
         </div>
       </section>
       <section id="run-register" aria-labelledby="rr-heading" hidden>
-        <div class="section-head"><div><p class="eyebrow">10 / Run Register</p><h2 id="rr-heading">Save, replay and compare experiments</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">12 / Run Register</p><h2 id="rr-heading">Save, replay and compare experiments</h2></div></div>
         <p>Save an experiment's current controls and recalculate its summary values on demand. The register keeps inputs, selected numerical outputs, UTC timestamp and the exact calculation/evidence file identities. It does not record every chart point or automatically collect browsing activity.</p>
         <div class="panel pe-output">
           <h3>Local workspace</h3><p id="rr-storage" role="status" class="help"></p>
@@ -495,8 +534,9 @@
         </div>
       </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">11 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">13 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Start here and Probabilities &amp; Quantiles</h3><p>A module index with one-line purposes, plain-language definitions of f, F, S and the lower and upper quantiles, and worked examples that open the Explorer.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Extreme Tails Lab</h3><p>All 17 families, direct log-probabilities, cancellation and underflow diagnostics, plus log-input inverse experiments for six families.</p></article>

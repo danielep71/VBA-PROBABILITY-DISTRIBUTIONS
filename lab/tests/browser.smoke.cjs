@@ -2,9 +2,10 @@
 // Real-browser smoke test of the Probability Lab (#520).
 // Serves the repository root on a local port, opens lab/ at desktop and phone
 // sizes in Chromium, and fails on a script error, an external request, a
-// horizontal page scroll, a missing module anchor, a distribution that does
-// not render, an invalid input without a message, or a Parameter Effects
-// family that does not produce results.
+// horizontal page scroll, a missing module anchor, a Start here index that
+// misses a module, a Probabilities & Quantiles example that does not load, a
+// distribution that does not render, an invalid input without a message, or
+// a Parameter Effects family that does not produce results.
 //
 //   node lab/tests/browser.smoke.cjs
 //
@@ -39,8 +40,29 @@ async function check(browser, origin, name, options, failures) {
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
 
-  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'diagnostics', 'validation-dashboard', 'run-register', 'roadmap']) {
+  for (const id of ['start', 'start-modules', 'probabilities', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'diagnostics', 'validation-dashboard', 'run-register', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
+  }
+  const links = await page.evaluate(() => ({
+    nav: [...document.querySelectorAll('nav[aria-label="Lab modules"] a[href^="#"]')].map(a => a.getAttribute('href')),
+    index: [...document.querySelectorAll('#start-modules a')].map(a => ({ href: a.getAttribute('href'), purpose: a.querySelector('span')?.textContent.trim() || '' })),
+  }));
+  for (const href of links.nav) if (!(await page.$(href))) fail(`nav link ${href} has no target`);
+  const indexed = links.index.map(l => l.href);
+  for (const href of links.nav.filter(h => h !== '#start')) if (!indexed.includes(href)) fail(`Start here does not link ${href}`);
+  for (const l of links.index) if (!l.purpose) fail(`Start here link ${l.href} has no purpose line`);
+  const presets = await page.$$eval('#probabilities [data-preset]', b => b.map(x => x.dataset.preset));
+  if (presets.length < 2) fail(`expected Probabilities & Quantiles presets, found ${presets.length}`);
+  for (const preset of presets) {
+    const [id, x, mode, p] = preset.split('|');
+    await page.click(`#probabilities [data-preset="${preset}"]`);
+    const r = await page.evaluate(() => ({
+      id: document.getElementById('distribution').value, x: document.getElementById('threshold').value,
+      mode: document.getElementById('inverse-mode').value, p: document.getElementById('probability').value,
+      status: document.getElementById('input-status').textContent,
+    }));
+    if (r.id !== id || r.x !== x || r.mode !== mode || r.p !== p) fail(`preset ${preset} not loaded into the Explorer`);
+    if (!/Valid inputs/.test(r.status)) fail(`preset ${preset}: ${r.status.trim()}`);
   }
   const ids = await page.$$eval('#distribution option', o => o.map(x => x.value));
   if (ids.length !== 17) fail(`expected 17 distributions, found ${ids.length}`);
