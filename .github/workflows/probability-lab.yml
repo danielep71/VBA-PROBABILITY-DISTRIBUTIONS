@@ -10,6 +10,17 @@ on:
       - "lab/**"
       - "index.html"
       - "benchmark/error_behavior/error_behavior_grid.csv"
+      - "benchmark/excel_regression_record.json"
+      - "benchmark/observation_manifest.json"
+      - "benchmark/holdout/holdout_manifest.json"
+      - "benchmark/accuracy_summary.md"
+      - "benchmark/holdout/holdout_summary.md"
+      - "benchmark/accuracy_contracts.csv"
+      - "benchmark/accuracy_guarantees.csv"
+      - "benchmark/numerical_limitations.csv"
+      - "benchmark/release_readiness.json"
+      - "VERSION"
+      - "README.md"
       - "docs/PUBLIC_API.txt"
       - "benchmark/excel_function_map/excel_function_map_grid.csv"
       - "benchmark/excel_comparison/excel_comparison_grid.csv"
@@ -21,6 +32,17 @@ on:
       - "lab/**"
       - "index.html"
       - "benchmark/error_behavior/error_behavior_grid.csv"
+      - "benchmark/excel_regression_record.json"
+      - "benchmark/observation_manifest.json"
+      - "benchmark/holdout/holdout_manifest.json"
+      - "benchmark/accuracy_summary.md"
+      - "benchmark/holdout/holdout_summary.md"
+      - "benchmark/accuracy_contracts.csv"
+      - "benchmark/accuracy_guarantees.csv"
+      - "benchmark/numerical_limitations.csv"
+      - "benchmark/release_readiness.json"
+      - "VERSION"
+      - "README.md"
       - "docs/PUBLIC_API.txt"
       - "benchmark/excel_function_map/excel_function_map_grid.csv"
       - "benchmark/excel_comparison/excel_comparison_grid.csv"
@@ -62,6 +84,8 @@ jobs:
           node lab/tests/risk.test.cjs
           node lab/diagnostics-build.cjs --check
           node lab/tests/diagnostics.test.cjs
+          node lab/validation-build.cjs --check
+          node lab/tests/validation.test.cjs
       - name: Install Playwright and Chromium
         working-directory: ${{ runner.temp }}
         run: |
