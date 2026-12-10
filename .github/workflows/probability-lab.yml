@@ -9,6 +9,10 @@ on:
     paths:
       - "lab/**"
       - "index.html"
+      - "benchmark/error_behavior/error_behavior_grid.csv"
+      - "docs/PUBLIC_API.txt"
+      - "benchmark/excel_function_map/excel_function_map_grid.csv"
+      - "benchmark/excel_comparison/excel_comparison_grid.csv"
       - "assets/**"
       - ".github/workflows/probability-lab.yml"
   push:
@@ -16,6 +20,10 @@ on:
     paths:
       - "lab/**"
       - "index.html"
+      - "benchmark/error_behavior/error_behavior_grid.csv"
+      - "docs/PUBLIC_API.txt"
+      - "benchmark/excel_function_map/excel_function_map_grid.csv"
+      - "benchmark/excel_comparison/excel_comparison_grid.csv"
       - ".github/workflows/probability-lab.yml"
   workflow_dispatch:
 permissions:
@@ -52,6 +60,8 @@ jobs:
           node lab/tests/comparison.test.cjs
           node lab/tests/discrete.test.cjs
           node lab/tests/risk.test.cjs
+          node lab/diagnostics-build.cjs --check
+          node lab/tests/diagnostics.test.cjs
       - name: Install Playwright and Chromium
         working-directory: ${{ runner.temp }}
         run: |

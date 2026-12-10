@@ -22,6 +22,9 @@
   <script defer src="discrete-ui.js"></script>
   <script defer src="risk.js"></script>
   <script defer src="risk-ui.js"></script>
+  <script defer src="diagnostics-data.js"></script>
+  <script defer src="diagnostics.js"></script>
+  <script defer src="diagnostics-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,7 +41,8 @@
       <a href="#comparison">06 <span>Excel / VBA / Python</span></a>
       <a href="#discrete">07 <span>Discrete Distributions</span></a>
       <a href="#financial-risk">08 <span>Financial Risk</span></a>
-      <a href="#roadmap">09 <span>Lab roadmap</span></a>
+      <a href="#diagnostics">09 <span>Errors &amp; Diagnostics</span></a>
+      <a href="#roadmap">10 <span>Lab roadmap</span></a>
       <p class="nav-caption">PROJECT</p>
       <a href="../">Project website <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
@@ -312,13 +316,69 @@
           <p class="help">The worksheet expressions identify existing probability kernels, not a new VBA VaR or ES API. The browser risk models do not execute Excel or inherit its certified accuracy contracts. There is no model calibration, regulatory validation or empirical backtesting in this module.</p>
         </div>
       </section>
+      <section id="diagnostics" aria-labelledby="dg-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">08 / Errors &amp; Diagnostics</p><h2 id="dg-heading">Distinguish invalid inputs, numerical limits and observed errors</h2></div></div>
+        <p>Investigate the numerical behaviour of the browser engine, then inspect the retained Excel/VBA error survey. These are different evidence routes: the live diagnostic is not an Excel error-code emulator, and the historical survey records returned observations, not the VBA Status argument.</p>
+        <div class="panel pe-output">
+          <div class="section-head compact"><div><p class="eyebrow">LIVE BROWSER</p><h3>Diagnostic playground</h3></div><button id="dg-play-reset" class="secondary" type="button">Reset example</button></div>
+          <div class="controls dg-controls">
+            <div class="pe-grid dg-play-grid">
+              <div><label for="dg-play-example">Guided example</label><select id="dg-play-example"><option value="custom">Custom input</option></select></div>
+              <div><label for="dg-play-function">Mapped public function</label><select id="dg-play-function"></select></div>
+            </div>
+            <label for="dg-play-input">Arguments in VBA order (semicolon separated)</label><input id="dg-play-input" type="text" maxlength="2048" aria-describedby="dg-input-help" autocomplete="off">
+            <p id="dg-input-help" class="help">Use numeric literals or representative probe tokens NAN, PINF, NINF, TEXT, EMPTY. No formula execution, locale-specific decimal conversion or empty-cell coercion. Nonfinite values cannot be entered into ordinary worksheet cells. Changing a function loads its retained valid survey example.</p>
+            <div class="pe-actions"><button id="dg-play-run" class="pe-primary" type="button">Run browser diagnostic</button><p id="dg-play-status" role="status" class="status"></p></div>
+          </div>
+          <div class="table-wrap" role="region" aria-label="Browser diagnostic values" tabindex="0"><table><caption>Live calculation and numerical diagnostics</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Result</th></tr></thead><tbody id="dg-play-rows"></tbody></table></div>
+          <p id="dg-play-message" class="help"></p>
+          <p class="help">A zero can be mathematical, rounded, or underflowed. A finite inverse threshold may fail a round-trip or adjacent-integer check. Browser parameter limits are intentionally narrower than some VBA domains; a rejected browser input is not evidence that VBA rejects it.</p>
+        </div>
+        <div class="panel pe-output">
+          <p class="eyebrow">RETAINED EXCEL/VBA EVIDENCE</p><h3>Public API error survey · issue #331</h3>
+          <p id="dg-source" class="help"></p><p id="dg-source-hash" class="help dg-wrap"></p>
+          <p class="cmp-links"><a id="dg-source-link" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS">Pinned survey CSV</a><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/pull/417">Recorded evidence review</a><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/418">Recorded API edge differences</a></p>
+          <div class="metrics dg-metrics" aria-label="Historical survey counts">
+            <article class="metric"><p>Recorded cases</p><output id="dg-count">—</output></article>
+            <article class="metric"><p>Public functions</p><output id="dg-api-count">—</output></article>
+            <article class="metric"><p>#NUM! returns</p><output id="dg-num-count">—</output></article>
+            <article class="metric"><p>#VALUE! returns</p><output id="dg-value-count">—</output></article>
+          </div>
+          <p id="dg-other-count" class="help"></p>
+          <p class="help">The survey documents a general numerical-domain/nonfinite error rule and a text-input rule; empty cells are coerced to zero by Excel. It includes a documented unchecked simulation helper and deliberately retained edge differences. Inspect the exact observed return rather than inferring a universal rule.</p>
+          <div class="controls dg-controls">
+            <div class="pe-grid pe-top">
+              <div class="dg-function-select"><label for="dg-function">Public function</label><select id="dg-function"><option value="all">All functions</option></select></div>
+              <div><label for="dg-class">Input class</label><select id="dg-class"><option value="all">All classes</option></select></div>
+              <div><label for="dg-outcome">Recorded outcome</label><select id="dg-outcome"><option value="all">All outcomes</option></select></div>
+              <div><label for="dg-query">Search cases</label><input id="dg-query" type="search" placeholder="e.g. StdDev, e0000" maxlength="150"></div>
+            </div>
+            <div class="pe-actions"><button id="dg-filter-reset" class="secondary" type="button">Reset filters</button><p id="dg-filter-status" class="status" role="status"></p></div>
+          </div>
+          <div class="table-wrap dg-survey-table" role="region" aria-label="Recorded error survey inventory" tabindex="0"><table><caption>All survey observations, including numeric returns, worksheet errors and raw VBA return-type or raised-error codes</caption><thead><tr><th scope="col">Case</th><th scope="col">Function</th><th scope="col">Class</th><th scope="col">Changed argument</th><th scope="col">Arguments</th><th scope="col">Observed</th><th scope="col">Browser route</th></tr></thead><tbody id="dg-rows"></tbody></table></div>
+          <div class="dg-pagination"><button id="dg-prev" class="secondary" type="button">Previous</button><p id="dg-page" class="help" role="status"></p><button id="dg-next" class="secondary" type="button">Next</button></div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Selected survey case</h3><p id="dg-empty" class="help" hidden>No observations match the selected filters.</p>
+          <div id="dg-detail">
+            <div class="section-head compact"><div><p id="dg-case-title" class="eyebrow"></p><h4 id="dg-case-function" class="dg-wrap"></h4></div><button id="dg-load-case" class="secondary" type="button">Load into playground</button></div>
+            <p class="help">Exact retained argument tokens</p><pre id="dg-case-input" class="fr-formulas"></pre>
+            <div class="dg-detail-grid">
+              <div><h4>Recorded Excel/VBA return</h4><div class="table-wrap" role="region" aria-label="Recorded VBA result" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Observation</th></tr></thead><tbody id="dg-recorded-rows"></tbody></table></div></div>
+              <div><h4>Live browser replay (where mapped)</h4><div class="table-wrap" role="region" aria-label="Browser replay result" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Result</th></tr></thead><tbody id="dg-replay-rows"></tbody></table></div><p id="dg-replay-message" class="help"></p></div>
+            </div>
+            <p class="help">Hexadecimal observations are decoded as binary64 values; type codes and raised VBA error codes remain as recorded. The side-by-side routes are not asserted equivalent. No current VBA Status value is fabricated.</p>
+          </div>
+        </div>
+      </section>
       <section id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-head"><div><p class="eyebrow">08 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="section-head"><div><p class="eyebrow">09 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
         <div class="roadmap">
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Extreme Tails Lab</h3><p>All 17 families, direct log-probabilities, cancellation and underflow diagnostics, plus log-input inverse experiments for six families.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Excel / VBA / Python Comparison</h3><p>91 source-bound cases, retained Excel and VBA measurements, Python references, live browser replay and descriptive error comparisons.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Errors &amp; Diagnostics</h3><p>2,431 retained API error-survey cases, 112 functions, mapped browser replays and a live numerical diagnostic playground.</p></article>
           <article class="panel"><span class="tag pending">PLANNED</span><h3>Validation Dashboard</h3><p>Source-bound regression, accuracy contracts, holdout and measured-target evidence.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Discrete Distributions Lab</h3><p>Six discrete families, event conventions, quantile jumps, direct log mass, interval comparisons and count moments.</p></article>
           <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Financial Risk Applications</h3><p>Market, credit, operational and model risk examples; VaR, Expected Shortfall, discrete atoms and frequency-severity loss mixtures.</p></article>
