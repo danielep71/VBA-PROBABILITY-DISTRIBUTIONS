@@ -27,7 +27,7 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `tests/advanced.test.cjs`: independent fixed SciPy 1.17.0 observations, two cases per added family.
 - `tests/edges.test.cjs`: preview-domain parameter edges, inverse brackets, expected representational limits and exact discrete probability jumps.
 
-## Scope of increments 1–8
+## Scope of increments 1–9
 
 All 17 distribution surfaces: Standard Normal, Normal, Lognormal, Student t, Chi-square, F, Gamma, Beta, Exponential, Weibull, Uniform, Binomial, Poisson, Geometric, Negative Binomial, Hypergeometric and Discrete Uniform. The Explorer supports PDF/PMF, CDF, direct survival, lower- and upper-tail thresholds and linear/logarithmic plots. Browser inverse survival is not a claim that the corresponding VBA API exists: unsupported direct inverse worksheet calls are explicitly marked. Geometric counts failures before first success; discrete input thresholds must be safe integers. Original eight-family inverse probability inputs are interior binary64 values from 1e-300 to strictly below one. The nine additional families deliberately constrain inverse inputs to [1e-12, 1 − 1e-12] and continuous thresholds to |x| ≤ 1e100. These are exploratory preview limits, not VBA domains. Negative Binomial counts failures before the r-th success; Hypergeometric parameters follow the library order (sample size, population successes, population size). At extreme Beta shapes, an inverse threshold can round to a support boundary; a continuous-quantile diagnostic reports an attained-tail mismatch. The direct gamma/beta methods calculate the numerically preferred tail without subtracting from one, then complement it for the other tail. Hypergeometric sums both sides independently in log space. Poisson and Negative Binomial thresholds above 1e7 are treated as numerically saturated in the constrained preview parameter ranges.
 
@@ -74,6 +74,14 @@ The playground supports 95 explicitly mapped public function names across the 17
 
 The inventory supports filtering by API, class and recorded outcome, search, 50-row pagination, drill-down, raw observations, and loading mapped cases into the independent playground. No new Excel/VBA Status text, runtime certification or unsupported observations are manufactured.
 
+## Validation Dashboard
+
+Available at `lab/#validation-dashboard`. A read-only, deterministic projection of the retained Excel regression record, main and independent-holdout manifests, generated accuracy/holdout summaries, accuracy-contract registry, guarantee tiers, numerical-limitations register, API inventory, VERSION and release-readiness register. Original run date, full candidate SHA, Excel build, run ID and source/export identities are retained; the browser does not execute Excel or certify JavaScript. Runner identity is deliberately excluded. Exact, carried and stale binding states are read from the generated evidence-state block and cross-checked against the existing authoritative `render_readme_assurance.build_model()`, which verifies the actual candidate, source bytes and manifests. The projection is not a new certification algorithm.
+
+The dashboard exposes coverage disposition, always-gating checks, per-family counts, complete contract details and holdout availability, target-miss exceptions, descriptive error-to-threshold ratios, numerical boundaries and retained release blockers. Ratios are calculated from rounded display values, never used to re-score official Decimal verdicts. A missing holdout row is not a holdout failure; a characterization-only row has no invented guarantee. Release readiness refers to the version and date in the retained readiness record, not a new release decision.
+
+Regenerate after reviewed evidence changes with `node lab/validation-build.cjs --write`; `--check` fails on any stale generated data. The Lab workflow runs the deterministic check and the required Accuracy Gate runs `python lab/validation_verify.py` against the existing assurance model after the authoritative summaries and README checks, with full Git history. The builder includes source blob identities, validates registry/tier/summary consistency, and consumes only the generated README state rather than treating prose as an independent oracle. A documentation-only change does not relabel the Excel evidence as a fresh run.
+
 ## Reproduce validation
 
 ```sh
@@ -95,6 +103,8 @@ node lab/tests/discrete.test.cjs
 node lab/tests/risk.test.cjs
 node lab/diagnostics-build.cjs --check
 node lab/tests/diagnostics.test.cjs
+node lab/validation-build.cjs --check
+node lab/tests/validation.test.cjs
 node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
 
@@ -114,9 +124,10 @@ Increment 7: 485 deterministic financial-risk checks passed in the authoring Jav
 
 Increment 8: 9,888 deterministic structural and functional assertions passed, covering all 2,431 retained observations, decoded numeric/error/type categories, mapped or explicitly unavailable browser replays, representative validation and numerical diagnostics, and filters. These are not 9,888 independent accuracy reference points; the assertions test the snapshot and replay pathways. The source and API blob identities match and the snapshot is reproducible byte-for-byte. The existing CI adds freshness, diagnostic suite and Chromium smoke tests.
 
+Increment 9: the validation snapshot retains 180 registry rows (179 active PASS and one characterization-only), 84 independent-holdout PASS contracts over 659 observations, 3,023/3,023 retained Excel assertions, 1,859/1,859 claimed main-grid rows, two reported main-grid target misses and 11 numerical limitations. These are repository evidence counts from the retained records, not new Lab numerical reference points. The existing assurance validator remains the authoritative source-binding check.
+
 ## Remaining scope
 
-- Expanded source-bound validation dashboard: regression, accuracy contracts, holdout and measured-target misses.
 - Local-only run register with validated JSON import/export.
 - Accessibility review and manual checks on physical devices; the automated Chromium smoke test does not replace them.
 - Extend Wiki and manual discoverability; verify public deployment of each new increment.
