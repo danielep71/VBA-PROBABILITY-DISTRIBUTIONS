@@ -52,7 +52,10 @@ function buildRegister(models,revisionData){
       return {family:d.id,params:nums(x.params,d.params.length),x:finite(x.x),p:finite(x.p),upper:bool(x.upper),interval:nums(x.interval,2),window:optionalRange(x.window)};
     }
     if(module==="risk"){
-      keys(x,["application","params"]);const app=choice(x.application,["market","credit","operational","model"]);return {application:app,params:nums(x.params,app==="credit"?5:4)};
+      keys(x,["application","params"]);const app=choice(x.application,["market","credit","operational","model"]),p=nums(x.params,app==="credit"?5:4);
+      const indices={market:[2],credit:[1,3,4],operational:[3],model:[3]}[app];
+      for(const i of indices)if(Number(p[i].toPrecision(12))!==p[i])fail("Risk percentage inputs must use the Lab's 12-significant-digit convention");
+      return {application:app,params:p};
     }
     if(module==="diagnostics"){
       keys(x,["name","arguments"]);return {name:choice(x.name,diagnostics.replayable),arguments:cleanDiagnostic(x.arguments)};
@@ -87,7 +90,15 @@ function buildRegister(models,revisionData){
     if(module==="explorer"){
       const v=engine.evaluate(id,a,x.x),k=engine.quantile(id,a,x.p,x.upper);
       o={...v,quantile:k,target:Math.min(x.p,1-x.p)};
-      try{const right=x.upper?x.p<=.5:x.p>=.5,at=engine.evaluate(id,a,k);o.attained=right?at.survival:at.cdf;if(family(id).kind==="discrete"){const prev=engine.evaluate(id,a,k-1);o.previous=right?prev.survival:prev.cdf;}}catch{status="partial";}
+      try{
+        const right=x.upper?x.p<=.5:x.p>=.5,at=engine.evaluate(id,a,k);o.attained=right?at.survival:at.cdf;
+        if(family(id).kind==="discrete"){
+          const prev=engine.evaluate(id,a,k-1);o.previous=right?prev.survival:prev.cdf;
+          const tolerance=1e-11*o.target;
+          if(right?o.attained>o.target+tolerance||o.previous<o.target-tolerance:o.attained<o.target-tolerance||o.previous>o.target+tolerance)status="unresolved-inverse";
+          else if(Math.min(Math.abs(o.attained-o.target),Math.abs(o.previous-o.target))<=tolerance)status="probability-jump";
+        }else if(Math.abs(o.attained-o.target)>1e-6*o.target)status="unresolved-inverse";
+      }catch{status="partial";}
     }else if(module==="parameters"){
       const rows=parameters.compare(id,x.scenarios,x.x,x.p,x.upper),profile=parameters.profile(id,x.scenarios,x.x,x.operation,x.window);
       const sweep=parameters.sweep(id,x.scenarios[0],x.sweepIndex,...x.sweepRange,x.x,x.p,x.upper),valid=sweep.filter(r=>!r.error);
