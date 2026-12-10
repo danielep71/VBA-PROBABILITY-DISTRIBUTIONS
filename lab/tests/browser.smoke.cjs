@@ -39,7 +39,7 @@ async function check(browser, origin, name, options, failures) {
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
 
-  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'diagnostics', 'roadmap']) {
+  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'diagnostics', 'validation-dashboard', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
   }
   const ids = await page.$$eval('#distribution option', o => o.map(x => x.value));
@@ -214,6 +214,34 @@ async function check(browser, origin, name, options, failures) {
   if (!(await page.isVisible('#dg-empty')) || await page.locator('#dg-rows tr').count() !== 0) fail('diagnostic empty filter');
   await page.click('#dg-filter-reset');
   if (await page.locator('#dg-rows tr').count() !== 50) fail('diagnostic reset');
+  const validation = await page.evaluate(() => ({
+    data: ProbabilityLabValidationData,
+    excel: document.getElementById('vd-excel').textContent,
+    contracts: document.getElementById('vd-contracts').textContent,
+    rows: document.querySelectorAll('#vd-rows tr').length,
+    targetRows: document.querySelectorAll('#vd-target-rows tr').length,
+    sourceRows: document.querySelectorAll('#vd-source-rows tr').length,
+  }));
+  const vd = validation.data;
+  if (validation.excel !== vd.regression.passed.toLocaleString('en-US') + ' / ' + vd.regression.assertions.toLocaleString('en-US') || validation.rows !== Math.min(25, vd.contracts.length) || validation.sourceRows !== Object.keys(vd.sourceBlobs).length) fail('validation evidence inventory');
+  const misses = vd.contracts.filter(r => r.main.targetMissed || r.holdout?.target === 'missed');
+  if (validation.targetRows !== misses.length) fail('validation target tally');
+  await page.selectOption('#vd-filter-state', 'target-missed');
+  if (await page.locator('#vd-rows tr').count() !== Math.min(25, misses.length)) fail('validation measured-target filter');
+  if (misses.length && !(await page.textContent('#vd-case')).includes(misses[0].id)) fail('validation detail selection');
+  await page.fill('#vd-query', 'definitely absent');
+  if (!(await page.isVisible('#vd-empty')) || await page.locator('#vd-rows tr').count() !== 0) fail('validation empty filter');
+  await page.click('#vd-reset');
+  if (await page.locator('#vd-rows tr').count() !== Math.min(25, vd.contracts.length)) fail('validation reset');
+  if (vd.contracts.length > 25) {
+    await page.click('#vd-next');
+    if (!(await page.textContent('#vd-page')).includes('26–')) fail('validation pagination');
+    await page.click('#vd-prev');
+  }
+  if (misses.length) {
+    await page.locator('#vd-target-rows button').first().click();
+    if (!(await page.textContent('#vd-case')).includes(misses[0].id)) fail('validation exception drill-down');
+  }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
@@ -238,5 +266,5 @@ async function check(browser, origin, name, options, failures) {
     console.error(failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications, 2431 diagnostic cases)');
+  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications, 2431 diagnostic cases, validation dashboard)');
 })().catch(e => { console.error(e); process.exit(1); });
