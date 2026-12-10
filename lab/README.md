@@ -27,7 +27,7 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `tests/advanced.test.cjs`: independent fixed SciPy 1.17.0 observations, two cases per added family.
 - `tests/edges.test.cjs`: preview-domain parameter edges, inverse brackets, expected representational limits and exact discrete probability jumps.
 
-## Scope of increments 1–7
+## Scope of increments 1–8
 
 All 17 distribution surfaces: Standard Normal, Normal, Lognormal, Student t, Chi-square, F, Gamma, Beta, Exponential, Weibull, Uniform, Binomial, Poisson, Geometric, Negative Binomial, Hypergeometric and Discrete Uniform. The Explorer supports PDF/PMF, CDF, direct survival, lower- and upper-tail thresholds and linear/logarithmic plots. Browser inverse survival is not a claim that the corresponding VBA API exists: unsupported direct inverse worksheet calls are explicitly marked. Geometric counts failures before first success; discrete input thresholds must be safe integers. Original eight-family inverse probability inputs are interior binary64 values from 1e-300 to strictly below one. The nine additional families deliberately constrain inverse inputs to [1e-12, 1 − 1e-12] and continuous thresholds to |x| ≤ 1e100. These are exploratory preview limits, not VBA domains. Negative Binomial counts failures before the r-th success; Hypergeometric parameters follow the library order (sample size, population successes, population size). At extreme Beta shapes, an inverse threshold can round to a support boundary; a continuous-quantile diagnostic reports an attained-tail mismatch. The direct gamma/beta methods calculate the numerically preferred tail without subtracting from one, then complement it for the other tail. Hypergeometric sums both sides independently in log space. Poisson and Negative Binomial thresholds above 1e7 are treated as numerically saturated in the constrained preview parameter ranges.
 
@@ -66,6 +66,14 @@ Available at `lab/#financial-risk`. All four cases are educational one-period po
 
 The displayed worksheet examples name existing probability kernels, not a new VBA risk API. No historical Excel execution, regulatory model approval, empirical calibration or capital certification is implied.
 
+## Errors & Diagnostics
+
+Available at `lab/#diagnostics`. This module separates a live diagnostic playground from the full retained error-behaviour study of issue #331 / PR #417. The snapshot contains all 2,431 observed rows across 112 public functions: 506 finite numeric returns, 1,648 #NUM! returns, 273 #VALUE! returns, three recorded return-type codes and one raised VBA error code. It is bound to the committed source grid and public API inventory, with an offline deterministic builder and CI freshness check. Observations are from corrected run 43967812085 (Excel 16.0 build 20710, 64-bit); this is not a new Excel run. Survey rows record the returned value only, not the optional Status argument. Non-scalar/type and raised-error codes are retained verbatim; numeric values are decoded from their exact binary64 bit patterns.
+
+The playground supports 95 explicitly mapped public function names across the 17 families using the existing exploratory browser kernels, including discrete moments and log-PMF. Strict semicolon-separated numeric literals and probe tokens are parsed without eval or text/empty coercion; a nonzero literal rounded to zero is distinguished from a genuine zero. Validation failures explicitly disclose preview-domain limits. Diagnostics distinguish cancellation, subnormal and underflowed probabilities, exact support zeros where proved, infinite densities, nonfinite results, numerical ambiguity near discrete jumps, and unresolved inverse round-trips. Unknown classifications and unmapped operations remain explicit. Browser outcomes are not asserted equivalent to worksheet errors, and the measured survey includes deliberate exceptions and historically unsettled edge differences documented in #418.
+
+The inventory supports filtering by API, class and recorded outcome, search, 50-row pagination, drill-down, raw observations, and loading mapped cases into the independent playground. No new Excel/VBA Status text, runtime certification or unsupported observations are manufactured.
+
 ## Reproduce validation
 
 ```sh
@@ -85,6 +93,8 @@ node lab/comparison-build.cjs --check
 node lab/tests/comparison.test.cjs
 node lab/tests/discrete.test.cjs
 node lab/tests/risk.test.cjs
+node lab/diagnostics-build.cjs --check
+node lab/tests/diagnostics.test.cjs
 node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
 
@@ -101,6 +111,8 @@ Increment 5: 643 deterministic comparison checks passed in the authoring JavaScr
 Increment 6: 570 deterministic checks passed in the authoring JavaScript runtime. All six families, integer/fractional event conventions, quantile brackets, direct log mass, interval identities, moments, plot bounds and invalid inputs were exercised. Independent closed-form and finite combinatorial fixtures include exact fair Binomial jumps, Hypergeometric probabilities and rare Geometric intervals. The largest observed absolute log-PMF difference versus the existing engine on the sampled ordinary cases was 1.0658141036401503e-14. This is exploratory numerical evidence, not a new Excel certification.
 
 Increment 7: 485 deterministic financial-risk checks passed in the authoring JavaScript runtime. Independent local SciPy 1.17.0 references cover Normal and variance-matched Student t VaR/ES at 99% and a 79-term Poisson-Gamma mixture at 99.5% using scipy.optimize.brentq. Tests also cover discrete atom-adjusted ES, zero LGD, location/scale invariance, the compound zero atom, truncation budgets, monotonic survival, moment identities, model-risk sensitivity and invalid inputs. Reference mixture values are tested within the truncation intervals with an explicit 1e-6 absolute floating-point allowance. Not a VBA or regulatory certification.
+
+Increment 8: 9,888 deterministic structural and functional assertions passed, covering all 2,431 retained observations, decoded numeric/error/type categories, mapped or explicitly unavailable browser replays, representative validation and numerical diagnostics, and filters. These are not 9,888 independent accuracy reference points; the assertions test the snapshot and replay pathways. The source and API blob identities match and the snapshot is reproducible byte-for-byte. The existing CI adds freshness, diagnostic suite and Chromium smoke tests.
 
 ## Remaining scope
 
