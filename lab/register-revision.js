@@ -14,7 +14,7 @@ const ProbabilityLabRegisterRevision = {
     "diagnostics.js": "2a3c10835de6a5252648e02791065659980b9f71",
     "validation-data.js": "db980a741766ef78b5483edb3e7db35028a82f11",
     "validation.js": "05fcd9c180c6c8d69c8b8c2e762dbe7ac0f42d06",
-    "register.js": "78ea65a8cbca4d3a002a4730ee557a683157272d"
+    "register.js": "4422b9a4a878f179d86c16fe01d10113f6ce2721"
   }
 };
 if (typeof module !== 'undefined' && module.exports) module.exports=ProbabilityLabRegisterRevision;
