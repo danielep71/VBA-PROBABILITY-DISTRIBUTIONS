@@ -27,7 +27,7 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 - `tests/advanced.test.cjs`: independent fixed SciPy 1.17.0 observations, two cases per added family.
 - `tests/edges.test.cjs`: preview-domain parameter edges, inverse brackets, expected representational limits and exact discrete probability jumps.
 
-## Scope of increments 1–9
+## Scope of increments 1–10
 
 All 17 distribution surfaces: Standard Normal, Normal, Lognormal, Student t, Chi-square, F, Gamma, Beta, Exponential, Weibull, Uniform, Binomial, Poisson, Geometric, Negative Binomial, Hypergeometric and Discrete Uniform. The Explorer supports PDF/PMF, CDF, direct survival, lower- and upper-tail thresholds and linear/logarithmic plots. Browser inverse survival is not a claim that the corresponding VBA API exists: unsupported direct inverse worksheet calls are explicitly marked. Geometric counts failures before first success; discrete input thresholds must be safe integers. Original eight-family inverse probability inputs are interior binary64 values from 1e-300 to strictly below one. The nine additional families deliberately constrain inverse inputs to [1e-12, 1 − 1e-12] and continuous thresholds to |x| ≤ 1e100. These are exploratory preview limits, not VBA domains. Negative Binomial counts failures before the r-th success; Hypergeometric parameters follow the library order (sample size, population successes, population size). At extreme Beta shapes, an inverse threshold can round to a support boundary; a continuous-quantile diagnostic reports an attained-tail mismatch. The direct gamma/beta methods calculate the numerically preferred tail without subtracting from one, then complement it for the other tail. Hypergeometric sums both sides independently in log space. Poisson and Negative Binomial thresholds above 1e7 are treated as numerically saturated in the constrained preview parameter ranges.
 
@@ -82,6 +82,14 @@ The dashboard exposes coverage disposition, always-gating checks, per-family cou
 
 Regenerate after reviewed evidence changes with `node lab/validation-build.cjs --write`; `--check` fails on any stale generated data. The Lab workflow runs the deterministic check and the required Accuracy Gate runs `python lab/validation_verify.py` against the existing assurance model after the authoritative summaries and README checks, with full Git history. The builder includes source blob identities, validates registry/tier/summary consistency, and consumes only the generated README state rather than treating prose as an independent oracle. A documentation-only change does not relabel the Excel evidence as a fresh run.
 
+## Run Register
+
+Available at `lab/#run-register`. Explicit capture of current controls for nine experiment types: Distribution Explorer, Parameter Effects, extreme-tail scan and inverse, Discrete Distributions, Financial Risk, the diagnostic playground, a selected comparison case and a selected validation contract. Capture recalculates a bounded summary from the canonical inputs rather than scraping displayed numbers. The summary retains key numerical outputs and classifications, not every chart point or the full high-precision reference string. Restore controls to inspect the full current-version experiment. Replay recalculates without modifying the saved record, reports exact summary/classification equality and distinguishes source identity changes. Two saved runs of the same experiment type can be compared; differences are descriptive, not a validation verdict.
+
+Records are stored in browser-origin localStorage under one Lab-specific key, only after an explicit Save or Import. The register has no network operations or telemetry. Storage is not encryption or a security boundary from other same-origin scripts; do not enter confidential or personal data. If storage is unavailable or invalid, or a concurrent tab changed it, the page warns and uses session memory without overwriting existing stored history. A confirmed Clear deletes the register key only. JSON exports stay on the user's device. Imports are untrusted, versioned and all-or-nothing: exact keys, known experiment types, bounded inputs, fixed summary fields, numeric values or explicit null/infinity sentinels, canonical timestamps, UUID-format IDs and source identities. At most 100 records and 1 MiB; conflicting duplicates reject the import, identical duplicates are skipped. Imports never execute experiments automatically. Imported claims are marked imported even if they claim local origin; replay is a separate user action. Arbitrary diagnostic text is rejected; use numeric literals or documented probe tokens. Source identity is the ordered Git blob SHA of 13 calculation/evidence files, including the register model. This conservative identity changes whenever any of those files change; a same-version replay does not establish independent accuracy.
+
+Regenerate the source identity with `node lab/register-build.cjs --write` after reviewed calculation/evidence changes; `--check` is part of the existing Lab CI. This does not bind the browser to the retained Excel candidate or extend a VBA certification.
+
 ## Reproduce validation
 
 ```sh
@@ -105,6 +113,8 @@ node lab/diagnostics-build.cjs --check
 node lab/tests/diagnostics.test.cjs
 node lab/validation-build.cjs --check
 node lab/tests/validation.test.cjs
+node lab/register-build.cjs --check
+node lab/tests/register.test.cjs
 node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
 
@@ -126,10 +136,12 @@ Increment 8: 9,888 deterministic structural and functional assertions passed, co
 
 Increment 9: the validation snapshot retains 180 registry rows (179 active PASS and one characterization-only), 84 independent-holdout PASS contracts over 659 observations, 3,023/3,023 retained Excel assertions, 1,859/1,859 claimed main-grid rows, two reported main-grid target misses and 11 numerical limitations. These are repository evidence counts from the retained records, not new Lab numerical reference points. The existing assurance validator remains the authoritative source-binding check. On the implementation head, 1,474 new dashboard assertions and all 13,191 prior assertions passed (14,665 combined); 34 additional DOM-shim checks passed. Three authoring-time negative controls rejected a changed guarantee, a contradictory measured-target tally and an unknown binding state. Snapshot regeneration was byte-identical. Hosted execution of the new source-bound verifier and real-browser checks remains required.
 
+Increment 10: 108 dedicated run-register assertions and all 14,665 prior assertions passed (14,773 combined). The 13-file replay identity regenerates byte-for-byte; 49 additional DOM/storage/file-input shim checks passed, covering all nine capture types, exact replay, invalid and duplicate imports, imported provenance, comparison, and clear/cancel behavior. The shim is not a real browser. The run-register model tests include capture/replay for all nine experiment types, all 17 Explorer families and six discrete families, all four risk applications, exact JSON round trips, schema and budget rejection, imported-claim replay, duplicate conflict rejection and same/different source identities. The new Chromium smoke coverage exercises persistence, file import/export, replay, comparison, and restoration; hosted results and publication must be checked before claiming completion.
+
 ## Remaining scope
 
 - Local-only run register with validated JSON import/export.
 - Accessibility review and manual checks on physical devices; the automated Chromium smoke test does not replace them.
 - Extend Wiki and manual discoverability; verify public deployment of each new increment.
 
-No production VBA, benchmark contracts, release artifacts or existing CI configuration are modified.
+No production VBA, benchmark contracts, release artifacts or branch protection rules are modified. Existing CI is extended with Lab checks.
