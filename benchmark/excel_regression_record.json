@@ -1,24 +1,24 @@
 {
   "schema_version": 1,
   "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
-  "candidate_sha": "003988f4bdd853fa426d7cb709b8d49caf983c64",
+  "candidate_sha": "2e7584e7af11ecf47ecf556656d67a561b653a41",
   "execution": "automated",
-  "started_at": "2026-12-06T09:51:10.4839779Z",
-  "finished_at": "2026-12-06T09:58:14.5902365Z",
+  "started_at": "2026-12-10T19:57:20.9491029Z",
+  "finished_at": "2026-12-10T20:04:25.8058517Z",
   "runner": {
     "class": "self-hosted-excel",
     "identity": "self-hosted-excel",
     "workflow": {
       "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
       "path": ".github/workflows/excel-vba-regression.yml",
-      "sha": "003988f4bdd853fa426d7cb709b8d49caf983c64",
-      "run_id": 47635260810,
+      "sha": "2e7584e7af11ecf47ecf556656d67a561b653a41",
+      "run_id": 48634104755,
       "run_attempt": 1
     }
   },
   "environment": {
     "excel_version": "16.0",
-    "excel_build": "20729",
+    "excel_build": "20802",
     "office_bitness": "64-bit",
     "windows": "Microsoft Windows NT 10.0.26300.0",
     "os_architecture": "X64",
@@ -89,7 +89,7 @@
   },
   "log": {
     "path": "test-result.txt",
-    "sha256": "sha256:917b6bd2bce9b2046b9a6d7bac485d4bd8824d487612433d3c02e6f422f56ee5"
+    "sha256": "sha256:4db3da6963a131b0670a496b945274b0b8a725a4b947530c66a1b098d7c2c35b"
   },
   "grids": {
     "benchmark/probability_accuracy_grid.csv": {
@@ -97,14 +97,14 @@
       "sha256": "sha256:b57abf06fe77096088ff62e1d917a14e2e0720a928dd16a493f9f904ab1fddb1",
       "raw_sha256": "sha256:5366c34c8fdac83c597d61458a425a524d2ecad97e548b1e7ee827d57a7c8f14",
       "row_count": 2219,
-      "exported_utc": "2026-12-06T10:01:12Z"
+      "exported_utc": "2026-12-10T20:07:10Z"
     },
     "benchmark/holdout/holdout_grid.csv": {
       "exported": true,
       "sha256": "sha256:44054441a4198bbd5341e48ffbd07139838b14e965100fa887a65c99f2f3bd72",
       "raw_sha256": "sha256:3336912bb71e38bfadb21042cd5ab2da18a958bd068896afbffbaf7e5d8fcc26",
       "row_count": 659,
-      "exported_utc": "2026-12-06T10:01:12Z"
+      "exported_utc": "2026-12-10T20:07:10Z"
     }
   }
 }
