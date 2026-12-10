@@ -13,9 +13,11 @@ evidence commit given with --baseline-ref.
   H3  every "new" row that was OK at the baseline returns the same bits
       (pair members and public result);
   H4  the production holdout of #35 (fip_holdout, fip_baseline) has the same
-      observation columns as at the baseline.
+      observation columns as at the baseline;
+  D   (addendum, R3) every kind diag row returns OK and a value, X, Y and
+      the public result within 1E-12.
 
-Kind diag rows are reported, never judged.
+Kind diag rows count only for D.
 
     python3 judge.py --baseline-ref SHA            report; exit 1 on a fail
     python3 judge.py --baseline-ref SHA --json     also write results.json
@@ -152,8 +154,12 @@ def main(argv=None):
                 changed.append(f"{k}:{r['point_id']}")
     checks["H3"] = changed
     checks["H4"] = [p for p in FIP if read_tree(p) != read_ref(a.baseline_ref, p)]
+    diag = [r for rows in now.values() for r in rows if r["kind"] == "diag"]
+    checks["D"] = [r["point_id"] for r in diag
+                   if r["pair_status"] != "OK" or r["public"] in ("CVERR", "ERROR")
+                   or any(e is not None and e > GUARANTEE for e in errors(r))]
 
-    for name in ("H1", "H2", "H3", "H4"):
+    for name in ("H1", "H2", "H3", "H4", "D"):
         bad = checks[name]
         print(f"{name}: {'PASS' if not bad else 'FAIL'}"
               + (f" ({len(bad)}: {', '.join(bad[:8])}{' ...' if len(bad) > 8 else ''})" if bad else ""))

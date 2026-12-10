@@ -106,3 +106,45 @@ candidate needs a new holdout.
 - Student t, which reaches the pair routine only below 0.5 degrees of
   freedom.
 - A complement within 2^-54 of zero, which no public function passes.
+
+## Addendum — 2026-12-10, after the baseline wave, before the candidate wave
+
+Baseline: wave 48650641390 on cc76bcd, evidence commit 31cebd2.
+
+- **Prediction 1 held.** The old loop fails to converge on 21 of the 119
+  legacy holdout rows: exactly the 21 the binary64 model fails. Five "new"
+  rows also fail (b006, f004, f010, f015, f016).
+- **Prediction 2, partly.** Among the legacy rows that return, 24 beta and
+  25 f are above 1E-12 in Y (worst 5.3E-4 and 6.4E-9). The prediction
+  counted the floor over all legacy rows, failures included (26 and 32).
+- **The runtime fault is error 6, Overflow**, on d000 only (the b097
+  point); its four neighbours return OK. In a binary64 simulation of the
+  first loop the iterate reaches U = 7.8E-10, where the density is the
+  smallest subnormal, 5E-324, and Residual / Density = 1E-15 / 5E-324
+  overflows. The neighbours never reach such a point.
+- **fip grids.** They were last exported at #35 (2026-11-14). At the
+  baseline 39 and 57 of their rows differ from that export by units in the
+  last place, through the changes accepted since (#359, #518; worst holdout
+  error 3.22E-14 then, 3.24E-14 now). H4 compares the candidate with this
+  baseline, as written.
+
+Rules as implemented, replacing the text above where they differ:
+
+- **R2** is a dedicated Newton loop (`PROB_BetaInvReorient`), not a rerun of
+  the #35 loops: their evaluation failures exit the routine with FALSE,
+  which would make a call fail where the old routine answered, against "R2
+  never makes a call fail". From 1 - U, at most 8 Newton steps on the
+  residual of `PROB_TryBetaInvResidual` (upper tail, target p), with the
+  step of R1 (`PROB_TryBetaInvStep`) and the density through
+  `PROB_Log1p(-V)`; it settles on the first step of at most 2^-52 times
+  the iterate. Any decline keeps the old answer. With the ideal upper tail
+  in place of the pair residual, the model re-solves all 282 legacy rows of
+  both grids in at most 5 steps, Y within 1.1E-16; without `PROB_Log1p` it
+  declined 4 rows at shapes 1E15 (linear convergence from a density off by
+  2 %).
+- **R3**: in the binary64 loop and in the pair loop, where 0 < Density < 1
+  and |Residual| > Density * PROB_DOUBLE_MAX, the density counts as zero and
+  the step bisects. Only a call that raises today takes it; the simulation
+  of d000 then settles on Y = 3.820764822985046E-11, the reference to 16
+  digits. Judged on the diag rows (all five must return OK within 1E-12)
+  and by H3.
