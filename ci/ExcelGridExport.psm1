@@ -51,7 +51,7 @@ $script:StudyGridNames = @(
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
     "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
     "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
-    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost"
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime"
 )
 
 function Get-StudyGridNames {
@@ -123,7 +123,7 @@ function Get-ExportGridSpec {
                      "xfm_examples", "erb_survey", "xfl_floor",
                      "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
                      "xdn_pair", "xhg_pair", "xnb_pair",
-                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost")]
+                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -309,6 +309,12 @@ function Get-ExportGridSpec {
                 -FileName "pair_gate_holdout_grid.csv" `
                 -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_PairGateHoldout" `
                 -Columns 7 -KeyColumns 5 -SuccessPrefix "Pair gate holdout complete: "
+        }
+        "btr_regime" {
+            return New-GeneratedGridSpec -Folder "beta_inverse_tiny_tail_regime" -Name "btr_regime" `
+                -FileName "beta_inverse_tiny_tail_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_BTR.bas" -Macro "Export_BetaInverseTinyTail" `
+                -Columns 18 -KeyColumns 14 -SuccessPrefix "Beta inverse tiny-tail regime complete: "
         }
         "xbi_tiny" {
             return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbi_tiny" `
