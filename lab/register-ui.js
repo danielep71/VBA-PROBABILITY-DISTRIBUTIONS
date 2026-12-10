@@ -54,8 +54,8 @@ function startRunRegister(){
     if(module==="discrete"){const d=family("dd-distribution");return {family:d.id,params:args(d,"dd-param-"),x:number("dd-threshold"),p:number("dd-probability"),upper:value("dd-mode")==="upper",interval:[number("dd-interval-min"),number("dd-interval-max")],window:range("dd-window","dd-window-min","dd-window-max")};}
     if(module==="risk"){const application=value("fr-application"),indices=percentIndices[application];if(!indices)throw RangeError("Select a risk application");return {application,params:Array.from({length:application==="credit"?5:4},(_,i)=>{const v=number("fr-param-"+i);return indices.includes(i)?Number((v/100).toPrecision(12)):v;})};}
     if(module==="diagnostics")return {name:value("dg-play-function"),arguments:value("dg-play-input")};
-    if(module==="comparison")return {caseId:value("cmp-case"),tolerance:number("cmp-tolerance")};
-    if(module==="validation")return {contractId:$("vd-case").textContent};
+    if(module==="comparison"){if($("cmp-detail").hidden)throw RangeError("Select an available evidence case");return {caseId:value("cmp-case"),tolerance:number("cmp-tolerance")};}
+    if(module==="validation"){if($("vd-detail").hidden)throw RangeError("Select an available validation contract");return {contractId:$("vd-case").textContent};}
     throw RangeError("Unknown experiment");
   }
   function restore(r){
