@@ -39,7 +39,7 @@ async function check(browser, origin, name, options, failures) {
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
 
-  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'roadmap']) {
+  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'diagnostics', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
   }
   const ids = await page.$$eval('#distribution option', o => o.map(x => x.value));
@@ -187,6 +187,33 @@ async function check(browser, origin, name, options, failures) {
   await page.selectOption('#fr-application', 'operational');
   if (!(await page.textContent('#fr-rows')).includes('Omitted probability') || !(await page.textContent('#fr-diagnostics')).includes('truncation bounds')) fail('compound truncation disclosure absent');
   await page.click('#fr-reset');
+  const diagnostic = await page.evaluate(() => ({
+    count: document.getElementById('dg-count').textContent,
+    apis: document.getElementById('dg-api-count').textContent,
+    rows: document.querySelectorAll('#dg-rows tr').length,
+    mapped: document.querySelectorAll('#dg-play-function option').length,
+    message: document.getElementById('dg-play-status').textContent,
+  }));
+  if (diagnostic.count !== '2431' || diagnostic.apis !== '112' || diagnostic.rows !== 50 || diagnostic.mapped !== 95 || !diagnostic.message.includes('cancellation')) fail('diagnostic default inventory or cancellation example');
+  await page.selectOption('#dg-play-example', '1');
+  if (!(await page.textContent('#dg-play-status')).includes('underflow')) fail('diagnostic underflow example');
+  await page.selectOption('#dg-play-example', '6');
+  if (!(await page.textContent('#dg-play-status')).includes('unresolved-inverse')) fail('diagnostic unresolved inverse');
+  await page.fill('#dg-play-input', 'NAN;100;0.25');
+  await page.click('#dg-play-run');
+  if (!(await page.textContent('#dg-play-status')).includes('nonfinite-input')) fail('diagnostic nonfinite input');
+  await page.click('#dg-play-reset');
+  await page.click('#dg-next');
+  if (!(await page.textContent('#dg-page')).includes('51–100')) fail('diagnostic pagination');
+  await page.selectOption('#dg-function', 'K_STATS_Beta_Cumulative');
+  await page.selectOption('#dg-class', 'nan');
+  if (await page.locator('#dg-rows tr').count() !== 3 || !(await page.textContent('#dg-recorded-rows')).includes('#NUM!')) fail('diagnostic survey filter or retained error');
+  await page.click('#dg-load-case');
+  if (!(await page.textContent('#dg-play-status')).includes('nonfinite-input')) fail('diagnostic load recorded case');
+  await page.fill('#dg-query', 'definitely absent');
+  if (!(await page.isVisible('#dg-empty')) || await page.locator('#dg-rows tr').count() !== 0) fail('diagnostic empty filter');
+  await page.click('#dg-filter-reset');
+  if (await page.locator('#dg-rows tr').count() !== 50) fail('diagnostic reset');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
@@ -211,5 +238,5 @@ async function check(browser, origin, name, options, failures) {
     console.error(failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications)');
+  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications, 2431 diagnostic cases)');
 })().catch(e => { console.error(e); process.exit(1); });
