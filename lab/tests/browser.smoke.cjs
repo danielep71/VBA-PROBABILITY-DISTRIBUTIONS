@@ -281,6 +281,24 @@ async function check(browser, origin, name, options, failures) {
   if (!(await page.textContent('#rr-count')).startsWith('2 /')) fail('register delete');
   page.once('dialog',d=>d.accept());await page.click('#rr-clear');
   if (!(await page.textContent('#rr-count')).startsWith('0 /')) fail('register clear');
+  // Exercise actual controls for all nine capture/restore routes, in addition
+  // to the persistence, export and untrusted-import round trip above.
+  await page.selectOption('#distribution','normal-standard');
+  await page.fill('#threshold','9');await page.fill('#probability','0.99');
+  await page.click('#pe-reset');await page.click('#et-reset');
+  await page.click('#dd-reset');await page.click('#fr-reset');
+  await page.click('#dg-play-reset');await page.click('#cmp-reset');await page.click('#vd-reset');
+  for (const [i,type] of ['explorer','parameters','tail-scan','tail-inverse','discrete','risk','diagnostics','comparison','validation'].entries()) {
+    await page.selectOption('#rr-source',type);
+    await page.click('#rr-save');
+    if (!(await page.textContent('#rr-count')).startsWith(String(i+1)+' /')) fail('register capture '+type+': '+await page.textContent('#rr-status'));
+    await page.click('#rr-replay');
+    if (!(await page.textContent('#rr-replay-note')).includes('reproduced exactly')) fail('register replay '+type);
+    await page.click('#rr-restore');
+    if (!(await page.textContent('#rr-status')).includes('Inputs restored')) fail('register restore '+type+': '+await page.textContent('#rr-status'));
+  }
+  page.once('dialog',d=>d.accept());await page.click('#rr-clear');
+  if (!(await page.textContent('#rr-count')).startsWith('0 /')) fail('register final clear');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
