@@ -81,3 +81,19 @@ updates:
       python-quality-tools:
         patterns:
           - "*"
+  # The Lab's test tooling (Playwright) lives on main together with its
+  # workflow, so this entry keeps the default branch instead of the release
+  # branch. Playwright's browser build follows the npm version, so a bump is
+  # validated by the Lab workflow before it is merged.
+  - package-ecosystem: "npm"
+    directory: "/lab/tests"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:45"
+      timezone: "Europe/Rome"
+    open-pull-requests-limit: 3
+    assignees: ["danielep71"]
+    labels: ["ci", "P3"]
+    commit-message:
+      prefix: "deps(npm)"

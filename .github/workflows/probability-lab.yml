@@ -52,7 +52,6 @@ permissions:
   contents: read
 env:
   NODE_VERSION: "22"
-  PLAYWRIGHT_VERSION: "1.63.0"
 concurrency:
   group: probability-lab-${{ github.ref }}
   cancel-in-progress: true
@@ -88,13 +87,12 @@ jobs:
           node lab/tests/validation.test.cjs
           node lab/register-build.cjs --check
           node lab/tests/register.test.cjs
+      # Playwright is pinned by lab/tests/package-lock.json (integrity hashes);
+      # npm ci installs exactly that closure and nothing else.
       - name: Install Playwright and Chromium
-        working-directory: ${{ runner.temp }}
+        working-directory: lab/tests
         run: |
-          npm init -y >/dev/null
-          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Browser smoke test
-        env:
-          NODE_PATH: ${{ runner.temp }}/node_modules
         run: node lab/tests/browser.smoke.cjs
