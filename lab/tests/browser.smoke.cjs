@@ -39,7 +39,7 @@ async function check(browser, origin, name, options, failures) {
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
 
-  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'diagnostics', 'validation-dashboard', 'roadmap']) {
+  for (const id of ['start', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'diagnostics', 'validation-dashboard', 'run-register', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
   }
   const ids = await page.$$eval('#distribution option', o => o.map(x => x.value));
@@ -242,6 +242,45 @@ async function check(browser, origin, name, options, failures) {
     await page.locator('#vd-target-rows button').first().click();
     if (!(await page.textContent('#vd-case')).includes(misses[0].id)) fail('validation exception drill-down');
   }
+  await page.selectOption('#distribution', 'normal-standard');
+  await page.fill('#threshold', '9');
+  await page.fill('#probability', '0.99');
+  await page.selectOption('#rr-source', 'explorer');
+  await page.click('#rr-save');
+  if (!(await page.textContent('#rr-count')).startsWith('1 /') || !(await page.textContent('#rr-status')).includes('saved')) fail('register initial capture');
+  await page.click('#rr-replay');
+  if (!(await page.textContent('#rr-replay-note')).includes('reproduced exactly')) fail('register replay');
+  await page.fill('#threshold', '8');
+  await page.click('#rr-save');
+  if (!(await page.textContent('#rr-count')).startsWith('2 /')) fail('register second capture');
+  const compareOptions = await page.locator('#rr-compare-select option').evaluateAll(o => o.map(x => x.value).filter(Boolean));
+  await page.selectOption('#rr-compare-select', compareOptions[0]);
+  if (!(await page.textContent('#rr-compare-note')).includes('inputs different') || await page.locator('#rr-compare-rows tr').count() < 1) fail('register stored comparison');
+  await page.fill('#threshold', '3');
+  await page.click('#rr-restore');
+  if (await page.inputValue('#threshold') !== '8') fail('register restore explorer input');
+  const file = await Promise.all([page.waitForEvent('download'), page.click('#rr-export')]).then(x => x[0]);
+  const exported = fs.readFileSync(await file.path(), 'utf8');
+  const payload = JSON.parse(exported);
+  if (payload.format !== 'probability-lab-runs/v1' || payload.runs.length !== 2) fail('register exported JSON');
+  await page.reload({waitUntil:'networkidle'});
+  if (!(await page.textContent('#rr-count')).startsWith('2 /')) fail('register local persistence after reload');
+  await page.setInputFiles('#rr-import', {name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":"wrong","runs":[]}')});
+  await page.waitForFunction(() => document.getElementById('rr-status').textContent.includes('Import rejected'));
+  if (!(await page.textContent('#rr-count')).startsWith('2 /')) fail('invalid import mutated register');
+  await page.setInputFiles('#rr-import', {name:'duplicate.json',mimeType:'application/json',buffer:Buffer.from(exported)});
+  await page.waitForFunction(() => document.getElementById('rr-status').textContent.includes('2 identical duplicate'));
+  const forged = structuredClone(payload.runs[0]);forged.id='11111111-2222-4333-8444-555555555555';forged.output.metrics.survival=0;
+  await page.setInputFiles('#rr-import',{name:'imported.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:payload.format,runs:[forged]}))});
+  await page.waitForFunction(() => document.getElementById('rr-status').textContent.includes('1 added'));
+  if (!(await page.textContent('#rr-count')).startsWith('3 /') || !(await page.textContent('#rr-inventory-note')).includes('1 imported')) fail('import provenance');
+  await page.locator('#rr-rows tr').filter({hasText:'imported'}).locator('button').click();
+  await page.click('#rr-replay');
+  if (!(await page.textContent('#rr-replay-note')).includes('differ') || !(await page.textContent('#rr-provenance')).includes('untrusted')) fail('imported claim not verified by replay');
+  page.once('dialog',d=>d.accept());await page.click('#rr-delete');
+  if (!(await page.textContent('#rr-count')).startsWith('2 /')) fail('register delete');
+  page.once('dialog',d=>d.accept());await page.click('#rr-clear');
+  if (!(await page.textContent('#rr-count')).startsWith('0 /')) fail('register clear');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
@@ -266,5 +305,5 @@ async function check(browser, origin, name, options, failures) {
     console.error(failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications, 2431 diagnostic cases, validation dashboard)');
+  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications, 2431 diagnostic cases, validation dashboard, local run register)');
 })().catch(e => { console.error(e); process.exit(1); });
