@@ -130,6 +130,10 @@ One check still needs a person at desktop Excel, because automation follows the
 same targets without moving the mouse: a look at every sheet and physical
 clicks on the Ribbon controls, the bar buttons and the Home links. It is
 recorded in the acceptance record, not inferred from the automated runs.
+`tools/demobuild/Record-DesktopAcceptance.ps1 -RunId <run>` guides it: it
+fetches the workbook of an Explorer run, checks its digest, opens it, reads
+the Excel version and bitness, asks one question per check, confirms that the
+file was not saved and writes the answers as JSON.
 
 The eight thematic sheets (#254–#261) are built and tested one by one; the
 integrated acceptance of the whole workbook is #262 and the screenshots are

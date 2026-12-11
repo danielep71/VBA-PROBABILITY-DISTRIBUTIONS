@@ -1,0 +1,125 @@
+param(
+    [string]$RunId,
+    [string]$ZipPath = (Join-Path $env:USERPROFILE 'Downloads\explorer-workbook-and-evidence.zip'),
+    [string]$OutDirectory = 'test-results\desktop-acceptance',
+    [string]$ExpectedSha256
+)
+# Guided desktop acceptance of the demo workbook (#253, #262): the part that
+# the self-hosted runner cannot do, a person looking at every sheet and
+# clicking the Ribbon, the navigation bar and the Home links with the mouse.
+#
+# The script does everything else. It fetches the workbook of an Explorer
+# run (with the GitHub CLI when -RunId is given, otherwise from the
+# downloaded artifact zip), checks its SHA-256, opens it in the person's own
+# Excel, reads the Excel version and bitness, asks one question per check,
+# checks after Excel closes that the file was not saved, and writes the
+# answers as JSON next to the workbook and to the clipboard. It changes
+# nothing in Excel and never saves the workbook.
+#
+# Windows PowerShell 5.1, no administrator rights, from the repository root:
+#   .\tools\demobuild\Record-DesktopAcceptance.ps1 -RunId <run>
+# The exit code is 0 when every check passes and 1 otherwise.
+$ErrorActionPreference = 'Stop'
+$artifact = 'explorer-workbook-and-evidence'
+New-Item -ItemType Directory -Force -Path $OutDirectory | Out-Null
+$directory = (Resolve-Path $OutDirectory).Path
+
+# Fetch the artifact.
+$gh = Get-Command gh -ErrorAction SilentlyContinue
+if ($RunId -and $gh) {
+    Write-Host "Downloading $artifact of run $RunId ..."
+    & gh run download $RunId -n $artifact -D $directory
+    if ($LASTEXITCODE -ne 0) { throw "gh run download failed ($LASTEXITCODE)." }
+} else {
+    if (-not (Test-Path $ZipPath)) {
+        throw "No GitHub CLI download and no zip at $ZipPath. Download $artifact from the run page, or pass -ZipPath."
+    }
+    Expand-Archive -Path $ZipPath -DestinationPath $directory -Force
+}
+$workbook = Join-Path $directory 'Probability-Distributions-Demo.xlsm'
+Unblock-File $workbook
+$hash = (Get-FileHash $workbook -Algorithm SHA256).Hash
+if ($ExpectedSha256 -and $hash -ne $ExpectedSha256.ToUpperInvariant()) {
+    throw "SHA-256 $hash differs from the expected $ExpectedSha256."
+}
+$manifestPath = Join-Path $directory 'manifest.json'
+$commit = $null
+if (Test-Path $manifestPath) { $commit = (Get-Content $manifestPath -Raw | ConvertFrom-Json).commit }
+Write-Host "Workbook SHA-256 $hash, commit $commit"
+
+# Open it in the person's Excel and read what Excel runs.
+if (Get-Process EXCEL -ErrorAction SilentlyContinue) {
+    throw 'Excel is already open. Close it first, so the check runs in a fresh Excel.'
+}
+Start-Process $workbook
+$process = $null
+for ($i = 0; $i -lt 60 -and -not $process; $i++) {
+    Start-Sleep -Seconds 1
+    $process = Get-Process EXCEL -ErrorAction SilentlyContinue | Select-Object -First 1
+}
+if (-not $process) { throw 'Excel did not start within 60 seconds.' }
+$excelVersion = $null
+try { $excelVersion = $process.MainModule.FileVersionInfo.ProductVersion } catch {
+    if ($process.Path) { $excelVersion = (Get-Item $process.Path).VersionInfo.ProductVersion }
+}
+$platform = $null
+try {
+    $platform = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -Name Platform).Platform
+} catch {
+    if ($process.Path -like '*Program Files (x86)*') { $platform = 'x86' } elseif ($process.Path) { $platform = 'x64' }
+}
+Write-Host "Excel $excelVersion, $platform"
+
+# One question per check; a KO asks for one line of what was seen.
+$checks = @(
+    @{id = 'open'; text = 'The workbook opened without a repair message and with macros enabled.'},
+    @{id = 'ribbon_goto'; text = 'Ribbon: Home and every Go to entry, clicked, show the right sheet.'},
+    @{id = 'ribbon_recalculate'; text = 'Ribbon: Recalculate, clicked, recalculates with no error.'},
+    @{id = 'ribbon_navigation_bar'; text = 'Ribbon: Navigation bar, clicked twice, hides then shows column A and the bar.'},
+    @{id = 'ribbon_reset'; text = 'Ribbon: Reset inputs on Probabilities: Cancel changes nothing, OK restores the inputs.'},
+    @{id = 'bar_clicks'; text = 'Bar: a few buttons on two or three sheets go to the right sheet, the current one marked.'},
+    @{id = 'home_links'; text = 'Home: every link of the table, clicked, goes to its sheet.'},
+    @{id = 'visual'; text = 'Every sheet at 100% zoom: no clipped text, no #NAME?/#VALUE!, no empty chart.'}
+)
+$results = @()
+Write-Host ''
+Write-Host 'Answer each check with O (OK) or K (KO). Do it in Excel, then answer here.'
+foreach ($check in $checks) {
+    do { $answer = (Read-Host "$($check.text) [O/K]").Trim().ToUpperInvariant() } until ($answer -in @('O', 'K'))
+    $entry = [ordered]@{id = $check.id; check = $check.text; result = 'PASS'}
+    if ($answer -eq 'K') {
+        $entry.result = 'FAIL'
+        $entry.seen = Read-Host 'What did you see (one line)'
+    }
+    $results += [pscustomobject]$entry
+}
+
+# The workbook must come back unsaved.
+Write-Host ''
+Write-Host 'Close Excel now, choosing Do not save.'
+while (Get-Process EXCEL -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 1 }
+$unchanged = ((Get-FileHash $workbook -Algorithm SHA256).Hash -eq $hash)
+
+$failed = @($results | Where-Object { $_.result -ne 'PASS' }).Count
+$status = 'PASS'
+if ($failed -gt 0 -or -not $unchanged) { $status = 'FAIL' }
+$record = [ordered]@{
+    recorded_date = (Get-Date -Format 'yyyy-MM-dd')
+    workflow_run = $RunId
+    source_commit = $commit
+    workbook_sha256 = $hash
+    excel_version = $excelVersion
+    excel_platform = $platform
+    scope = 'Physical mouse clicks on the Ribbon, the navigation bar and the Home links, and a look at every sheet, by a person at desktop Excel.'
+    checks = $results
+    workbook_unchanged_after_close = $unchanged
+    status = $status
+}
+$json = $record | ConvertTo-Json -Depth 4
+$out = Join-Path $directory 'desktop-acceptance.json'
+[System.IO.File]::WriteAllText($out, $json, (New-Object System.Text.UTF8Encoding $false))
+try { Set-Clipboard -Value $json; $copied = ' and copied to the clipboard' } catch { $copied = '' }
+Write-Host ''
+Write-Host $json
+Write-Host "Status $status. Written to $out$copied."
+if ($status -ne 'PASS') { exit 1 }
