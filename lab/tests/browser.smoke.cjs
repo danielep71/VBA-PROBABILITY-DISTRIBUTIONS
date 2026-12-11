@@ -5,7 +5,11 @@
 // horizontal page scroll, a missing module anchor, a Start here index that
 // misses a module, a Probabilities & Quantiles example that does not load, a
 // distribution that does not render, an invalid input without a message, or
-// a Parameter Effects family that does not produce results.
+// a Parameter Effects family that does not produce results, or an
+// accessibility failure (#557): an axe-core WCAG 2.2 A/AA violation, text or a
+// chart mark below its WCAG contrast ratio in the light or dark theme, a
+// control that Tab does not reach, a focus without a visible indicator, or a
+// keyboard trap.
 //
 //   node lab/tests/browser.smoke.cjs
 //
@@ -14,6 +18,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium, devices } = require('playwright');
+const { axeViolations, contrastFailures, keyboardFailures } = require('./a11y.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -30,6 +35,27 @@ function serve() {
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
+async function accessibility(page, fail, when, keyboard) {
+  for (const v of await axeViolations(page)) fail(`axe ${when}: ${v}`);
+  for (const c of await contrastFailures(page)) fail(`contrast ${when}: ${c}`);
+  if (keyboard) for (const k of await keyboardFailures(page)) fail(`keyboard ${when}: ${k}`);
+}
+
+// The dark theme gets the accessibility audit only: the calculations do not
+// depend on the colour scheme, and the light runs exercise them in full.
+async function checkTheme(browser, origin, name, options, failures) {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  const fail = message => failures.push(`${name}: ${message}`);
+  page.on('pageerror', e => fail(`page error: ${e.message}`));
+  page.on('request', r => { if (!r.url().startsWith(origin)) fail(`external request: ${r.url()}`); });
+  await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
+  for (const id of ['pe-run', 'et-run', 'et-inverse-run', 'dd-run', 'fr-run', 'dg-play-run']) await page.click(`#${id}`);
+  await page.selectOption('#cmp-mode', 'difference');
+  await accessibility(page, fail, 'after runs', true);
+  await context.close();
+}
+
 async function check(browser, origin, name, options, failures) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
@@ -39,6 +65,7 @@ async function check(browser, origin, name, options, failures) {
   page.on('request', r => { if (!r.url().startsWith(origin)) fail(`external request: ${r.url()}`); });
   page.on('response', r => { if (r.status() >= 400) fail(`HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`${origin}/lab/`, { waitUntil: 'networkidle' });
+  await accessibility(page, fail, 'on load', name === 'desktop');
 
   for (const id of ['start', 'start-modules', 'probabilities', 'explorer', 'parameter-effects', 'tails', 'extreme-tails', 'comparison', 'discrete', 'financial-risk', 'diagnostics', 'validation-dashboard', 'run-register', 'roadmap']) {
     if (!(await page.$(`#${id}`))) fail(`missing anchor #${id}`);
@@ -321,6 +348,7 @@ async function check(browser, origin, name, options, failures) {
   }
   page.once('dialog',d=>d.accept());await page.click('#rr-clear');
   if (!(await page.textContent('#rr-count')).startsWith('0 /')) fail('register final clear');
+  await accessibility(page, fail, 'after the run register', false);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`horizontal page scroll of ${overflow}px`);
   await context.close();
@@ -337,6 +365,10 @@ async function check(browser, origin, name, options, failures) {
       ['phone', devices['iPhone 13']],
       ['tablet', devices['iPad Mini']],
     ]) await check(browser, origin, name, options, failures);
+    for (const [name, options] of [
+      ['desktop dark', { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' }],
+      ['phone dark', { ...devices['iPhone 13'], colorScheme: 'dark' }],
+    ]) await checkTheme(browser, origin, name, options, failures);
   } finally {
     await browser.close();
     server.close();
@@ -345,5 +377,5 @@ async function check(browser, origin, name, options, failures) {
     console.error(failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications, 2431 diagnostic cases, validation dashboard, local run register)');
+  console.log('PASS: browser smoke test at desktop, phone and tablet sizes (17 distributions, 16 Parameter Effects families, 17 Extreme Tails families, 91 comparison cases, six discrete families, four risk applications, 2431 diagnostic cases, validation dashboard, local run register; axe-core, contrast and keyboard checks in light and dark themes)');
 })().catch(e => { console.error(e); process.exit(1); });

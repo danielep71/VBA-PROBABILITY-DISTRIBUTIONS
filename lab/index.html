@@ -123,7 +123,7 @@
             <p id="input-status" role="status" class="status"></p>
           </div>
           <div class="analysis">
-            <div class="metrics" aria-label="Calculated results">
+            <div class="metrics" role="group" aria-label="Calculated results">
               <article class="metric"><p id="density-title">Density · f(x)</p><output id="density">—</output><small id="density-caption">Height, not probability</small></article>
               <article class="metric"><p>Cumulative · F(x)</p><output id="cdf">—</output><small>P(X ≤ x)</small></article>
               <article class="metric"><p>Survival · S(x)</p><output id="survival">—</output><small>P(X &gt; x)</small></article>
@@ -171,7 +171,7 @@
           <div class="pe-actions"><button class="pe-primary" id="pe-run" type="button">Run comparison &amp; sweep</button><p id="pe-status" role="status" class="status"></p></div>
         </div>
         <div class="panel pe-output">
-          <h3 id="pe-chart-heading">Scenario comparison</h3><div id="pe-legend" class="pe-legend" aria-label="Scenario legend"></div>
+          <h3 id="pe-chart-heading">Scenario comparison</h3><div id="pe-legend" class="pe-legend" role="group" aria-label="Scenario legend"></div>
           <svg id="pe-chart" viewBox="0 0 760 330" role="img" aria-labelledby="pe-chart-title pe-chart-desc"><title id="pe-chart-title">Scenario comparison</title><desc id="pe-chart-desc">Run a comparison to see the plot.</desc></svg>
           <p id="pe-chart-note" class="help"></p>
           <div class="table-wrap" role="region" aria-label="Scenario results" tabindex="0"><table><caption id="pe-results-caption">Common threshold and probability · A is baseline</caption><thead><tr><th scope="col">Scenario</th><th scope="col">Parameters</th><th scope="col">PDF / PMF</th><th scope="col">CDF</th><th scope="col">Survival</th><th scope="col">Quantile</th><th scope="col">Δ survival</th><th scope="col">Survival / A</th><th scope="col">Δ quantile</th><th scope="col">Diagnostics</th></tr></thead><tbody id="pe-results"></tbody></table></div>
@@ -184,7 +184,7 @@
       <section id="tails" aria-labelledby="tails-heading">
         <div class="section-head"><div><p class="eyebrow">05 / Numerical behaviour</p><h2 id="tails-heading">Direct tails vs subtraction</h2></div></div>
         <div class="panel"><p>When a cumulative probability is rounded to one in binary64, subtracting it from one can destroy a small but representable upper-tail probability. This demonstration uses the independent Standard Normal browser calculation.</p>
-          <div class="table-wrap"><table><caption>Standard Normal upper-tail comparison · live browser values</caption><thead><tr><th scope="col">z</th><th scope="col">Direct S(z)</th><th scope="col">1 − F(z)</th><th scope="col">Relative error vs direct</th></tr></thead><tbody id="tail-rows"><tr><td colspan="4">Enable JavaScript to calculate the table.</td></tr></tbody></table></div>
+          <div class="table-wrap" role="region" aria-label="Standard Normal upper-tail comparison" tabindex="0"><table><caption>Standard Normal upper-tail comparison · live browser values</caption><thead><tr><th scope="col">z</th><th scope="col">Direct S(z)</th><th scope="col">1 − F(z)</th><th scope="col">Relative error vs direct</th></tr></thead><tbody id="tail-rows"><tr><td colspan="4">Enable JavaScript to calculate the table.</td></tr></tbody></table></div>
           <p class="help">Relative difference is measured against the direct browser result, not a separately certified reference. A zero from subtraction does not establish that the exact tail is zero.</p>
         </div>
       </section>
@@ -207,7 +207,7 @@
           <p class="help">Preview scan limits: |x| ≤ 1e100 for continuous distributions; |k| ≤ 1e6 for discrete distributions. Integer thresholds only for discrete families. Parameters retain the Explorer's preview limits.</p>
           <div class="pe-actions"><button class="pe-primary" id="et-run" type="button">Run tail scan</button><p id="et-status" role="status" class="status"></p></div>
         </div>
-        <div class="metrics et-metrics" aria-label="Numerical diagnostics">
+        <div class="metrics et-metrics" role="group" aria-label="Numerical diagnostics">
           <article class="metric"><p>Cancellation / precision loss</p><output id="et-cancellation">—</output><small>Count of affected thresholds</small></article>
           <article class="metric"><p>Subnormal values</p><output id="et-subnormal">—</output><small>Below binary64 normal range</small></article>
           <article class="metric"><p>Underflow to zero</p><output id="et-underflow">—</output><small>Positive mathematical tail</small></article>
@@ -234,7 +234,7 @@
       <section id="comparison" aria-labelledby="cmp-heading" hidden>
         <div class="section-head"><div><p class="eyebrow">07 / Excel · VBA · Python</p><h2 id="cmp-heading">Compare implementations against retained reference evidence</h2></div><button id="cmp-reset" class="secondary" type="button">Reset filters</button></div>
         <p>Inspect recorded Excel and VBA results alongside independent Python/mpmath reference values and, where the inputs and operation are mapped, a live browser replay. The recorded values are not recalculated here. They are historical observations, not proof of the current release's accuracy.</p>
-        <div id="cmp-sources" class="cmp-sources" aria-label="Source provenance"></div>
+        <div id="cmp-sources" class="cmp-sources" role="group" aria-label="Source provenance"></div>
         <div class="panel controls pe-output">
           <div class="pe-grid pe-top">
             <div><label for="cmp-source">Evidence study</label><select id="cmp-source"><option value="all">All studies</option><option value="map">Excel function map</option><option value="historical">Historical comparison</option></select></div>
@@ -249,7 +249,7 @@
           <p id="cmp-status" role="status" class="status"></p>
           <p class="help">Thresholds are user-selected descriptive filters, not library contracts. For a zero reference, relative difference is undefined; the threshold instead applies to absolute difference.</p>
         </div>
-        <div class="metrics cmp-metrics" aria-label="Filtered evidence counts">
+        <div class="metrics cmp-metrics" role="group" aria-label="Filtered evidence counts">
           <article class="metric"><p>Retained cases</p><output id="cmp-count">—</output><small>Within current filters</small></article>
           <article class="metric"><p>Observed discrepancies</p><output id="cmp-discrepancies">—</output><small>At least one numerical route above threshold</small></article>
           <article class="metric"><p>Browser replays</p><output id="cmp-replayed">—</output><small>Live results within preview domain</small></article>
@@ -298,7 +298,7 @@
           <p class="help">Thresholds and quantiles within ±1e6. Direct interval sum limited to 2,001 support integers; plot limited to 121 consecutive counts. Parameter and inverse ranges are those of the browser preview, not VBA domains.</p>
           <div class="pe-actions"><button id="dd-run" class="pe-primary" type="button">Run discrete experiment</button><p id="dd-status" class="status" role="status"></p></div>
         </div>
-        <div class="metrics dd-metrics" aria-label="Discrete distribution results">
+        <div class="metrics dd-metrics" role="group" aria-label="Discrete distribution results">
           <article class="metric"><p>Expected count</p><output id="dd-mean">—</output><small>Mean of X</small></article>
           <article class="metric"><p>Variance</p><output id="dd-variance">—</output><small>Count squared</small></article>
           <article class="metric"><p>Integer quantile</p><output id="dd-quantile">—</output><small>Selected inverse convention</small></article>
@@ -344,7 +344,7 @@
           <div class="pe-actions"><button id="fr-run" class="pe-primary" type="button">Run risk application</button><p id="fr-status" class="status" role="status"></p></div>
           <p class="help">Confidence: 90% to 99.99%. Inputs have deliberately bounded numerical domains. These models are educational, not regulatory capital, a trading recommendation or an approved model implementation.</p>
         </div>
-        <div class="metrics fr-metrics" aria-label="Risk indicators">
+        <div class="metrics fr-metrics" role="group" aria-label="Risk indicators">
           <article class="metric"><p id="fr-label-0">Result</p><output id="fr-value-0">—</output></article>
           <article class="metric"><p id="fr-label-1">Result</p><output id="fr-value-1">—</output></article>
           <article class="metric"><p id="fr-label-2">Result</p><output id="fr-value-2">—</output></article>
@@ -385,7 +385,7 @@
           <p class="eyebrow">RETAINED EXCEL/VBA EVIDENCE</p><h3>Public API error survey · issue #331</h3>
           <p id="dg-source" class="help"></p><p id="dg-source-hash" class="help dg-wrap"></p>
           <p class="cmp-links"><a id="dg-source-link" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS">Pinned survey CSV</a><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/pull/417">Recorded evidence review</a><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/418">Recorded API edge differences</a></p>
-          <div class="metrics dg-metrics" aria-label="Historical survey counts">
+          <div class="metrics dg-metrics" role="group" aria-label="Historical survey counts">
             <article class="metric"><p>Recorded cases</p><output id="dg-count">—</output></article>
             <article class="metric"><p>Public functions</p><output id="dg-api-count">—</output></article>
             <article class="metric"><p>#NUM! returns</p><output id="dg-num-count">—</output></article>
@@ -424,7 +424,7 @@
         <div class="panel pe-output">
           <div class="section-head compact"><div><p class="eyebrow">RETAINED ASSURANCE STATE</p><h3 id="vd-release"></h3><p id="vd-version" class="help"></p></div><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/blob/main/benchmark/PROVENANCE.md">Evidence policy</a></div>
           <p id="vd-status" class="status" role="status"></p>
-          <div class="metrics vd-metrics" aria-label="Retained assurance indicators">
+          <div class="metrics vd-metrics" role="group" aria-label="Retained assurance indicators">
             <article class="metric"><p>Excel regression</p><output id="vd-excel">—</output><small>Passed / recorded assertions</small></article>
             <article class="metric"><p>Accuracy contracts</p><output id="vd-contracts">—</output><small>Main PASS / active registry</small></article>
             <article class="metric"><p>Independent holdout</p><output id="vd-holdout">—</output><small>PASS / scored contracts</small></article>
