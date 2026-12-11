@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-12-10T20:07:10Z",
-  "commit_sha": "2e7584e",
+  "generated_utc": "2026-12-10T22:12:45Z",
+  "commit_sha": "acfdb69",
   "grid_schema_version": "arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -23,6 +23,7 @@
     "benchmark/M_STATS_PROBDIST_ACCURACYEXPORT.bas": "sha256:1be7b5b24dbc40cb1ca255b6082476c50c00862bfc7aaf3c3f4d318921631f5c",
     "benchmark/beta_f_unbalanced/M_STATS_PROBDIST_BETAF_INV.bas": "sha256:bb3c4a26218f18b4ecd5cf3e5fa7d8bdb80241c8d41554e409a3ae7d8003f22b",
     "benchmark/beta_f_unbalanced/M_STATS_PROBDIST_BETAF_UNBAL.bas": "sha256:6ec1aaf833f81a081bb17a296b613712d108e73bcb7aa1483833dbb6045e17ad",
+    "benchmark/beta_inverse_tiny_tail_correction/M_STATS_PROBDIST_BTH.bas": "sha256:5453ba2e78f5e6dc57510b5f5738191f68e272fe4b4adee8d088de9b95b48c72",
     "benchmark/beta_inverse_tiny_tail_regime/M_STATS_PROBDIST_BTR.bas": "sha256:b62097af32347463e9619317e630029d0e4959cf18f9d9ea63abcb8c4c1c1e6b",
     "benchmark/cdf_large_shape/M_STATS_PROBDIST_CDFLS.bas": "sha256:4c88a6feac4b88e91f126bba2eb95e72c022619fe1111b7d587994e33287b037",
     "benchmark/delta_seam_study/M_STATS_PROBDIST_DELTA_SEAM.bas": "sha256:e905b5710464e412884fea3d3500908b79c20e350ce6bb3d849cc7676d4fda76",
@@ -70,7 +71,7 @@
     "src/modules/M_STATS_PROBDIST_CORE.bas": "sha256:b35737e1c9e326fb45788b9b7a07c413468c000ff127f543aa4fc7bc29b6d41b",
     "src/modules/M_STATS_PROBDIST_DISCRETE.bas": "sha256:ab0ff1c34172d549804bd2ebe7071d791ccf8bd25d723d1896645a78a2019347",
     "src/modules/M_STATS_PROBDIST_NORMALFAMILY.bas": "sha256:2de7ca66b0493783a64a1481a43c334bf7e35c3a97460cf21eb3502cd18330e7",
-    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:d2cd131614114a4537e6fa233aff2a0f0e9cb6955b111860a74f5271399e1736",
+    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:d95528dad468bc18a10e54249175cfe73f825a5c2bae25deba49e866807f19f4",
     "src/modules/M_STATS_PROBDIST_TFAMILY.bas": "sha256:8fcc95ed3eddb4c5c1cbf52da13b2edeebd240bfa6cee39f663352c13d61505b",
     "tests/M_STATS_PROBDIST_TEST.bas": "sha256:8818201ea57f00a61384e776dbbd732ac9208ca3e3829d0dee9bd7675b04f2c0"
   },

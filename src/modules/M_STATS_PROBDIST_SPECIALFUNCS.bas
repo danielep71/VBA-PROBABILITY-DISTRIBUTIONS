@@ -219,6 +219,7 @@ Private Const PROB_BETAINV_FAST_EPS    As Double = 8.9E-16 'Beta inverse: stop o
 Private Const PROB_BETAINV_POLISH_STOP As Long = 64       'Beta inverse polish: the pair fraction stops within 2^-64 of one (#518)
 Private Const PROB_BETAINV_POLISH_SPAN As Double = 65536#  'Beta inverse polish: a Newton step of at most this many Doubles ends it (#518)
 Private Const PROB_BETAINV_DIRECT_MIN  As Double = 0.015625 'Beta inverse: the matched tail is forced only where U and 1 - U are at least this (#518)
+Private Const PROB_BETAINV_REORIENT_ITER As Long = 8      'Beta inverse: Newton steps that re-solve the small member after the old routine (#361)
 Private Const PROB_BETA_TAIL_BY_MEAN   As Long = 0        'PROB_TryBetaTailsPair: the tail computed directly is chosen by the mean
 Private Const PROB_BETA_TAIL_LOWER     As Long = 1        'PROB_TryBetaTailsPair: the lower tail is computed directly (#518)
 Private Const PROB_BETA_TAIL_UPPER     As Long = 2        'PROB_TryBetaTailsPair: the upper tail is computed directly (#518)
@@ -5354,6 +5355,217 @@ Private Function PROB_BetaInvPolish( _
 
 End Function
 
+Private Function PROB_TryBetaInvStep( _
+    ByVal Residual As Double, _
+    ByVal Density As Double, _
+    ByVal MatchLower As Boolean, _
+    ByVal Target As Double, _
+    ByRef StepSize As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                  NEWTON STEP OF THE BETA INVERSE RESCUE
+'------------------------------------------------------------------------------
+' PURPOSE
+'   The Newton step of the rescue loop and of the re-solved small member of
+'   PROB_TryBetaInvRegularized (#361): on the logarithm of the matched tail
+'   while that tail is more than a factor two from its target, on the
+'   residual otherwise
+'
+' WHY THIS EXISTS
+'   Near a far tail I_U behaves like U^Sa, and Newton on it moves by about
+'   U / Sa per step from the wrong side. Newton on Log(I_U) takes the same
+'   function to its root in one step
+'
+' INPUTS
+'   Residual
+'     The residual at U, which grows with U
+'
+'   Density
+'     The beta density at U; > 0
+'
+'   MatchLower
+'     TRUE when the residual is the lower tail minus its target, FALSE when
+'     it is the target minus the upper tail
+'
+'   Target
+'     The probability of the matched tail; > 0
+'
+'   StepSize
+'     Receives the step; the next iterate is U - StepSize
+'
+' RETURNS
+'   Boolean
+'     TRUE  => StepSize is set
+'     FALSE => the step overflows; the caller bisects
+'
+' BEHAVIOR
+'   - The matched tail is Target + Residual, or Target - Residual
+'   - Outside [Target / 2, 2 * Target] the step is
+'     Log(Tail / Target) * Tail / Density, its sign reversed on the upper
+'     tail; inside, Residual / Density
+'   - Both steps are formed through logarithms, so neither overflows
+'
+' ERROR POLICY
+'   Nothing is raised
+'
+' DEPENDENCIES
+'   PROB_TryExp
+'
+' NOTES
+'   Registered in benchmark/beta_inverse_tiny_tail_correction/PREREGISTRATION.md
+'
+' UPDATED
+'   2026-12-10
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Tail                As Double          'The matched tail at U
+    Dim Ratio               As Double          'Tail / Density, or |Residual| / Density
+    Dim LogRatio            As Double          'Log(Tail / Target), nonzero on the logarithmic step
+
+'------------------------------------------------------------------------------
+' FORM THE STEP
+'------------------------------------------------------------------------------
+    'The matched tail
+        If MatchLower Then
+            Tail = Target + Residual
+        Else
+            Tail = Target - Residual
+        End If
+
+    'On its logarithm far from the target
+        If Tail > 0# And (Tail > 2# * Target Or Tail < 0.5 * Target) Then
+            LogRatio = Log(Tail) - Log(Target)
+            If Not PROB_TryExp( _
+                Log(Tail) - Log(Density) + Log(Abs(LogRatio)), Ratio) Then Exit Function
+            StepSize = Ratio
+            If LogRatio < 0# Then StepSize = -Ratio
+            If Not MatchLower Then StepSize = -StepSize
+
+    'On the residual near it
+        ElseIf Residual = 0# Then
+            StepSize = 0#
+        Else
+            If Not PROB_TryExp(Log(Abs(Residual)) - Log(Density), Ratio) Then Exit Function
+            StepSize = Ratio
+            If Residual < 0# Then StepSize = -Ratio
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN SUCCESS
+'------------------------------------------------------------------------------
+    'Report the step
+        PROB_TryBetaInvStep = True
+
+End Function
+
+Private Function PROB_BetaInvReorient( _
+    ByVal U As Double, _
+    ByVal Sa As Double, _
+    ByVal Sb As Double, _
+    ByVal Target As Double, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'             RE-SOLVE THE SMALL MEMBER AFTER THE OLD ROUTINE
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Re-solves the small member of the pair on its upper tail from 1 - U of
+'   the routine before #35 (#361, R2)
+'
+' WHY THIS EXISTS
+'   Where the lower-tail target of the small member rounds to one, the beta
+'   inverse runs the routine before #35, which solves for the member near one
+'   and forms the small one as 1 - U, wrong by 2^-52 / (1 - U). That error
+'   reached 1.1E-8 in the F quantile (benchmark/beta_inverse_tiny_tail_regime)
+'
+' INPUTS
+'   U
+'     The seed: 1 - U of the old routine, in (0, 1/2]
+'
+'   Sa
+'     First shape of the small member
+'
+'   Sb
+'     Second shape of the small member
+'
+'   Target
+'     The upper-tail probability of the small member; > 0
+'
+'   Result
+'     Receives the re-solved member when the function returns TRUE
+'
+' RETURNS
+'   Boolean
+'     TRUE  => Result holds the member
+'     FALSE => a residual or a density declined, an iterate left (0, 1), or
+'              no step settled within PROB_BETAINV_REORIENT_ITER; the caller
+'              keeps the old routine's answer
+'
+' BEHAVIOR
+'   - Newton steps on the residual of PROB_TryBetaInvResidual, upper tail,
+'     with the step of PROB_TryBetaInvStep and the density through
+'     PROB_Log1p(-V): Log(1 - V) loses 2^-52 / V, which Sb then multiplies
+'   - Settles on the first step of at most 2^-52 times the iterate, and
+'     returns the iterate after it
+'
+' ERROR POLICY
+'   Nothing is raised
+'
+' DEPENDENCIES
+'   - PROB_TryBetaInvResidual, PROB_TryBetaInvStep, PROB_LogBeta, PROB_TryExp,
+'     PROB_Log1p
+'
+' NOTES
+'   Registered in benchmark/beta_inverse_tiny_tail_correction/PREREGISTRATION.md
+'
+' UPDATED
+'   2026-12-10
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim LogBetaAB           As Double          'Log(Beta(Sa, Sb))
+    Dim V                   As Double          'Current iterate
+    Dim Residual            As Double          'Residual at V
+    Dim Density             As Double          'Beta density at V
+    Dim StepSize            As Double          'Newton step
+    Dim FailMsg             As String          'Failure description of a declined residual, unused
+    Dim StepIdx             As Long            'Newton step index
+
+'------------------------------------------------------------------------------
+' NEWTON STEPS
+'------------------------------------------------------------------------------
+    'Step until a step is below the spacing of the Doubles at V
+        LogBetaAB = PROB_LogBeta(Sa, Sb)
+        V = U
+
+        For StepIdx = 1 To PROB_BETAINV_REORIENT_ITER
+            If Not (V > 0# And V < 1#) Then Exit Function
+            If Not PROB_TryBetaInvResidual(V, Sa, Sb, False, Target, Residual, FailMsg) Then Exit Function
+            If Not PROB_TryExp( _
+                (Sa - 1#) * Log(V) + (Sb - 1#) * PROB_Log1p(-V) - LogBetaAB, Density) Then Exit Function
+            If Density <= 0# Then Exit Function
+            If Not PROB_TryBetaInvStep(Residual, Density, False, Target, StepSize) Then Exit Function
+
+            If Abs(StepSize) <= PROB_MACH_EPS * V Then
+                V = V - StepSize
+                If Not (V > 0# And V < 1#) Then Exit Function
+                Result = V
+                PROB_BetaInvReorient = True
+                Exit Function
+            End If
+
+            V = V - StepSize
+        Next StepIdx
+
+End Function
+
 Private Function PROB_BP_Adjacent( _
     ByVal U As Double, _
     ByVal Upward As Boolean) _
@@ -5482,6 +5694,16 @@ Public Function PROB_TryBetaInvRegularized( _
 '     the settled iterate is polished on the matched tail computed in pair
 '     arithmetic (PROB_BetaInvPolish, #518): Newton steps, then the best of
 '     the iterate and its two adjacent Doubles.
+'   - In both loops a Newton quotient Residual / Density that would overflow
+'     is unusable, as a zero density is, and the step bisects (#361, R3).
+'   - Where the safeguarded loop does not settle, a rescue loop starts again
+'     from the seed with Newton steps on the logarithm of the matched tail
+'     while that tail is more than a factor two from its target (#361, R1).
+'     Only a call that would otherwise fail reaches it.
+'   - Where the routine before #35 answered because the lower-tail target of
+'     the small member rounds to one, that member is re-solved on its upper
+'     tail from the answer (PROB_BetaInvReorient, #361, R2); a decline keeps
+'     the answer.
 '
 ' ERROR POLICY
 '   Predictable numerical failure is reported through FALSE and FailMsg.
@@ -5491,14 +5713,16 @@ Public Function PROB_TryBetaInvRegularized( _
 '   - PROB_NormalInvCDFRaw, PROB_LogBeta, PROB_TryExp
 '   - PROB_TryBetaTailsPair, PROB_TryBetaInvResidual, PROB_BP_Adjacent
 '   - PROB_TryBetaRegularized, PROB_BetaInvPolish
+'   - PROB_TryBetaInvStep, PROB_BetaInvReorient
 '
 ' NOTES
 '   Candidate P4 of benchmark/f_inverse_large_df_study/fix_comparison, under
 '   the accuracy tiers of #327, with the binary64 first loop of candidate S
-'   of benchmark/f_inverse_large_df_study/cost.
+'   of benchmark/f_inverse_large_df_study/cost. R1 to R3 are registered in
+'   benchmark/beta_inverse_tiny_tail_correction/PREREGISTRATION.md.
 '
 ' UPDATED
-'   2026-12-05
+'   2026-12-10
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -5546,6 +5770,14 @@ Public Function PROB_TryBetaInvRegularized( _
     Dim FastFailed          As Boolean         'TRUE when the binary64 loop could not evaluate
     Dim Best                As Double          'Smallest binary64 residual among U and its neighbours, in magnitude
     Dim BestU               As Double          'Where it is attained
+    Dim HalfFailed          As Boolean         'TRUE when the evaluation at 1/2 failed
+    Dim Reorient            As Boolean         'TRUE where R2 may re-solve the small member (#361)
+    Dim NewSa               As Double          'First shape of the small member, #35 orientation
+    Dim NewSb               As Double          'Second shape of the small member, #35 orientation
+    Dim NewTarget           As Double          'Upper-tail target of the small member
+    Dim Seed                As Double          'The seed, kept for the rescue loop (#361)
+    Dim StepSize            As Double          'Newton step of the rescue loop
+    Dim V                   As Double          'The small member re-solved by R2
 
 '------------------------------------------------------------------------------
 ' HANDLE BOUNDARIES
@@ -5572,7 +5804,8 @@ Public Function PROB_TryBetaInvRegularized( _
     'for Y otherwise: the member solved for is the small one (#35)
     'An evaluation at 1/2 that fails decides nothing: the routine before #35
     'did not make it, and answers instead (below)
-        Legacy = Not PROB_TryBetaTailsPair(0.5, A, B, HalfLower, HalfUpper, FailMsg, True)
+        HalfFailed = Not PROB_TryBetaTailsPair(0.5, A, B, HalfLower, HalfUpper, FailMsg, True)
+        Legacy = HalfFailed
         If Legacy Then
             FailMsg = vbNullString
             HalfLower = 0#
@@ -5597,6 +5830,15 @@ Public Function PROB_TryBetaInvRegularized( _
     'of 1/2 - the rule of #35 was never validated and its seed has no
     'information. There the routine is the one before #35, unchanged: solve
     'on the smaller probability tail with the binary64 forward function
+    'Keep the small member of this orientation: where the old routine
+    'answers, it is re-solved from that answer (#361, R2)
+        If TargetLower >= 1# And Not HalfFailed Then
+            Reorient = True
+            NewSa = Sa
+            NewSb = Sb
+            NewTarget = TargetUpper
+        End If
+
         If TargetLower >= 1# Then Legacy = True
         If Legacy Then
             If Probability <= ComplementProbability Then
@@ -5645,6 +5887,9 @@ Public Function PROB_TryBetaInvRegularized( _
     'Force the seed strictly inside the open unit interval
         If U <= 0# Or U >= 1# Or Not PROB_IsFinite(U) Then U = 0.5 * Target + 0.25
 
+    'Keep it for the rescue loop
+        Seed = U
+
 '------------------------------------------------------------------------------
 ' BINARY64 NEWTON
 '------------------------------------------------------------------------------
@@ -5675,6 +5920,11 @@ Public Function PROB_TryBetaInvRegularized( _
                 If U > 0# And U < 1# Then
                     LogDensity = (Sa - 1#) * Log(U) + (Sb - 1#) * Log(1# - U) - LogBetaAB
                     If Not PROB_TryExp(LogDensity, Density) Then Density = 0#
+                End If
+
+                'A quotient that would overflow is unusable too (#361, R3)
+                If Density > 0# And Density < 1# Then
+                    If Abs(Residual) > Density * PROB_DOUBLE_MAX Then Density = 0#
                 End If
 
                 If Density <= 0# Then
@@ -5774,6 +6024,11 @@ Public Function PROB_TryBetaInvRegularized( _
                 If Not PROB_TryExp(LogDensity, Density) Then Density = 0#
             End If
 
+            'A quotient that would overflow is unusable too (#361, R3)
+            If Density > 0# And Density < 1# Then
+                If Abs(Residual) > Density * PROB_DOUBLE_MAX Then Density = 0#
+            End If
+
             'Take a Newton step, falling back to bisection when it is unusable
             Stagnated = False
             If Density <= 0# Then
@@ -5827,6 +6082,65 @@ Public Function PROB_TryBetaInvRegularized( _
         Next IterIdx
 
 '------------------------------------------------------------------------------
+' RESCUE
+'------------------------------------------------------------------------------
+    'Where the safeguarded loop has not settled, start again from the seed
+    '(#361, R1). Newton on I_U, which behaves like U^Sa, moves by about
+    'U / Sa per step from the wrong side; Newton on its logarithm does not.
+    'The residual is the one of the loop that failed. A step of at most
+    '2^-52 times U settles before the bracket test, not after it
+        If Not Converged Then
+            U = Seed
+            Low = 0#
+            High = 1#
+            If Legacy Then MatchTarget = Target
+
+            For IterIdx = 1 To PROB_INV_MAX_ITER
+                If Legacy Then
+                    If Not PROB_TryBetaRegularized(U, 1# - U, Sa, Sb, Ibeta, FailMsg) Then Exit Function
+                    Residual = Ibeta - Target
+                ElseIf Not PROB_TryBetaInvResidual( _
+                    U, Sa, Sb, MatchLower, MatchTarget, Residual, FailMsg) Then
+                    Exit Function
+                End If
+
+                If Residual < 0# Then
+                    If U > Low Then Low = U
+                Else
+                    If U < High Then High = U
+                End If
+
+                Density = 0#
+                If U > 0# And U < 1# Then
+                    LogDensity = (Sa - 1#) * Log(U) + (Sb - 1#) * Log(1# - U) - LogBetaAB
+                    If Not PROB_TryExp(LogDensity, Density) Then Density = 0#
+                End If
+
+                If Density <= 0# Then
+                    UNew = 0.5 * (Low + High)
+                ElseIf Not PROB_TryBetaInvStep( _
+                    Residual, Density, MatchLower Or Legacy, MatchTarget, StepSize) Then
+                    UNew = 0.5 * (Low + High)
+                Else
+                    If Abs(StepSize) <= PROB_MACH_EPS * U Then
+                        Converged = True
+                        Exit For
+                    End If
+                    UNew = U - StepSize
+                    If UNew <= Low Or UNew >= High Then UNew = 0.5 * (Low + High)
+                End If
+
+                If Abs(UNew - U) <= PROB_MACH_EPS * Abs(UNew) Or UNew = U Then
+                    U = UNew
+                    Converged = True
+                    Exit For
+                End If
+
+                U = UNew
+            Next IterIdx
+        End If
+
+'------------------------------------------------------------------------------
 ' REPORT NON-CONVERGENCE
 '------------------------------------------------------------------------------
     'Never return an unsettled iterate
@@ -5834,6 +6148,20 @@ Public Function PROB_TryBetaInvRegularized( _
             FailMsg = "Incomplete beta inverse failed to converge in " & _
                       PROB_INV_MAX_ITER & " iterations for A = " & A & ", B = " & B
             Exit Function
+        End If
+
+'------------------------------------------------------------------------------
+' RE-SOLVE THE SMALL MEMBER
+'------------------------------------------------------------------------------
+    'Where the old routine answered because the lower-tail target of the small
+    'member rounds to one, its 1 - U is wrong by 2^-52 / (1 - U). Re-solve
+    'that member on its upper tail from 1 - U (#361, R2); a decline keeps
+    'the answer
+        If Legacy And Reorient And U > 0.5 Then
+            If PROB_BetaInvReorient(1# - U, NewSa, NewSb, NewTarget, V) Then
+                SolveDirect = Not SolveDirect
+                U = V
+            End If
         End If
 
 '------------------------------------------------------------------------------
