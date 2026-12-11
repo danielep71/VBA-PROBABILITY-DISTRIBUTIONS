@@ -15,7 +15,8 @@ Open `http://127.0.0.1:8000/lab/` in a browser. All calculation, rendering and f
 ## Architecture
 
 - `index.html`: responsive workspace and semantic page structure.
-- `lab.css`: isolated navy/white/gold visual system.
+- `lab.css`: isolated navy/white/gold visual system, with a dark theme that follows the operating-system preference.
+- `tests/a11y.cjs`: accessibility checks used by the browser smoke test. It runs axe-core 4.14.1, pinned by the lockfile and loaded locally, and measures contrast in both themes. It also checks that Tab reaches every control, that focus is visible and that there is no keyboard trap. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - `engine.js`: browser-only distribution catalogue, original eight-family kernels, input validation, dispatch, chart domains and worksheet API mapping.
 - `advanced.js`: incomplete gamma and beta kernels, nine additional distribution families, safeguarded inverses and discrete log-space summation.
 - `app.js`: DOM controls, result cards, SVG plots, input diagnostics, clipboard and direct-tail comparison.
@@ -120,7 +121,7 @@ node lab/tests/register.test.cjs
 node lab/tests/browser.smoke.cjs   # needs the playwright package and Chromium
 ```
 
-The workflow `.github/workflows/probability-lab.yml` runs these checks on every pull request that touches the Lab, and on main. The browser smoke test opens the Lab in Chromium at desktop, phone and tablet sizes. It renders all 17 distributions in every quantile mode on linear and logarithmic scales, and runs Parameter Effects for all 16 families. It fails on a script error, an external request, a horizontal page scroll, a missing module anchor or an accepted invalid input.
+The workflow `.github/workflows/probability-lab.yml` runs these checks on every pull request that touches the Lab, and on main. The browser smoke test opens the Lab in Chromium at desktop, phone and tablet sizes. It renders all 17 distributions in every quantile mode on linear and logarithmic scales, and runs Parameter Effects for all 16 families. It fails on a script error, an external request, a horizontal page scroll, a missing module anchor or an accepted invalid input. It also fails on an accessibility failure in the light or dark theme: an axe-core WCAG 2.2 A/AA violation, a contrast ratio below AA, a control Tab cannot reach, a focus with no visible indicator, or a keyboard trap.
 
 Increment 1 passed 165 deterministic assertions. After integration of the additional families, the same suite expanded to 309 assertions; all passed in the authoring JavaScript runtime on 2026-12-09. A separate set of 90 comparisons with independent SciPy 1.17.0 reference values (18 parameter/threshold cases; PDF/PMF, CDF, survival, 95% quantile and 1% inverse survival) passed at a 2e-9 relative tolerance, with maximum observed relative difference 7.880831178507623e-13. They include fixed Normal reference values through z=37, inverse-tail checks, exact/closed-form examples, complement and inverse consistency, discrete quantile brackets, API mapping and invalid-input rejection. This is limited browser-engine evidence, not the repository's certified Excel regression or holdout suite. The edge suite passed 146 further checks, including 2 expected Beta thresholds rounded to one (explicit representational limitations, not accurate inversions); the largest relative attained-tail residual among the other continuous edge inverses was 2.2356181522429922e-13. Discrete inverse inputs numerically close to a jump produce a UI diagnostic. 71 distinct generated worksheet function names were checked against the committed public API inventory. The UI's static ID bindings were checked against its HTML; browser visual, keyboard, clipboard, mobile, deployment and full repository CI checks remain outstanding.
 
@@ -143,7 +144,7 @@ Increment 10: 108 dedicated run-register assertions and all 14,665 prior asserti
 ## Remaining scope
 
 - Local-only run register with validated JSON import/export.
-- Accessibility review and manual checks on physical devices; the automated Chromium smoke test does not replace them.
+- Screen-reader pass and checks on physical devices. Accessibility checks are automated in the Chromium smoke test (#557); [ACCESSIBILITY.md](ACCESSIBILITY.md) records what they cover and what remains manual.
 - Extend Wiki and manual discoverability; verify public deployment of each new increment.
 
 No production VBA, benchmark contracts, release artifacts or branch protection rules are modified. Existing CI is extended with Lab checks.
