@@ -29,7 +29,9 @@ Issue [#557](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/
    - Normal text must reach 4.5:1. Large text must reach 3:1.
    - The background is every layer behind the text. Over a gradient, every colour stop counts, and the worst one decides.
    - axe reports text over gradients, inside SVG charts or inside scrolled tables as "incomplete". This measurement covers them.
-3. **Chart-mark contrast.** Each chart line, marker and bar must reach 3:1 against the chart background, by fill or by stroke (SC 1.4.11). Grid lines are excluded: they are decoration.
+3. **Chart-mark contrast.** Each chart line, axis, threshold marker, stem, marker and bar must reach 3:1 against the chart background, by fill or by stroke (SC 1.4.11). Horizontal and vertical lines are included. Grid lines are excluded: they are decoration.
+
+Text and chart marks are measured wherever they sit on the page, not only inside the viewport.
 4. **Keyboard walk.** From the top of the page, Tab must:
    - reach every focusable control;
    - show an outline of at least 2 px on each one;

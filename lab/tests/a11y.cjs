@@ -52,8 +52,12 @@ function measureContrast() {
     if (el.closest('[hidden],[aria-hidden="true"]')) return false;
     const s = getComputedStyle(el);
     if (s.visibility === 'hidden' || s.display === 'none' || Number(s.opacity) === 0) return false;
+    // Measured wherever it sits on the page, not only inside the viewport.
+    // A horizontal or vertical stroked line has a zero-height or zero-width
+    // box, so a stroke with a positive width needs only a non-zero length.
     const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0;
+    const stroked = el instanceof SVGElement && s.stroke !== 'none' && parseFloat(s.strokeWidth) > 0;
+    return stroked ? r.width > 0 || r.height > 0 : r.width > 0 && r.height > 0;
   };
   const name = el => el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '') + (el.parentElement?.id ? ' in #' + el.parentElement.id : '');
   const failures = [];
