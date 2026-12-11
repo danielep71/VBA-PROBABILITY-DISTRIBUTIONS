@@ -34,7 +34,7 @@ Issue [#557](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/
 Text and chart marks are measured wherever they sit on the page, not only inside the viewport.
 4. **Keyboard walk.** From the top of the page, Tab must:
    - reach every focusable control;
-   - show an outline of at least 2 px on each one;
+   - show an outline of at least 2 px on each one, with at least 3:1 contrast against every background behind it;
    - leave the page again, which shows there is no keyboard trap.
 
 The check runs at these points:

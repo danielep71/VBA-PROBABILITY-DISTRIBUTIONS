@@ -21,7 +21,10 @@ async function axeViolations(page) {
 }
 
 // Runs in the page. Returns one line per text run or graphic below its ratio.
-function measureContrast() {
+// With focus = true it instead measures the focused element's outline: its
+// width, and its worst ratio against the backgrounds behind it. The outline is
+// drawn outside the control, so those are its parent's backgrounds.
+function measureContrast(focus) {
   const parse = c => {
     const m = /rgba?\(([^)]+)\)/.exec(c || '');
     if (!m) return null;
@@ -81,6 +84,12 @@ function measureContrast() {
     const low = worst(el, fg);
     if (low && low.r + 1e-9 < need) report(el, fg, low, need, what);
   };
+  if (focus) {
+    const el = document.activeElement, s = getComputedStyle(el);
+    const width = s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth);
+    const low = width > 0 ? worst(el.parentElement || el, s.outlineColor) : null;
+    return { width, ratio: low ? low.r : 0, colour: s.outlineColor };
+  }
   // Text: every element with its own non-blank text, plus form controls.
   for (const el of document.querySelectorAll('body *')) {
     if (!visible(el) || el.closest('script,style,title,desc') || el.disabled) continue;
@@ -108,9 +117,9 @@ async function contrastFailures(page) {
   return page.evaluate(measureContrast);
 }
 
-// Tab through the whole page: every focusable control must be reached, show
-// a visible focus indicator with 3:1 contrast, and focus must leave the page
-// again (no keyboard trap).
+// Tab through the whole page: every focusable control must be reached and
+// show a focus outline of at least 2 px with 3:1 contrast against the
+// backgrounds behind it, and focus must leave the page again (no keyboard trap).
 async function keyboardFailures(page, limit = 2000) {
   const failures = [];
   const expected = await page.evaluate(() => {
@@ -131,13 +140,13 @@ async function keyboardFailures(page, limit = 2000) {
     const f = await page.evaluate(() => {
       const el = document.activeElement;
       if (!el || el === document.body || el === document.documentElement) return null;
-      const s = getComputedStyle(el);
-      const outline = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2;
-      return { id: el.dataset.a11yTab, label: el.id || el.tagName.toLowerCase() + ':' + (el.textContent || '').trim().slice(0, 30), outline, color: s.outlineColor, boxShadow: s.boxShadow };
+      return { id: el.dataset.a11yTab, label: el.id || el.tagName.toLowerCase() + ':' + (el.textContent || '').trim().slice(0, 30) };
     });
     if (!f) { left = true; break; }
     if (f.id !== undefined) reached.add(f.id);
-    if (!f.outline && f.boxShadow === 'none') failures.push(`no visible focus indicator on ${f.label}`);
+    const o = await page.evaluate(measureContrast, true);
+    if (o.width < 2) failures.push(`no focus outline of at least 2 px on ${f.label}`);
+    else if (o.ratio + 1e-9 < 3) failures.push(`focus outline ${o.colour} on ${f.label} has contrast ${o.ratio.toFixed(2)} < 3`);
   }
   if (!left) failures.push(`focus did not leave the page within ${limit} Tab presses (possible keyboard trap)`);
   if (reached.size !== expected) failures.push(`Tab reached ${reached.size} of ${expected} focusable controls`);
