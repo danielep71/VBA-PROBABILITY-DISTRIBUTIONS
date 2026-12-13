@@ -29,6 +29,7 @@ $directory = (Resolve-Path $OutDirectory).Path
 # whose rate limit is separate and can be spent), or take the downloaded zip.
 $gh = Get-Command gh -ErrorAction SilentlyContinue
 $zip = $null
+$fromRun = $false
 if ($RunId -and $gh) {
     Write-Host "Downloading $artifact of run $RunId ..."
     try {
@@ -40,6 +41,7 @@ if ($RunId -and $gh) {
         $headers = @{Authorization = "Bearer $token"; Accept = 'application/vnd.github+json'}
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         Invoke-WebRequest -Uri $item.archive_download_url -Headers $headers -OutFile $zip -UseBasicParsing
+        $fromRun = $true
     } catch {
         Write-Warning "Download through the GitHub API failed: $($_.Exception.Message)"
         $zip = $null
@@ -57,6 +59,12 @@ Unblock-File $workbook
 $hash = (Get-FileHash $workbook -Algorithm SHA256).Hash
 if ($ExpectedSha256 -and $hash -ne $ExpectedSha256.ToUpperInvariant()) {
     throw "SHA-256 $hash differs from the expected $ExpectedSha256."
+}
+# A zip taken from Downloads may come from another run: name the run only when
+# the artifact came from it, or the workbook matches the expected digest.
+$runVerified = $fromRun -or [bool]$ExpectedSha256
+if ($RunId -and -not $runVerified) {
+    Write-Warning "The zip was not downloaded from run $RunId and no -ExpectedSha256 was given: the record leaves workflow_run empty."
 }
 $manifestPath = Join-Path $directory 'manifest.json'
 $commit = $null
@@ -121,7 +129,8 @@ $status = 'PASS'
 if ($failed -gt 0 -or -not $unchanged) { $status = 'FAIL' }
 $record = [ordered]@{
     recorded_date = (Get-Date -Format 'yyyy-MM-dd')
-    workflow_run = $RunId
+    workflow_run = $(if ($runVerified) { $RunId } else { $null })
+    workflow_run_unverified = $(if ($runVerified) { $null } else { $RunId })
     source_commit = $commit
     workbook_sha256 = $hash
     excel_version = $excelVersion
