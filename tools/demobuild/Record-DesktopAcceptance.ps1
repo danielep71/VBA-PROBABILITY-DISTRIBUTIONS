@@ -12,8 +12,8 @@ param(
 # The script does everything else. It fetches the workbook of an Explorer
 # run (with the GitHub CLI when -RunId is given, otherwise from the
 # downloaded artifact zip), checks its SHA-256, opens it in the person's own
-# Excel, reads the Excel version and bitness, asks one question per check,
-# checks after Excel closes that the file was not saved, and writes the
+# Excel, reads the Excel version and bitness, asks one yes/no question per
+# check, checks after Excel closes that the file was not saved, and writes the
 # answers as JSON next to the workbook and to the clipboard. It changes
 # nothing in Excel and never saves the workbook.
 #
@@ -99,11 +99,11 @@ $checks = @(
 )
 $results = @()
 Write-Host ''
-Write-Host 'Answer each check with O (OK) or K (KO). Do it in Excel, then answer here.'
+Write-Host 'Do each check in Excel, then answer here: Y (yes, as described) or N (no).'
 foreach ($check in $checks) {
-    do { $answer = (Read-Host "$($check.text) [O/K]").Trim().ToUpperInvariant() } until ($answer -in @('O', 'K'))
+    do { $answer = (Read-Host "$($check.text) [Y/N]").Trim().ToUpperInvariant() } until ($answer -in @('Y', 'N'))
     $entry = [ordered]@{id = $check.id; check = $check.text; result = 'PASS'}
-    if ($answer -eq 'K') {
+    if ($answer -eq 'N') {
         $entry.result = 'FAIL'
         $entry.seen = Read-Host 'What did you see (one line)'
     }
