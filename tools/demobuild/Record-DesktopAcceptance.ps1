@@ -2,7 +2,8 @@ param(
     [string]$RunId,
     [string]$ZipPath = (Join-Path $env:USERPROFILE 'Downloads\explorer-workbook-and-evidence.zip'),
     [string]$OutDirectory = 'test-results\desktop-acceptance',
-    [string]$ExpectedSha256
+    [string]$ExpectedSha256,
+    [string]$Repository = 'danielep71/vba-probability-distributions'
 )
 # Guided desktop acceptance of the demo workbook (#253, #262): the part that
 # the self-hosted runner cannot do, a person looking at every sheet and
@@ -24,18 +25,33 @@ $artifact = 'explorer-workbook-and-evidence'
 New-Item -ItemType Directory -Force -Path $OutDirectory | Out-Null
 $directory = (Resolve-Path $OutDirectory).Path
 
-# Fetch the artifact.
+# Fetch the artifact through the REST API (gh run download uses GraphQL,
+# whose rate limit is separate and can be spent), or take the downloaded zip.
 $gh = Get-Command gh -ErrorAction SilentlyContinue
+$zip = $null
 if ($RunId -and $gh) {
     Write-Host "Downloading $artifact of run $RunId ..."
-    & gh run download $RunId -n $artifact -D $directory
-    if ($LASTEXITCODE -ne 0) { throw "gh run download failed ($LASTEXITCODE)." }
-} else {
-    if (-not (Test-Path $ZipPath)) {
-        throw "No GitHub CLI download and no zip at $ZipPath. Download $artifact from the run page, or pass -ZipPath."
+    try {
+        $listing = & gh api "repos/$Repository/actions/runs/$RunId/artifacts?per_page=100" | Out-String | ConvertFrom-Json
+        $item = $listing.artifacts | Where-Object { $_.name -eq $artifact -and -not $_.expired } | Select-Object -First 1
+        if (-not $item) { throw "Run $RunId has no unexpired artifact $artifact." }
+        $token = (& gh auth token | Out-String).Trim()
+        $zip = Join-Path $directory "$artifact.zip"
+        $headers = @{Authorization = "Bearer $token"; Accept = 'application/vnd.github+json'}
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri $item.archive_download_url -Headers $headers -OutFile $zip -UseBasicParsing
+    } catch {
+        Write-Warning "Download through the GitHub API failed: $($_.Exception.Message)"
+        $zip = $null
     }
-    Expand-Archive -Path $ZipPath -DestinationPath $directory -Force
 }
+if (-not $zip) {
+    if (-not (Test-Path $ZipPath)) {
+        throw "No download and no zip at $ZipPath. Download $artifact from the run page, or pass -ZipPath."
+    }
+    $zip = $ZipPath
+}
+Expand-Archive -Path $zip -DestinationPath $directory -Force
 $workbook = Join-Path $directory 'Probability-Distributions-Demo.xlsm'
 Unblock-File $workbook
 $hash = (Get-FileHash $workbook -Algorithm SHA256).Hash
