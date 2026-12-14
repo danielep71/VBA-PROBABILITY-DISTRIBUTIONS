@@ -34,14 +34,6 @@ on:
         description: "Also export every sheet for the documentation screenshots (#535)"
         type: boolean
         default: false
-      stop_excel_pid:
-        description: "TEMPORARY (#570 test): end this stray Excel pid instead of running the job"
-        type: string
-        default: ""
-      stop_excel_start:
-        description: "TEMPORARY (#570 test): its start time, UTC, yyyy-MM-ddTHH:mm:ssZ"
-        type: string
-        default: ""
 permissions:
   contents: read
 env:
@@ -66,28 +58,12 @@ jobs:
         with:
           name: explorer-source-package
           path: test-results/demo/
-  stop-stray-excel:
-    # TEMPORARY (#570 test): ends one named stray Excel, only when asked through the dispatch inputs.
-    if: ${{ inputs.stop_excel_pid != '' }}
-    runs-on: [self-hosted, Windows, X64, excel]
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: End the named stray Excel and list what remains
-        shell: cmd
-        env:
-          STOP_PID: ${{ inputs.stop_excel_pid }}
-          STOP_START: ${{ inputs.stop_excel_start }}
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Plant-HiddenExcel.ps1 -StopStray -ProcessId %STOP_PID% -Start "%STOP_START%"
   excel:
     needs: package
     if: >-
-      inputs.stop_excel_pid == '' &&
-      (github.event_name != 'pull_request' ||
+      github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'))
+      github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: [self-hosted, Windows, X64, excel]
     # The job builds the workbook and runs the Excel checks of ten sheets, the Tails sheet included: about 20
     # minutes. 15 was the limit once, and a slower runner cancelled the job in the last UI step.
@@ -193,17 +169,10 @@ jobs:
         if: failure()
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Show-ExcelCrash.ps1
-      - name: TEMPORARY (#570 test) leave a hidden Excel behind on purpose
-        shell: cmd
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Plant-HiddenExcel.ps1
       - name: Report the Excel processes this job left behind, and end the windowless ones (#570)
         if: always()
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Watch-ExcelProcesses.ps1 -Report -Stop
-      - name: TEMPORARY (#570 test) end the planted Excel if the report left it
-        if: always()
-        shell: cmd
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Plant-HiddenExcel.ps1 -Cleanup
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
