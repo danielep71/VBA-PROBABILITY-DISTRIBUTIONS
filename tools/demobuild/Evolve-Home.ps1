@@ -238,6 +238,8 @@ try {
     }
     $printAreas | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $directory 'print-areas.json')
 
+    # #262: Excel saves no author, last editor or absolute path in the delivered file.
+    $book.RemovePersonalInformation = $true
     if ($structure) { $book.Protect([Type]::Missing, $true) }
 
     # Read the sheets back: every field filled, the nine links in place.

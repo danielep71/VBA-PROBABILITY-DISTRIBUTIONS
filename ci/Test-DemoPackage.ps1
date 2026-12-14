@@ -6,6 +6,9 @@ $ErrorActionPreference = 'Stop'
 $directory = (Resolve-Path $PackageDirectory).Path
 $path = Join-Path $directory 'Probability-Distributions-Demo.xlsm'
 $copy = Join-Path $directory 'Excel-roundtrip.xlsm'
+# #262: the save checks run on a copy, so the delivered file stays the one every report names.
+$work = Join-Path $directory 'Excel-save-test.xlsm'
+Copy-Item -LiteralPath $path -Destination $work -Force
 $report = @{ status = 'FAIL'; workbook = $path; sha256 = (Get-FileHash $path -Algorithm SHA256).Hash }
 $excel = $null
 $book = $null
@@ -53,7 +56,7 @@ try {
         }
     } finally { $reader.Dispose() }
     # Normal open only: never request Excel's repair/extract-data modes.
-    $book = $excel.Workbooks.Open($path, 0, $false)
+    $book = $excel.Workbooks.Open($work, 0, $false)
     # Excel may still be loading or calculating the sheets after the workbook opens: a COM call is rejected until it is ready.
     for ($wait = 0; $wait -lt 240; $wait++) { try { if ($excel.Ready) { break } } catch { }; Start-Sleep -Milliseconds 500 }
     if ($book.Worksheets.Count -ne 10) { throw 'Expected ten worksheets' }
@@ -81,7 +84,7 @@ try {
     # Macro execution is confined to this owned Excel process; Trust Center is unchanged.
     $excel.Visible = ($SaveMode -eq 'NativeUI')
     $excel.AutomationSecurity = 1
-    $book = $excel.Workbooks.Open($path, 0, $false)
+    $book = $excel.Workbooks.Open($work, 0, $false)
     # Excel may still be loading or calculating the sheets after the workbook opens: a COM call is rejected until it is ready.
     for ($wait = 0; $wait -lt 240; $wait++) { try { if ($excel.Ready) { break } } catch { }; Start-Sleep -Milliseconds 500 }
     $prefix = "'" + $book.Name + "'!"
@@ -163,11 +166,11 @@ try {
     }
     $report.saved_path = $book.FullName
     $report.read_only = $book.ReadOnly
-    Copy-Item -LiteralPath $path -Destination (Join-Path $directory 'Excel-after-save.xlsm')
+    Copy-Item -LiteralPath $work -Destination (Join-Path $directory 'Excel-after-save.xlsm')
     if (-not $book.Worksheets.Item(1).Columns.Item(1).Hidden) { throw 'Save did not restore session-hidden bar' }
     $report.session_state_after_save = 'PASS'
     $book.Close($false)
-    Copy-Item -LiteralPath $path -Destination (Join-Path $directory 'Excel-after-close.xlsm')
+    Copy-Item -LiteralPath $work -Destination (Join-Path $directory 'Excel-after-close.xlsm')
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)
     $book = $null
     $other.Close($false)
@@ -179,7 +182,7 @@ try {
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 3
-    $book = $excel.Workbooks.Open($path, 0, $true)
+    $book = $excel.Workbooks.Open($work, 0, $true)
     # Excel may still be loading or calculating the sheets after the workbook opens: a COM call is rejected until it is ready.
     for ($wait = 0; $wait -lt 240; $wait++) { try { if ($excel.Ready) { break } } catch { }; Start-Sleep -Milliseconds 500 }
     foreach ($sheet in $book.Worksheets) {
@@ -204,6 +207,8 @@ try {
     $book.Protect([Type]::Missing, $true)
     if (-not $book.ProtectStructure) { throw 'Workbook structure protection was not restored' }
     $report.scope = 'Embedded VBA, navigation mapping, toggle, isolation, save events, macro-disabled Home hyperlink Follow and renamed-tab targets; physical Ribbon/link clicks remain manual.'
+    if ((Get-FileHash $path -Algorithm SHA256).Hash -ne $report.sha256) { throw 'The delivered workbook changed during the save checks' }
+    $report.original_unchanged = 'PASS'
     $report.status = 'PASS'
 } catch {
     $report.error = $_.Exception.Message

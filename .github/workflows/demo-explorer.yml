@@ -202,6 +202,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install --yes poppler-utils
       - name: Fail on a blank printed page
         run: python tools/demobuild/check_print_pages.py test-results/demo/print
+      - name: Check that the delivered workbook is the tested one, without paths, names or external links (#262)
+        run: python tools/demobuild/check_delivery.py test-results/demo
   screenshots:
     needs: excel
     if: ${{ inputs.screenshots }}
