@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -15,6 +16,7 @@ import check_delivery  # noqa: E402
 WORKFLOW = ROOT / ".github" / "workflows" / "demo-explorer.yml"
 PACKAGE_TEST = ROOT / "ci" / "Test-DemoPackage.ps1"
 EVOLVE_HOME = ROOT / "tools" / "demobuild" / "Evolve-Home.ps1"
+CLEAR = ROOT / "tools" / "demobuild" / "Clear-PackageMetadata.ps1"
 
 CLEAN_CORE = ('<cp:coreProperties xmlns:cp="c" xmlns:dc="d"><dc:creator></dc:creator>'
               '<cp:lastModifiedBy></cp:lastModifiedBy></cp:coreProperties>')
@@ -128,10 +130,30 @@ class WiringTests(unittest.TestCase):
         self.assertNotIn("Copy-Item -LiteralPath $path -Destination (Join-Path", text)
         self.assertIn("$report.original_unchanged = 'PASS'", text)
 
-    def test_last_save_removes_personal_information(self):
-        text = EVOLVE_HOME.read_text(encoding="utf-8")
-        self.assertLess(text.index("RemovePersonalInformation = $true"), text.index("ExecuteMso('FileSave')"))
+    def test_metadata_is_cleared_after_the_build_and_before_every_check(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        clear = text.index("Clear-PackageMetadata.ps1")
+        self.assertGreater(clear, text.index("Evolve-Home.ps1"))
+        self.assertLess(clear, text.index("ci\\Test-UdfRegistration.ps1"))
+        # A privacy flag in the workbook makes Excel ask on every save, which blocks the native save check.
+        self.assertNotIn("RemovePersonalInformation", EVOLVE_HOME.read_text(encoding="utf-8"))
 
+    def test_cleanup_patterns_remove_the_folder_and_the_names(self):
+        script = CLEAR.read_text(encoding="utf-8")
+        patterns = dict(re.findall(r"^\$(absPath|creator|lastEditor|lastPrinted) = '([^']*)'$", script, re.M))
+        self.assertEqual(set(patterns), {"absPath", "creator", "lastEditor", "lastPrinted"})
+        book = ('<workbook><workbookPr codeName="ThisWorkbook"/><mc:AlternateContent xmlns:mc="m">'
+                '<mc:Choice Requires="x15"><x15ac:absPath url="C:\\actions-runner\\_work\\demo\\" '
+                'xmlns:x15ac="a"/></mc:Choice></mc:AlternateContent><bookViews/></workbook>')
+        clean = re.sub(patterns["absPath"], "", book)
+        self.assertEqual(clean, '<workbook><workbookPr codeName="ThisWorkbook"/><bookViews/></workbook>')
+        core = ("<dc:creator>Last, First</dc:creator><cp:lastModifiedBy>First Last</cp:lastModifiedBy>"
+                "<cp:lastPrinted>2026-12-14T16:20:06Z</cp:lastPrinted><dcterms:created>x</dcterms:created>")
+        core = re.sub(patterns["creator"], "<dc:creator></dc:creator>", core)
+        core = re.sub(patterns["lastEditor"], "<cp:lastModifiedBy></cp:lastModifiedBy>", core)
+        core = re.sub(patterns["lastPrinted"], "", core)
+        self.assertEqual(core, "<dc:creator></dc:creator><cp:lastModifiedBy></cp:lastModifiedBy>"
+                               "<dcterms:created>x</dcterms:created>")
 
 if __name__ == "__main__":
     unittest.main()
