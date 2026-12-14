@@ -119,6 +119,8 @@ class WiringTests(unittest.TestCase):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("python tools/demobuild/check_delivery.py test-results/demo", text)
         self.assertGreater(text.index("check_delivery.py"), text.index("print-pages:"))
+        upload = text.index("name: delivery-check", text.index("check_delivery.py"))
+        self.assertIn("if: always()", text[text.index("check_delivery.py"):upload])
 
     def test_save_checks_run_on_a_copy(self):
         text = PACKAGE_TEST.read_text(encoding="utf-8")

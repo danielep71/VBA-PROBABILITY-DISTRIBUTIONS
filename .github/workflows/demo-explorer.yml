@@ -204,6 +204,12 @@ jobs:
         run: python tools/demobuild/check_print_pages.py test-results/demo/print
       - name: Check that the delivered workbook is the tested one, without paths, names or external links (#262)
         run: python tools/demobuild/check_delivery.py test-results/demo
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: delivery-check
+          path: test-results/demo/delivery-check.json
+          retention-days: 14
   screenshots:
     needs: excel
     if: ${{ inputs.screenshots }}
