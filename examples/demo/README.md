@@ -120,12 +120,22 @@ The automated test covers opening, embedded VBA execution, mapped targets,
 navigation visibility, two-workbook isolation, save events, every Home
 hyperlink with macros disabled and the same links after a tab is renamed.
 
-Three checks need a person at desktop Excel and are recorded separately, in the
-acceptance record, not inferred from the automated runs:
+On the self-hosted Excel runner, `ci/Test-ExplorerUI.ps1` also covers the
+Ribbon controls, the Explorer reset dialog, the renamed tab and the message for
+a missing sheet. `ci/Test-DemoBarAndPrint.ps1` and the `print-pages` job cover
+the reset dialog of every other sheet, every navigation-bar button, the print
+areas and every sheet as Excel prints it, with the bar not printed.
 
-1. Physical clicks on the Ribbon controls, the bar buttons and the Home links.
-2. The message for a missing sheet, which is a modal dialog.
-3. Print preview of every sheet, with the bar not printed.
+One check still needs a person at desktop Excel, because automation follows the
+same targets without moving the mouse: a look at every sheet and physical
+clicks on the Ribbon controls, the bar buttons and the Home links. It is
+recorded in the acceptance record, not inferred from the automated runs.
+`tools/demobuild/Record-DesktopAcceptance.ps1 -RunId <run>` guides it: it
+fetches the workbook of an Explorer run, checks its digest, opens it, reads
+the Excel version and bitness, asks one question per check, confirms that the
+file was not saved and writes the answers as JSON. The acceptance of
+2026-12-13, automated and manual on the same workbook, is
+[reference/excel-acceptance-2026-12-13.json](reference/excel-acceptance-2026-12-13.json).
 
 The eight thematic sheets (#254–#261) are built and tested one by one; the
 integrated acceptance of the whole workbook is #262 and the screenshots are
