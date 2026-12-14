@@ -34,6 +34,14 @@ on:
         description: "Also export every sheet for the documentation screenshots (#535)"
         type: boolean
         default: false
+      stray_pid:
+        description: "Temporary (#262): pid of an Excel left by a cancelled run; only this job runs"
+        type: string
+        default: ""
+      stray_start:
+        description: "Temporary (#262): its start time, UTC, yyyy-MM-ddTHH:mm:ssZ"
+        type: string
+        default: ""
 permissions:
   contents: read
 env:
@@ -42,7 +50,22 @@ concurrency:
   group: demo-explorer-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  stop-stray-excel:
+    if: ${{ inputs.stray_pid != '' }}
+    runs-on: [self-hosted, Windows, X64, excel]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: End the Excel left by the cancelled run (temporary, #262)
+        shell: cmd
+        env:
+          STRAY_PID: ${{ inputs.stray_pid }}
+          STRAY_START: ${{ inputs.stray_start }}
+        run: powershell -NoProfile -ExecutionPolicy Bypass -Command "& ci\Stop-StrayExcel.ps1 -ProcessId $env:STRAY_PID -Start $env:STRAY_START"
   package:
+    if: ${{ inputs.stray_pid == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
