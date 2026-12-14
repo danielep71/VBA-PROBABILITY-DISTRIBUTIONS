@@ -19,7 +19,8 @@ param(
 #
 # Windows PowerShell 5.1, no administrator rights, from the repository root:
 #   .\tools\demobuild\Record-DesktopAcceptance.ps1 -RunId <run>
-# The exit code is 0 when every check passes and 1 otherwise.
+# The exit code is 1 when a check fails or the file changed, 0 otherwise; a
+# check not done is recorded as SKIPPED and the status says PASS_WITH_SKIPS.
 $ErrorActionPreference = 'Stop'
 $artifact = 'explorer-workbook-and-evidence'
 New-Item -ItemType Directory -Force -Path $OutDirectory | Out-Null
@@ -103,17 +104,26 @@ $checks = @(
     @{id = 'ribbon_reset'; text = 'Ribbon: Reset inputs on Probabilities: Cancel changes nothing, OK restores the inputs.'},
     @{id = 'bar_clicks'; text = 'Bar: a few buttons on two or three sheets go to the right sheet, the current one marked.'},
     @{id = 'home_links'; text = 'Home: every link of the table, clicked, goes to its sheet.'},
-    @{id = 'visual'; text = 'Every sheet at 100% zoom: no clipped text, no #NAME?/#VALUE!, no empty chart.'}
+    @{id = 'visual'; text = 'Every sheet at 100% zoom: no clipped text, no #NAME?/#VALUE!, no empty chart.'},
+    @{id = 'ribbon_single'; text = 'Ribbon: exactly one demo tab, no duplicated group or button; Alt shows its keytip.'},
+    @{id = 'isolation_click'; text = 'Ctrl+N for a blank workbook, back to the demo, Ribbon Go to Explorer: the demo shows Explorer, the blank one is untouched. Close the blank one without saving.'},
+    @{id = 'protection'; text = 'Explorer: typing over a formula cell is refused; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'python_fallback'; text = 'Comparison: the Python column shows its stored values and no error, with no Python running.'},
+    @{id = 'template_look'; text = 'Beside the template workbook: same bands, fonts, colours, table style and frozen panes on every sheet (S if the template is not at hand).'}
 )
 $results = @()
 Write-Host ''
-Write-Host 'Do each check in Excel, then answer here: Y (yes, as described) or N (no).'
+Write-Host 'Do each check in Excel, then answer here: Y (yes, as described), N (no) or S (not done).'
 foreach ($check in $checks) {
-    do { $answer = (Read-Host "$($check.text) [Y/N]").Trim().ToUpperInvariant() } until ($answer -in @('Y', 'N'))
+    do { $answer = (Read-Host "$($check.text) [Y/N/S]").Trim().ToUpperInvariant() } until ($answer -in @('Y', 'N', 'S'))
     $entry = [ordered]@{id = $check.id; check = $check.text; result = 'PASS'}
     if ($answer -eq 'N') {
         $entry.result = 'FAIL'
         $entry.seen = Read-Host 'What did you see (one line)'
+    } elseif ($answer -eq 'S') {
+        # A check not done is recorded as skipped with its reason, never as a pass.
+        $entry.result = 'SKIPPED'
+        $entry.reason = Read-Host 'Why was it not done (one line)'
     }
     $results += [pscustomobject]$entry
 }
@@ -124,8 +134,10 @@ Write-Host 'Close Excel now, choosing Do not save.'
 while (Get-Process EXCEL -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 1 }
 $unchanged = ((Get-FileHash $workbook -Algorithm SHA256).Hash -eq $hash)
 
-$failed = @($results | Where-Object { $_.result -ne 'PASS' }).Count
+$failed = @($results | Where-Object { $_.result -eq 'FAIL' }).Count
+$skipped = @($results | Where-Object { $_.result -eq 'SKIPPED' }).Count
 $status = 'PASS'
+if ($skipped -gt 0) { $status = 'PASS_WITH_SKIPS' }
 if ($failed -gt 0 -or -not $unchanged) { $status = 'FAIL' }
 $record = [ordered]@{
     recorded_date = (Get-Date -Format 'yyyy-MM-dd')
@@ -135,7 +147,7 @@ $record = [ordered]@{
     workbook_sha256 = $hash
     excel_version = $excelVersion
     excel_platform = $platform
-    scope = 'Physical mouse clicks on the Ribbon, the navigation bar and the Home links, and a look at every sheet, by a person at desktop Excel.'
+    scope = 'Physical mouse clicks on the Ribbon, the navigation bar and the Home links, a second workbook, the protected and editable cells, the Python column, and a look at every sheet beside the template, by a person at desktop Excel.'
     checks = $results
     workbook_unchanged_after_close = $unchanged
     status = $status
@@ -147,4 +159,4 @@ try { Set-Clipboard -Value $json; $copied = ' and copied to the clipboard' } cat
 Write-Host ''
 Write-Host $json
 Write-Host "Status $status. Written to $out$copied."
-if ($status -ne 'PASS') { exit 1 }
+if ($status -eq 'FAIL') { exit 1 }
