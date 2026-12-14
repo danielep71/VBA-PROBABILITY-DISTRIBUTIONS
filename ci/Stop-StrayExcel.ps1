@@ -5,7 +5,7 @@ $process = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
 if ($null -eq $process -or $process.ProcessName -ne 'EXCEL') { Write-Output "No Excel process $ProcessId." }
 else {
     $started = $process.StartTime.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-    if ($started -ne $Start) { throw "Excel $ProcessId started at $started, not $Start: left alone." }
+    if ($started -ne $Start) { throw "Excel $ProcessId started at $started, not ${Start}: left alone." }
     Stop-Process -Id $ProcessId -Force
     Start-Sleep -Seconds 3
     Write-Output "Ended pid $ProcessId."
