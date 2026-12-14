@@ -14,10 +14,11 @@ param(
 #   -Report    List the Excel processes that exist now and were not in the snapshot: they started during
 #              the job. Each one is reported with its id, its start time and whether it has a window, and
 #              raises a warning annotation. A process that is still closing gets GraceSeconds to finish.
-#   -Stop      With -Report, end the survivors that started during the job and have no window. A person's
-#              Excel always has a window; a process without one, started after the snapshot while the
-#              lock is held, is what an automation step left behind. An Excel that was already there, or
-#              that has a window, is reported and never ended.
+#   -Stop      With -Report, end the survivors that started during the job and hold nothing a person
+#              could lose: no window at all, or a window titled just "Excel", which is an Excel with no
+#              workbook open. That is what an automation step leaves behind when Quit does not end the
+#              process. An Excel that was already there, or that shows a workbook, is reported and never
+#              ended.
 #
 # After -Report the step prints every Excel process that remains, visible or not. It exits 1 only when a
 # process that started during the job could not be ended. Run it before the lock is released.
@@ -96,7 +97,7 @@ if ($started.Count -eq 0) {
 }
 foreach ($item in $started) {
     Write-Output ('::warning::An Excel process started during this job is still running: ' + (Format-Process $item))
-    if ($Stop -and -not $item.has_window) {
+    if ($Stop -and ((-not $item.has_window) -or $item.title -eq 'Excel')) {
         Stop-Process -Id $item.pid -Force -ErrorAction SilentlyContinue
         $gone = $false
         for ($i = 0; $i -lt 10 -and -not $gone; $i++) {
@@ -106,7 +107,7 @@ foreach ($item in $started) {
         if ($gone) { Write-Output ('  ended: pid ' + $item.pid) }
         else { Write-Output ('  could not end pid ' + $item.pid); $failed = $true }
     } elseif ($Stop) {
-        Write-Output ('  has a window: left alone, pid ' + $item.pid)
+        Write-Output ('  shows a workbook: left alone, pid ' + $item.pid)
     }
 }
 
