@@ -133,13 +133,21 @@ recorded in the acceptance record, not inferred from the automated runs.
 `tools/demobuild/Record-DesktopAcceptance.ps1 -RunId <run>` guides it: it
 fetches the workbook of an Explorer run, checks its digest, opens it, reads
 the Excel version and bitness, asks one question per check, confirms that the
-file was not saved and writes the answers as JSON. The acceptance of
+file was not saved and writes the answers as JSON. Besides the clicks and the
+look at every sheet, it asks for a single demo tab, a Ribbon click with a
+second workbook open, the protected and editable cells, the stored Python
+column and a side-by-side look with the template. A check not done is
+recorded as `SKIPPED` with its reason and the status reads `PASS_WITH_SKIPS`,
+never `PASS`. The acceptance of
 2026-12-13, automated and manual on the same workbook, is
 [reference/excel-acceptance-2026-12-13.json](reference/excel-acceptance-2026-12-13.json).
 
-The eight thematic sheets (#254–#261) are built and tested one by one; the
-integrated acceptance of the whole workbook is #262 and the screenshots are
-#250.
+The eight thematic sheets (#254–#261) are built and tested one by one. The
+integrated acceptance of the whole workbook (#262), of 2026-12-20, is
+[reference/excel-acceptance-2026-12-20.json](reference/excel-acceptance-2026-12-20.json):
+the fourteen reports of the runner, the delivery check and the thirteen manual
+checks, all PASS on the workbook with SHA-256 `10E6522D…D8B6`, in 64-bit
+Excel 16.0 only. The screenshots are #250.
 
 ## Visual review
 

@@ -17,6 +17,7 @@ WORKFLOW = ROOT / ".github" / "workflows" / "demo-explorer.yml"
 PACKAGE_TEST = ROOT / "ci" / "Test-DemoPackage.ps1"
 EVOLVE_HOME = ROOT / "tools" / "demobuild" / "Evolve-Home.ps1"
 CLEAR = ROOT / "tools" / "demobuild" / "Clear-PackageMetadata.ps1"
+DESKTOP = ROOT / "tools" / "demobuild" / "Record-DesktopAcceptance.ps1"
 
 CLEAN_CORE = ('<cp:coreProperties xmlns:cp="c" xmlns:dc="d"><dc:creator></dc:creator>'
               '<cp:lastModifiedBy></cp:lastModifiedBy></cp:coreProperties>')
@@ -154,6 +155,23 @@ class WiringTests(unittest.TestCase):
         core = re.sub(patterns["lastPrinted"], "", core)
         self.assertEqual(core, "<dc:creator></dc:creator><cp:lastModifiedBy></cp:lastModifiedBy>"
                                "<dcterms:created>x</dcterms:created>")
+
+class DesktopPassTests(unittest.TestCase):
+    """The guided desktop pass asks for what the runner cannot do (#262)."""
+
+    def test_every_manual_check_is_asked(self):
+        ids = re.findall(r"@\{id = '([a-z_]+)'", DESKTOP.read_text(encoding="utf-8"))
+        self.assertEqual(ids, ["open", "ribbon_goto", "ribbon_recalculate", "ribbon_navigation_bar",
+                               "ribbon_reset", "bar_clicks", "home_links", "visual", "ribbon_single",
+                               "isolation_click", "protection", "python_fallback", "template_look"])
+
+    def test_a_check_not_done_is_never_a_pass(self):
+        text = DESKTOP.read_text(encoding="utf-8")
+        self.assertIn("$entry.result = 'SKIPPED'", text)
+        self.assertIn("$status = 'PASS_WITH_SKIPS'", text)
+        self.assertIn("if ($failed -gt 0 -or -not $unchanged) { $status = 'FAIL' }", text)
+        self.assertNotIn("Save()", text)
+
 
 if __name__ == "__main__":
     unittest.main()

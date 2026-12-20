@@ -229,13 +229,20 @@ try {
         $report['dialog_button_' + $choice] = Complete-DialogWorker $dialogJob
         Remove-Job $dialogJob
         $dialogJob = $null
+        # The button press is delivered to the dialog, which closes and lets the macro run afterwards: wait for
+        # Excel, as the other sheets' resets below do, before reading what the reset left.
+        Wait-ExcelReady
         $after = (Read-Inputs $sheet) | ConvertTo-Json -Compress
         if ($choice -eq '2') {
             if ($before -ne $after) { throw 'Cancel changed Explorer inputs' }
             $report.reset_cancel = 'PASS'
         } else {
-            $actual = Read-Inputs $sheet
             $expected = @('Normal',0.0,1.0,0.0,0.0,0.0)
+            for ($wait = 0; $wait -lt 40; $wait++) {
+                try { $actual = Read-Inputs $sheet } catch { $actual = @() }
+                if ((ConvertTo-Json -Compress @($actual)) -eq (ConvertTo-Json -Compress $expected)) { break }
+                Start-Sleep -Milliseconds 250
+            }
             for ($index=0; $index -lt $expected.Count; $index++) {
                 if ($actual[$index] -ne $expected[$index]) { throw "Confirmed reset did not restore input $index" }
             }
