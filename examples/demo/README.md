@@ -8,6 +8,21 @@ at build time, is built from `src/workbook/PROBDIST_Template.xlsx` as
 [EXPLORER.md](EXPLORER.md) describes. Its Ribbon is documented in
 [RIBBON.md](RIBBON.md). No library kernel is changed.
 
+## Download
+
+From v1.0.1 the demo workbook is an asset of each GitHub Release:
+
+```text
+https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/releases/download/vX.Y.Z/Probability-Distributions-Demo.xlsm
+```
+
+The release notes give its SHA-256 and the run that built it, and the
+acceptance record of that exact file is in [reference/](reference/). The file
+is built from the tag, checked on the Excel runner and by a person at desktop
+Excel before it is attached ([RELEASING.md](../../RELEASING.md#demo-workbook)).
+A workbook built from any other commit, such as a workflow artifact, is a test
+build, not a release. Only 64-bit Excel 16.0 has been tested.
+
 ## User-supplied baseline
 
 On 2026-11-17 the user supplied `Probability-Distributions-Demo.xlsm` and
