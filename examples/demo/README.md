@@ -142,9 +142,12 @@ never `PASS`. The acceptance of
 2026-12-13, automated and manual on the same workbook, is
 [reference/excel-acceptance-2026-12-13.json](reference/excel-acceptance-2026-12-13.json).
 
-The eight thematic sheets (#254–#261) are built and tested one by one; the
-integrated acceptance of the whole workbook is #262 and the screenshots are
-#250.
+The eight thematic sheets (#254–#261) are built and tested one by one. The
+integrated acceptance of the whole workbook (#262), of 2026-12-20, is
+[reference/excel-acceptance-2026-12-20.json](reference/excel-acceptance-2026-12-20.json):
+the fourteen reports of the runner, the delivery check and the thirteen manual
+checks, all PASS on the workbook with SHA-256 `10E6522D…D8B6`, in 64-bit
+Excel 16.0 only. The screenshots are #250.
 
 ## Visual review
 
