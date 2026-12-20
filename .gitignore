@@ -250,3 +250,6 @@ renv/local/
 # Do not ignore exported VBA extensions or authoritative source, documentation,
 # benchmark, evidence, asset, or .github directories.
 #==============================================================================
+
+# Lab test tooling installed by npm ci
+lab/tests/node_modules/

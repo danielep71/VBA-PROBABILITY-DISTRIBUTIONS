@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062453">
+  <meta name="description" content="An exploratory, tail-aware probability laboratory for statistical computing and financial risk.">
+  <title>Probability Lab | VBA Probability Distributions</title>
+  <link rel="icon" href="../assets/probability-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="advanced.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="probabilities-ui.js"></script>
+  <script defer src="parameters.js"></script>
+  <script defer src="parameters-ui.js"></script>
+  <script defer src="tails.js"></script>
+  <script defer src="tails-ui.js"></script>
+  <script defer src="comparison-data.js"></script>
+  <script defer src="comparison.js"></script>
+  <script defer src="comparison-ui.js"></script>
+  <script defer src="discrete.js"></script>
+  <script defer src="discrete-ui.js"></script>
+  <script defer src="risk.js"></script>
+  <script defer src="risk-ui.js"></script>
+  <script defer src="diagnostics-data.js"></script>
+  <script defer src="diagnostics.js"></script>
+  <script defer src="diagnostics-ui.js"></script>
+  <script defer src="validation-data.js"></script>
+  <script defer src="validation.js"></script>
+  <script defer src="validation-ui.js"></script>
+  <script defer src="register-revision.js"></script>
+  <script defer src="register.js"></script>
+  <script defer src="register-ui.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="../"><span class="mark" aria-hidden="true">P</span><span>Probability Lab<small>VBA Probability Distributions</small></span></a>
+    <nav aria-label="Lab modules">
+      <p class="nav-caption">WORKSPACE</p>
+      <a href="#start">01 <span>Start here</span></a>
+      <a href="#probabilities">02 <span>Probabilities &amp; Quantiles</span></a>
+      <a href="#explorer">03 <span>Distribution Explorer</span></a>
+      <a href="#parameter-effects">04 <span>Parameter Effects</span></a>
+      <a href="#tails">05 <span>Tail comparison</span></a>
+      <a href="#extreme-tails">06 <span>Extreme Tails Lab</span></a>
+      <a href="#comparison">07 <span>Excel / VBA / Python</span></a>
+      <a href="#discrete">08 <span>Discrete Distributions</span></a>
+      <a href="#financial-risk">09 <span>Financial Risk</span></a>
+      <a href="#diagnostics">10 <span>Errors &amp; Diagnostics</span></a>
+      <a href="#validation-dashboard">11 <span>Validation Dashboard</span></a>
+      <a href="#run-register">12 <span>Run Register</span></a>
+      <a href="#roadmap">13 <span>Lab roadmap</span></a>
+      <p class="nav-caption">PROJECT</p>
+      <a href="../">Project website <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/wiki/API-Reference">API reference <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">Development issue #520 <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="sidebar-note"><strong>Exploratory browser engine</strong><p>Local calculations only. No Excel or VBA runtime. No telemetry.</p></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header id="start" class="hero">
+      <div class="topline"><span>STATISTICAL COMPUTING / LAB 01</span><span class="version">Development preview</span></div>
+      <h1>Explore the distribution.<br><em>Understand the tail.</em></h1>
+      <p>Investigate probabilities, quantiles and numerical behaviour, then translate your experiment into the equivalent VBA worksheet calls.</p>
+      <div class="hero-foot"><span><strong>17 / 17</strong> distribution surfaces</span><span><strong>4</strong> probability operations</span><span><strong>Local</strong> independent browser engine</span></div>
+    </header>
+    <div class="content">
+      <aside class="boundary"><strong>Evidence boundary</strong><span>Browser results are educational calculations, not measured Excel/VBA results or certified accuracy. The parameter limits below describe this preview, not the VBA library's domain.</span></aside>
+      <noscript><p class="boundary">JavaScript is required for the interactive explorer. The project website and API reference remain available.</p></noscript>
+      <nav id="start-modules" class="module-index" aria-labelledby="start-modules-heading">
+        <p class="eyebrow">01 / Start here</p><h2 id="start-modules-heading">Choose a module</h2>
+        <ol>
+          <li><a href="#probabilities"><strong>Probabilities &amp; Quantiles</strong><span>What f(x), F(x), S(x) and the lower and upper quantiles mean, with worked examples.</span></a></li>
+          <li><a href="#explorer"><strong>Distribution Explorer</strong><span>Evaluate any of the 17 distributions at a threshold or probability and copy the worksheet calls.</span></a></li>
+          <li><a href="#parameter-effects"><strong>Parameter Effects</strong><span>Compare up to three parameter scenarios and sweep one parameter.</span></a></li>
+          <li><a href="#tails"><strong>Tail comparison</strong><span>See why a direct survival function beats 1 − CDF in the upper tail.</span></a></li>
+          <li><a href="#extreme-tails"><strong>Extreme Tails Lab</strong><span>Push probabilities towards underflow and recover thresholds from tiny tails.</span></a></li>
+          <li><a href="#comparison"><strong>Excel / VBA / Python</strong><span>Inspect retained Excel, VBA and Python reference evidence case by case.</span></a></li>
+          <li><a href="#discrete"><strong>Discrete Distributions</strong><span>Masses, jumps and event conventions for the six discrete families.</span></a></li>
+          <li><a href="#financial-risk"><strong>Financial Risk</strong><span>VaR, Expected Shortfall and loss-model examples built on the distributions.</span></a></li>
+          <li><a href="#diagnostics"><strong>Errors &amp; Diagnostics</strong><span>Tell invalid inputs, numerical limits and observed errors apart.</span></a></li>
+          <li><a href="#validation-dashboard"><strong>Validation Dashboard</strong><span>The retained assurance state: contracts, verdicts and known limitations.</span></a></li>
+          <li><a href="#run-register"><strong>Run Register</strong><span>Save, replay, compare and export your experiments locally.</span></a></li>
+          <li><a href="#roadmap"><strong>Lab roadmap</strong><span>What is available in this preview and what is planned.</span></a></li>
+        </ol>
+      </nav>
+      <section id="probabilities" aria-labelledby="probabilities-heading">
+        <div class="section-head"><div><p class="eyebrow">02 / Probabilities &amp; Quantiles</p><h2 id="probabilities-heading">Four questions you can ask a distribution</h2></div></div>
+        <div class="roadmap prob-grid">
+          <article class="panel"><span class="tag">DENSITY · f(x)</span><h3>How concentrated is it here?</h3><p>The height of the density (continuous) or the probability mass P(X = k) (discrete). A density is not a probability and can exceed 1.</p></article>
+          <article class="panel"><span class="tag">CUMULATIVE · F(x)</span><h3>How likely is a value at or below x?</h3><p>F(x) = P(X ≤ x), the lower tail. It rises from 0 to 1 across the support.</p></article>
+          <article class="panel"><span class="tag">SURVIVAL · S(x)</span><h3>How likely is a value above x?</h3><p>S(x) = P(X &gt; x) = 1 − F(x), the upper tail. Computed directly, it stays accurate where 1 − F(x) rounds to zero.</p></article>
+          <article class="panel"><span class="tag">QUANTILE · F⁻¹(p) / S⁻¹(q)</span><h3>Which threshold matches a probability?</h3><p>The lower quantile finds x with F(x) = p; the upper quantile finds x with S(x) = q. For discrete families it is the smallest k that reaches the target.</p></article>
+        </div>
+        <div class="panel prob-presets">
+          <h3>Try it in the Explorer</h3>
+          <p class="help">Each example loads the Distribution Explorer with default parameters. Results there are exploratory browser values, not certified VBA results.</p>
+          <div class="prob-buttons">
+            <button class="secondary" type="button" data-preset="normal-standard|1.96|lower|0.975">Standard Normal · F(1.96) and the 97.5% quantile</button>
+            <button class="secondary" type="button" data-preset="normal-standard|6|upper|1e-9">Standard Normal · S(6) and the upper quantile for q = 1e-9</button>
+            <button class="secondary" type="button" data-preset="student-t|2.5|upper|0.025">Student t · S(2.5) and the upper 2.5% quantile</button>
+            <button class="secondary" type="button" data-preset="poisson|12|lower|0.95">Poisson · P(X ≤ 12) and the smallest k with F(k) ≥ 0.95</button>
+          </div>
+          <p id="prob-status" role="status" class="help"></p>
+        </div>
+      </section>
+      <section id="explorer" aria-labelledby="explorer-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">03 / Distribution Explorer</p><h2 id="explorer-heading">Explore a distribution</h2></div><button id="reset" class="secondary" type="button">Reset example</button></div>
+        <div class="workspace">
+          <div class="panel controls">
+            <h3>Experiment inputs</h3>
+            <label for="distribution">Distribution</label><select id="distribution"></select>
+            <p id="description" class="help"></p>
+            <p class="support"><strong>Support</strong><span id="support"></span></p>
+            <div id="parameters"></div>
+            <label for="threshold">Threshold x / k</label><input id="threshold" type="number" step="any" value="1">
+            <label for="inverse-mode">Quantile input</label><select id="inverse-mode"><option value="lower">Lower tail p = F(x)</option><option value="upper">Upper tail q = S(x)</option></select>
+            <label for="probability">Probability (scientific notation allowed)</label><input id="probability" type="text" inputmode="text" value="0.95" aria-describedby="probability-help">
+            <p id="probability-help" class="help">1e-300 ≤ probability &lt; 1. Endpoints are not accepted.</p>
+            <p id="input-status" role="status" class="status"></p>
+          </div>
+          <div class="analysis">
+            <div class="metrics" role="group" aria-label="Calculated results">
+              <article class="metric"><p id="density-title">Density · f(x)</p><output id="density">—</output><small id="density-caption">Height, not probability</small></article>
+              <article class="metric"><p>Cumulative · F(x)</p><output id="cdf">—</output><small>P(X ≤ x)</small></article>
+              <article class="metric"><p>Survival · S(x)</p><output id="survival">—</output><small>P(X &gt; x)</small></article>
+              <article class="metric"><p id="quantile-title">Quantile · F⁻¹(p)</p><output id="quantile">—</output><small id="quantile-caption">Lower-tail threshold</small></article>
+            </div>
+            <div class="panel plot-panel">
+              <div class="plot-head"><div><h3 id="chart-title">Distribution profile</h3><p class="help">Central plotting window, not the full support</p></div><div class="plot-controls"><label for="plot-operation">Function</label><select id="plot-operation"><option value="density">PDF / PMF</option><option value="cdf">CDF</option><option value="survival">Survival</option></select><label class="check"><input type="checkbox" id="log-scale"> Log y</label></div></div>
+              <svg id="plot" viewBox="0 0 760 330" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Distribution plot</title><desc id="plot-desc">Values will appear after valid inputs.</desc></svg>
+              <p id="plot-note" class="help"></p>
+            </div>
+            <div class="panel formula-panel">
+              <div class="section-head compact"><div><p class="eyebrow">TRANSLATE TO EXCEL</p><h3>Equivalent worksheet calls</h3></div><button id="copy" class="secondary" type="button">Copy formulas</button></div>
+              <p class="help">These are API examples, not executions of VBA. An unavailable direct inverse is explicitly marked.</p>
+              <pre id="formulas" tabindex="0">—</pre><p id="copy-status" role="status" class="help"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="parameter-effects" aria-labelledby="pe-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">04 / Parameter Effects</p><h2 id="pe-heading">Compare parameters, not just distributions</h2></div><button id="pe-reset" class="secondary" type="button">Reset scenarios</button></div>
+        <div class="panel controls pe-controls">
+          <div class="pe-grid pe-top">
+            <div><label for="pe-distribution">Distribution</label><select id="pe-distribution"></select></div>
+            <div><label for="pe-threshold">Common threshold x / k</label><input id="pe-threshold" type="number" step="any"></div>
+            <div><label for="pe-inverse-mode">Quantile input</label><select id="pe-inverse-mode"><option value="lower">Lower tail p = F(x)</option><option value="upper">Upper tail q = S(x)</option></select></div>
+            <div><label for="pe-probability">Probability</label><input id="pe-probability" type="text" aria-describedby="pe-probability-help"></div>
+          </div>
+          <p class="help" id="pe-probability-help"></p><p id="pe-preset-note" class="help"></p>
+          <div id="pe-scenarios" class="pe-grid pe-scenarios"></div>
+          <p class="help">Standard Normal has no free parameters; use the Normal family with mean 0 and standard deviation 1 as the baseline if needed.</p>
+          <div class="pe-grid pe-top">
+            <div><label for="pe-operation">Comparison function</label><select id="pe-operation"><option value="density">PDF / PMF</option><option value="cdf">CDF</option><option value="survival">Survival</option></select></div>
+            <div><label for="pe-range-mode">Plot window</label><select id="pe-range-mode"><option value="auto">Shared automatic window</option><option value="manual">Manual bounds</option></select></div>
+            <div class="pe-range-fields" id="pe-range-fields" hidden><div><label for="pe-range-min">Minimum x / k</label><input id="pe-range-min" type="number" step="any"></div><div><label for="pe-range-max">Maximum x / k</label><input id="pe-range-max" type="number" step="any"></div></div>
+            <div class="pe-log"><label class="check"><input id="pe-log-scale" type="checkbox"> Log y</label></div>
+          </div>
+          <h3 class="pe-subheading">One-factor sweep</h3>
+          <div class="pe-grid pe-top">
+            <div><label for="pe-sweep-parameter">Vary parameter</label><select id="pe-sweep-parameter"></select></div>
+            <div><label for="pe-sweep-min">From</label><input id="pe-sweep-min" type="number" step="any"></div>
+            <div><label for="pe-sweep-max">To</label><input id="pe-sweep-max" type="number" step="any"></div>
+            <div><label for="pe-sweep-measure">Sweep plot</label><select id="pe-sweep-measure"><option value="survival">Survival</option><option value="cdf">CDF</option><option value="quantile">Quantile</option></select></div>
+          </div>
+          <p id="pe-sweep-help" class="help"></p>
+          <div class="pe-actions"><button class="pe-primary" id="pe-run" type="button">Run comparison &amp; sweep</button><p id="pe-status" role="status" class="status"></p></div>
+        </div>
+        <div class="panel pe-output">
+          <h3 id="pe-chart-heading">Scenario comparison</h3><div id="pe-legend" class="pe-legend" role="group" aria-label="Scenario legend"></div>
+          <svg id="pe-chart" viewBox="0 0 760 330" role="img" aria-labelledby="pe-chart-title pe-chart-desc"><title id="pe-chart-title">Scenario comparison</title><desc id="pe-chart-desc">Run a comparison to see the plot.</desc></svg>
+          <p id="pe-chart-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Scenario results" tabindex="0"><table><caption id="pe-results-caption">Common threshold and probability · A is baseline</caption><thead><tr><th scope="col">Scenario</th><th scope="col">Parameters</th><th scope="col">PDF / PMF</th><th scope="col">CDF</th><th scope="col">Survival</th><th scope="col">Quantile</th><th scope="col">Δ survival</th><th scope="col">Survival / A</th><th scope="col">Δ quantile</th><th scope="col">Diagnostics</th></tr></thead><tbody id="pe-results"></tbody></table></div>
+          <p class="help">Differences are absolute, not percentages. Ratios involving a zero or an unrepresentable result and unresolved quantile differences are shown as unavailable. These are exploratory JavaScript values.</p>
+        </div>
+        <div class="panel pe-output"><h3>One-factor sensitivity · baseline A</h3><svg id="pe-sweep-chart" viewBox="0 0 760 330" role="img" aria-labelledby="pe-sweep-chart-title pe-sweep-chart-desc"><title id="pe-sweep-chart-title">Parameter sweep</title><desc id="pe-sweep-chart-desc">Run a sweep to see the plot.</desc></svg><p id="pe-sweep-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Parameter sweep results" tabindex="0"><table><caption>Up to 11 distinct parameter values; other parameters held fixed</caption><thead><tr><th scope="col">Parameter value</th><th scope="col">CDF</th><th scope="col">Survival</th><th scope="col">Quantile</th><th scope="col">Diagnostics</th></tr></thead><tbody id="pe-sweep-results"></tbody></table></div>
+        </div>
+      </section>
+      <section id="tails" aria-labelledby="tails-heading">
+        <div class="section-head"><div><p class="eyebrow">05 / Numerical behaviour</p><h2 id="tails-heading">Direct tails vs subtraction</h2></div></div>
+        <div class="panel"><p>When a cumulative probability is rounded to one in binary64, subtracting it from one can destroy a small but representable upper-tail probability. This demonstration uses the independent Standard Normal browser calculation.</p>
+          <div class="table-wrap" role="region" aria-label="Standard Normal upper-tail comparison" tabindex="0"><table><caption>Standard Normal upper-tail comparison · live browser values</caption><thead><tr><th scope="col">z</th><th scope="col">Direct S(z)</th><th scope="col">1 − F(z)</th><th scope="col">Relative error vs direct</th></tr></thead><tbody id="tail-rows"><tr><td colspan="4">Enable JavaScript to calculate the table.</td></tr></tbody></table></div>
+          <p class="help">Relative difference is measured against the direct browser result, not a separately certified reference. A zero from subtraction does not establish that the exact tail is zero.</p>
+        </div>
+      </section>
+      <section id="extreme-tails" aria-labelledby="et-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">06 / Extreme Tails Lab</p><h2 id="et-heading">When probability becomes too small to represent</h2></div><button id="et-reset" class="secondary" type="button">Reset experiment</button></div>
+        <p>Separate subtraction-induced cancellation, subnormal numbers, underflow and exact support zeros. Compare ordinary binary64 values against a direct log-domain observation path, including probabilities smaller than the minimum positive floating-point value.</p>
+        <div class="panel controls">
+          <div class="pe-grid pe-top">
+            <div><label for="et-distribution">Distribution</label><select id="et-distribution"></select></div>
+            <div><label for="et-side">Tail convention</label><select id="et-side"><option value="upper">Upper · P(X &gt; x)</option><option value="lower">Lower · P(X ≤ x)</option></select></div>
+            <div><p class="help"><strong>Support</strong><br><span id="et-support"></span></p></div>
+          </div>
+          <div id="et-parameters" class="pe-grid pe-top et-parameters"></div>
+          <div class="pe-grid pe-top et-scan-controls">
+            <div><label for="et-min">Threshold from</label><input id="et-min" type="number" step="any"></div>
+            <div><label for="et-max">Threshold to</label><input id="et-max" type="number" step="any"></div>
+            <div><label for="et-count">Scan points (2–81)</label><input id="et-count" type="number" min="2" max="81" step="1"></div>
+            <div><label for="et-spacing">Threshold spacing</label><select id="et-spacing"><option value="linear">Linear</option><option value="log">Logarithmic (positive only)</option></select></div>
+          </div>
+          <p class="help">Preview scan limits: |x| ≤ 1e100 for continuous distributions; |k| ≤ 1e6 for discrete distributions. Integer thresholds only for discrete families. Parameters retain the Explorer's preview limits.</p>
+          <div class="pe-actions"><button class="pe-primary" id="et-run" type="button">Run tail scan</button><p id="et-status" role="status" class="status"></p></div>
+        </div>
+        <div class="metrics et-metrics" role="group" aria-label="Numerical diagnostics">
+          <article class="metric"><p>Cancellation / precision loss</p><output id="et-cancellation">—</output><small>Count of affected thresholds</small></article>
+          <article class="metric"><p>Subnormal values</p><output id="et-subnormal">—</output><small>Below binary64 normal range</small></article>
+          <article class="metric"><p>Underflow to zero</p><output id="et-underflow">—</output><small>Positive mathematical tail</small></article>
+        </div>
+        <div class="panel pe-output">
+          <h3 id="et-chart-heading">Tail probability profile</h3>
+          <div class="pe-legend et-legend"><span><strong>━</strong> Direct log tail</span><span><strong>○</strong> Log of direct probability</span><span><strong>×</strong> Log of subtracted probability</span></div>
+          <svg id="et-chart" viewBox="0 0 760 330" role="img" aria-labelledby="et-chart-title et-chart-desc"><title id="et-chart-title">Extreme tail probability profile</title><desc id="et-chart-desc">Run a scan to see the plot.</desc></svg>
+          <p id="et-chart-note" class="help"></p><p id="et-summary" class="help"></p>
+          <div class="table-wrap et-table" role="region" aria-label="Extreme tail scan results" tabindex="0"><table><caption>Exploratory binary64 and log-domain observations</caption><thead><tr><th scope="col">Threshold</th><th scope="col">Direct tail</th><th scope="col">By subtraction</th><th scope="col">Direct log10 tail</th><th scope="col">Relative difference vs direct</th><th scope="col">|ln(direct) − ln tail|</th><th scope="col">Diagnostic</th></tr></thead><tbody id="et-rows"></tbody></table></div>
+          <p class="help">The relative difference compares subtraction with the rounded direct probability, not a certified reference. The log difference compares two browser computation paths. A missing value (—) is not a zero. −∞ denotes an exact zero from the mathematical support. Classification is mutually exclusive; a subnormal value can also suffer cancellation.</p>
+        </div>
+        <div class="panel pe-output">
+          <div class="section-head compact"><div><p class="eyebrow">INVERSE SURVIVAL / INPUT REPRESENTATION</p><h3>Can you recover the threshold from a tiny upper-tail probability?</h3></div></div>
+          <p>Enter log10(q), without first converting the target probability to an ordinary number. Compare three routes to the upper-tail threshold.</p>
+          <div class="controls et-inverse-controls"><div><label for="et-exponent">log10(q), −1000 to −1</label><input id="et-exponent" type="number" min="-1000" max="-1" step="any" value="-20"></div><button id="et-inverse-run" class="pe-primary" type="button">Run inverse experiment</button></div>
+          <p id="et-inverse-status" role="status" class="status"></p>
+          <div class="metrics et-inverse-metrics"><article class="metric"><p>q in binary64</p><output id="et-q">—</output></article><article class="metric"><p>1 − q in binary64</p><output id="et-complement">—</output></article></div>
+          <div class="table-wrap" role="region" aria-label="Inverse survival routes" tabindex="0"><table><caption>Same mathematical upper-tail target</caption><thead><tr><th scope="col">Route</th><th scope="col">Threshold</th><th scope="col">Attained log10(q)</th><th scope="col">Absolute ln-tail error</th></tr></thead><tbody id="et-inverse-rows"></tbody></table></div>
+          <p id="et-inverse-note" class="help"></p>
+          <p class="help">The extended log-input inverse is implemented for Standard Normal, Normal, Lognormal, Exponential, Weibull and Geometric only. Other families retain their existing preview inverse range; no artificial VBA API or extrapolated certification is implied.</p>
+        </div>
+      </section>
+      <section id="comparison" aria-labelledby="cmp-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">07 / Excel · VBA · Python</p><h2 id="cmp-heading">Compare implementations against retained reference evidence</h2></div><button id="cmp-reset" class="secondary" type="button">Reset filters</button></div>
+        <p>Inspect recorded Excel and VBA results alongside independent Python/mpmath reference values and, where the inputs and operation are mapped, a live browser replay. The recorded values are not recalculated here. They are historical observations, not proof of the current release's accuracy.</p>
+        <div id="cmp-sources" class="cmp-sources" role="group" aria-label="Source provenance"></div>
+        <div class="panel controls pe-output">
+          <div class="pe-grid pe-top">
+            <div><label for="cmp-source">Evidence study</label><select id="cmp-source"><option value="all">All studies</option><option value="map">Excel function map</option><option value="historical">Historical comparison</option></select></div>
+            <div><label for="cmp-family">Distribution</label><select id="cmp-family"><option value="all">All families</option></select></div>
+            <div><label for="cmp-kind">Case type</label><select id="cmp-kind"><option value="all">All case types</option><option value="example">Mapped example</option><option value="probe">Fractional argument probe</option><option value="edge">Deliberate edge case</option><option value="historical">Historical comparison</option></select></div>
+            <div><label for="cmp-mode">Show</label><select id="cmp-mode"><option value="all">All results</option><option value="difference">Above comparison threshold</option><option value="unavailable">At least one unavailable route</option></select></div>
+          </div>
+          <div class="pe-grid pe-top cmp-filter-row">
+            <div><label for="cmp-tolerance">Descriptive error threshold</label><select id="cmp-tolerance"><option value="1e-6">1e-6</option><option value="1e-9">1e-9</option><option value="1e-12" selected>1e-12</option><option value="1e-15">1e-15</option></select></div>
+            <div class="cmp-search"><label for="cmp-query">Search cases or formulas</label><input id="cmp-query" type="search" placeholder="e.g. survival, df, ex002"></div>
+          </div>
+          <p id="cmp-status" role="status" class="status"></p>
+          <p class="help">Thresholds are user-selected descriptive filters, not library contracts. For a zero reference, relative difference is undefined; the threshold instead applies to absolute difference.</p>
+        </div>
+        <div class="metrics cmp-metrics" role="group" aria-label="Filtered evidence counts">
+          <article class="metric"><p>Retained cases</p><output id="cmp-count">—</output><small>Within current filters</small></article>
+          <article class="metric"><p>Observed discrepancies</p><output id="cmp-discrepancies">—</output><small>At least one numerical route above threshold</small></article>
+          <article class="metric"><p>Browser replays</p><output id="cmp-replayed">—</output><small>Live results within preview domain</small></article>
+        </div>
+        <div class="panel pe-output">
+          <div class="controls"><label for="cmp-case">Inspect case</label><select id="cmp-case"></select></div>
+          <p id="cmp-empty" class="help" hidden>No cases match these filters. Reset the filters or select another study.</p>
+          <div id="cmp-detail">
+            <div class="section-head compact cmp-detail-heading"><div><p class="eyebrow">SELECTED EVIDENCE CASE</p><h3 id="cmp-case-title"></h3><p id="cmp-case-label" class="help"></p></div><a id="cmp-case-link" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS">Source CSV</a></div>
+            <div class="cmp-formulas">
+              <article><h4>Native Excel · recorded formula</h4><pre id="cmp-excel-formula"></pre></article>
+              <article><h4>VBA · recorded formula</h4><pre id="cmp-vba-formula"></pre></article>
+              <article><h4>Python · suggested SciPy equivalent (not executed)</h4><pre id="cmp-python-formula"></pre></article>
+            </div>
+            <p class="cmp-reference-label">Python/mpmath mathematical reference · retained decimal string</p><output id="cmp-reference" class="cmp-reference"></output>
+            <div class="table-wrap" role="region" aria-label="Selected case values and differences" tabindex="0"><table><caption>Comparison against the same retained decimal reference</caption><thead><tr><th scope="col">Route</th><th scope="col">Value</th><th scope="col">Absolute difference</th><th scope="col">Relative difference</th><th scope="col">Availability</th><th scope="col">Threshold observation</th></tr></thead><tbody id="cmp-detail-results"></tbody></table></div>
+            <svg id="cmp-chart" viewBox="0 0 760 220" role="img" aria-labelledby="cmp-chart-title cmp-chart-desc"><title id="cmp-chart-title">Relative differences</title><desc id="cmp-chart-desc">Choose an evidence case to see the chart.</desc></svg>
+            <p id="cmp-chart-note" class="help"></p><p id="cmp-case-note" class="help"></p>
+            <details class="cmp-provenance"><summary>Raw observations and source provenance</summary><p id="cmp-case-source" class="help"></p><div class="cmp-raw"><div><h4>Excel observation as stored</h4><pre id="cmp-raw-excel"></pre></div><div><h4>VBA observation as stored</h4><pre id="cmp-raw-vba"></pre></div></div></details>
+          </div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Evidence inventory</h3><p class="help">Select a case ID to inspect its formulas and provenance. All retained rows are shown unless filtered, including recorded errors, missing counterparts, and historical observations favouring Excel.</p>
+          <div class="table-wrap cmp-table" role="region" aria-label="Evidence case inventory" tabindex="0"><table><caption>Absolute relative differences from the retained Python reference</caption><thead><tr><th scope="col">Case</th><th scope="col">Family</th><th scope="col">Type</th><th scope="col">Reference</th><th scope="col">Excel</th><th scope="col">VBA</th><th scope="col">Browser</th><th scope="col">Observation</th></tr></thead><tbody id="cmp-rows"></tbody></table></div>
+          <p class="help">A zero is a numerical observation, not a missing value. — means unavailable or undefined. Compound expressions and some historical parameter ranges are not replayed by the browser. Fractional count and degree-of-freedom semantics may differ; compare the exact formulas before interpreting discrepancies. The SciPy snippets are suggestions for independent reproduction, not measured SciPy results.</p>
+        </div>
+      </section>
+      <section id="discrete" aria-labelledby="dd-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">08 / Discrete Distributions Lab</p><h2 id="dd-heading">A probability is a mass. A quantile is a jump.</h2></div><button id="dd-reset" class="secondary" type="button">Reset experiment</button></div>
+        <p>Inspect the integer support, strict and inclusive probability events, adjacent quantile values and moments for all six discrete families. Compare direct interval summation in log space with differences of cumulative and survival probabilities.</p>
+        <div class="panel controls">
+          <div class="pe-grid pe-top">
+            <div><label for="dd-distribution">Distribution</label><select id="dd-distribution"></select></div>
+            <div><label for="dd-threshold">Event threshold x (real number)</label><input id="dd-threshold" type="number" step="any"></div>
+            <div><label for="dd-mode">Quantile convention</label><select id="dd-mode"><option value="lower">Smallest k with F(k) ≥ p</option><option value="upper">Smallest k with S(k) ≤ q</option></select></div>
+            <div><label for="dd-probability">Probability p or q</label><input id="dd-probability" type="text" aria-describedby="dd-probability-help"></div>
+          </div>
+          <p id="dd-probability-help" class="help"></p><p id="dd-preset" class="help"></p><p class="support"><strong>Support</strong><span id="dd-support"></span></p>
+          <div id="dd-parameters" class="pe-grid pe-top"></div>
+          <div class="pe-grid pe-top dd-subcontrols">
+            <div><label for="dd-interval-min">Closed interval from a</label><input id="dd-interval-min" type="number" step="any"></div>
+            <div><label for="dd-interval-max">Closed interval to b</label><input id="dd-interval-max" type="number" step="any"></div>
+            <div><label for="dd-window">Plot window</label><select id="dd-window"><option value="auto">Automatic integer window</option><option value="manual">Manual integer bounds</option></select></div>
+            <div id="dd-window-fields" class="pe-range-fields" hidden><div><label for="dd-window-min">First count</label><input id="dd-window-min" type="number" step="1"></div><div><label for="dd-window-max">Last count</label><input id="dd-window-max" type="number" step="1"></div></div>
+          </div>
+          <p class="help">Thresholds and quantiles within ±1e6. Direct interval sum limited to 2,001 support integers; plot limited to 121 consecutive counts. Parameter and inverse ranges are those of the browser preview, not VBA domains.</p>
+          <div class="pe-actions"><button id="dd-run" class="pe-primary" type="button">Run discrete experiment</button><p id="dd-status" class="status" role="status"></p></div>
+        </div>
+        <div class="metrics dd-metrics" role="group" aria-label="Discrete distribution results">
+          <article class="metric"><p>Expected count</p><output id="dd-mean">—</output><small>Mean of X</small></article>
+          <article class="metric"><p>Variance</p><output id="dd-variance">—</output><small>Count squared</small></article>
+          <article class="metric"><p>Integer quantile</p><output id="dd-quantile">—</output><small>Selected inverse convention</small></article>
+          <article class="metric"><p>Log point mass</p><output id="dd-logmass">—</output><small>Natural log of P(X = x)</small></article>
+        </div>
+        <div class="panel pe-output">
+          <h3>Event conventions at the same threshold</h3>
+          <div class="table-wrap dd-table" role="region" aria-label="Discrete event probabilities" tabindex="0"><table><caption>Strict and inclusive events use different adjacent integers</caption><thead><tr><th scope="col">Event</th><th scope="col">Browser value</th><th scope="col">Convention / diagnostic</th><th scope="col">Worksheet example</th></tr></thead><tbody id="dd-event-rows"></tbody></table></div>
+          <p id="dd-event-note" class="help"></p>
+          <p class="help">The mathematical floor/ceiling convention is applied explicitly before generating worksheet examples. No claim is made that every VBA function accepts fractional or out-of-support arguments. Log mass is evaluated directly, not by taking the logarithm of a rounded zero.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Quantile jump and integer profile</h3>
+          <div class="pe-legend dd-legend"><span>━━ PMF / cumulative function</span><span>┄ Event threshold</span><span>┄ Quantile</span></div>
+          <div class="dd-charts">
+            <div><h4>Probability mass</h4><svg id="dd-pmf-chart" viewBox="0 0 760 300" role="img" aria-labelledby="dd-pmf-chart-title dd-pmf-chart-desc"><title id="dd-pmf-chart-title">Discrete probability mass</title><desc id="dd-pmf-chart-desc">Run experiment to see consecutive integer masses.</desc></svg></div>
+            <div><h4>Right-continuous probability steps</h4><svg id="dd-tail-chart" viewBox="0 0 760 300" role="img" aria-labelledby="dd-tail-chart-title dd-tail-chart-desc"><title id="dd-tail-chart-title">Discrete cumulative probability</title><desc id="dd-tail-chart-desc">Run experiment to see the quantile jump.</desc></svg></div>
+          </div>
+          <p id="dd-plot-note" class="help"></p>
+          <div class="table-wrap dd-table" role="region" aria-label="Adjacent quantile probabilities" tabindex="0"><table><caption>Inspect the two adjacent integer thresholds at full displayed precision</caption><thead><tr><th scope="col">Adjacent point</th><th scope="col">Count</th><th scope="col">F(k)</th><th scope="col">S(k)</th><th scope="col">Smaller-tail check</th></tr></thead><tbody id="dd-jump-rows"></tbody></table></div>
+          <p id="dd-jump-note" class="help"></p>
+          <p class="help">A discrete quantile need not achieve the target exactly. At or near a probability jump, rounding may affect the selected integer. The browser flags that ambiguity rather than certifying an exact inverse.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Probability of a closed interval · P(a ≤ X ≤ b)</h3>
+          <div class="table-wrap" role="region" aria-label="Interval probability methods" tabindex="0"><table><caption>Three routes to the same mathematical probability</caption><thead><tr><th scope="col">Route</th><th scope="col">Browser value</th></tr></thead><tbody id="dd-interval-rows"></tbody></table></div>
+          <p id="dd-interval-note" class="help"></p>
+          <p class="help">After clipping the interval to integer support, a and b in the displayed difference formulas denote the first and last included integer. A finite log probability can remain meaningful when an ordinary probability underflows to zero.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Moments and worksheet examples</h3>
+          <div class="table-wrap dd-table" role="region" aria-label="Discrete moments" tabindex="0"><table><caption>Mathematical moments calculated in the browser</caption><thead><tr><th scope="col">Moment</th><th scope="col">Browser value</th><th scope="col">Worksheet example</th></tr></thead><tbody id="dd-moment-rows"></tbody></table></div>
+          <p class="help">The default Binomial case assumes identical and independent Bernoulli defaults. It is an educational count model, not a portfolio credit risk model with dependence, exposure or LGD.</p>
+        </div>
+      </section>
+      <section id="financial-risk" aria-labelledby="fr-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">09 / Financial Risk Applications</p><h2 id="fr-heading">From probability distributions to loss metrics</h2></div><button id="fr-reset" class="secondary" type="button">Reset application</button></div>
+        <p>Four illustrative one-period loss models connect the statistical kernels to risk measurement. Positive values denote losses; all monetary inputs use the same user-selected unit. VaR is the lower quantile of loss and ES is the average of the worst 1 − p probability mass, including a partial quantile atom when necessary.</p>
+        <div class="panel controls">
+          <div class="pe-grid pe-top"><div><label for="fr-application">Risk application</label><select id="fr-application"></select></div></div>
+          <p id="fr-preset" class="help"></p>
+          <div id="fr-parameters" class="pe-grid pe-top fr-parameters"></div>
+          <div class="pe-actions"><button id="fr-run" class="pe-primary" type="button">Run risk application</button><p id="fr-status" class="status" role="status"></p></div>
+          <p class="help">Confidence: 90% to 99.99%. Inputs have deliberately bounded numerical domains. These models are educational, not regulatory capital, a trading recommendation or an approved model implementation.</p>
+        </div>
+        <div class="metrics fr-metrics" role="group" aria-label="Risk indicators">
+          <article class="metric"><p id="fr-label-0">Result</p><output id="fr-value-0">—</output></article>
+          <article class="metric"><p id="fr-label-1">Result</p><output id="fr-value-1">—</output></article>
+          <article class="metric"><p id="fr-label-2">Result</p><output id="fr-value-2">—</output></article>
+          <article class="metric"><p id="fr-label-3">Result</p><output id="fr-value-3">—</output></article>
+        </div>
+        <div class="panel pe-output">
+          <h3 id="fr-result-heading">Application results</h3>
+          <svg id="fr-chart" viewBox="0 0 760 310" role="img" aria-labelledby="fr-chart-title fr-chart-desc"><title id="fr-chart-title">Financial risk chart</title><desc id="fr-chart-desc">Run an application to see the loss metrics.</desc></svg>
+          <p id="fr-chart-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Financial risk result details" tabindex="0"><table><caption>Exploratory results and diagnostics</caption><thead id="fr-head"></thead><tbody id="fr-rows"></tbody></table></div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Model specification and limitations</h3>
+          <p id="fr-diagnostics" class="help"></p>
+          <pre id="fr-formulas" class="fr-formulas"></pre>
+          <p class="help">The worksheet expressions identify existing probability kernels, not a new VBA VaR or ES API. The browser risk models do not execute Excel or inherit its certified accuracy contracts. There is no model calibration, regulatory validation or empirical backtesting in this module.</p>
+        </div>
+      </section>
+      <section id="diagnostics" aria-labelledby="dg-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">10 / Errors &amp; Diagnostics</p><h2 id="dg-heading">Distinguish invalid inputs, numerical limits and observed errors</h2></div></div>
+        <p>Investigate the numerical behaviour of the browser engine, then inspect the retained Excel/VBA error survey. These are different evidence routes: the live diagnostic is not an Excel error-code emulator, and the historical survey records returned observations, not the VBA Status argument.</p>
+        <div class="panel pe-output">
+          <div class="section-head compact"><div><p class="eyebrow">LIVE BROWSER</p><h3>Diagnostic playground</h3></div><button id="dg-play-reset" class="secondary" type="button">Reset example</button></div>
+          <div class="controls dg-controls">
+            <div class="pe-grid dg-play-grid">
+              <div><label for="dg-play-example">Guided example</label><select id="dg-play-example"><option value="custom">Custom input</option></select></div>
+              <div><label for="dg-play-function">Mapped public function</label><select id="dg-play-function"></select></div>
+            </div>
+            <label for="dg-play-input">Arguments in VBA order (semicolon separated)</label><input id="dg-play-input" type="text" maxlength="2048" aria-describedby="dg-input-help" autocomplete="off">
+            <p id="dg-input-help" class="help">Use numeric literals or representative probe tokens NAN, PINF, NINF, TEXT, EMPTY. No formula execution, locale-specific decimal conversion or empty-cell coercion. Nonfinite values cannot be entered into ordinary worksheet cells. Changing a function loads its retained valid survey example.</p>
+            <div class="pe-actions"><button id="dg-play-run" class="pe-primary" type="button">Run browser diagnostic</button><p id="dg-play-status" role="status" class="status"></p></div>
+          </div>
+          <div class="table-wrap" role="region" aria-label="Browser diagnostic values" tabindex="0"><table><caption>Live calculation and numerical diagnostics</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Result</th></tr></thead><tbody id="dg-play-rows"></tbody></table></div>
+          <p id="dg-play-message" class="help"></p>
+          <p class="help">A zero can be mathematical, rounded, or underflowed. A finite inverse threshold may fail a round-trip or adjacent-integer check. Browser parameter limits are intentionally narrower than some VBA domains; a rejected browser input is not evidence that VBA rejects it.</p>
+        </div>
+        <div class="panel pe-output">
+          <p class="eyebrow">RETAINED EXCEL/VBA EVIDENCE</p><h3>Public API error survey · issue #331</h3>
+          <p id="dg-source" class="help"></p><p id="dg-source-hash" class="help dg-wrap"></p>
+          <p class="cmp-links"><a id="dg-source-link" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS">Pinned survey CSV</a><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/pull/417">Recorded evidence review</a><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/418">Recorded API edge differences</a></p>
+          <div class="metrics dg-metrics" role="group" aria-label="Historical survey counts">
+            <article class="metric"><p>Recorded cases</p><output id="dg-count">—</output></article>
+            <article class="metric"><p>Public functions</p><output id="dg-api-count">—</output></article>
+            <article class="metric"><p>#NUM! returns</p><output id="dg-num-count">—</output></article>
+            <article class="metric"><p>#VALUE! returns</p><output id="dg-value-count">—</output></article>
+          </div>
+          <p id="dg-other-count" class="help"></p>
+          <p class="help">The survey documents a general numerical-domain/nonfinite error rule and a text-input rule; empty cells are coerced to zero by Excel. It includes a documented unchecked simulation helper and deliberately retained edge differences. Inspect the exact observed return rather than inferring a universal rule.</p>
+          <div class="controls dg-controls">
+            <div class="pe-grid pe-top">
+              <div class="dg-function-select"><label for="dg-function">Public function</label><select id="dg-function"><option value="all">All functions</option></select></div>
+              <div><label for="dg-class">Input class</label><select id="dg-class"><option value="all">All classes</option></select></div>
+              <div><label for="dg-outcome">Recorded outcome</label><select id="dg-outcome"><option value="all">All outcomes</option></select></div>
+              <div><label for="dg-query">Search cases</label><input id="dg-query" type="search" placeholder="e.g. StdDev, e0000" maxlength="150"></div>
+            </div>
+            <div class="pe-actions"><button id="dg-filter-reset" class="secondary" type="button">Reset filters</button><p id="dg-filter-status" class="status" role="status"></p></div>
+          </div>
+          <div class="table-wrap dg-survey-table" role="region" aria-label="Recorded error survey inventory" tabindex="0"><table><caption>All survey observations, including numeric returns, worksheet errors and raw VBA return-type or raised-error codes</caption><thead><tr><th scope="col">Case</th><th scope="col">Function</th><th scope="col">Class</th><th scope="col">Changed argument</th><th scope="col">Arguments</th><th scope="col">Observed</th><th scope="col">Browser route</th></tr></thead><tbody id="dg-rows"></tbody></table></div>
+          <div class="dg-pagination"><button id="dg-prev" class="secondary" type="button">Previous</button><p id="dg-page" class="help" role="status"></p><button id="dg-next" class="secondary" type="button">Next</button></div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Selected survey case</h3><p id="dg-empty" class="help" hidden>No observations match the selected filters.</p>
+          <div id="dg-detail">
+            <div class="section-head compact"><div><p id="dg-case-title" class="eyebrow"></p><h4 id="dg-case-function" class="dg-wrap"></h4></div><button id="dg-load-case" class="secondary" type="button">Load into playground</button></div>
+            <p class="help">Exact retained argument tokens</p><pre id="dg-case-input" class="fr-formulas"></pre>
+            <div class="dg-detail-grid">
+              <div><h4>Recorded Excel/VBA return</h4><div class="table-wrap" role="region" aria-label="Recorded VBA result" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Observation</th></tr></thead><tbody id="dg-recorded-rows"></tbody></table></div></div>
+              <div><h4>Live browser replay (where mapped)</h4><div class="table-wrap" role="region" aria-label="Browser replay result" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Result</th></tr></thead><tbody id="dg-replay-rows"></tbody></table></div><p id="dg-replay-message" class="help"></p></div>
+            </div>
+            <p class="help">Hexadecimal observations are decoded as binary64 values; type codes and raised VBA error codes remain as recorded. The side-by-side routes are not asserted equivalent. No current VBA Status value is fabricated.</p>
+          </div>
+        </div>
+      </section>
+      <section id="validation-dashboard" aria-labelledby="vd-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">11 / Validation Dashboard</p><h2 id="vd-heading">Numerical assurance: evidence, guarantees and targets</h2></div></div>
+        <p>Inspect the repository's retained Excel/VBA regression record, regime-aware accuracy contracts, independent holdout, source binding and documented limitations. This is a read-only projection of committed assurance evidence, not a live Excel run or certification of the browser engine.</p>
+        <div class="panel pe-output">
+          <div class="section-head compact"><div><p class="eyebrow">RETAINED ASSURANCE STATE</p><h3 id="vd-release"></h3><p id="vd-version" class="help"></p></div><a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/blob/main/benchmark/PROVENANCE.md">Evidence policy</a></div>
+          <p id="vd-status" class="status" role="status"></p>
+          <div class="metrics vd-metrics" role="group" aria-label="Retained assurance indicators">
+            <article class="metric"><p>Excel regression</p><output id="vd-excel">—</output><small>Passed / recorded assertions</small></article>
+            <article class="metric"><p>Accuracy contracts</p><output id="vd-contracts">—</output><small>Main PASS / active registry</small></article>
+            <article class="metric"><p>Independent holdout</p><output id="vd-holdout">—</output><small>PASS / scored contracts</small></article>
+            <article class="metric"><p>Measured-target misses</p><output id="vd-targets">—</output><small>Main-grid passing contracts</small></article>
+          </div>
+          <p class="help">A guarantee gates the numerical release; the measured target is a separate, often stricter threshold. A passing guarantee can miss its measured target. Characterization-only rows carry no numerical promise. These counts are not the Lab's JavaScript test counts.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Excel execution and source identity</h3>
+          <p class="help">Certified candidate SHA (retained record)</p><p id="vd-candidate" class="vd-hash"></p>
+          <p class="cmp-links"><a id="vd-run" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/actions">Recorded Excel run</a><a id="vd-candidate-link" href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS">Candidate commit</a></p>
+          <div class="table-wrap" role="region" aria-label="Retained Excel regression record" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Retained observation</th></tr></thead><tbody id="vd-regression-rows"></tbody></table></div>
+          <h3 class="vd-subhead">Main-grid and holdout export bindings</h3>
+          <div class="table-wrap" role="region" aria-label="Grid export provenance" tabindex="0"><table><thead><tr><th scope="col">Evidence</th><th scope="col">Source commit</th><th scope="col">Export time (UTC)</th><th scope="col">Recorded rows</th><th scope="col">Bound modules</th><th scope="col">Source binding</th><th scope="col">Retained export</th></tr></thead><tbody id="vd-grid-rows"></tbody></table></div>
+          <p class="help">A documentation or Lab commit does not create new Excel evidence. Dates and the candidate are preserved. Exact/carried/stale source states follow the repository's generated assurance model and are checked by its Accuracy Gate. The static page is not a live validation of any later revision.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Coverage and always-gating checks</h3>
+          <div class="table-wrap" role="region" aria-label="Grid coverage" tabindex="0"><table><thead><tr><th scope="col">Coverage field</th><th scope="col">Count / status</th></tr></thead><tbody id="vd-coverage-rows"></tbody></table></div>
+          <h3 class="vd-subhead">Always-gating observations</h3>
+          <div class="table-wrap" role="region" aria-label="Always-gating checks" tabindex="0"><table><thead><tr><th scope="col">Evidence</th><th scope="col">Check</th><th scope="col">Evaluated</th><th scope="col">Violations</th><th scope="col">Notes</th></tr></thead><tbody id="vd-check-rows"></tbody></table></div>
+          <p class="help">Counts can refer to overlapping observations and should not be added as independent reference points. Monotonicity allowances are shown rather than suppressed.</p>
+        </div>
+        <div class="panel pe-output">
+          <h3>Measured-target exceptions</h3>
+          <p id="vd-target-note" class="help"></p>
+          <div class="table-wrap" role="region" aria-label="Measured target exceptions" tabindex="0"><table><thead><tr><th scope="col">Contract</th><th scope="col">Guarantee</th><th scope="col">Measured target</th><th scope="col">Main worst</th><th scope="col">Main verdict</th><th scope="col">Holdout target</th></tr></thead><tbody id="vd-target-rows"></tbody></table></div>
+          <h3 class="vd-subhead">Contract families</h3>
+          <div class="table-wrap vd-scroll" role="region" aria-label="Contract family counts" tabindex="0"><table><thead><tr><th scope="col">Family / kernel</th><th scope="col">Registry rows</th><th scope="col">Main PASS</th><th scope="col">Target misses</th><th scope="col">Holdout covered</th><th scope="col">Holdout PASS</th></tr></thead><tbody id="vd-family-rows"></tbody></table></div>
+        </div>
+        <div class="panel pe-output">
+          <div class="section-head compact"><div><p class="eyebrow">CONTRACT INVENTORY</p><h3>Inspect the official verdicts</h3></div><button id="vd-reset" class="secondary" type="button">Reset filters</button></div>
+          <div class="controls dg-controls">
+            <div class="pe-grid pe-top">
+              <div><label for="vd-family">Family / kernel</label><select id="vd-family"><option value="all">All families</option></select></div>
+              <div><label for="vd-metric">Metric</label><select id="vd-metric"><option value="all">All metrics</option></select></div>
+              <div><label for="vd-filter-state">Main verdict / target</label><select id="vd-filter-state"><option value="all">All rows</option><option value="PASS">PASS</option><option value="target-missed">Measured-target miss</option><option value="not-pass">Non-PASS (includes characterization)</option><option value="FAIL">FAIL</option><option value="PENDING">PENDING</option><option value="KNOWN LIMITATION">KNOWN LIMITATION</option><option value="CHARACTERIZATION ONLY">Characterization only</option></select></div>
+              <div><label for="vd-evidence">Holdout coverage</label><select id="vd-evidence"><option value="all">All rows</option><option value="holdout">In holdout</option><option value="main-only">Not in holdout</option></select></div>
+            </div>
+            <label for="vd-query">Search contract, regime or domain</label><input id="vd-query" type="search" maxlength="160" placeholder="e.g. Beta, inverse, balanced">
+            <p id="vd-filter-status" role="status" class="status"></p>
+          </div>
+          <div class="table-wrap vd-scroll" role="region" aria-label="Accuracy contract inventory" tabindex="0"><table><caption>Official main-grid and holdout verdicts. Blank thresholds are not invented.</caption><thead><tr><th scope="col">Contract</th><th scope="col">Metric</th><th scope="col">Guarantee</th><th scope="col">Measured target</th><th scope="col">Main worst</th><th scope="col">Main verdict</th><th scope="col">Holdout verdict</th></tr></thead><tbody id="vd-rows"></tbody></table></div>
+          <div class="dg-pagination"><button id="vd-prev" class="secondary" type="button">Previous</button><p id="vd-page" class="help" role="status"></p><button id="vd-next" class="secondary" type="button">Next</button></div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Selected contract</h3><p id="vd-empty" class="help" hidden>No contracts match these filters.</p>
+          <div id="vd-detail">
+            <h4 id="vd-case" class="dg-wrap" tabindex="-1"></h4><p id="vd-meta" class="help dg-wrap"></p><p id="vd-domain" class="vd-domain"></p>
+            <div class="table-wrap" role="region" aria-label="Selected contract evidence" tabindex="0"><table><thead><tr><th scope="col">Evidence field</th><th scope="col">Main grid</th><th scope="col">Independent holdout</th></tr></thead><tbody id="vd-detail-rows"></tbody></table></div>
+            <svg id="vd-ratio-chart" viewBox="0 0 760 260" role="img" aria-labelledby="vd-ratio-title vd-ratio-desc"><title id="vd-ratio-title">Error to threshold ratios</title><desc id="vd-ratio-desc">Select a contract to see descriptive ratios.</desc></svg>
+            <p id="vd-ratio-note" class="help"></p><p id="vd-holdout-provenance" class="help"></p>
+            <h4>Guarantee basis</h4><p id="vd-basis" class="help dg-wrap"></p>
+            <h4>Registry notes</h4><p id="vd-notes" class="help dg-wrap"></p>
+          </div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Numerical limitations and release readiness</h3><p id="vd-limit-count" class="help"></p>
+          <div class="table-wrap vd-scroll" role="region" aria-label="Numerical limitations register" tabindex="0"><table class="vd-long-table"><thead><tr><th scope="col">Limitation</th><th scope="col">Status</th><th scope="col">Affected functions</th><th scope="col">Domain</th><th scope="col">Observed effect</th><th scope="col">Evidence</th><th scope="col">Notes</th></tr></thead><tbody id="vd-limit-rows"></tbody></table></div>
+          <h3 class="vd-subhead">Retained release blocker register</h3><p id="vd-blocker-note" class="help"></p>
+          <div class="table-wrap vd-scroll" role="region" aria-label="Release blockers" tabindex="0"><table class="vd-long-table"><thead><tr><th scope="col">Issue</th><th scope="col">Class</th><th scope="col">Status</th><th scope="col">Summary</th></tr></thead><tbody id="vd-blocker-rows"></tbody></table></div>
+        </div>
+        <div class="panel pe-output">
+          <h3>Snapshot provenance</h3>
+          <p class="help">Git blob identities of the committed public authorities used to generate this dashboard. Links point to the current repository file, while the recorded blob identifies the precise snapshot content. The existing required Accuracy Gate cross-checks this projection against the authoritative source-bound model; the Lab CI regenerates it byte-for-byte. The snapshot does not contain runner identity or machine paths.</p>
+          <div class="table-wrap" role="region" aria-label="Snapshot source files" tabindex="0"><table><thead><tr><th scope="col">Repository source</th><th scope="col">Git blob SHA</th></tr></thead><tbody id="vd-source-rows"></tbody></table></div>
+        </div>
+      </section>
+      <section id="run-register" aria-labelledby="rr-heading" hidden>
+        <div class="section-head"><div><p class="eyebrow">12 / Run Register</p><h2 id="rr-heading">Save, replay and compare experiments</h2></div></div>
+        <p>Save an experiment's current controls and recalculate its summary values on demand. The register keeps inputs, selected numerical outputs, UTC timestamp and the exact calculation/evidence file identities. It does not record every chart point or automatically collect browsing activity.</p>
+        <div class="panel pe-output">
+          <h3>Local workspace</h3><p id="rr-storage" role="status" class="help"></p>
+          <p class="help">No account, network transmission, telemetry or server synchronization. Browser local storage is scoped to the website origin and is not encrypted by the Lab; other scripts on that origin may have access. Do not enter confidential portfolio, customer or personal data. Export only files you intend to retain or share.</p>
+          <div class="controls dg-controls"><div class="pe-grid dg-play-grid">
+            <div><label for="rr-source">Experiment to capture</label><select id="rr-source"></select></div>
+            <div><label for="rr-filter">History filter</label><select id="rr-filter"><option value="all">All experiments</option></select></div>
+          </div>
+          <p class="help">Configure the selected module first. Capture uses its current controls, not possibly stale displayed results. All relevant calculation inputs are retained; chart or sweep summaries are selective. Free text is not retained in diagnostic runs (use the documented probe tokens instead).</p>
+          <div class="pe-actions"><button id="rr-save" class="pe-primary" type="button">Calculate &amp; save current inputs</button><button id="rr-export" class="secondary" type="button">Export JSON</button><button id="rr-clear" class="secondary rr-destructive" type="button">Clear local history</button></div>
+          <div class="rr-import-line"><label for="rr-import">Import a register JSON file</label><input id="rr-import" type="file" accept=".json,application/json" aria-describedby="rr-import-help"></div>
+          <p id="rr-import-help" class="help">Versioned schema · maximum 100 runs and 1 MiB. Imports are untrusted claims, structurally validated without execution. Identical duplicate IDs are skipped; conflicting IDs or invalid payloads reject the entire import. Replay is a separate explicit action.</p>
+          <p id="rr-status" class="status" role="status"></p></div>
+          <div class="section-head compact"><div><h3 id="rr-count">0 / 100 runs</h3><p id="rr-inventory-note" class="help"></p></div></div>
+          <div class="table-wrap rr-scroll" role="region" aria-label="Local saved experiments" tabindex="0"><table><caption>Choose a saved run to inspect its inputs and recorded summary</caption><thead><tr><th scope="col">Created</th><th scope="col">Experiment</th><th scope="col">Case / family</th><th scope="col">Classification</th><th scope="col">Origin</th><th scope="col">Source identity</th></tr></thead><tbody id="rr-rows"></tbody></table></div>
+          <p id="rr-empty" class="help">No runs selected. Save a configured experiment or import a valid JSON register.</p>
+        </div>
+        <div id="rr-detail" hidden>
+          <div class="panel pe-output">
+            <h3 id="rr-title" class="dg-wrap">Selected experiment</h3><p id="rr-provenance" class="help"></p>
+            <div class="pe-actions"><button id="rr-replay" class="pe-primary" type="button">Replay with current engine</button><button id="rr-restore" class="secondary" type="button">Restore inputs in module</button><button id="rr-delete" class="secondary rr-destructive" type="button">Delete selected run</button><a id="rr-module-link" href="#explorer">Open module</a></div>
+            <h4>Recorded inputs</h4><pre id="rr-inputs" class="fr-formulas rr-pre"></pre>
+            <details><summary>Recorded source identities (ordered Git blob SHAs)</summary><pre id="rr-revision" class="fr-formulas rr-pre"></pre></details>
+            <h4>Recorded summary values</h4>
+            <div class="table-wrap" role="region" aria-label="Recorded experiment values" tabindex="0"><table><thead><tr><th scope="col">Metric</th><th scope="col">Recorded value</th></tr></thead><tbody id="rr-detail-rows"></tbody></table></div>
+            <p class="help">For evidence cases the recorded numbers are summary projections of retained source observations, not fresh Excel/VBA executions. Open the source module for full reference strings and provenance. An unavailable value remains unavailable; explicit infinity sentinels preserve mathematical log zeros or boundary densities.</p>
+          </div>
+          <div class="panel pe-output">
+            <h3>Replay result</h3><p id="rr-replay-note" class="help"></p>
+            <div class="table-wrap" role="region" aria-label="Replay differences" tabindex="0"><table><caption>Current browser summary minus recorded summary</caption><thead><tr><th scope="col">Metric</th><th scope="col">Recorded</th><th scope="col">Replayed</th><th scope="col">Difference</th><th scope="col">Equality</th></tr></thead><tbody id="rr-replay-rows"></tbody></table></div>
+            <p class="help">Equality is exact for the stored binary64 values and classification; it is not an accuracy tolerance or independent certification. A different source identity is disclosed even if the replay agrees. The original record is never overwritten by replay.</p>
+          </div>
+          <div class="panel pe-output">
+            <h3>Compare saved experiments</h3><div class="controls"><label for="rr-compare-select">Run B (selected run is A)</label><select id="rr-compare-select"></select></div><p id="rr-compare-note" class="help"></p>
+            <div class="table-wrap" role="region" aria-label="Saved run comparison" tabindex="0"><table><thead><tr><th scope="col">Metric</th><th scope="col">Run A</th><th scope="col">Run B</th><th scope="col">B − A</th><th scope="col">Equality</th></tr></thead><tbody id="rr-compare-rows"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+      <section id="roadmap" aria-labelledby="roadmap-heading">
+        <div class="section-head"><div><p class="eyebrow">13 / Development roadmap</p><h2 id="roadmap-heading">A modular validation workspace</h2></div></div>
+        <div class="roadmap">
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Start here and Probabilities &amp; Quantiles</h3><p>A module index with one-line purposes, plain-language definitions of f, F, S and the lower and upper quantiles, and worked examples that open the Explorer.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Distribution Explorer</h3><p>All 17 distribution surfaces, live plots, direct survival and inverse calculations, worksheet formulas and input diagnostics. Preview numerical domains vary by family.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Parameter Effects</h3><p>Three editable scenarios, shared plot scales, probability and quantile deltas, and one-factor sweeps for 16 parameterized distributions.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Extreme Tails Lab</h3><p>All 17 families, direct log-probabilities, cancellation and underflow diagnostics, plus log-input inverse experiments for six families.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Excel / VBA / Python Comparison</h3><p>91 source-bound cases, retained Excel and VBA measurements, Python references, live browser replay and descriptive error comparisons.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Errors &amp; Diagnostics</h3><p>2,431 retained API error-survey cases, 112 functions, mapped browser replays and a live numerical diagnostic playground.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Validation Dashboard</h3><p>Retained Excel regression, source bindings, full contract and holdout verdicts, measured-target misses, numerical limitations and readiness evidence.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Discrete Distributions Lab</h3><p>Six discrete families, event conventions, quantile jumps, direct log mass, interval comparisons and count moments.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Financial Risk Applications</h3><p>Market, credit, operational and model risk examples; VaR, Expected Shortfall, discrete atoms and frequency-severity loss mixtures.</p></article>
+          <article class="panel"><span class="tag">AVAILABLE IN THIS PREVIEW</span><h3>Run Register</h3><p>Explicit local history, replay with source identity, input restoration, saved-run comparison and strictly validated JSON import/export.</p></article>
+        </div>
+        <p class="help">See <a href="https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520">issue #520</a> for the full acceptance criteria. No VBA kernels or certification contracts are changed by this lab.</p>
+      </section>
+      <footer><span>Probability Lab · MPL-2.0</span><a href="../">Back to project website</a></footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>

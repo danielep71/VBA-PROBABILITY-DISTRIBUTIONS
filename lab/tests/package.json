@@ -1,0 +1,9 @@
+{
+  "name": "probability-lab-tests",
+  "private": true,
+  "description": "Test tooling for the browser-only Probability Lab. Not a published package; the Lab itself has no runtime dependencies.",
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.0"
+  }
+}
