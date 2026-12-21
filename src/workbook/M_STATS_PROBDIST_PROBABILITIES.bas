@@ -39,7 +39,6 @@ Public Function ProbabilitiesSheet() As Worksheet
     Err.Raise vbObjectError + 257, "ProbabilitiesSheet", "Probabilities worksheet is missing."
 End Function
 
-
 Public Function ProbabilitiesIsActive() As Boolean
     ' True when this workbook's active sheet is the Probabilities sheet: the
     ' Ribbon commands then act on it instead of the Explorer.
@@ -49,7 +48,6 @@ Public Function ProbabilitiesIsActive() As Boolean
     End If
 End Function
 
-
 Public Function ProbabilitiesReady() As Boolean
     ' True when the sheet exists with its chart, so the commands can run.
     On Error GoTo Failed
@@ -58,7 +56,6 @@ Public Function ProbabilitiesReady() As Boolean
 Failed:
     ProbabilitiesReady = False
 End Function
-
 
 Public Sub ResetProbabilitiesInputs(Optional ByVal Confirm As Boolean = True)
     Dim Sheet As Worksheet
@@ -85,7 +82,6 @@ Failed:
     Application.EnableEvents = SavedEvents
     Err.Raise vbObjectError + 258, "ResetProbabilitiesInputs", Failure
 End Sub
-
 
 Public Sub ProbabilitiesInputsChanged(ByVal Target As Range)
     ' Called by Workbook_SheetChange. Choosing a family in D6 loads its
@@ -122,7 +118,6 @@ Failed:
            "Probabilities and Quantiles"
 End Sub
 
-
 Public Sub ProbabilitiesOpened()
     ' Called by Workbook_Open. A file saved while macros were off, or with
     ' another family's chart types, opens with a stale chart, number formats
@@ -137,7 +132,6 @@ Public Sub ProbabilitiesOpened()
     ThisWorkbook.Saved = WasSaved
     On Error GoTo 0
 End Sub
-
 
 Public Sub RefreshProbabilities()
     ' Recalculates the sheet and sets the chart for the family's kind: a
@@ -206,7 +200,6 @@ Failed:
     Err.Raise vbObjectError + 259, "RefreshProbabilities", Failure
 End Sub
 
-
 Public Sub ApplyProbabilitiesDecimals(ByVal Sheet As Worksheet)
     ' Formats the results and the grid with the number of decimals in D14. A
     ' value that is not a whole number from 0 to 15 leaves the formats as they
@@ -239,7 +232,6 @@ Failed:
     On Error GoTo 0
     Err.Raise vbObjectError + 262, "ApplyProbabilitiesDecimals", Failure
 End Sub
-
 
 Public Sub ApplyProbabilitiesMessages(ByVal Sheet As Worksheet)
     ' Gives the parameter cells D7:D10 the input and error messages of the
@@ -276,13 +268,11 @@ Failed:
     Err.Raise vbObjectError + 263, "ApplyProbabilitiesMessages", Failure
 End Sub
 
-
 Private Function TableRange(ByVal TableName As String) As Range
     ' A range of the Explorer's family table, by its workbook name: the names
     ' refer to another sheet, which a sheet's own Range(Name) does not follow.
     Set TableRange = ThisWorkbook.Names.Item(TableName).RefersToRange
 End Function
-
 
 Private Function FamilyRow(ByVal Sheet As Worksheet) As Long
     ' Row of the selected family in the table, or 0 when D6 is not a family.
@@ -291,13 +281,11 @@ Private Function FamilyRow(ByVal Sheet As Worksheet) As Long
     If IsError(Position) Then FamilyRow = 0 Else FamilyRow = CLng(Position)
 End Function
 
-
 Private Function IsDiscrete(ByVal Sheet As Worksheet) As Boolean
     Dim Row As Long
     Row = FamilyRow(Sheet)
     If Row > 0 Then IsDiscrete = (CStr(TableRange("ExplorerKind").Cells(Row, 1).Value2) = "Discrete")
 End Function
-
 
 Private Sub LoadFamilyDefaults(ByVal Sheet As Worksheet)
     ' Writes the family's parameters and the points a and b. The caller has
@@ -314,7 +302,6 @@ Private Sub LoadFamilyDefaults(ByVal Sheet As Worksheet)
     ApplyProbabilitiesDecimals Sheet
     ApplyProbabilitiesMessages Sheet
 End Sub
-
 
 Private Sub SetDefaultPoints(ByVal Sheet As Worksheet)
     ' Puts a and b at fixed shares of the plot window the family suggests for

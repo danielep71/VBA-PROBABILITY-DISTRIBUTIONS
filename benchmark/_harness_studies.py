@@ -126,7 +126,6 @@ Public Sub Test_STATS_PROBDIST_RunStudies()
     EndRun
 End Sub
 
-
 Private Sub RunStudyBatteries()
 '
 '==============================================================================
@@ -139,7 +138,6 @@ Private Sub RunStudyBatteries()
 '
     Debug.Print "== STUDY BATTERIES: private arithmetic ports of the #26 studies"
 ''' + CALLS + '''End Sub
-
 
 Private Sub RunSlowProductionBatteries()
 '
@@ -155,6 +153,7 @@ Private Sub RunSlowProductionBatteries()
 '
     Debug.Print "== SLOW PRODUCTION BATTERIES: Gamma cap, seams and public integration"
 ''' + SEAM + FOLLOWER + '''End Sub
+
 ' END study batteries (#300)
 
 

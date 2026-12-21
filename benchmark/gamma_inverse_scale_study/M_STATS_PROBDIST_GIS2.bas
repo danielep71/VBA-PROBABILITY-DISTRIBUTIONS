@@ -160,7 +160,6 @@ Err_Handler:
            vbExclamation, "Gamma inverse second holdout"
 End Sub
 
-
 Private Function GammaInverse( _
     ByVal P As Double, _
     ByVal A As Double, _
@@ -182,7 +181,6 @@ Err_Handler:
     GammaInverse = "ERROR"
 End Function
 
-
 Private Function ChiSquareInverse( _
     ByVal P As Double, _
     ByVal A As Double) _
@@ -202,7 +200,6 @@ Private Function ChiSquareInverse( _
 Err_Handler:
     ChiSquareInverse = "ERROR"
 End Function
-
 
 Private Function RoundTrip( _
     ByVal QuantileBits As String, _
@@ -231,7 +228,6 @@ Err_Handler:
     RoundTrip = "ERROR"
 End Function
 
-
 Private Function LogUnit( _
     ByVal P As Double, _
     ByVal A As Double) _
@@ -253,7 +249,6 @@ Err_Handler:
     LogUnit = "ERROR"
 End Function
 
-
 Private Function IsBits(ByVal Text As String) As Boolean
 '
 '==============================================================================
@@ -274,7 +269,6 @@ Private Function IsBits(ByVal Text As String) As Boolean
     IsBits = True
 End Function
 
-
 Private Function FromBits(ByVal Text As String) As Double
 '
 '==============================================================================
@@ -294,7 +288,6 @@ Private Function FromBits(ByVal Text As String) As Double
     FromBits = Number.Value
 End Function
 
-
 Private Function ToBits(ByVal X As Double) As String
 '
 '==============================================================================
@@ -312,7 +305,6 @@ Private Function ToBits(ByVal X As Double) As String
     ToBits = Right$("00000000" & Hex$(Words.High), 8) & _
              Right$("00000000" & Hex$(Words.Low), 8)
 End Function
-
 
 Private Function ResolveGridPath() As String
 '

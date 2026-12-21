@@ -195,13 +195,27 @@ FIDELITY_FUNCTIONS = {
 # The model ports today's source, so it is not compared with them; they are
 # counted under "fidelity.predates_source". Dates are those of the commits.
 PREDATES = {
-    "beta_f_unbalanced": "exported 2026-07-19, before the Loader dispatch of "
+    "beta_f_unbalanced": "the study grid, kept as a record (#499): exported 2026-07-19, "
+                         "before the Loader dispatch of "
                          "PROB_TryBetaRegularized (2026-07-29) and the later changes "
                          "to PROB_TryBetaLogPdf, PROB_TryDeviancePart and "
                          "PROB_StirlingError",
+    "prefactor_rule": "exported before the prefactor rule of #175 (candidate 8721b6c, "
+                      "2026-11-26), which changed the dispatch of PROB_TryBetaRegularized "
+                      "and the far branch of PROB_TryDeviancePart; these study grids have no "
+                      "unattended export and are kept as records of their studies "
+                      "(observation_sets/INVENTORY.md, #499)",
 }
 # holdout_older was re-exported on 2026-11-06 (#81, run 42210983927) and is
 # compared like every other grid since.
+# The sets below hold observations of the source of before #175: the study
+# grids without an unattended export. The rows of the main grid are all
+# filled by the main exporter since #499, its four study sets included
+# (MAIN_SCOPE of apply_excel_export.py).
+NOT_EXPORTED_SINCE_175 = ("beta_f_unbalanced/", "cdf_large_shape/", "density_large_shape/",
+                          "excel_comparison/")
+MAIN_EXPORTED = ("main grid", "delta_seam_study", "beta_f_unbalanced", "beta_f_inverse",
+                 "density_helpers")
 
 
 def reaches_loader(q, r):
@@ -216,9 +230,18 @@ def reaches_loader(q, r):
 def predates(grid, q, r):
     if not reaches_loader(q, r):
         return None
-    if grid.startswith("beta_f_unbalanced/") or r.get("evidence_set") == "beta_f_unbalanced":
+    if grid.startswith("beta_f_unbalanced/"):
         return "beta_f_unbalanced"
     return None
+
+
+def predates_175(grid, q, r):
+    """True for a row the rule of #175 can change that was not exported after it."""
+    if q not in ("Beta_Density", "Beta_Survival", "Beta_Cumulative"):
+        return False
+    if grid.startswith(NOT_EXPORTED_SINCE_175):
+        return True
+    return (grid == GRIDS[0]) and r.get("evidence_set") not in MAIN_EXPORTED
 
 
 def fidelity():
@@ -237,7 +260,7 @@ def fidelity():
             refused += 1
             continue
         d = ulp_distance(modelled, float(parse_observed(raw)))
-        reason = predates(g, q, r)
+        reason = predates(g, q, r) or ("prefactor_rule" if predates_175(g, q, r) else None)
         if reason:
             o = old.setdefault(reason, {"why": PREDATES[reason], "observations": 0,
                                         "exact": 0, "max_ulps": 0})

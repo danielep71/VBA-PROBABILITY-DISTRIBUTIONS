@@ -163,7 +163,7 @@ Option Private Module
 '     The gamma series is therefore the binding kernel: it exhausts a 100000
 '     budget while the beta CF is still in the low thousands. The scaled
 '     double-double pair behind the public P and Q (#26) stops more tightly and
-'     needs about 1.32 times the series' terms, so it reaches its own 100000 cap
+'     needs about 1.5 times the series' terms, so it reaches its own 100000 cap
 '     first (near x = a from a of about 1.07E8, where the series still converges
 '     to about 1.9E8); the public P and Q then fall back to the series. Since
 '     #314 the binary64 route answers first wherever its tail can be trusted
@@ -210,13 +210,26 @@ Private Const PROB_GAMMAINV_FAST_MIN_SHAPE As Double = 0.01 'Gamma inverse: the 
 'elsewhere and is unchanged above A = 1E6), so they keep PROB_NUM_EPS.
 'Since #314 the public P and Q try the binary64 route first; where it declines
 'they delegate to the scaled double-double pair (#26). The pair's
-'series stops at 2^-68 and needs about 1.32 times these terms (67921 at df 1E8),
+'series stops at 2^-68 and needs about 1.5 times these terms (67921 at df 1E8),
 'still inside its own 100000 cap; this series answers where the pair is not.
 Private Const PROB_GAMMA_SERIES_EPS    As Double = PROB_MACH_EPS 'Stop for the ascending gamma series only; see the note above
 Private Const PROB_INV_MAX_ITER        As Long = 200      'Safeguarded Newton iterations
 Private Const PROB_BETAINV_FAST_ITER   As Long = 60       'Beta inverse: binary64 Newton iterations before the pair loop takes over (#359)
 Private Const PROB_BETAINV_FAST_EPS    As Double = 8.9E-16 'Beta inverse: stop of the binary64 fraction inside the Newton loop; admits a last change of up to 4 * 2^-52 (#359)
+Private Const PROB_BETAINV_POLISH_STOP As Long = 64       'Beta inverse polish: the pair fraction stops within 2^-64 of one (#518)
+Private Const PROB_BETAINV_POLISH_SPAN As Double = 65536#  'Beta inverse polish: a Newton step of at most this many Doubles ends it (#518)
+Private Const PROB_BETAINV_DIRECT_MIN  As Double = 0.015625 'Beta inverse: the matched tail is forced only where U and 1 - U are at least this (#518)
+Private Const PROB_BETAINV_REORIENT_ITER As Long = 8      'Beta inverse: Newton steps that re-solve the small member after the old routine (#361)
+Private Const PROB_BETA_TAIL_BY_MEAN   As Long = 0        'PROB_TryBetaTailsPair: the tail computed directly is chosen by the mean
+Private Const PROB_BETA_TAIL_LOWER     As Long = 1        'PROB_TryBetaTailsPair: the lower tail is computed directly (#518)
+Private Const PROB_BETA_TAIL_UPPER     As Long = 2        'PROB_TryBetaTailsPair: the upper tail is computed directly (#518)
 Private Const PROB_BD0_MAX_ITER         As Long = 1000     'Loader deviance series iteration guard
+Private Const PROB_BD0_RATIO_MIN        As Double = 1E-100 'Smallest deviance argument whose ratio is formed directly (#175)
+Private Const PROB_BD0_RATIO_MAX        As Double = 1E+100 'Largest deviance argument whose ratio is formed directly (#175)
+Private Const PROB_BP_LOG_TWO_HIGH      As Double = 0.693147180559945 + 3.33066907387547E-16 'Log(2), the Double nearest to it, from two 15-digit literals (#498)
+Private Const PROB_BP_LOG_TWO_LOW       As Double = 2.3190468138463E-17 'Log(2) minus PROB_BP_LOG_TWO_HIGH (#498)
+Private Const PROB_BP_ATANH_MAX_TERMS   As Long = 80       'Terms allowed to the pair logarithm of a ratio; about 22 are used (#498)
+Private Const PROB_BP_ATANH_STOP        As Double = 1E-34  'A series term at most this share of the sum ends the pair logarithm (#498)
 Private Const PROB_BLP_TINY_PRODUCT As Double = 1E-300 'Below this the N*X / N*Y deviance argument is formed in log space to preserve the caller''s stable logs
 
 'Positive-ratio dispatch cutoffs for ICR-P1-01A (#13). Both derive from
@@ -257,7 +270,12 @@ Public Enum PROB_PositiveRatioClass
     PROB_PRC_PRECISION_RECOVERY = 1    'Positive subnormal below the cutoff
     PROB_PRC_HARD_UNDERFLOW = 2        'Positive ratio stored as zero
 End Enum
-Private Const PROB_IBETA_LOADER_MIN_SHAPE As Double = 1000# 'A + B at or above which the incomplete-beta factor uses the Loader decomposition instead of the literal form (measured crossover; see the COMPUTE COMMON FACTOR comment in PROB_TryBetaRegularized and benchmark/cdf_large_shape)
+Private Const PROB_IBETA_LOADER_MIN_SHAPE As Double = 1000# 'A + B at or above which the incomplete-beta factor always uses the Loader decomposition (measured; benchmark/cdf_large_shape). Below it, PROB_IBetaUsesLoader takes it when both shapes are at least PROB_IBETA_LOADER_MIN_EACH
+Private Const PROB_IBETA_LOADER_MIN_EACH As Double = 0.5 'Both shapes at or above which the incomplete-beta factor uses the Loader decomposition at any A + B (#175)
+Private Const PROB_IBETA_PAIR_MIN_SHAPE As Double = 100000# 'A + B at or above which the incomplete beta takes its arguments, its factor and its fraction as pairs of Doubles (#495)
+Public Const PROB_PAIR_GATE_LOG As Double = 60# 'Absolute logarithm of a mass or density from which its pair route answers (#513)
+Public Const PROB_PAIR_GATE_SHAPE As Double = 10000# 'Shape from which the Binomial, Negative Binomial and Hypergeometric masses and the Beta density take their pair route (#513)
+Public Const PROB_PAIR_GATE_SHAPE_SMALL As Double = 1000# 'Shape from which the F, Gamma and Chi-square densities take their pair route (#513)
 Public Const PROB_DENSITY_SHAPE_MAX As Double = 1E+20 'Validated large-shape density envelope (Gamma/Chi-square/Beta/F); measured, benchmark/density_large_shape
 Private Const PROB_HALF_DIFF_CUTOFF    As Double = 20#    'Z at or above which the asymptotic half-difference wins
 Private Const PROB_LOGBETA_STABLE_RATIO As Double = 0.1     'Small/Large below this uses the stable LogGamma difference (validated by the committed seam study and independent holdout)
@@ -686,7 +704,6 @@ Private Function PROB_LogGamma1pSeries( _
         PROB_LogGamma1pSeries = Acc * X
 End Function
 
-
 Public Function PROB_LogGammaHalfDiff( _
     ByVal Z As Double) _
     As Double
@@ -745,7 +762,6 @@ Public Function PROB_LogGammaHalfDiff( _
             W * W2 * W2 / 640# + _
             17# * W * W2 * W2 * W2 / 14336#
 End Function
-
 
 Public Function PROB_LogGammaDelta( _
     ByVal LargeArg As Double, _
@@ -844,7 +860,6 @@ Public Function PROB_LogGammaDelta( _
             Increment + _
             PROB_Log1p(dA / Az)
 End Function
-
 
 Public Function PROB_LogBeta( _
     ByVal A As Double, _
@@ -953,7 +968,6 @@ Public Function PROB_LogBeta( _
             PROB_LogGamma(A + B)
 End Function
 
-
 '==============================================================================
 ' POSITIVE-RATIO DISPATCH, STIRLING ERROR AND LOG-DENSITY KERNELS
 '==============================================================================
@@ -1038,7 +1052,6 @@ Public Function PROB_ClassifyPositiveRatio( _
 
         PROB_ClassifyPositiveRatio = PROB_PRC_DIRECT
 End Function
-
 
 Public Function PROB_TryPositiveRatioTails( _
     ByVal Shape As Double, _
@@ -1149,7 +1162,6 @@ Public Function PROB_TryPositiveRatioTails( _
         PROB_TryPositiveRatioTails = True
 End Function
 
-
 Public Function PROB_TryPositiveRatioLogPdf( _
     ByVal Shape As Double, _
     ByVal LogStandardX As Double, _
@@ -1218,7 +1230,6 @@ Public Function PROB_TryPositiveRatioLogPdf( _
 
     PROB_TryPositiveRatioLogPdf = True
 End Function
-
 
 Public Function PROB_StirlingError( _
     ByVal n As Double) _
@@ -1419,40 +1430,76 @@ Public Function PROB_TryDeviancePart( _
     ByRef FailMsg As String) _
     As Boolean
 '
-'==============================================================================
-' PROB_TryDeviancePart
+'------------------------------------------------------------------------------
+'                          LOADER DEVIANCE COMPONENT
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Computes Loader's deviance component
 '
 '       bd0(X, MeanPart) = X * Log(X / MeanPart) + MeanPart - X
 '
-'   without cancellation when X is close to MeanPart.
+'   without cancellation when X is close to MeanPart
 '
-' PREFER THE LOG-PDF HELPERS
+' WHY THIS EXISTS
+'   The saddle-point form of a density or of an incomplete-beta prefactor is
+'   exp(-bd0) times a slowly varying factor. Near the mean the three terms of
+'   bd0 cancel, and the literal expression loses every digit; the series does
+'   not
+'
+' INPUTS
+'   X
+'     Observed part; X >= 0
+'
+'   MeanPart
+'     Expected part; MeanPart > 0
+'
+'   Result
+'     Receives the non-negative deviance component
+'
+'   FailMsg
+'     Receives the failure description when the function returns FALSE
+'
+' RETURNS
+'   Boolean
+'     TRUE  => Result contains the non-negative deviance component
+'     FALSE => The bounded series did not converge, or the direct expression
+'              was negative by more than rounding
+'
+' BEHAVIOR
+'   - X <= 0 returns the limit MeanPart
+'   - Abs(X - MeanPart) < 0.1 * (X + MeanPart): Loader's convergent odd-power
+'     series
+'   - Otherwise the direct expression, with one logarithm of a ratio (#175):
+'       X * Log1p((X - MeanPart) / MeanPart) - (X - MeanPart) while X is
+'       within a factor of two of MeanPart, where X - MeanPart is exact;
+'       X * Log(X / MeanPart) - (X - MeanPart) beyond it
+'   - With an argument outside PROB_BD0_RATIO_MIN to PROB_BD0_RATIO_MAX the
+'     ratio could overflow, and the two logarithms are subtracted instead
+'
+' ERROR POLICY
+'   Predictable numerical failure is reported through FALSE and FailMsg.
+'   Nothing is raised
+'
+' DEPENDENCIES
+'   - PROB_Log1p
+'   - PROB_BD0_MAX_ITER, PROB_BD0_RATIO_MIN, PROB_BD0_RATIO_MAX, PROB_MACH_EPS
+'
+' NOTES
+'   Subtracting Log(X) - Log(MeanPart) rounds each logarithm at its own size,
+'   and the difference loses a factor of about Log(X) / Log(X / MeanPart):
+'   3.7E-13 in an incomplete-beta prefactor at shapes of a few hundred, and
+'   4.9E-12 in a Gamma density, both measured in Excel before #175
+'
 '   This is a low-level primitive with a fragile contract. The Beta case needs
 '   the DECOMPOSITION bd0(A, N*X) + bd0(B, N*Y) rather than a raw deviance, and
 '   passing the wrong arrangement produces a plausible wrong number rather than
 '   an error. PROB_TryGammaLogPdf and PROB_TryBetaLogPdf encapsulate the correct
-'   arrangements and should be used in preference to calling this directly.
-'
-' PRECONDITION
-'   X >= 0 and MeanPart > 0.
-'
-' METHOD
-'   Uses Loader's convergent odd-power series when
-'   Abs(X-MeanPart) < 0.1 * (X+MeanPart); otherwise uses the direct expression
-'   with Log(X)-Log(MeanPart), avoiding overflow in X/MeanPart.
-'
-' RETURNS
-'   Boolean
-'     TRUE  => Result contains the non-negative deviance component.
-'     FALSE => The bounded series did not converge.
+'   arrangements and should be used in preference to calling this directly
 '
 ' UPDATED
-'   2026-07-19 - Loader bd0 implementation with an explicit iteration guard.
-'==============================================================================
-'
+'   2026-11-26
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -1478,52 +1525,55 @@ Public Function PROB_TryDeviancePart( _
         End If
 
 '------------------------------------------------------------------------------
-' CHOOSE NUMERICAL BRANCH
+' USE THE SERIES NEAR EQUALITY
 '------------------------------------------------------------------------------
+    'Form the difference and the sum that choose the branch
         Difference = X - MeanPart
         SumArguments = X + MeanPart
-
-    'Use the convergent series near equality
+    'Sum the convergent series until a term no longer changes the sum
         If Abs(Difference) < 0.1 * SumArguments Then
             V = Difference / SumArguments
             V2 = V * V
             SumValue = Difference * V
             Ej = 2# * X * V
-
             For IterIdx = 1 To PROB_BD0_MAX_ITER
                 Ej = Ej * V2
                 Term = Ej / (2# * CDbl(IterIdx) + 1#)
                 NewSum = SumValue + Term
-
                 If NewSum = SumValue Then
                     Result = NewSum
                     PROB_TryDeviancePart = True
                     Exit Function
                 End If
-
                 ScaleValue = Abs(NewSum)
                 If ScaleValue < 1# Then ScaleValue = 1#
-
                 If Abs(Term) <= PROB_MACH_EPS * ScaleValue Then
                     Result = NewSum
                     PROB_TryDeviancePart = True
                     Exit Function
                 End If
-
                 SumValue = NewSum
             Next IterIdx
-
             FailMsg = "Loader deviance series failed to converge in " & _
                       PROB_BD0_MAX_ITER & " iterations"
             Exit Function
         End If
 
 '------------------------------------------------------------------------------
-' DIRECT BRANCH
+' USE THE DIRECT EXPRESSION AWAY FROM EQUALITY
 '------------------------------------------------------------------------------
-    'Away from equality the direct expression is well conditioned
-        Result = X * (Log(X) - Log(MeanPart)) + MeanPart - X
-
+    'Away from equality the direct expression is well conditioned once it
+    'takes one logarithm of a ratio: Log1p of the exact difference within a
+    'factor of two, the ratio itself beyond it, and the two logarithms only
+    'where a ratio of the arguments could overflow
+        If X < PROB_BD0_RATIO_MIN Or X > PROB_BD0_RATIO_MAX _
+            Or MeanPart < PROB_BD0_RATIO_MIN Or MeanPart > PROB_BD0_RATIO_MAX Then
+            Result = X * (Log(X) - Log(MeanPart)) + MeanPart - X
+        ElseIf X >= 0.5 * MeanPart And X <= 2# * MeanPart Then
+            Result = X * PROB_Log1p(Difference / MeanPart) - Difference
+        Else
+            Result = X * Log(X / MeanPart) - Difference
+        End If
     'Clamp a tiny negative round-off to the mathematical lower bound zero
         If Result < 0# Then
             If Abs(Result) <= PROB_MACH_EPS * (X + MeanPart) Then
@@ -1534,9 +1584,13 @@ Public Function PROB_TryDeviancePart( _
             End If
         End If
 
+'------------------------------------------------------------------------------
+' RETURN SUCCESS
+'------------------------------------------------------------------------------
+    'Report a valid deviance component
         PROB_TryDeviancePart = True
-End Function
 
+End Function
 
 Public Function PROB_TryGammaLogPdf( _
     ByVal StandardX As Double, _
@@ -1606,7 +1660,6 @@ Public Function PROB_TryGammaLogPdf( _
 '------------------------------------------------------------------------------
     PROB_TryGammaLogPdf = True
 End Function
-
 
 Public Function PROB_TryBetaLogPdf( _
     ByVal X As Double, _
@@ -1719,8 +1772,6 @@ Public Function PROB_TryBetaLogPdf( _
     PROB_TryBetaLogPdf = True
 End Function
 
-
-
 Public Function PROB_LogChoose( _
     ByVal n As Double, _
     ByVal K As Double) _
@@ -1795,10 +1846,52 @@ Public Function PROB_LogChoose( _
                          PROB_StirlingError(n) - PROB_StirlingError(K) - PROB_StirlingError(j)
 End Function
 
-
 '==============================================================================
 ' REGULARIZED INCOMPLETE BETA
 '==============================================================================
+
+Private Function PROB_IBetaUsesLoader( _
+    ByVal A As Double, _
+    ByVal B As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                CHOOSE THE FORM OF THE INCOMPLETE-BETA FACTOR
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Says whether the factor X^A * Y^B / Beta(A, B) takes the Loader
+'   decomposition (TRUE) or the literal form (FALSE) at shapes A and B
+'
+' WHY THIS EXISTS
+'   PROB_TryBetaRegularized and PROB_TryBetaTailsPair must form the same
+'   factor, or the beta inverse solves a different function from the one the
+'   forward call returns. One predicate keeps them together
+'
+' RETURNS
+'   TRUE from A + B = PROB_IBETA_LOADER_MIN_SHAPE, where the literal form
+'   degrades without bound (8.5E-13 at A = B = 1E4), and whenever both shapes
+'   are at least PROB_IBETA_LOADER_MIN_EACH, where it lost up to 5.0E-13 in
+'   Excel to the Loader form's few E-15 (#175). FALSE with a shape below
+'   that and A + B below the first bound: the literal form the tiny-shape
+'   contracts were validated against
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Take the Loader form at large shapes and wherever both are at least 1/2
+        If A + B >= PROB_IBETA_LOADER_MIN_SHAPE Then
+            PROB_IBetaUsesLoader = True
+        ElseIf A >= PROB_IBETA_LOADER_MIN_EACH And B >= PROB_IBETA_LOADER_MIN_EACH Then
+            PROB_IBetaUsesLoader = True
+        Else
+            PROB_IBetaUsesLoader = False
+        End If
+
+End Function
 
 Public Function PROB_TryBetaRegularized( _
     ByVal X As Double, _
@@ -1809,35 +1902,82 @@ Public Function PROB_TryBetaRegularized( _
     ByRef FailMsg As String) _
     As Boolean
 '
-'==============================================================================
-' PROB_TryBetaRegularized
+'------------------------------------------------------------------------------
+'                         REGULARIZED INCOMPLETE BETA
 '------------------------------------------------------------------------------
 ' PURPOSE
-'   Computes the regularized incomplete beta function I_X(A, B).
+'   Computes the regularized incomplete beta function I_X(A, B)
 '
-' PRECONDITION
-'   A > 0, B > 0, X >= 0, Y >= 0, and X + Y = 1 in exact arithmetic.
+' WHY THIS EXISTS
+'   The Beta, F, Student t, Binomial and Negative binomial probabilities all
+'   reduce to I_X(A, B). The caller passes both X and its complement Y, each
+'   computed from a form that does not cancel, and this routine never forms
+'   1 - X or 1 - Y internally. That one change is what makes the Student t CDF
+'   exact near zero: with a single argument, X = df / (df + x^2) rounds to
+'   exactly 1 as soon as x^2/df drops below 1.1E-16, and the CDF collapses to
+'   exactly 0.5, losing eight digits
 '
-' WHY TWO ARGUMENTS
-'   The caller passes both X and its complement Y, each computed from a form that
-'   does not cancel. This routine never forms 1 - X or 1 - Y internally. That one
-'   change is what makes the Student t CDF exact near zero: with a single
-'   argument, X = df / (df + x^2) rounds to exactly 1 as soon as x^2/df drops
-'   below 1.1E-16, and the CDF collapses to exactly 0.5, losing eight digits.
+' INPUTS
+'   X
+'     Argument; X >= 0
+'
+'   Y
+'     Complement of the argument; Y >= 0, and X + Y = 1 in exact arithmetic
+'
+'   A
+'     First shape; A > 0
+'
+'   B
+'     Second shape; B > 0
+'
+'   Result
+'     Receives I_X(A, B); left unchanged on failure
+'
+'   FailMsg
+'     Receives the failure description when the function returns FALSE
 '
 ' RETURNS
 '   Boolean
-'     TRUE  => Result holds I_X(A, B).
+'     TRUE  => Result holds I_X(A, B)
 '     FALSE => the continued fraction did not converge; FailMsg says so and
-'              Result is left unchanged.
+'              Result is left unchanged
+'
+' BEHAVIOR
+'   - X <= 0 returns 0 and Y <= 0 returns 1, exactly
+'   - The common factor X^A * Y^B / Beta(A, B) is formed in logs: the Loader
+'     decomposition where PROB_IBetaUsesLoader says so, the literal form
+'     elsewhere
+'   - The continued fraction is evaluated at X below the mean and at Y, with
+'     the shapes swapped, elsewhere
+'   - The result is clamped to the closed unit interval
+'   - From A + B = PROB_IBETA_PAIR_MIN_SHAPE, with both arguments inside the
+'     unit interval, PROB_TryBetaRegularizedPair answers first: the smaller
+'     argument is taken as given and the other is one minus it, formed
+'     exactly as a pair of Doubles (#495). Where it declines, the steps above
+'     answer as before
+'
+' ERROR POLICY
+'   Predictable numerical failure is reported through FALSE and FailMsg.
+'   Nothing is raised
 '
 ' DEPENDENCIES
+'   - PROB_IBetaUsesLoader
 '   - PROB_LogBeta
-'   - PROB_TryBetaLogPdf (A + B >= PROB_IBETA_LOADER_MIN_SHAPE)
+'   - PROB_TryBetaLogPdf
 '   - PROB_TryExp
 '   - PROB_TryBetaContinuedFraction
-'==============================================================================
+'   - PROB_TryBetaRegularizedPair
+'   - PROB_BP_Sum
 '
+' NOTES
+'   One minus a Double of at least one half is a Double. So whichever of X
+'   and Y the caller was given, the smaller is exact and the larger is one
+'   minus it
+'
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -1845,6 +1985,10 @@ Public Function PROB_TryBetaRegularized( _
     Dim Bt                  As Double          'Common beta factor
     Dim CFValue             As Double          'Continued-fraction value
     Dim Value               As Double          'Working result
+    Dim XH                  As Double          'X, high part
+    Dim XL                  As Double          'X, low part
+    Dim YH                  As Double          'Y, high part
+    Dim YL                  As Double          'Y, low part
 
 '------------------------------------------------------------------------------
 ' HANDLE BOUNDARIES
@@ -1855,7 +1999,6 @@ Public Function PROB_TryBetaRegularized( _
             PROB_TryBetaRegularized = True
             Exit Function
         End If
-
         If Y <= 0# Then
             Result = 1#
             PROB_TryBetaRegularized = True
@@ -1863,32 +2006,51 @@ Public Function PROB_TryBetaRegularized( _
         End If
 
 '------------------------------------------------------------------------------
+' TAKE THE PAIR ROUTE AT LARGE SHAPES
+'------------------------------------------------------------------------------
+    'From this size the continued fraction stagnates in one Double and the
+    'factor feels the rounding of its arguments. Take the smaller argument as
+    'given, form the other exactly, and carry both, the factor and the
+    'fraction as pairs (#495)
+        If A + B >= PROB_IBETA_PAIR_MIN_SHAPE And X < 1# And Y < 1# Then
+            If X <= Y Then
+                XH = X
+                XL = 0#
+                PROB_BP_Sum 1#, -X, YH, YL
+            Else
+                YH = Y
+                YL = 0#
+                PROB_BP_Sum 1#, -Y, XH, XL
+            End If
+            If PROB_TryBetaRegularizedPair(XH, XL, YH, YL, A, B, Value) Then
+                Result = Value
+                PROB_TryBetaRegularized = True
+                Exit Function
+            End If
+        End If
+
+'------------------------------------------------------------------------------
 ' COMPUTE COMMON FACTOR
 '------------------------------------------------------------------------------
     'Compute the log of X^A * Y^B / Beta(A, B); this factor is symmetric under
     'the simultaneous swap (X,A) <-> (Y,B), so one value serves both branches
-    'CR-P1-02 regime dispatch. The literal form cancels two quantities of size
-    'N*Log(N), so above the crossover it degrades without bound (at A = B = 1E4
-    'it is already wrong by 8.5E-13, at 1E16 by 8.5E-01). The Loader
-    'decomposition removes that subtraction. Below the crossover the literal
-    'form is measured to be at least as accurate - both sit at ~1E-15 near
-    'A + B = 200 - and it is the form the frozen tiny and unbalanced contracts
-    'were validated against, so it is retained there. The density carries A-1
-    'and B-1 powers while this factor carries A and B, hence the two added logs.
-        If A + B >= PROB_IBETA_LOADER_MIN_SHAPE Then
+    'The literal form subtracts quantities of size N*Log(N) and takes its
+    'log-beta from a 15-digit Lanczos sum; the Loader decomposition removes
+    'that subtraction (PROB_IBetaUsesLoader says where each is used). The
+    'density carries A-1 and B-1 powers while this factor carries A and B,
+    'hence the two added logs
+        If PROB_IBetaUsesLoader(A, B) Then
             If Not PROB_TryBetaLogPdf(X, Y, A, B, Log(X), Log(Y), LogBt, FailMsg) Then
                 Exit Function
             End If
-
             LogBt = LogBt + Log(X) + Log(Y)
         Else
             LogBt = A * Log(X) + B * Log(Y) - PROB_LogBeta(A, B)
         End If
-
     'Exponentiate; underflow to zero is a valid result at the far edges
         If Not PROB_TryExp(LogBt, Bt) Then
             FailMsg = "Incomplete beta factor overflowed for A = " & A & _
-                      ", B = " & B
+                ", B = " & B
             Exit Function
         End If
 
@@ -1906,18 +2068,260 @@ Public Function PROB_TryBetaRegularized( _
         End If
 
 '------------------------------------------------------------------------------
-' RETURN SUCCESS
+' RETURN VALUE
 '------------------------------------------------------------------------------
     'Clamp small numerical overshoots at the closed unit interval
         If Value < 0# Then Value = 0#
         If Value > 1# Then Value = 1#
-
-    'Return the regularized value
+    'Return the regularized value and report success
         Result = Value
-    'Return success
         PROB_TryBetaRegularized = True
+
 End Function
 
+Private Function PROB_TryBetaRegularizedPair( _
+    ByVal XH As Double, _
+    ByVal XL As Double, _
+    ByVal YH As Double, _
+    ByVal YL As Double, _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                     INCOMPLETE BETA FROM PAIR ARGUMENTS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Computes the regularized incomplete beta function I_X(A, B) with both
+'   arguments, the logarithm of its factor and its continued fraction
+'   carried as pairs of Doubles
+'
+' WHY THIS EXISTS
+'   At large shapes the continued fraction in one Double stops moving before
+'   it has reached its limit, and the factor X^A * Y^B / Beta(A, B) is taken
+'   at arguments whose rounding the shape multiplies. Excel is closer there
+'   (#495)
+'
+' INPUTS
+'   XH
+'     Argument, high part
+'
+'   XL
+'     Argument, low part
+'
+'   YH
+'     Complement of the argument, high part
+'
+'   YL
+'     Complement of the argument, low part
+'
+'   A
+'     First shape, positive
+'
+'   B
+'     Second shape, positive
+'
+'   Result
+'     Receives I_X(A, B), in the closed unit interval
+'
+' RETURNS
+'   TRUE with Result set. FALSE, with Result not to be used, when the pair
+'   route does not apply; the caller then takes its route in one Double
+'
+' BEHAVIOR
+'   - Returns FALSE with a shape outside PROB_BD0_RATIO_MIN to
+'     PROB_BD0_RATIO_MAX, or where a pair procedure declines
+'   - Takes the logarithm of the factor as a pair: the Loader logarithm of
+'     the Beta density without its two logarithms
+'   - Below the mean returns factor * fraction(A, B; X) / A; from the mean,
+'     one minus factor * fraction(B, A; Y) / B
+'   - Clamps the result to the closed unit interval
+'
+' ERROR POLICY
+'   Raises nothing: the pair procedures report through their return value
+'
+' DEPENDENCIES
+'   PROB_TryBetaCorePair, PROB_TryBetaContinuedFractionPair, PROB_TryExpPair
+'
+' NOTES
+'   The caller keeps the edges X <= 0 and Y <= 0 and decides where this
+'   route is taken
+'
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim LogH                As Double          'Logarithm of the factor, high part
+    Dim LogL                As Double          'Logarithm of the factor, low part
+    Dim Factor              As Double          'Factor X^A * Y^B / Beta(A, B)
+    Dim Fraction            As Double          'Continued fraction
+    Dim Value               As Double          'Working result
+
+'------------------------------------------------------------------------------
+' FORM THE FACTOR
+'------------------------------------------------------------------------------
+    'Leave the extreme shapes to the caller
+        If A < PROB_BD0_RATIO_MIN Or A > PROB_BD0_RATIO_MAX Then Exit Function
+        If B < PROB_BD0_RATIO_MIN Or B > PROB_BD0_RATIO_MAX Then Exit Function
+    'Take the logarithm of the factor as a pair and exponentiate it
+        If Not PROB_TryBetaCorePair(XH, XL, YH, YL, A, B, LogH, LogL) Then
+            Exit Function
+        End If
+        If Not PROB_TryExpPair(LogH, LogL, Factor) Then Exit Function
+
+'------------------------------------------------------------------------------
+' EVALUATE THE CONTINUED FRACTION
+'------------------------------------------------------------------------------
+    'Use the direct fraction below the mean and the reflected one from it
+        If XH < (A + 1#) / (A + B + 2#) Then
+            If Not PROB_TryBetaContinuedFractionPair(A, B, XH, XL, Fraction) Then
+                Exit Function
+            End If
+            Value = Factor * Fraction / A
+        Else
+            If Not PROB_TryBetaContinuedFractionPair(B, A, YH, YL, Fraction) Then
+                Exit Function
+            End If
+            Value = 1# - Factor * Fraction / B
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Clamp small numerical overshoots at the closed unit interval
+        If Value < 0# Then Value = 0#
+        If Value > 1# Then Value = 1#
+    'Return the regularized value and report success
+        Result = Value
+        PROB_TryBetaRegularizedPair = True
+
+End Function
+
+Public Function PROB_TryFBetaPair( _
+    ByVal X As Double, _
+    ByVal DegreesFreedom1 As Double, _
+    ByVal DegreesFreedom2 As Double, _
+    ByVal UpperTail As Boolean, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                   F TAIL FROM THE INCOMPLETE BETA IN PAIRS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the F cumulative probability, or the survival probability with
+'   UpperTail, at large degrees of freedom, with the two beta arguments
+'   formed as pairs of Doubles
+'
+' WHY THIS EXISTS
+'   The F probabilities are an incomplete beta at U = r / (1 + r),
+'   r = X * d1 / d2. Formed through an exponential and rounded, U and
+'   V = 1 / (1 + r) carry a rounding that large shapes multiply (#495)
+'
+' INPUTS
+'   X
+'     Argument, positive
+'
+'   DegreesFreedom1
+'     Numerator degrees of freedom, positive
+'
+'   DegreesFreedom2
+'     Denominator degrees of freedom, positive
+'
+'   UpperTail
+'     FALSE for P(F <= X), TRUE for P(F > X)
+'
+'   Result
+'     Receives the probability
+'
+' RETURNS
+'   TRUE with Result set. FALSE, with Result not to be used, when the pair
+'   route does not apply; the caller then takes its logarithmic form
+'
+' BEHAVIOR
+'   - Returns FALSE with (d1 + d2) / 2 below PROB_IBETA_PAIR_MIN_SHAPE
+'   - Returns FALSE with an argument, or the ratio r, outside
+'     PROB_BD0_RATIO_MIN to PROB_BD0_RATIO_MAX
+'   - Forms r, U and V as pairs
+'   - Returns I_U(d1 / 2, d2 / 2), or I_V(d2 / 2, d1 / 2) with UpperTail,
+'     from PROB_TryBetaRegularizedPair
+'
+' ERROR POLICY
+'   Raises nothing: the range is checked before any pair operation
+'
+' DEPENDENCIES
+'   PROB_TryBetaRegularizedPair, PROB_BP_Add, PROB_BP_Mul, PROB_BP_Div,
+'   PROB_IsFinite
+'
+' NOTES
+'   The caller keeps the validation, the envelope and X <= 0
+'
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Ratio               As Double          'r = X * d1 / d2, as a Double, for the range check
+    Dim RH                  As Double          'r, high part
+    Dim RL                  As Double          'r, low part
+    Dim OnePlusH            As Double          '1 + r, high part
+    Dim OnePlusL            As Double          '1 + r, low part
+    Dim UH                  As Double          'U = r / (1 + r), high part
+    Dim UL                  As Double          'U, low part
+    Dim VH                  As Double          'V = 1 / (1 + r), high part
+    Dim VL                  As Double          'V, low part
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the smaller shapes to the caller
+        If 0.5 * DegreesFreedom1 + 0.5 * DegreesFreedom2 < PROB_IBETA_PAIR_MIN_SHAPE Then
+            Exit Function
+        End If
+    'Leave the edges and the extreme magnitudes to the caller
+        If Not PROB_IsFinite(X) Then Exit Function
+        If X < PROB_BD0_RATIO_MIN Or X > PROB_BD0_RATIO_MAX Then Exit Function
+        If DegreesFreedom1 < PROB_BD0_RATIO_MIN Or DegreesFreedom1 > PROB_BD0_RATIO_MAX Then
+            Exit Function
+        End If
+        If DegreesFreedom2 < PROB_BD0_RATIO_MIN Or DegreesFreedom2 > PROB_BD0_RATIO_MAX Then
+            Exit Function
+        End If
+    'Leave an extreme ratio to the caller: the three magnitudes cannot overflow it
+        Ratio = X / DegreesFreedom2
+        Ratio = Ratio * DegreesFreedom1
+        If Ratio < PROB_BD0_RATIO_MIN Or Ratio > PROB_BD0_RATIO_MAX Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE BETA ARGUMENTS
+'------------------------------------------------------------------------------
+    'Form r = X * d1 / d2 as a pair
+        PROB_BP_Mul X, 0#, DegreesFreedom1, 0#, RH, RL
+        PROB_BP_Div RH, RL, DegreesFreedom2, 0#, RH, RL
+    'Form U = r / (1 + r) and V = 1 / (1 + r) as pairs
+        PROB_BP_Add 1#, 0#, RH, RL, OnePlusH, OnePlusL
+        PROB_BP_Div RH, RL, OnePlusH, OnePlusL, UH, UL
+        PROB_BP_Div 1#, 0#, OnePlusH, OnePlusL, VH, VL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Evaluate the incomplete beta, reflected for the upper tail
+        If UpperTail Then
+            PROB_TryFBetaPair = PROB_TryBetaRegularizedPair(VH, VL, UH, UL, _
+                0.5 * DegreesFreedom2, 0.5 * DegreesFreedom1, Result)
+        Else
+            PROB_TryFBetaPair = PROB_TryBetaRegularizedPair(UH, UL, VH, VL, _
+                0.5 * DegreesFreedom1, 0.5 * DegreesFreedom2, Result)
+        End If
+
+End Function
 
 Public Function PROB_TryBetaContinuedFraction( _
     ByVal A As Double, _
@@ -2029,7 +2433,6 @@ Public Function PROB_TryBetaContinuedFraction( _
         FailMsg = "Incomplete beta continued fraction failed to converge in " & _
                   PROB_BETA_MAX_ITER & " iterations for A = " & A & ", B = " & B
 End Function
-
 
 Private Sub PROB_BP_Sum( _
     ByVal A As Double, _
@@ -2196,136 +2599,1817 @@ Private Function PROB_BP_InRange( _
     PROB_BP_InRange = True
 End Function
 
+Private Function PROB_TryLogRatioPair( _
+    ByVal X As Double, _
+    ByVal MeanH As Double, _
+    ByVal MeanL As Double, _
+    ByRef LogH As Double, _
+    ByRef LogL As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'              FORM THE LOGARITHM OF A RATIO AS A PAIR OF DOUBLES
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns Log(X / Mean) as a pair of Doubles, for a Double X and a mean
+'   that is itself a pair
+'
+' WHY THIS EXISTS
+'   The pair deviance and the densities that carry a large logarithm to
+'   their exponential need Log(X / Mean) to far below one unit of a Double
+'   (#498, #501). Log returns one Double
+'
+' INPUTS
+'   X
+'     Numerator, a Double
+'
+'   MeanH
+'     High part of the denominator
+'
+'   MeanL
+'     Low part of the denominator; zero when it is a Double
+'
+'   LogH
+'     Receives the high part of the logarithm
+'
+'   LogL
+'     Receives the low part of the logarithm
+'
+' RETURNS
+'   TRUE with the pair set. FALSE, with the pair untouched, when X or the
+'   mean is outside PROB_BD0_RATIO_MIN to PROB_BD0_RATIO_MAX or not finite,
+'   or when the series does not settle
+'
+' BEHAVIOR
+'   - Scales X by a power of two so that it is within a factor Sqr(2) of the
+'     mean; the scaling is exact
+'   - Forms W = (S - Mean) / (S + Mean) in pairs, and
+'     Log(X / Mean) = K * Log(2) + 2 * (W + W^3 / 3 + W^5 / 5 + ...)
+'   - At X = Mean, W is zero and so is the logarithm
+'
+' ERROR POLICY
+'   Raises nothing: every operation stays inside the guarded range
+'
+' DEPENDENCIES
+'   PROB_BP_Add, PROB_BP_Mul, PROB_BP_Div, PROB_IsFinite
+'
+' NOTES
+'   Every operation of the pair arithmetic is stored in a Double: VBA keeps
+'   64-bit intermediates inside an expression, and the error-free transforms
+'   do not survive them
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Exponent            As Long            'K, the power of two that scales X
+    Dim StepIdx             As Long            'Scaling step index
+    Dim TermIdx             As Long            'Series term index
+    Dim Scaled              As Double          'S = X / 2^K
+    Dim NumH                As Double          'S - Mean, high part
+    Dim NumL                As Double          'S - Mean, low part
+    Dim DenH                As Double          'S + Mean, high part
+    Dim DenL                As Double          'S + Mean, low part
+    Dim WH                  As Double          'W, high part
+    Dim WL                  As Double          'W, low part
+    Dim W2H                 As Double          'W squared, high part
+    Dim W2L                 As Double          'W squared, low part
+    Dim PowH                As Double          'Current odd power of W, high part
+    Dim PowL                As Double          'Current odd power of W, low part
+    Dim TermH               As Double          'Current series term, high part
+    Dim TermL               As Double          'Current series term, low part
+    Dim SumH                As Double          'Series sum, high part
+    Dim SumL                As Double          'Series sum, low part
+    Dim ShiftH              As Double          'K * Log(2), high part
+    Dim ShiftL              As Double          'K * Log(2), low part
+    Dim Settled             As Boolean         'TRUE once the series has settled
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave arguments outside the guarded range to the caller
+        If Not PROB_IsFinite(X) Then Exit Function
+        If Not PROB_IsFinite(MeanH) Then Exit Function
+        If Not PROB_IsFinite(MeanL) Then Exit Function
+        If X < PROB_BD0_RATIO_MIN Or X > PROB_BD0_RATIO_MAX Then Exit Function
+        If MeanH < PROB_BD0_RATIO_MIN Or MeanH > PROB_BD0_RATIO_MAX Then Exit Function
+
+'------------------------------------------------------------------------------
+' SCALE X TOWARDS THE MEAN
+'------------------------------------------------------------------------------
+    'Take the power of two nearest to the ratio
+        Exponent = CLng(Log(X / MeanH) / Log(2#))
+    'Divide or multiply by two, exactly, that many times
+        Scaled = X
+        If Exponent > 0 Then
+            For StepIdx = 1 To Exponent
+                Scaled = Scaled * 0.5
+            Next StepIdx
+        ElseIf Exponent < 0 Then
+            For StepIdx = 1 To -Exponent
+                Scaled = Scaled * 2#
+            Next StepIdx
+        End If
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE RATIO
+'------------------------------------------------------------------------------
+    'Form W = (S - Mean) / (S + Mean)
+        PROB_BP_Add Scaled, 0#, -MeanH, -MeanL, NumH, NumL
+        PROB_BP_Add Scaled, 0#, MeanH, MeanL, DenH, DenL
+        PROB_BP_Div NumH, NumL, DenH, DenL, WH, WL
+        PROB_BP_Mul WH, WL, WH, WL, W2H, W2L
+    'Sum W + W^3 / 3 + W^5 / 5 + ... until a term no longer counts
+        SumH = WH
+        SumL = WL
+        PowH = WH
+        PowL = WL
+        Settled = False
+        For TermIdx = 1 To PROB_BP_ATANH_MAX_TERMS
+            PROB_BP_Mul PowH, PowL, W2H, W2L, PowH, PowL
+            PROB_BP_Div PowH, PowL, 2# * CDbl(TermIdx) + 1#, 0#, TermH, TermL
+            PROB_BP_Add SumH, SumL, TermH, TermL, SumH, SumL
+            If Abs(TermH) <= PROB_BP_ATANH_STOP * Abs(SumH) Then
+                Settled = True
+                Exit For
+            End If
+        Next TermIdx
+        If Not Settled Then Exit Function
+    'Add K * Log(2) to twice the sum
+        PROB_BP_Mul CDbl(Exponent), 0#, PROB_BP_LOG_TWO_HIGH, PROB_BP_LOG_TWO_LOW, _
+            ShiftH, ShiftL
+        PROB_BP_Add 2# * SumH, 2# * SumL, ShiftH, ShiftL, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Report the logarithm as formed
+        PROB_TryLogRatioPair = True
+
+End Function
+
+Private Function PROB_TryDeviancePair( _
+    ByVal X As Double, _
+    ByVal MeanH As Double, _
+    ByVal MeanL As Double, _
+    ByRef DevH As Double, _
+    ByRef DevL As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                FORM THE LOADER DEVIANCE AS A PAIR OF DOUBLES
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns bd0(X, Mean) = X * Log(X / Mean) + Mean - X as a pair of Doubles
+'   whose sum is exact far below one unit of its high part
+'
+' WHY THIS EXISTS
+'   A mass function or density is Exp of minus the deviance, so the absolute
+'   error of the deviance is the relative error of the result. In one Double
+'   a deviance of size D carries D * 2^-53, and between the mean and about
+'   three times the mean it is also a difference of two larger numbers.
+'   PROB_TryDeviancePart loses accuracy that way where Excel is closer
+'   (#498)
+'
+' INPUTS
+'   X
+'     Observed count or shape, a Double
+'
+'   MeanH
+'     High part of the mean
+'
+'   MeanL
+'     Low part of the mean; zero when the mean is a Double
+'
+'   DevH
+'     Receives the high part of the deviance
+'
+'   DevL
+'     Receives the low part of the deviance
+'
+' RETURNS
+'   TRUE with the pair set. FALSE, with the pair untouched, when X or the
+'   mean is outside PROB_BD0_RATIO_MIN to PROB_BD0_RATIO_MAX or not finite,
+'   or when the series of the logarithm does not settle; the caller then
+'   takes PROB_TryDeviancePart
+'
+' BEHAVIOR
+'   - Takes Log(X / Mean) as a pair from PROB_TryLogRatioPair
+'   - Returns X * Log(X / Mean) + (Mean - X), in pairs
+'   - One form serves every distance from the mean, X = Mean included, where
+'     W is zero and the deviance is zero
+'
+' ERROR POLICY
+'   Raises nothing: every operation stays inside the guarded range
+'
+' DEPENDENCIES
+'   PROB_TryLogRatioPair, PROB_BP_Add, PROB_BP_Mul
+'
+' NOTES
+'   Every operation of the pair arithmetic is stored in a Double: VBA keeps
+'   64-bit intermediates inside an expression, and the error-free transforms
+'   do not survive them. benchmark/deviance_pair_study holds the model, the
+'   registration and the measurements
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim LogH                As Double          'Log(X / Mean), high part
+    Dim LogL                As Double          'Log(X / Mean), low part
+    Dim GapH                As Double          'Mean - X, high part
+    Dim GapL                As Double          'Mean - X, low part
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE RATIO
+'------------------------------------------------------------------------------
+    'Take Log(X / Mean) as a pair; the range is validated there
+        If Not PROB_TryLogRatioPair(X, MeanH, MeanL, LogH, LogL) Then Exit Function
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Return X * Log(X / Mean) + (Mean - X)
+        PROB_BP_Mul X, 0#, LogH, LogL, LogH, LogL
+        PROB_BP_Add MeanH, MeanL, -X, 0#, GapH, GapL
+        PROB_BP_Add LogH, LogL, GapH, GapL, DevH, DevL
+        PROB_TryDeviancePair = True
+
+End Function
+
+Private Function PROB_TryExpPair( _
+    ByVal LogH As Double, _
+    ByVal LogL As Double, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                   EXPONENTIATE A LOGARITHM HELD AS A PAIR
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns Exp(LogH + LogL) as Exp(LogH) * (1 + LogL)
+'
+' RETURNS
+'   TRUE with Result set; FALSE when Exp(LogH) overflows a Double
+'
+' NOTES
+'   LogL is at most half a unit of LogH, so 1 + LogL stands for Exp(LogL) to
+'   well below one unit of the result
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the high part and apply the low part as a factor
+        If Not PROB_TryExp(LogH, Result) Then Exit Function
+        Result = Result * (1# + LogL)
+        PROB_TryExpPair = True
+
+End Function
+
+Public Function PROB_PairRouteNeeded( _
+    ByVal LogValue As Double, _
+    ByVal Shape As Double, _
+    ByVal ShapeGate As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                        WHETHER A PAIR ROUTE IS NEEDED
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Says whether a mass function or density takes its pair route, from the
+'   logarithm its route in one Double gave and from its shape
+'
+' WHY THIS EXISTS
+'   The pair routes of #498, #501, #496 and #504 cost 7 to 32 times the route
+'   in one Double. That route loses digits only as the logarithm of the
+'   result and the shape grow; below both gates it is within 1E-13, and the
+'   pair route buys nothing there (#513)
+'
+' INPUTS
+'   LogValue
+'     Logarithm of the mass or density from the route in one Double
+'
+'   Shape
+'     The size the function's gate reads; zero for a function without one
+'
+'   ShapeGate
+'     The function's shape gate, PROB_PAIR_GATE_SHAPE or
+'     PROB_PAIR_GATE_SHAPE_SMALL
+'
+' RETURNS
+'   TRUE when Abs(LogValue) >= PROB_PAIR_GATE_LOG or Shape >= ShapeGate
+'
+' BEHAVIOR
+'   Compares; nothing else
+'
+' ERROR POLICY
+'   None
+'
+' DEPENDENCIES
+'   PROB_PAIR_GATE_LOG
+'
+' NOTES
+'   The gates are decisions taken on the map of
+'   benchmark/pair_gate_study/PREREGISTRATION.md
+'
+' UPDATED
+'   2026-12-01
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Take the pair route for a large logarithm or a large shape
+        PROB_PairRouteNeeded = (Abs(LogValue) >= PROB_PAIR_GATE_LOG) Or (Shape >= ShapeGate)
+
+End Function
+
+Public Function PROB_TryPoissonMassPair( _
+    ByVal K As Double, _
+    ByVal Mean As Double, _
+    ByRef Mass As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                COMPUTE THE POISSON MASS FROM A PAIR DEVIANCE
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Poisson mass at K for a positive K and a positive Mean, with
+'   the deviance carried as a pair of Doubles to the exponential
+'
+' WHY THIS EXISTS
+'   The logarithm of the mass in one Double loses accuracy far from the
+'   mean, where Excel is closer (#498)
+'
+' INPUTS
+'   K
+'     Event count, a positive integer held in a Double
+'
+'   Mean
+'     Poisson mean, positive
+'
+'   Mass
+'     Receives the mass
+'
+' RETURNS
+'   TRUE with Mass set. FALSE, with Mass not to be used, when the pair route
+'   does not apply; the caller then takes the logarithm in one Double
+'
+' BEHAVIOR
+'   - Forms bd0(K, Mean) as a pair
+'   - Adds the Stirling error, PROB_HALF_LOG_TWO_PI and Log(K) / 2, the
+'     Doubles the one-Double route uses, to the pair
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryDeviancePair, PROB_TryExpPair, PROB_BP_Add, PROB_StirlingError
+'
+' NOTES
+'   The caller handles K = 0 and a zero mean before it comes here
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim DevH                As Double          'bd0(K, Mean), high part
+    Dim DevL                As Double          'bd0(K, Mean), low part
+    Dim LogH                As Double          'Logarithm of the mass, high part
+    Dim LogL                As Double          'Logarithm of the mass, low part
+    Dim HalfLog             As Double          'Log(K) / 2
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the edges to the caller
+        If Not (K > 0# And Mean > 0#) Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Form the deviance as a pair
+        If Not PROB_TryDeviancePair(K, Mean, 0#, DevH, DevL) Then Exit Function
+    'Add the other terms of the logarithm to the pair
+        HalfLog = 0.5 * Log(K)
+        PROB_BP_Add -DevH, -DevL, -PROB_StirlingError(K), 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -PROB_HALF_LOG_TWO_PI, 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -HalfLog, 0#, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryPoissonMassPair = PROB_TryExpPair(LogH, LogL, Mass)
+
+End Function
+
+Private Function PROB_TryBinomialLogPair( _
+    ByVal K As Double, _
+    ByVal Trials As Double, _
+    ByVal ProbH As Double, _
+    ByVal ProbL As Double, _
+    ByRef LogH As Double, _
+    ByRef LogL As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'              FORM THE LOGARITHM OF THE BINOMIAL MASS AS A PAIR
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the logarithm of the Binomial mass at K for 0 < K < Trials, as a
+'   pair of Doubles, for a success probability that is itself a pair
+'
+' WHY THIS EXISTS
+'   The Binomial mass exponentiates this logarithm (#498), and the
+'   Hypergeometric mass adds two of them and subtracts a third at a
+'   probability n / N that is not a Double (#496). In one Double each term
+'   loses accuracy far from the mean
+'
+' INPUTS
+'   K
+'     Success count, an integer held in a Double
+'
+'   Trials
+'     Trial count, an integer held in a Double
+'
+'   ProbH
+'     High part of the success probability
+'
+'   ProbL
+'     Low part of the success probability; zero when it is a Double
+'
+'   LogH
+'     Receives the high part of the logarithm
+'
+'   LogL
+'     Receives the low part of the logarithm
+'
+' RETURNS
+'   TRUE with the pair set. FALSE, with the pair not to be used, on an edge
+'   (K = 0, K = Trials, a probability of zero or one) or when a deviance
+'   cannot be formed as a pair
+'
+' BEHAVIOR
+'   - Forms 1 - p, Trials * p and Trials * (1 - p) as pairs
+'   - Forms bd0(K, Trials * p) and bd0(Trials - K, Trials * (1 - p)) as pairs
+'   - Adds the three Stirling errors, PROB_HALF_LOG_TWO_PI and the half
+'     logarithms, the Doubles PROB_DS_TryBinomialLogMass uses, to the pair
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryDeviancePair, PROB_BP_Add, PROB_BP_Mul, PROB_StirlingError
+'
+' NOTES
+'   With a Double probability the pair operations reduce to those
+'   PROB_TryBinomialMassPair had before this procedure was split out of it
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Failures            As Double          'Trials - K
+    Dim QH                  As Double          '1 - p, high part
+    Dim QL                  As Double          '1 - p, low part
+    Dim NpH                 As Double          'Trials * p, high part
+    Dim NpL                 As Double          'Trials * p, low part
+    Dim NqH                 As Double          'Trials * (1 - p), high part
+    Dim NqL                 As Double          'Trials * (1 - p), low part
+    Dim DevKH               As Double          'bd0(K, Trials * p), high part
+    Dim DevKL               As Double          'bd0(K, Trials * p), low part
+    Dim DevJH               As Double          'bd0(Trials - K, Trials * (1 - p)), high part
+    Dim DevJL               As Double          'bd0(Trials - K, Trials * (1 - p)), low part
+    Dim HalfLogs            As Double          '(Log(K) + Log(Trials - K) - Log(Trials)) / 2
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the edges to the caller
+        If Not (K > 0# And K < Trials) Then Exit Function
+        If Not (ProbH > 0# And ProbH < 1#) Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE MEANS AND THE DEVIANCES
+'------------------------------------------------------------------------------
+    'Form the failure count, exact for integers
+        Failures = Trials - K
+    'Form 1 - p and the two means as pairs
+        PROB_BP_Add 1#, 0#, -ProbH, -ProbL, QH, QL
+        PROB_BP_Mul Trials, 0#, ProbH, ProbL, NpH, NpL
+        PROB_BP_Mul Trials, 0#, QH, QL, NqH, NqL
+    'Form the two deviances as pairs
+        If Not PROB_TryDeviancePair(K, NpH, NpL, DevKH, DevKL) Then Exit Function
+        If Not PROB_TryDeviancePair(Failures, NqH, NqL, DevJH, DevJL) Then Exit Function
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Add the other terms of the logarithm to the pair
+        HalfLogs = 0.5 * (Log(K) + Log(Failures) - Log(Trials))
+        PROB_BP_Add -DevKH, -DevKL, -DevJH, -DevJL, LogH, LogL
+        PROB_BP_Add LogH, LogL, PROB_StirlingError(Trials), 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -PROB_StirlingError(K), 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -PROB_StirlingError(Failures), 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -PROB_HALF_LOG_TWO_PI, 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -HalfLogs, 0#, LogH, LogL
+        PROB_TryBinomialLogPair = True
+
+End Function
+
+Public Function PROB_TryBinomialMassPair( _
+    ByVal K As Double, _
+    ByVal Trials As Double, _
+    ByVal ProbSuccess As Double, _
+    ByRef Mass As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                COMPUTE THE BINOMIAL MASS FROM PAIR DEVIANCES
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Binomial mass at K for 0 < K < N and 0 < ProbSuccess < 1,
+'   with both deviances and both means carried as pairs of Doubles
+'
+' WHY THIS EXISTS
+'   The logarithm of the mass in one Double loses accuracy far from the
+'   mean, where Excel is closer (#498). Besides the deviances, the means
+'   N * p and N * (1 - p) lose accuracy when rounded to one Double
+'
+' INPUTS
+'   K
+'     Success count, an integer held in a Double
+'
+'   Trials
+'     Trial count, an integer held in a Double
+'
+'   ProbSuccess
+'     Success probability
+'
+'   Mass
+'     Receives the mass
+'
+' RETURNS
+'   TRUE with Mass set. FALSE, with Mass not to be used, when the pair route
+'   does not apply; the caller then takes the logarithm in one Double
+'
+' BEHAVIOR
+'   - Takes the logarithm of the mass as a pair from PROB_TryBinomialLogPair
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryBinomialLogPair, PROB_TryExpPair
+'
+' NOTES
+'   The caller handles K = 0, K = N and a probability of zero or one before
+'   it comes here
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim LogH                As Double          'Logarithm of the mass, high part
+    Dim LogL                As Double          'Logarithm of the mass, low part
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Take the logarithm as a pair; the edges are refused there
+        If Not PROB_TryBinomialLogPair(K, Trials, ProbSuccess, 0#, LogH, LogL) Then Exit Function
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryBinomialMassPair = PROB_TryExpPair(LogH, LogL, Mass)
+
+End Function
+
+Public Function PROB_TryHypergeometricMassPair( _
+    ByVal K As Double, _
+    ByVal SampleSize As Double, _
+    ByVal Successes As Double, _
+    ByVal Population As Double, _
+    ByRef Mass As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'             COMPUTE THE HYPERGEOMETRIC MASS FROM PAIR LOGARITHMS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Hypergeometric mass at K where each of its three Binomial
+'   terms is away from its edges, with the sampling fraction and the three
+'   logarithms carried as pairs of Doubles to the exponential
+'
+' WHY THIS EXISTS
+'   The mass is dbinom(K; S, p) * dbinom(n - K; N - S, p) / dbinom(n; N, p)
+'   at p = n / N. With each logarithm in one Double and p rounded before any
+'   of them sees it, the mass loses accuracy far from the mean, where Excel
+'   is closer (#496)
+'
+' INPUTS
+'   K
+'     Sample successes, an integer held in a Double
+'
+'   SampleSize
+'     Sample size n, an integer held in a Double
+'
+'   Successes
+'     Population successes S, an integer held in a Double
+'
+'   Population
+'     Population size N, an integer held in a Double
+'
+'   Mass
+'     Receives the mass
+'
+' RETURNS
+'   TRUE with Mass set. FALSE, with Mass not to be used, when the pair route
+'   does not apply; the caller then takes the logarithm in one Double
+'
+' BEHAVIOR
+'   - Returns FALSE unless 0 < K < S, 0 < n - K < N - S and 0 < n < N
+'   - Forms p = n / N as a pair
+'   - Takes the three Binomial logarithms as pairs, adds the first two and
+'     subtracts the third, in pairs
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryBinomialLogPair, PROB_TryExpPair, PROB_BP_Add, PROB_BP_Div
+'
+' NOTES
+'   benchmark/hypergeometric_pair_study holds the model, the registration
+'   and the measurements
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim ProbH               As Double          'p = n / N, high part
+    Dim ProbL               As Double          'p = n / N, low part
+    Dim FirstH              As Double          'Log dbinom(K; S, p), high part
+    Dim FirstL              As Double          'Log dbinom(K; S, p), low part
+    Dim SecondH             As Double          'Log dbinom(n - K; N - S, p), high part
+    Dim SecondL             As Double          'Log dbinom(n - K; N - S, p), low part
+    Dim ThirdH              As Double          'Log dbinom(n; N, p), high part
+    Dim ThirdL              As Double          'Log dbinom(n; N, p), low part
+    Dim LogH                As Double          'Logarithm of the mass, high part
+    Dim LogL                As Double          'Logarithm of the mass, low part
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the edges of the third term to the caller; the first two are
+    'refused where their logarithms are formed
+        If Not (SampleSize > 0# And SampleSize < Population) Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Form the sampling fraction as a pair
+        PROB_BP_Div SampleSize, 0#, Population, 0#, ProbH, ProbL
+    'Take the three Binomial logarithms as pairs
+        If Not PROB_TryBinomialLogPair(K, Successes, ProbH, ProbL, FirstH, FirstL) Then
+            Exit Function
+        End If
+        If Not PROB_TryBinomialLogPair(SampleSize - K, Population - Successes, _
+            ProbH, ProbL, SecondH, SecondL) Then
+            Exit Function
+        End If
+        If Not PROB_TryBinomialLogPair(SampleSize, Population, ProbH, ProbL, _
+            ThirdH, ThirdL) Then
+            Exit Function
+        End If
+    'Add the first two and subtract the third
+        PROB_BP_Add FirstH, FirstL, SecondH, SecondL, LogH, LogL
+        PROB_BP_Add LogH, LogL, -ThirdH, -ThirdL, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryHypergeometricMassPair = PROB_TryExpPair(LogH, LogL, Mass)
+
+End Function
+
+Public Function PROB_TryNegativeBinomialMassPair( _
+    ByVal X As Double, _
+    ByVal R As Double, _
+    ByVal ProbSuccess As Double, _
+    ByRef Mass As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'           COMPUTE THE NEGATIVE BINOMIAL MASS FROM PAIR LOGARITHMS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Negative Binomial mass at X failures before the R-th success,
+'   for X > 0, with the Binomial logarithm and the logarithm of R / (R + X)
+'   carried as pairs of Doubles to the exponential
+'
+' WHY THIS EXISTS
+'   The mass is dbinom(R; R + X, p) * R / (R + X). With the Binomial
+'   logarithm in one Double the mass loses accuracy far from the mean, where
+'   Excel is closer (#504)
+'
+' INPUTS
+'   X
+'     Failures, an integer held in a Double
+'
+'   R
+'     Successes, an integer held in a Double
+'
+'   ProbSuccess
+'     Probability of success on a trial
+'
+'   Mass
+'     Receives the mass
+'
+' RETURNS
+'   TRUE with Mass set. FALSE, with Mass not to be used, when the pair route
+'   does not apply; the caller then takes the logarithm in one Double
+'
+' BEHAVIOR
+'   - Returns FALSE unless X > 0
+'   - Takes the logarithm of dbinom(R; R + X, p) as a pair
+'   - Adds Log(R / (R + X)) as a pair
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryBinomialLogPair, PROB_TryLogRatioPair, PROB_TryExpPair,
+'   PROB_BP_Add
+'
+' NOTES
+'   benchmark/negative_binomial_pair_study holds the model, the registration
+'   and the measurements
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Trials              As Double          'R + X
+    Dim BinH                As Double          'Log dbinom(R; R + X, p), high part
+    Dim BinL                As Double          'Log dbinom(R; R + X, p), low part
+    Dim RatioH              As Double          'Log(R / (R + X)), high part
+    Dim RatioL              As Double          'Log(R / (R + X)), low part
+    Dim LogH                As Double          'Logarithm of the mass, high part
+    Dim LogL                As Double          'Logarithm of the mass, low part
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the zero count to the caller
+        If Not (X > 0#) Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Form the number of trials, exact for integers
+        Trials = R + X
+    'Take the Binomial logarithm as a pair
+        If Not PROB_TryBinomialLogPair(R, Trials, ProbSuccess, 0#, BinH, BinL) Then
+            Exit Function
+        End If
+    'Take the logarithm of R / (R + X) as a pair
+        If Not PROB_TryLogRatioPair(R, Trials, 0#, RatioH, RatioL) Then Exit Function
+    'Add the two
+        PROB_BP_Add BinH, BinL, RatioH, RatioL, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryNegativeBinomialMassPair = PROB_TryExpPair(LogH, LogL, Mass)
+
+End Function
+
+Public Function PROB_TryGeometricMassPair( _
+    ByVal K As Double, _
+    ByVal ProbSuccess As Double, _
+    ByRef Mass As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'               COMPUTE THE GEOMETRIC MASS FROM A PAIR LOGARITHM
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Geometric mass p * (1 - p) ^ K for K > 0 and 0 < p < 1, with
+'   K * Log(1 - p) carried as a pair of Doubles to the exponential
+'
+' WHY THIS EXISTS
+'   The product K * Log(1 - p) is as large as the logarithm of the mass, and
+'   in one Double its rounding is carried whole into the mass; far in the
+'   tail Excel is closer (#504)
+'
+' INPUTS
+'   K
+'     Failures before the first success, an integer held in a Double
+'
+'   ProbSuccess
+'     Probability of success on a trial
+'
+'   Mass
+'     Receives the mass
+'
+' RETURNS
+'   TRUE with Mass set. FALSE, with Mass not to be used, when the pair route
+'   does not apply; the caller then takes the logarithm in one Double
+'
+' BEHAVIOR
+'   - Returns FALSE unless K > 0 and 0 < p < 1
+'   - Forms 1 - p exactly as a pair, and its logarithm as a pair
+'   - Multiplies by K in pairs and adds Log(p)
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryLogRatioPair, PROB_TryExpPair, PROB_BP_Sum, PROB_BP_Mul,
+'   PROB_BP_Add
+'
+' NOTES
+'   benchmark/negative_binomial_pair_study holds the model, the registration
+'   and the measurements
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim QH                  As Double          '1 - p, high part
+    Dim QL                  As Double          '1 - p, low part
+    Dim InvH                As Double          'Log(1 / (1 - p)), high part
+    Dim InvL                As Double          'Log(1 / (1 - p)), low part
+    Dim LogH                As Double          'Logarithm of the mass, high part
+    Dim LogL                As Double          'Logarithm of the mass, low part
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the zero count and the certain outcomes to the caller
+        If Not (K > 0#) Then Exit Function
+        If Not (ProbSuccess > 0# And ProbSuccess < 1#) Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE MASS
+'------------------------------------------------------------------------------
+    'Form 1 - p exactly
+        PROB_BP_Sum 1#, -ProbSuccess, QH, QL
+    'Take the logarithm of 1 / (1 - p) as a pair
+        If Not PROB_TryLogRatioPair(1#, QH, QL, InvH, InvL) Then Exit Function
+    'Multiply by the count; the sign makes it K * Log(1 - p)
+        PROB_BP_Mul K, 0#, -InvH, -InvL, LogH, LogL
+    'Add the logarithm of p
+        PROB_BP_Add LogH, LogL, Log(ProbSuccess), 0#, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryGeometricMassPair = PROB_TryExpPair(LogH, LogL, Mass)
+
+End Function
+
+Public Function PROB_TryGammaDensityPair( _
+    ByVal X As Double, _
+    ByVal Shape As Double, _
+    ByVal ScaleParam As Double, _
+    ByVal LogRatio As Double, _
+    ByVal LogScale As Double, _
+    ByRef Density As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                COMPUTE THE GAMMA DENSITY FROM A PAIR DEVIANCE
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Gamma density at a positive X, with the deviance and the
+'   standardized argument X / ScaleParam carried as pairs of Doubles
+'
+' WHY THIS EXISTS
+'   The logarithm of the density in one Double loses accuracy far from the
+'   mean, where Excel is closer (#498). The chi-square density is this one
+'   at Shape = df / 2 and ScaleParam = 2
+'
+' INPUTS
+'   X
+'     Argument, positive
+'
+'   Shape
+'     Shape parameter, positive
+'
+'   ScaleParam
+'     Scale parameter, positive
+'
+'   LogRatio
+'     Log(X / ScaleParam), as the caller forms it
+'
+'   LogScale
+'     Log(ScaleParam), as the caller forms it
+'
+'   Density
+'     Receives the density
+'
+' RETURNS
+'   TRUE with Density set. FALSE, with Density not to be used, when the pair
+'   route does not apply; the caller then takes PROB_TryGammaLogPdf
+'
+' BEHAVIOR
+'   - Forms X / ScaleParam as a pair
+'   - Forms bd0(Shape, X / ScaleParam) as a pair
+'   - Adds Log(Shape) / 2, LogRatio, PROB_HALF_LOG_TWO_PI, the Stirling error
+'     and LogScale, the Doubles PROB_TryGammaLogPdf uses, to the pair
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryDeviancePair, PROB_TryExpPair, PROB_BP_Add, PROB_BP_Div,
+'   PROB_StirlingError
+'
+' NOTES
+'   The caller keeps X = 0, the validation and the positive-ratio subnormal
+'   branch
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim StandardH           As Double          'X / ScaleParam, high part
+    Dim StandardL           As Double          'X / ScaleParam, low part
+    Dim DevH                As Double          'bd0(Shape, X / ScaleParam), high part
+    Dim DevL                As Double          'bd0(Shape, X / ScaleParam), low part
+    Dim LogH                As Double          'Logarithm of the density, high part
+    Dim LogL                As Double          'Logarithm of the density, low part
+    Dim HalfLog             As Double          'Log(Shape) / 2
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the edges and the extreme magnitudes to the caller
+        If Not (X > 0# And Shape > 0# And ScaleParam > 0#) Then Exit Function
+        If X < PROB_BD0_RATIO_MIN Or X > PROB_BD0_RATIO_MAX Then Exit Function
+        If ScaleParam < PROB_BD0_RATIO_MIN Or ScaleParam > PROB_BD0_RATIO_MAX Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE DENSITY
+'------------------------------------------------------------------------------
+    'Form the standardized argument and the deviance as pairs
+        PROB_BP_Div X, 0#, ScaleParam, 0#, StandardH, StandardL
+        If Not PROB_TryDeviancePair(Shape, StandardH, StandardL, DevH, DevL) Then Exit Function
+    'Add the other terms of the logarithm to the pair
+        HalfLog = 0.5 * Log(Shape)
+        PROB_BP_Add -DevH, -DevL, HalfLog, 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -LogRatio, 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -PROB_HALF_LOG_TWO_PI, 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -PROB_StirlingError(Shape), 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -LogScale, 0#, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryGammaDensityPair = PROB_TryExpPair(LogH, LogL, Density)
+
+End Function
+
+Private Function PROB_TryBetaCorePair( _
+    ByVal XH As Double, _
+    ByVal XL As Double, _
+    ByVal YH As Double, _
+    ByVal YL As Double, _
+    ByVal Alpha As Double, _
+    ByVal BetaShape As Double, _
+    ByRef CoreH As Double, _
+    ByRef CoreL As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'              FORM THE LOADER LOG-DENSITY OF THE BETA AS A PAIR
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns, as a pair of Doubles, the Loader logarithm of the Beta density
+'   at X without its two terms -Log(X) and -Log(Y): the two deviances, the
+'   half-logarithms, the constant and the three Stirling errors
+'
+' WHY THIS EXISTS
+'   PROB_TryBetaLogPdf holds the two deviances in one Double each, and
+'   forms Alpha + BetaShape, N * X and N * Y in Doubles before the deviances
+'   see them. Far from the mean that is where the Beta and F densities lose
+'   accuracy to Excel (#501). The Beta density adds -Log(X) and -Log(Y) to
+'   this pair; in the F density those two terms cancel
+'
+' INPUTS
+'   XH
+'     High part of X
+'
+'   XL
+'     Low part of X
+'
+'   YH
+'     High part of Y = 1 - X
+'
+'   YL
+'     Low part of Y
+'
+'   Alpha
+'     First shape, positive
+'
+'   BetaShape
+'     Second shape, positive
+'
+'   CoreH
+'     Receives the high part
+'
+'   CoreL
+'     Receives the low part
+'
+' RETURNS
+'   TRUE with the pair set. FALSE, with the pair not to be used, when a
+'   deviance cannot be formed as a pair; the caller then takes
+'   PROB_TryBetaLogPdf
+'
+' BEHAVIOR
+'   - Forms N = Alpha + BetaShape exactly, and N * X and N * Y as pairs
+'   - Forms bd0(Alpha, N * X) and bd0(BetaShape, N * Y) as pairs
+'   - Adds the half-logarithms, PROB_HALF_LOG_TWO_PI and the three Stirling
+'     errors, the Doubles PROB_TryBetaLogPdf uses, to the pair
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryDeviancePair, PROB_BP_Sum, PROB_BP_Add, PROB_BP_Mul,
+'   PROB_StirlingError
+'
+' NOTES
+'   benchmark/density_pair_study holds the model, the registration and the
+'   measurements
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim NH                  As Double          'Alpha + BetaShape, high part
+    Dim NL                  As Double          'Alpha + BetaShape, low part
+    Dim MXH                 As Double          'N * X, high part
+    Dim MXL                 As Double          'N * X, low part
+    Dim MYH                 As Double          'N * Y, high part
+    Dim MYL                 As Double          'N * Y, low part
+    Dim DevAH               As Double          'bd0(Alpha, N * X), high part
+    Dim DevAL               As Double          'bd0(Alpha, N * X), low part
+    Dim DevBH               As Double          'bd0(BetaShape, N * Y), high part
+    Dim DevBL               As Double          'bd0(BetaShape, N * Y), low part
+    Dim HalfLogs            As Double          '(Log(Alpha) + Log(BetaShape) - Log(N)) / 2
+
+'------------------------------------------------------------------------------
+' FORM THE MEANS AND THE DEVIANCES
+'------------------------------------------------------------------------------
+    'Form N exactly and the two means as pairs
+        PROB_BP_Sum Alpha, BetaShape, NH, NL
+        PROB_BP_Mul NH, NL, XH, XL, MXH, MXL
+        PROB_BP_Mul NH, NL, YH, YL, MYH, MYL
+    'Form the two deviances as pairs
+        If Not PROB_TryDeviancePair(Alpha, MXH, MXL, DevAH, DevAL) Then Exit Function
+        If Not PROB_TryDeviancePair(BetaShape, MYH, MYL, DevBH, DevBL) Then Exit Function
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Add the other terms of the logarithm to the pair
+        HalfLogs = 0.5 * (Log(Alpha) + Log(BetaShape) - Log(NH))
+        PROB_BP_Add -DevAH, -DevAL, -DevBH, -DevBL, CoreH, CoreL
+        PROB_BP_Add CoreH, CoreL, HalfLogs, 0#, CoreH, CoreL
+        PROB_BP_Add CoreH, CoreL, -PROB_HALF_LOG_TWO_PI, 0#, CoreH, CoreL
+        PROB_BP_Add CoreH, CoreL, -PROB_StirlingError(Alpha), 0#, CoreH, CoreL
+        PROB_BP_Add CoreH, CoreL, -PROB_StirlingError(BetaShape), 0#, CoreH, CoreL
+        PROB_BP_Add CoreH, CoreL, PROB_StirlingError(NH), 0#, CoreH, CoreL
+        PROB_TryBetaCorePair = True
+
+End Function
+
+Public Function PROB_TryBetaDensityPair( _
+    ByVal X As Double, _
+    ByVal Alpha As Double, _
+    ByVal BetaShape As Double, _
+    ByVal LogX As Double, _
+    ByVal LogY As Double, _
+    ByRef Density As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                 COMPUTE THE BETA DENSITY FROM PAIR DEVIANCES
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Beta density at X strictly between 0 and 1, with the
+'   deviances and their means carried as pairs of Doubles to the exponential
+'
+' WHY THIS EXISTS
+'   The logarithm of the density in one Double loses accuracy far from the
+'   mean, where Excel is closer (#501)
+'
+' INPUTS
+'   X
+'     Argument, strictly between 0 and 1
+'
+'   Alpha
+'     First shape, positive
+'
+'   BetaShape
+'     Second shape, positive
+'
+'   LogX
+'     Log(X), as the caller forms it
+'
+'   LogY
+'     Log(1 - X), as the caller forms it
+'
+'   Density
+'     Receives the density
+'
+' RETURNS
+'   TRUE with Density set. FALSE, with Density not to be used, when the pair
+'   route does not apply; the caller then takes PROB_TryBetaLogPdf
+'
+' BEHAVIOR
+'   - Forms 1 - X exactly, as a pair
+'   - Takes the Loader logarithm without its two logarithms from
+'     PROB_TryBetaCorePair, and adds -LogX and -LogY
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing; a failure is the FALSE return
+'
+' DEPENDENCIES
+'   PROB_TryBetaCorePair, PROB_TryExpPair, PROB_BP_Sum, PROB_BP_Add
+'
+' NOTES
+'   The caller keeps the validation, the shape envelope and the two
+'   endpoints
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim YH                  As Double          '1 - X, high part
+    Dim YL                  As Double          '1 - X, low part
+    Dim LogH                As Double          'Logarithm of the density, high part
+    Dim LogL                As Double          'Logarithm of the density, low part
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the endpoints and the outside of the support to the caller
+        If Not (X > 0# And X < 1#) Then Exit Function
+        If Not (Alpha > 0# And BetaShape > 0#) Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE DENSITY
+'------------------------------------------------------------------------------
+    'Form 1 - X exactly and take the Loader logarithm as a pair
+        PROB_BP_Sum 1#, -X, YH, YL
+        If Not PROB_TryBetaCorePair(X, 0#, YH, YL, Alpha, BetaShape, LogH, LogL) Then
+            Exit Function
+        End If
+    'Add the two logarithms the Beta density keeps
+        PROB_BP_Add LogH, LogL, -LogX, 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -LogY, 0#, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryBetaDensityPair = PROB_TryExpPair(LogH, LogL, Density)
+
+End Function
+
+Public Function PROB_TryFDensityPair( _
+    ByVal X As Double, _
+    ByVal DegreesFreedom1 As Double, _
+    ByVal DegreesFreedom2 As Double, _
+    ByRef Density As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                  COMPUTE THE F DENSITY FROM PAIR DEVIANCES
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the F density at a positive X, with the Beta arguments, the
+'   deviances and their means carried as pairs of Doubles to the exponential
+'
+' WHY THIS EXISTS
+'   The F density is a Beta density at U = r / (1 + r), r = X * d1 / d2.
+'   Formed through an exponential and rounded, U and V = 1 / (1 + r) move
+'   the deviances far from the mean, where Excel is closer (#501)
+'
+' INPUTS
+'   X
+'     Argument, positive
+'
+'   DegreesFreedom1
+'     Numerator degrees of freedom, positive
+'
+'   DegreesFreedom2
+'     Denominator degrees of freedom, positive
+'
+'   Density
+'     Receives the density
+'
+' RETURNS
+'   TRUE with Density set. FALSE, with Density not to be used, when the pair
+'   route does not apply; the caller then takes its logarithmic form
+'
+' BEHAVIOR
+'   - Returns FALSE with an argument, or the ratio r, outside
+'     PROB_BD0_RATIO_MIN to PROB_BD0_RATIO_MAX
+'   - Forms r, U and V as pairs
+'   - Takes the Loader logarithm of the Beta density at shapes d1 / 2 and
+'     d2 / 2 without its two logarithms, which cancel against those the F
+'     density adds, and adds -Log(X)
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing: the range is checked before any pair operation
+'
+' DEPENDENCIES
+'   PROB_TryBetaCorePair, PROB_TryExpPair, PROB_BP_Add, PROB_BP_Mul,
+'   PROB_BP_Div, PROB_IsFinite
+'
+' NOTES
+'   The caller keeps the validation, the shape envelope and X = 0
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Ratio               As Double          'r = X * d1 / d2, as a Double, for the range check
+    Dim RH                  As Double          'r, high part
+    Dim RL                  As Double          'r, low part
+    Dim OnePlusH            As Double          '1 + r, high part
+    Dim OnePlusL            As Double          '1 + r, low part
+    Dim UH                  As Double          'U = r / (1 + r), high part
+    Dim UL                  As Double          'U, low part
+    Dim VH                  As Double          'V = 1 / (1 + r), high part
+    Dim VL                  As Double          'V, low part
+    Dim LogH                As Double          'Logarithm of the density, high part
+    Dim LogL                As Double          'Logarithm of the density, low part
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the edges and the extreme magnitudes to the caller
+        If Not PROB_IsFinite(X) Then Exit Function
+        If X < PROB_BD0_RATIO_MIN Or X > PROB_BD0_RATIO_MAX Then Exit Function
+        If DegreesFreedom1 < PROB_BD0_RATIO_MIN Or DegreesFreedom1 > PROB_BD0_RATIO_MAX Then
+            Exit Function
+        End If
+        If DegreesFreedom2 < PROB_BD0_RATIO_MIN Or DegreesFreedom2 > PROB_BD0_RATIO_MAX Then
+            Exit Function
+        End If
+    'Leave an extreme ratio to the caller: the three magnitudes cannot overflow it
+        Ratio = X / DegreesFreedom2
+        Ratio = Ratio * DegreesFreedom1
+        If Ratio < PROB_BD0_RATIO_MIN Or Ratio > PROB_BD0_RATIO_MAX Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE BETA ARGUMENTS
+'------------------------------------------------------------------------------
+    'Form r = X * d1 / d2 as a pair
+        PROB_BP_Mul X, 0#, DegreesFreedom1, 0#, RH, RL
+        PROB_BP_Div RH, RL, DegreesFreedom2, 0#, RH, RL
+    'Form U = r / (1 + r) and V = 1 / (1 + r) as pairs
+        PROB_BP_Add 1#, 0#, RH, RL, OnePlusH, OnePlusL
+        PROB_BP_Div RH, RL, OnePlusH, OnePlusL, UH, UL
+        PROB_BP_Div 1#, 0#, OnePlusH, OnePlusL, VH, VL
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE DENSITY
+'------------------------------------------------------------------------------
+    'Take the Loader logarithm of the Beta density as a pair
+        If Not PROB_TryBetaCorePair(UH, UL, VH, VL, 0.5 * DegreesFreedom1, _
+            0.5 * DegreesFreedom2, LogH, LogL) Then
+            Exit Function
+        End If
+    'Add the one logarithm the F density keeps
+        PROB_BP_Add LogH, LogL, -Log(X), 0#, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryFDensityPair = PROB_TryExpPair(LogH, LogL, Density)
+
+End Function
+
+Public Function PROB_TryStudentTDensityPair( _
+    ByVal X As Double, _
+    ByVal DegreesFreedom As Double, _
+    ByRef Density As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                COMPUTE THE STUDENT T DENSITY IN LOADER'S FORM
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Student t density at X in Loader's form, with its deviance
+'   and its logarithm carried as pairs of Doubles to the exponential
+'
+' WHY THIS EXISTS
+'   The logarithmic form multiplies Log(1 + X^2 / df) by (df + 1) / 2 and
+'   rounds the product at its own size, and takes its constant from a
+'   difference of log-gammas. Both lose accuracy to Excel (#501). Loader's
+'   form has no log-gamma:
+'
+'     Exp(-bd0(df / 2, (df + 1) / 2) + d((df + 1) / 2) - d(df / 2)
+'         + (df + 1) / 2 * Log(df / (df + X^2))) / Sqr(2 * Pi)
+'
+'   with d the Stirling error
+'
+' INPUTS
+'   X
+'     Evaluation point
+'
+'   DegreesFreedom
+'     Degrees of freedom, positive
+'
+'   Density
+'     Receives the density
+'
+' RETURNS
+'   TRUE with Density set. FALSE, with Density not to be used, when the pair
+'   route does not apply; the caller then takes PROB_TryStudentTPDF
+'
+' BEHAVIOR
+'   - Returns FALSE with X beyond PROB_BD0_RATIO_MAX in size, or with df or
+'     df + X^2 outside PROB_BD0_RATIO_MIN to PROB_BD0_RATIO_MAX
+'   - Forms df + X^2 as a pair, and Log(df / (df + X^2)) as a pair
+'   - Forms bd0(df / 2, (df + 1) / 2) as a pair
+'   - Adds the two Stirling errors and PROB_HALF_LOG_TWO_PI to the pair
+'   - Returns Exp(high) * (1 + low)
+'
+' ERROR POLICY
+'   Raises nothing: X is bounded before it is squared
+'
+' DEPENDENCIES
+'   PROB_TryLogRatioPair, PROB_TryDeviancePair, PROB_TryExpPair,
+'   PROB_BP_Add, PROB_BP_Mul, PROB_StirlingError, PROB_IsFinite
+'
+' NOTES
+'   PROB_TryStudentTPDF is not changed: the Student t inverse and the
+'   central mass call it too
+'
+' UPDATED
+'   2026-11-26
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim HalfDF              As Double          'df / 2
+    Dim HalfDFPlus          As Double          '(df + 1) / 2
+    Dim SquareH             As Double          'X squared, high part
+    Dim SquareL             As Double          'X squared, low part
+    Dim TotalH              As Double          'df + X squared, high part
+    Dim TotalL              As Double          'df + X squared, low part
+    Dim LogH                As Double          'Logarithm of the density, high part
+    Dim LogL                As Double          'Logarithm of the density, low part
+    Dim DevH                As Double          'bd0(df / 2, (df + 1) / 2), high part
+    Dim DevL                As Double          'bd0(df / 2, (df + 1) / 2), low part
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the extreme magnitudes to the caller, before X is squared
+        If Not PROB_IsFinite(X) Then Exit Function
+        If Abs(X) > PROB_BD0_RATIO_MAX Then Exit Function
+        If Not (DegreesFreedom > 0#) Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM OF THE DENSITY
+'------------------------------------------------------------------------------
+    'Form df + X^2 as a pair
+        PROB_BP_Mul X, 0#, X, 0#, SquareH, SquareL
+        PROB_BP_Add SquareH, SquareL, DegreesFreedom, 0#, TotalH, TotalL
+    'Form (df + 1) / 2 * Log(df / (df + X^2)) as a pair
+        HalfDF = 0.5 * DegreesFreedom
+        HalfDFPlus = 0.5 * (DegreesFreedom + 1#)
+        If Not PROB_TryLogRatioPair(DegreesFreedom, TotalH, TotalL, LogH, LogL) Then
+            Exit Function
+        End If
+        PROB_BP_Mul HalfDFPlus, 0#, LogH, LogL, LogH, LogL
+    'Subtract the deviance of the two half degrees of freedom
+        If Not PROB_TryDeviancePair(HalfDF, HalfDFPlus, 0#, DevH, DevL) Then Exit Function
+        PROB_BP_Add LogH, LogL, -DevH, -DevL, LogH, LogL
+    'Add the two Stirling errors and the constant
+        PROB_BP_Add LogH, LogL, PROB_StirlingError(HalfDFPlus), 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -PROB_StirlingError(HalfDF), 0#, LogH, LogL
+        PROB_BP_Add LogH, LogL, -PROB_HALF_LOG_TWO_PI, 0#, LogH, LogL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        PROB_TryStudentTDensityPair = PROB_TryExpPair(LogH, LogL, Density)
+
+End Function
+
+Public Function PROB_TryStudentTTailPair( _
+    ByVal AbsX As Double, _
+    ByVal DegreesFreedom As Double, _
+    ByRef Tail As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                  COMPUTE THE STUDENT T FAR TAIL FROM PAIRS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns the Student t right-tail probability P(T > AbsX), with the two
+'   beta arguments, the logarithm of the incomplete-beta prefactor and the
+'   continued fraction carried as pairs of Doubles
+'
+' WHY THIS EXISTS
+'   Far in the tail the logarithm of the prefactor is of the size of
+'   AbsX squared over two. In one Double, at arguments rounded to one Double
+'   each, its rounding reaches the result, where Excel is closer (#365)
+'
+' INPUTS
+'   AbsX
+'     Absolute evaluation point, positive
+'
+'   DegreesFreedom
+'     Degrees of freedom, positive
+'
+'   Tail
+'     Receives the right-tail probability
+'
+' RETURNS
+'   TRUE with Tail set. FALSE, with Tail not to be used, when the pair route
+'   does not apply; the caller then takes its route in one Double
+'
+' BEHAVIOR
+'   - Returns FALSE with an argument, or the ratio r = AbsX^2 / df, outside
+'     PROB_BD0_RATIO_MIN to PROB_BD0_RATIO_MAX
+'   - Forms r, Y = r / (1 + r) and X = 1 / (1 + r) as pairs
+'   - Returns FALSE unless X is below the mean of the Beta distribution,
+'     where the continued fraction of the lower tail converges
+'   - Takes the logarithm of X^A * Y^B / Beta(A, B), A = df / 2 and B = 1 / 2,
+'     as a pair: the Loader logarithm of the Beta density without its two
+'     logarithms
+'   - Takes the continued fraction at the pair X
+'   - Returns Exp(high) * (1 + low) * fraction / A / 2
+'
+' ERROR POLICY
+'   Raises nothing: the range is checked before any pair operation, and the
+'   pair procedures report through their return value
+'
+' DEPENDENCIES
+'   PROB_TryBetaCorePair, PROB_TryBetaContinuedFractionPair, PROB_TryExpPair,
+'   PROB_BP_Add, PROB_BP_Mul, PROB_BP_Div, PROB_IsFinite
+'
+' NOTES
+'   The caller keeps the validation, the closed forms and the region where
+'   this route is taken
+'
+' UPDATED
+'   2026-11-28
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Ratio               As Double          'r = AbsX^2 / df, as a Double, for the range check
+    Dim A                   As Double          'First beta shape, df / 2
+    Dim RH                  As Double          'r, high part
+    Dim RL                  As Double          'r, low part
+    Dim OnePlusH            As Double          '1 + r, high part
+    Dim OnePlusL            As Double          '1 + r, low part
+    Dim XH                  As Double          'X = 1 / (1 + r), high part
+    Dim XL                  As Double          'X, low part
+    Dim YH                  As Double          'Y = r / (1 + r), high part
+    Dim YL                  As Double          'Y, low part
+    Dim LogH                As Double          'Logarithm of the prefactor, high part
+    Dim LogL                As Double          'Logarithm of the prefactor, low part
+    Dim Factor              As Double          'Prefactor X^A * Y^B / Beta(A, B)
+    Dim Fraction            As Double          'Continued fraction at X
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Leave the edges and the extreme magnitudes to the caller
+        If Not PROB_IsFinite(AbsX) Then Exit Function
+        If AbsX < PROB_BD0_RATIO_MIN Or AbsX > PROB_BD0_RATIO_MAX Then Exit Function
+        If DegreesFreedom < PROB_BD0_RATIO_MIN Or DegreesFreedom > PROB_BD0_RATIO_MAX Then
+            Exit Function
+        End If
+    'Leave an extreme ratio to the caller: the two magnitudes cannot overflow it
+        Ratio = AbsX / DegreesFreedom
+        Ratio = Ratio * AbsX
+        If Ratio < PROB_BD0_RATIO_MIN Or Ratio > PROB_BD0_RATIO_MAX Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE BETA ARGUMENTS
+'------------------------------------------------------------------------------
+    'Form r = AbsX^2 / df as a pair
+        PROB_BP_Mul AbsX, 0#, AbsX, 0#, RH, RL
+        PROB_BP_Div RH, RL, DegreesFreedom, 0#, RH, RL
+    'Form Y = r / (1 + r) and X = 1 / (1 + r) as pairs
+        PROB_BP_Add 1#, 0#, RH, RL, OnePlusH, OnePlusL
+        PROB_BP_Div RH, RL, OnePlusH, OnePlusL, YH, YL
+        PROB_BP_Div 1#, 0#, OnePlusH, OnePlusL, XH, XL
+    'Leave the argument at or above the mean to the caller
+        A = 0.5 * DegreesFreedom
+        If Not XH < (A + 1#) / (A + 2.5) Then Exit Function
+
+'------------------------------------------------------------------------------
+' FORM THE PREFACTOR AND THE FRACTION
+'------------------------------------------------------------------------------
+    'Take the logarithm of the prefactor as a pair
+        If Not PROB_TryBetaCorePair(XH, XL, YH, YL, A, 0.5, LogH, LogL) Then
+            Exit Function
+        End If
+    'Take the continued fraction at the pair argument
+        If Not PROB_TryBetaContinuedFractionPair(A, 0.5, XH, XL, Fraction) Then
+            Exit Function
+        End If
+    'Exponentiate the pair
+        If Not PROB_TryExpPair(LogH, LogL, Factor) Then Exit Function
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Halve the lower incomplete beta at X
+        Tail = 0.5 * (Factor * Fraction / A)
+        PROB_TryStudentTTailPair = True
+
+End Function
+
 Private Function PROB_TryBetaContinuedFractionPair( _
     ByVal A As Double, _
     ByVal B As Double, _
     ByVal XH As Double, _
     ByVal XL As Double, _
-    ByRef Result As Double) _
+    ByRef Result As Double, _
+    Optional ByRef ResultLow As Double, _
+    Optional ByVal StopExponent As Long = 100) _
     As Boolean
 '
-'==============================================================================
-' PROB_TryBetaContinuedFractionPair
+'------------------------------------------------------------------------------
+'                 INCOMPLETE BETA CONTINUED FRACTION IN PAIRS
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   The modified-Lentz continued fraction of the incomplete beta function,
 '   with every quantity carried as a pair of Doubles and the argument given
-'   as a pair (#35). The beta inverse calls it with 1 - U as an exact pair,
-'   which the binary64 fraction receives rounded.
+'   as a pair (#35)
 '
-' METHOD
-'   The recurrences of PROB_TryBetaContinuedFraction in pair arithmetic,
-'   stopped when the increment is within 2^-100 of one. Selected by the
-'   fix-comparison study of benchmark/f_inverse_large_df_study (candidate P4).
+' WHY THIS EXISTS
+'   The beta inverse calls it with 1 - U as an exact pair, which the binary64
+'   fraction receives rounded
+'
+' INPUTS
+'   A
+'     First shape of the fraction
+'
+'   B
+'     Second shape of the fraction
+'
+'   XH
+'     Argument, high part
+'
+'   XL
+'     Argument, low part
+'
+'   Result
+'     Receives the value, rounded to a Double
+'
+'   ResultLow
+'     Optional. Receives the remainder of the value, so that Result and
+'     ResultLow are its pair (#518)
+'
+'   StopExponent
+'     Optional. The fraction stops when its increment is within
+'     2^-StopExponent of one; 100 by default (#518)
 '
 ' RETURNS
 '   Boolean
-'     TRUE  => Result holds the value, rounded to a Double.
+'     TRUE  => Result holds the value, rounded to a Double, and ResultLow
+'              the remainder
 '     FALSE => a quantity left the studied range (1E100) or the fraction did
 '              not settle in PROB_BETA_MAX_ITER steps. The caller then uses
-'              the binary64 fraction; this is not an error.
+'              the binary64 fraction; this is not an error
+'
+' BEHAVIOR
+'   - The recurrences of PROB_TryBetaContinuedFraction in pair arithmetic
+'   - Stops when the increment is within 2^-StopExponent of one, 2^-100
+'     unless the caller asks otherwise
+'
+' ERROR POLICY
+'   Nothing is raised: a run-time error inside the pair arithmetic declines
+'   (FALSE)
 '
 ' DEPENDENCIES
 '   - PROB_BP_Add, PROB_BP_Mul, PROB_BP_Div, PROB_BP_InRange, PROB_B64_Pow2
-'==============================================================================
 '
-    Dim QabH As Double, QabL As Double         'A + B
-    Dim QapH As Double, QapL As Double         'A + 1
-    Dim QamH As Double, QamL As Double         'A - 1
-    Dim CH As Double, CL As Double             'Lentz c
-    Dim DH As Double, DL As Double             'Lentz d
-    Dim HH As Double, HL As Double             'Continued-fraction value
-    Dim AaH As Double, AaL As Double           'Coefficient
-    Dim NH As Double, NL As Double             'Numerator
-    Dim UH As Double, UL As Double             'Working factor
-    Dim VH As Double, VL As Double             'Working factor
-    Dim TH As Double, TL As Double             'Working value
-    Dim DelH As Double, DelL As Double         'Increment
-    Dim StopAt              As Double          '2^-100
+' NOTES
+'   Selected by the fix-comparison study of
+'   benchmark/f_inverse_large_df_study (candidate P4)
+'
+' UPDATED
+'   2026-12-05
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim QabH                As Double          'A + B, high part
+    Dim QabL                As Double          'A + B, low part
+    Dim QapH                As Double          'A + 1, high part
+    Dim QapL                As Double          'A + 1, low part
+    Dim QamH                As Double          'A - 1, high part
+    Dim QamL                As Double          'A - 1, low part
+    Dim CH                  As Double          'Lentz c, high part
+    Dim CL                  As Double          'Lentz c, low part
+    Dim DH                  As Double          'Lentz d, high part
+    Dim DL                  As Double          'Lentz d, low part
+    Dim HH                  As Double          'Continued-fraction value, high part
+    Dim HL                  As Double          'Continued-fraction value, low part
+    Dim AaH                 As Double          'Coefficient, high part
+    Dim AaL                 As Double          'Coefficient, low part
+    Dim NH                  As Double          'Numerator, high part
+    Dim NL                  As Double          'Numerator, low part
+    Dim UH                  As Double          'Working factor, high part
+    Dim UL                  As Double          'Working factor, low part
+    Dim VH                  As Double          'Working factor, high part
+    Dim VL                  As Double          'Working factor, low part
+    Dim TH                  As Double          'Working value, high part
+    Dim TL                  As Double          'Working value, low part
+    Dim DelH                As Double          'Increment, high part
+    Dim DelL                As Double          'Increment, low part
+    Dim StopAt              As Double          '2^-StopExponent
     Dim Pass                As Long            'Even step, then odd step
     Dim M                   As Long            'Iteration index
     Dim M2                  As Double          '2 * M
     Dim MD                  As Double          'M as a Double
 
-    On Error GoTo Declined
-
-    StopAt = PROB_B64_Pow2(923)
-    PROB_BP_Add A, 0#, B, 0#, QabH, QabL
-    PROB_BP_Add A, 0#, 1#, 0#, QapH, QapL
-    PROB_BP_Add A, 0#, -1#, 0#, QamH, QamL
-    CH = 1#: CL = 0#
-
+'------------------------------------------------------------------------------
+' INITIALIZE
+'------------------------------------------------------------------------------
+    'Decline on any run-time error in the pair arithmetic
+        On Error GoTo Declined
+    'Form the stop and the shape sums as pairs
+        StopAt = PROB_B64_Pow2(1023 - StopExponent)
+        PROB_BP_Add A, 0#, B, 0#, QabH, QabL
+        PROB_BP_Add A, 0#, 1#, 0#, QapH, QapL
+        PROB_BP_Add A, 0#, -1#, 0#, QamH, QamL
+        CH = 1#
+        CL = 0#
     'D = 1 / (1 - Qab * X / Qap)
-    PROB_BP_Mul QabH, QabL, XH, XL, TH, TL
-    PROB_BP_Div TH, TL, QapH, QapL, TH, TL
-    PROB_BP_Add 1#, 0#, -TH, -TL, TH, TL
-    If Not PROB_BP_InRange(TH, TL) Then Exit Function
-    If Abs(TH + TL) < PROB_FPMIN Then TH = PROB_FPMIN: TL = 0#
-    PROB_BP_Div 1#, 0#, TH, TL, DH, DL
-    HH = DH: HL = DL
+        PROB_BP_Mul QabH, QabL, XH, XL, TH, TL
+        PROB_BP_Div TH, TL, QapH, QapL, TH, TL
+        PROB_BP_Add 1#, 0#, -TH, -TL, TH, TL
+        If Not PROB_BP_InRange(TH, TL) Then Exit Function
+        If Abs(TH + TL) < PROB_FPMIN Then
+            TH = PROB_FPMIN
+            TL = 0#
+        End If
+        PROB_BP_Div 1#, 0#, TH, TL, DH, DL
+        HH = DH
+        HL = DL
 
-    For M = 1 To PROB_BETA_MAX_ITER
-        MD = CDbl(M)
-        M2 = 2# * MD
-        For Pass = 1 To 2
-            If Pass = 1 Then
-    'Aa = M * (B - M) * X / ((Qam + 2M) * (A + 2M))
-                PROB_BP_Add B, 0#, -MD, 0#, UH, UL
-                PROB_BP_Mul MD, 0#, UH, UL, NH, NL
-                PROB_BP_Mul NH, NL, XH, XL, NH, NL
-                PROB_BP_Add QamH, QamL, M2, 0#, UH, UL
-                PROB_BP_Add A, 0#, M2, 0#, VH, VL
-            Else
-    'Aa = -(A + M) * (Qab + M) * X / ((A + 2M) * (Qap + 2M))
-                PROB_BP_Add A, 0#, MD, 0#, UH, UL
-                PROB_BP_Add QabH, QabL, MD, 0#, VH, VL
-                UH = -UH
-                UL = -UL
-                PROB_BP_Mul UH, UL, VH, VL, NH, NL
-                PROB_BP_Mul NH, NL, XH, XL, NH, NL
-                PROB_BP_Add A, 0#, M2, 0#, UH, UL
-                PROB_BP_Add QapH, QapL, M2, 0#, VH, VL
-            End If
-            PROB_BP_Mul UH, UL, VH, VL, TH, TL
-            PROB_BP_Div NH, NL, TH, TL, AaH, AaL
-
-    'D = 1 / (1 + Aa * D)
-            PROB_BP_Mul AaH, AaL, DH, DL, TH, TL
-            PROB_BP_Add 1#, 0#, TH, TL, TH, TL
-            If Not PROB_BP_InRange(TH, TL) Then Exit Function
-            If Abs(TH + TL) < PROB_FPMIN Then TH = PROB_FPMIN: TL = 0#
-            PROB_BP_Div 1#, 0#, TH, TL, DH, DL
-
-    'C = 1 + Aa / C
-            PROB_BP_Div AaH, AaL, CH, CL, TH, TL
-            PROB_BP_Add 1#, 0#, TH, TL, CH, CL
-            If Not PROB_BP_InRange(CH, CL) Then Exit Function
-            If Abs(CH + CL) < PROB_FPMIN Then CH = PROB_FPMIN: CL = 0#
-
-            If Pass = 1 Then
-    'H = H * D * C
-                PROB_BP_Mul HH, HL, DH, DL, HH, HL
-                PROB_BP_Mul HH, HL, CH, CL, HH, HL
-                If Not PROB_BP_InRange(HH, HL) Then Exit Function
-            Else
-    'Del = D * C;  H = H * Del
-                PROB_BP_Mul DH, DL, CH, CL, DelH, DelL
-                If Not PROB_BP_InRange(DelH, DelL) Then Exit Function
-                PROB_BP_Mul HH, HL, DelH, DelL, HH, HL
-                If Not PROB_BP_InRange(HH, HL) Then Exit Function
-                PROB_BP_Add DelH, DelL, -1#, 0#, TH, TL
-                If Abs(TH + TL) <= StopAt Then
-                    Result = HH + HL
-                    PROB_TryBetaContinuedFractionPair = True
-                    Exit Function
+'------------------------------------------------------------------------------
+' ITERATE
+'------------------------------------------------------------------------------
+    'Run the even and the odd step of each iteration
+        For M = 1 To PROB_BETA_MAX_ITER
+            MD = CDbl(M)
+            M2 = 2# * MD
+            For Pass = 1 To 2
+                If Pass = 1 Then
+                    'Aa = M * (B - M) * X / ((Qam + 2M) * (A + 2M))
+                    PROB_BP_Add B, 0#, -MD, 0#, UH, UL
+                    PROB_BP_Mul MD, 0#, UH, UL, NH, NL
+                    PROB_BP_Mul NH, NL, XH, XL, NH, NL
+                    PROB_BP_Add QamH, QamL, M2, 0#, UH, UL
+                    PROB_BP_Add A, 0#, M2, 0#, VH, VL
+                Else
+                    'Aa = -(A + M) * (Qab + M) * X / ((A + 2M) * (Qap + 2M))
+                    PROB_BP_Add A, 0#, MD, 0#, UH, UL
+                    PROB_BP_Add QabH, QabL, MD, 0#, VH, VL
+                    UH = -UH
+                    UL = -UL
+                    PROB_BP_Mul UH, UL, VH, VL, NH, NL
+                    PROB_BP_Mul NH, NL, XH, XL, NH, NL
+                    PROB_BP_Add A, 0#, M2, 0#, UH, UL
+                    PROB_BP_Add QapH, QapL, M2, 0#, VH, VL
                 End If
-            End If
-        Next Pass
-    Next M
-    Exit Function
+                PROB_BP_Mul UH, UL, VH, VL, TH, TL
+                PROB_BP_Div NH, NL, TH, TL, AaH, AaL
 
+                'D = 1 / (1 + Aa * D)
+                PROB_BP_Mul AaH, AaL, DH, DL, TH, TL
+                PROB_BP_Add 1#, 0#, TH, TL, TH, TL
+                If Not PROB_BP_InRange(TH, TL) Then Exit Function
+                If Abs(TH + TL) < PROB_FPMIN Then
+                    TH = PROB_FPMIN
+                    TL = 0#
+                End If
+                PROB_BP_Div 1#, 0#, TH, TL, DH, DL
+
+                'C = 1 + Aa / C
+                PROB_BP_Div AaH, AaL, CH, CL, TH, TL
+                PROB_BP_Add 1#, 0#, TH, TL, CH, CL
+                If Not PROB_BP_InRange(CH, CL) Then Exit Function
+                If Abs(CH + CL) < PROB_FPMIN Then
+                    CH = PROB_FPMIN
+                    CL = 0#
+                End If
+
+                If Pass = 1 Then
+                    'H = H * D * C
+                    PROB_BP_Mul HH, HL, DH, DL, HH, HL
+                    PROB_BP_Mul HH, HL, CH, CL, HH, HL
+                    If Not PROB_BP_InRange(HH, HL) Then Exit Function
+                Else
+                    'Del = D * C;  H = H * Del
+                    PROB_BP_Mul DH, DL, CH, CL, DelH, DelL
+                    If Not PROB_BP_InRange(DelH, DelL) Then Exit Function
+                    PROB_BP_Mul HH, HL, DelH, DelL, HH, HL
+                    If Not PROB_BP_InRange(HH, HL) Then Exit Function
+                    PROB_BP_Add DelH, DelL, -1#, 0#, TH, TL
+                    If Abs(TH + TL) <= StopAt Then
+                        Result = HH + HL
+                        ResultLow = HL - (Result - HH)
+                        PROB_TryBetaContinuedFractionPair = True
+                        Exit Function
+                    End If
+                End If
+            Next Pass
+        Next M
+
+'------------------------------------------------------------------------------
+' EXIT PROCEDURE
+'------------------------------------------------------------------------------
+    'Not settled: decline
+        Exit Function
+
+'------------------------------------------------------------------------------
+' ERROR HANDLER
+'------------------------------------------------------------------------------
 Declined:
-    Err.Clear
+    'Decline without raising
+        Err.Clear
+
 End Function
 
 Private Function PROB_TryBetaTailsPair( _
@@ -2335,39 +4419,92 @@ Private Function PROB_TryBetaTailsPair( _
     ByRef LowerTail As Double, _
     ByRef UpperTail As Double, _
     ByRef FailMsg As String, _
-    Optional ByVal Binary64 As Boolean = False) _
+    Optional ByVal Binary64 As Boolean = False, _
+    Optional ByVal Branch As Long = PROB_BETA_TAIL_BY_MEAN) _
     As Boolean
 '
-'==============================================================================
-' PROB_TryBetaTailsPair
+'------------------------------------------------------------------------------
+'                      BOTH TAILS OF THE INCOMPLETE BETA
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Both tails of I_X(A, B) at a Double X, for the beta inverse (#35): the
 '   lower tail I_X(A, B) and the upper tail 1 - I_X(A, B). The smaller of
-'   the two is computed directly; the other is its complement.
+'   the two is computed directly; the other is its complement
 '
-' BEHAVIOR
-'   - The factor is that of PROB_TryBetaRegularized, with Y = 1 - X.
-'   - Below the mean the continued fraction gives the lower tail. From the
-'     mean it gives the upper tail, at the argument 1 - X carried as an exact
-'     pair of Doubles.
-'   - The pair fraction PROB_TryBetaContinuedFractionPair answers. Where it
-'     declines, the binary64 fraction answers as before #35.
-'   - With Binary64 the pair fraction is not tried: the binary64 fraction
-'     answers, stopped at PROB_BETAINV_FAST_EPS, at the rounded argument
-'     (#359). From the mean that argument, 1 - X, is no longer exact.
+' WHY THIS EXISTS
+'   The beta inverse solves for the tail that is small, and needs it without
+'   the cancellation of one minus the other. From the mean the argument 1 - X
+'   is carried as an exact pair of Doubles, which a single Double cannot hold
+'
+' INPUTS
+'   X
+'     Argument, a Double
+'
+'   A
+'     First shape; A > 0
+'
+'   B
+'     Second shape; B > 0
+'
+'   LowerTail
+'     Receives I_X(A, B), in [0, 1]
+'
+'   UpperTail
+'     Receives 1 - I_X(A, B), in [0, 1]
+'
+'   FailMsg
+'     Receives the failure description when the function returns FALSE
+'
+'   Binary64
+'     Optional. TRUE skips the pair fraction (#359)
+'
+'   Branch
+'     Optional. PROB_BETA_TAIL_BY_MEAN (default) lets the mean choose the tail
+'     computed directly; PROB_BETA_TAIL_LOWER or PROB_BETA_TAIL_UPPER forces it
+'     (#518)
 '
 ' RETURNS
 '   Boolean
-'     TRUE  => LowerTail and UpperTail are set, each in [0, 1].
-'     FALSE => the factor overflowed or no fraction converged (FailMsg set).
+'     TRUE  => LowerTail and UpperTail are set, each in [0, 1]
+'     FALSE => the factor overflowed or no fraction converged (FailMsg set)
+'
+' BEHAVIOR
+'   - The factor is that of PROB_TryBetaRegularized, with Y = 1 - X, except
+'     where A + B <= PROB_LG1P_SERIES_MAX (#518): there it is formed with the
+'     log-gamma of 1 + A, 1 + B and 1 + A + B, since
+'     1 / (A Beta(A, B)) = B / (A + B) * G(1 + A + B) / (G(1 + A) G(1 + B)),
+'     not with LogBeta, whose three terms near Log(1 / shape) cancel
+'   - Branch forces the tail computed directly; by default it is the lower
+'     tail below the mean and the upper tail from it
+'   - Below the mean the continued fraction gives the lower tail. From the
+'     mean it gives the upper tail, at the argument 1 - X carried as an exact
+'     pair of Doubles
+'   - The pair fraction PROB_TryBetaContinuedFractionPair answers. Where it
+'     declines, the binary64 fraction answers as before #35
+'   - With Binary64 the pair fraction is not tried: the binary64 fraction
+'     answers, stopped at PROB_BETAINV_FAST_EPS, at the rounded argument
+'     (#359). From the mean that argument, 1 - X, is no longer exact
+'
+' ERROR POLICY
+'   Predictable numerical failure is reported through FALSE and FailMsg.
+'   Nothing is raised
 '
 ' DEPENDENCIES
-'   - PROB_TryBetaLogPdf, PROB_LogBeta, PROB_TryExp
+'   - PROB_IBetaUsesLoader, PROB_TryBetaLogPdf, PROB_LogBeta, PROB_TryExp,
+'     PROB_TryLogGamma1p
 '   - PROB_TryBetaContinuedFractionPair, PROB_TryBetaContinuedFraction
 '   - PROB_BP_Add
-'==============================================================================
 '
+' NOTES
+'   None
+'
+' UPDATED
+'   2026-12-04
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim Y                   As Double          '1 - X, rounded
     Dim YH                  As Double          '1 - X, high part
     Dim YL                  As Double          '1 - X, low part
@@ -2375,67 +4512,114 @@ Private Function PROB_TryBetaTailsPair( _
     Dim Bt                  As Double          'Common beta factor
     Dim CFValue             As Double          'Continued-fraction value
     Dim Value               As Double          'The tail computed directly
+    Dim SmallShapes         As Boolean         'A + B <= PROB_LG1P_SERIES_MAX (#518)
+    Dim LowerBranch         As Boolean         'TRUE when the lower tail is computed directly
+    Dim LogGammaSum         As Double          'Log Gamma(1 + A + B)
+    Dim LogGammaA           As Double          'Log Gamma(1 + A)
+    Dim LogGammaB           As Double          'Log Gamma(1 + B)
 
-    If X <= 0# Then
-        LowerTail = 0#
-        UpperTail = 1#
-        PROB_TryBetaTailsPair = True
-        Exit Function
-    End If
-
-    Y = 1# - X
-    If Y <= 0# Then
-        LowerTail = 1#
-        UpperTail = 0#
-        PROB_TryBetaTailsPair = True
-        Exit Function
-    End If
-
-    If A + B >= PROB_IBETA_LOADER_MIN_SHAPE Then
-        If Not PROB_TryBetaLogPdf(X, Y, A, B, Log(X), Log(Y), LogBt, FailMsg) Then
+'------------------------------------------------------------------------------
+' HANDLE BOUNDARIES
+'------------------------------------------------------------------------------
+    'Return both tails exactly at or below zero
+        If X <= 0# Then
+            LowerTail = 0#
+            UpperTail = 1#
+            PROB_TryBetaTailsPair = True
             Exit Function
         End If
-        LogBt = LogBt + Log(X) + Log(Y)
-    Else
-        LogBt = A * Log(X) + B * Log(Y) - PROB_LogBeta(A, B)
-    End If
-
-    If Not PROB_TryExp(LogBt, Bt) Then
-        FailMsg = "Incomplete beta factor overflowed for A = " & A & _
-                  ", B = " & B
-        Exit Function
-    End If
-
-    If X < (A + 1#) / (A + B + 2#) Then
-        If Binary64 Then
-            If Not PROB_TryBetaContinuedFraction( _
-                A, B, X, CFValue, FailMsg, PROB_BETAINV_FAST_EPS) Then Exit Function
-        ElseIf Not PROB_TryBetaContinuedFractionPair(A, B, X, 0#, CFValue) Then
-            If Not PROB_TryBetaContinuedFraction(A, B, X, CFValue, FailMsg) Then Exit Function
+    'Form the rounded complement and return both tails exactly at or above one
+        Y = 1# - X
+        If Y <= 0# Then
+            LowerTail = 1#
+            UpperTail = 0#
+            PROB_TryBetaTailsPair = True
+            Exit Function
         End If
-        Value = Bt * CFValue / A
-        If Value < 0# Then Value = 0#
-        If Value > 1# Then Value = 1#
-        LowerTail = Value
-        UpperTail = 1# - Value
-    Else
-        If Binary64 Then
-            If Not PROB_TryBetaContinuedFraction( _
-                B, A, Y, CFValue, FailMsg, PROB_BETAINV_FAST_EPS) Then Exit Function
-        Else
-            PROB_BP_Add 1#, 0#, -X, 0#, YH, YL
-            If Not PROB_TryBetaContinuedFractionPair(B, A, YH, YL, CFValue) Then
-                If Not PROB_TryBetaContinuedFraction(B, A, Y, CFValue, FailMsg) Then Exit Function
+
+'------------------------------------------------------------------------------
+' COMPUTE COMMON FACTOR
+'------------------------------------------------------------------------------
+    'Form the log of X^A * Y^B / Beta(A, B) as PROB_TryBetaRegularized does,
+    'or, at small shape sums, the log of X^A * Y^B * G(1 + A + B) /
+    '(G(1 + A) G(1 + B)), every term of which is small (#518)
+        SmallShapes = (A + B <= PROB_LG1P_SERIES_MAX)
+        If SmallShapes Then
+            If Not PROB_TryLogGamma1p(A + B, LogGammaSum, FailMsg) Then Exit Function
+            If Not PROB_TryLogGamma1p(A, LogGammaA, FailMsg) Then Exit Function
+            If Not PROB_TryLogGamma1p(B, LogGammaB, FailMsg) Then Exit Function
+            LogBt = A * Log(X) + B * Log(Y) + LogGammaSum - LogGammaA - LogGammaB
+        ElseIf PROB_IBetaUsesLoader(A, B) Then
+            If Not PROB_TryBetaLogPdf(X, Y, A, B, Log(X), Log(Y), LogBt, FailMsg) Then
+                Exit Function
             End If
+            LogBt = LogBt + Log(X) + Log(Y)
+        Else
+            LogBt = A * Log(X) + B * Log(Y) - PROB_LogBeta(A, B)
         End If
-        Value = Bt * CFValue / B
-        If Value < 0# Then Value = 0#
-        If Value > 1# Then Value = 1#
-        UpperTail = Value
-        LowerTail = 1# - Value
-    End If
+    'Exponentiate; underflow to zero is a valid result at the far edges
+        If Not PROB_TryExp(LogBt, Bt) Then
+            FailMsg = "Incomplete beta factor overflowed for A = " & A & _
+                ", B = " & B
+            Exit Function
+        End If
 
-    PROB_TryBetaTailsPair = True
+'------------------------------------------------------------------------------
+' EVALUATE CONTINUED FRACTION
+'------------------------------------------------------------------------------
+    'Choose the tail computed directly: the one Branch names, or by the mean
+        If Branch = PROB_BETA_TAIL_LOWER Then
+            LowerBranch = True
+        ElseIf Branch = PROB_BETA_TAIL_UPPER Then
+            LowerBranch = False
+        Else
+            LowerBranch = (X < (A + 1#) / (A + B + 2#))
+        End If
+    'The lower branch's fraction gives the lower tail; the upper branch's gives
+    'the upper tail, at 1 - X carried as an exact pair unless Binary64 is set
+        If LowerBranch Then
+            If Binary64 Then
+                If Not PROB_TryBetaContinuedFraction( _
+                    A, B, X, CFValue, FailMsg, PROB_BETAINV_FAST_EPS) Then Exit Function
+            ElseIf Not PROB_TryBetaContinuedFractionPair(A, B, X, 0#, CFValue) Then
+                If Not PROB_TryBetaContinuedFraction(A, B, X, CFValue, FailMsg) Then Exit Function
+            End If
+            If SmallShapes Then
+                Value = Bt * (B / (A + B)) * CFValue
+            Else
+                Value = Bt * CFValue / A
+            End If
+            If Value < 0# Then Value = 0#
+            If Value > 1# Then Value = 1#
+            LowerTail = Value
+            UpperTail = 1# - Value
+        Else
+            If Binary64 Then
+                If Not PROB_TryBetaContinuedFraction( _
+                    B, A, Y, CFValue, FailMsg, PROB_BETAINV_FAST_EPS) Then Exit Function
+            Else
+                PROB_BP_Add 1#, 0#, -X, 0#, YH, YL
+                If Not PROB_TryBetaContinuedFractionPair(B, A, YH, YL, CFValue) Then
+                    If Not PROB_TryBetaContinuedFraction(B, A, Y, CFValue, FailMsg) Then Exit Function
+                End If
+            End If
+            If SmallShapes Then
+                Value = Bt * (A / (A + B)) * CFValue
+            Else
+                Value = Bt * CFValue / B
+            End If
+            If Value < 0# Then Value = 0#
+            If Value > 1# Then Value = 1#
+            UpperTail = Value
+            LowerTail = 1# - Value
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN SUCCESS
+'------------------------------------------------------------------------------
+    'Report that both tails are set
+        PROB_TryBetaTailsPair = True
+
 End Function
 
 Public Function PROB_TryBetaLowerNearOne( _
@@ -2524,27 +4708,862 @@ Private Function PROB_TryBetaInvResidual( _
     Optional ByVal Binary64 As Boolean = False) _
     As Boolean
 '
-'==============================================================================
-' PROB_TryBetaInvResidual
+'------------------------------------------------------------------------------
+'                         RESIDUAL OF THE BETA INVERSE
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   The residual the beta inverse drives to zero at U (#35), formed on the
 '   smaller probability tail: the lower tail minus its target, or the upper
-'   tail's target minus the upper tail. Both grow with U. Binary64 selects
-'   the binary64 fraction of PROB_TryBetaTailsPair (#359).
-'==============================================================================
+'   tail's target minus the upper tail. Both grow with U
 '
+' WHY THIS EXISTS
+'   The ten residual evaluations of PROB_TryBetaInvRegularized share one rule
+'   for the tail they match and how it is computed
+'
+' INPUTS
+'   U
+'     The iterate, in (0, 1)
+'   Sa
+'     First shape of the solved member
+'   Sb
+'     Second shape of the solved member
+'   MatchLower
+'     TRUE matches the lower tail, FALSE the upper one
+'   Target
+'     The probability of the matched tail
+'   Residual
+'     Receives the residual, which grows with U
+'   FailMsg
+'     Receives the failure description when the function returns FALSE
+'   Binary64
+'     Optional. TRUE selects the binary64 fraction of PROB_TryBetaTailsPair
+'     (#359)
+'
+' RETURNS
+'   Boolean
+'     TRUE  => Residual is set
+'     FALSE => PROB_TryBetaTailsPair failed (FailMsg set)
+'
+' BEHAVIOR
+'   - Where Sa + Sb <= PROB_LG1P_SERIES_MAX and both U and 1 - U are at
+'     least PROB_BETAINV_DIRECT_MIN the matched tail is computed directly,
+'     not as the complement of the other one (#518); elsewhere the mean
+'     chooses, as before
+'   - Nearer an end the fraction of the far tail needs a number of steps
+'     that grows without bound and at last does not settle, so the mean
+'     chooses there too
+'   - Forms the matched tail minus its target, or its target minus the upper
+'     tail
+'
+' ERROR POLICY
+'   Nothing is raised; a failure of the tails is reported through FALSE
+'
+' DEPENDENCIES
+'   PROB_TryBetaTailsPair
+'
+' NOTES
+'   None
+'
+' UPDATED
+'   2026-12-05
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
     Dim LowerTail           As Double          'I_U(Sa, Sb)
     Dim UpperTail           As Double          '1 - I_U(Sa, Sb)
+    Dim Branch              As Long            'Tail computed directly
 
-    If Not PROB_TryBetaTailsPair( _
-        U, Sa, Sb, LowerTail, UpperTail, FailMsg, Binary64) Then Exit Function
-    If MatchLower Then
-        Residual = LowerTail - Target
-    Else
-        Residual = Target - UpperTail
-    End If
-    PROB_TryBetaInvResidual = True
+'------------------------------------------------------------------------------
+' EVALUATE BOTH TAILS
+'------------------------------------------------------------------------------
+    'At small shape sums, away from both ends, compute the matched tail
+    'directly (#518); elsewhere let the mean choose
+        Branch = PROB_BETA_TAIL_BY_MEAN
+        If Sa + Sb <= PROB_LG1P_SERIES_MAX Then
+            If U >= PROB_BETAINV_DIRECT_MIN And 1# - U >= PROB_BETAINV_DIRECT_MIN Then
+                If MatchLower Then
+                    Branch = PROB_BETA_TAIL_LOWER
+                Else
+                    Branch = PROB_BETA_TAIL_UPPER
+                End If
+            End If
+        End If
+    'Evaluate both tails at U
+        If Not PROB_TryBetaTailsPair( _
+            U, Sa, Sb, LowerTail, UpperTail, FailMsg, Binary64, Branch) Then Exit Function
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Form the residual on the matched tail
+        If MatchLower Then
+            Residual = LowerTail - Target
+        Else
+            Residual = Target - UpperTail
+        End If
+        PROB_TryBetaInvResidual = True
+
+End Function
+
+Private Function PROB_TryBetaPairExp( _
+    ByVal EH As Double, _
+    ByVal EL As Double, _
+    ByRef RH As Double, _
+    ByRef RL As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                       EXPONENTIAL OF A PAIR OF DOUBLES
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Exp(EH + EL) as a pair of Doubles, for the pair residual of the beta
+'   inverse (#518)
+'
+' WHY THIS EXISTS
+'   The factor of the incomplete beta at small shape sums is the exponential
+'   of a pair; the binary64 Exp rounds it to 2^-53, more than the polish of
+'   the beta inverse can carry
+'
+' INPUTS
+'   EH
+'     Exponent, high part
+'
+'   EL
+'     Exponent, low part
+'
+'   RH
+'     Receives the value, high part
+'
+'   RL
+'     Receives the value, low part
+'
+' RETURNS
+'   Boolean
+'     TRUE  => RH and RL are set
+'     FALSE => EH is outside [-700, 700]
+'
+' BEHAVIOR
+'   - K is the nearest integer to EH / log 2 and R = E - K log 2, as a pair
+'   - Expm1(R / 256) by its Taylor polynomial of degree 9, then doubled back
+'     eight times with Expm1(2S) = Expm1(S) (2 + Expm1(S))
+'   - The result 1 + Expm1(R) is scaled by 2^K, exactly
+'
+' ERROR POLICY
+'   Nothing is raised; an exponent out of range declines (FALSE)
+'
+' DEPENDENCIES
+'   - PROB_BP_Add, PROB_BP_Mul, PROB_BP_Div, PROB_B64_Pow2
+'   - PROB_DD_SP_FromWords
+'
+' NOTES
+'   Modelled Double by Double in benchmark/beta_inverse_pair_polish/
+'   pair_model.py (pair_exp)
+'
+' UPDATED
+'   2026-12-05
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Ln2H                As Double          'Log 2, high part
+    Dim Ln2L                As Double          'Log 2, low part
+    Dim K                   As Long            'Power of two
+    Dim TH                  As Double          'Working value, high part
+    Dim TL                  As Double          'Working value, low part
+    Dim SH                  As Double          'R / 256, high part
+    Dim SL                  As Double          'R / 256, low part
+    Dim AH                  As Double          'Taylor accumulator, high part
+    Dim AL                  As Double          'Taylor accumulator, low part
+    Dim MH                  As Double          'Expm1, high part
+    Dim ML                  As Double          'Expm1, low part
+    Dim Scale2              As Double          '2^K
+    Dim J                   As Long            'Term or doubling index
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Decline an exponent whose value or reduction leaves the normal range
+        If Not (EH >= -700# And EH <= 700#) Then Exit Function
+
+'------------------------------------------------------------------------------
+' REDUCE THE ARGUMENT
+'------------------------------------------------------------------------------
+    'R = E - K log 2, with log 2 as an exact pair
+        Ln2H = PROB_DD_SP_FromWords(&H3FE62E42&, &HFEFA39EF&)
+        Ln2L = PROB_DD_SP_FromWords(&H3C7ABC9E&, &H3B39803F&)
+        K = CLng(Int(EH / Ln2H + 0.5))
+        PROB_BP_Mul Ln2H, Ln2L, CDbl(K), 0#, TH, TL
+        PROB_BP_Add EH, EL, -TH, -TL, TH, TL
+    'Divide by 256, exactly
+        SH = TH / 256#
+        SL = TL / 256#
+
+'------------------------------------------------------------------------------
+' EVALUATE THE POLYNOMIAL
+'------------------------------------------------------------------------------
+    'Horner: 1 + S / J (1 + ...), J = 9 .. 2, then times S
+        AH = 1#
+        AL = 0#
+        For J = 9 To 2 Step -1
+            PROB_BP_Mul AH, AL, SH, SL, AH, AL
+            PROB_BP_Div AH, AL, CDbl(J), 0#, AH, AL
+            PROB_BP_Add 1#, 0#, AH, AL, AH, AL
+        Next J
+        PROB_BP_Mul AH, AL, SH, SL, MH, ML
+    'Double back: Expm1(2S) = Expm1(S) (2 + Expm1(S))
+        For J = 1 To 8
+            PROB_BP_Add MH, ML, 2#, 0#, TH, TL
+            PROB_BP_Mul MH, ML, TH, TL, MH, ML
+        Next J
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Add one and scale by 2^K
+        PROB_BP_Add 1#, 0#, MH, ML, TH, TL
+        Scale2 = PROB_B64_Pow2(K + 1023)
+        RH = TH * Scale2
+        RL = TL * Scale2
+        PROB_TryBetaPairExp = True
+
+End Function
+
+Private Sub PROB_BetaLogGammaRatioPair( _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByRef DH As Double, _
+    ByRef DL As Double)
+'
+'------------------------------------------------------------------------------
+'                 LOG-GAMMA RATIO OF THE BETA FACTOR AS A PAIR
+'------------------------------------------------------------------------------
+' PURPOSE
+'   D = L(A + B) - L(A) - L(B), L(Z) = Log(Gamma(1 + Z)), as a pair of
+'   Doubles, for A + B <= PROB_LG1P_SERIES_MAX (#518)
+'
+' WHY THIS EXISTS
+'   The factor of the pair residual of the beta inverse needs D to about
+'   2^-64 absolute. The first-order terms of the three series cancel
+'   exactly, so D is summed as one series in which they never appear
+'
+' INPUTS
+'   A
+'     First shape; A > 0
+'
+'   B
+'     Second shape; B > 0, A + B <= PROB_LG1P_SERIES_MAX
+'
+'   DH
+'     Receives D, high part
+'
+'   DL
+'     Receives D, low part
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - D = sum over K >= 2 of C_K P_K, C_K = (-1)^K Zeta(K) / K and
+'     P_K = (A + B)^K - A^K - B^K
+'   - The terms K = 2 and 3, Zeta(2) A B and -Zeta(3) A B (A + B), are pairs
+'   - The terms K = 4 .. 30 are summed in binary64, with
+'     P_(K+1) = (A + B) P_K + A B (A^(K-1) + B^(K-1)), which has no
+'     cancellation
+'
+' ERROR POLICY
+'   Nothing is raised; no validation is performed (precondition)
+'
+' DEPENDENCIES
+'   - PROB_B64_TwoProd, PROB_BP_Sum, PROB_BP_Mul, PROB_BP_Add
+'   - PROB_DD_SP_FromWords
+'
+' NOTES
+'   Modelled Double by Double in benchmark/beta_inverse_pair_polish/
+'   pair_model.py (log_gamma_ratio). The coefficients load on the first call
+'
+' UPDATED
+'   2026-12-05
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Static Coef(4 To 30)    As Double          'C_K, K = 4 .. 30
+    Static Ready            As Boolean         'TRUE once Coef is loaded
+    Dim PH                  As Double          'A B, high part
+    Dim PL                  As Double          'A B, low part
+    Dim SH                  As Double          'A + B, high part
+    Dim SL                  As Double          'A + B, low part
+    Dim TH                  As Double          'Working value, high part
+    Dim TL                  As Double          'Working value, low part
+    Dim D2H                 As Double          'Term 2, high part
+    Dim D2L                 As Double          'Term 2, low part
+    Dim D3H                 As Double          'Zeta(3) A B (A + B), high part
+    Dim D3L                 As Double          'Zeta(3) A B (A + B), low part
+    Dim S                   As Double          'A + B, rounded
+    Dim Ab                  As Double          'A B, rounded
+    Dim Pk                  As Double          'P_K
+    Dim Ak                  As Double          'A^(K-2)
+    Dim Bk                  As Double          'B^(K-2)
+    Dim Rest                As Double          'Sum of the terms K = 4 .. 30
+    Dim K                   As Long            'Term index
+
+'------------------------------------------------------------------------------
+' LOAD COEFFICIENTS
+'------------------------------------------------------------------------------
+    'Load C_K, K = 4 .. 30, on the first call
+        If Not Ready Then
+            Coef(4) = PROB_DD_SP_FromWords(&H3FD15132&, &H2AC7D848&)
+            Coef(5) = PROB_DD_SP_FromWords(&HBFCA8B9C&, &H17AA6149&)
+            Coef(6) = PROB_DD_SP_FromWords(&H3FC5B40C&, &HB100C306&)
+            Coef(7) = PROB_DD_SP_FromWords(&HBFC2703A&, &H1DCEA3AE&)
+            Coef(8) = PROB_DD_SP_FromWords(&H3FC010B3&, &H6AF86397&)
+            Coef(9) = PROB_DD_SP_FromWords(&HBFBC8067&, &H06D57DB4&)
+            Coef(10) = PROB_DD_SP_FromWords(&H3FB9A01E&, &H385D5F8F&)
+            Coef(11) = PROB_DD_SP_FromWords(&HBFB748C3&, &H3114C6D6&)
+            Coef(12) = PROB_DD_SP_FromWords(&H3FB556AD&, &H63243BC4&)
+            Coef(13) = PROB_DD_SP_FromWords(&HBFB3B1D9&, &H71FC5985&)
+            Coef(14) = PROB_DD_SP_FromWords(&H3FB2496D&, &HF8320C5F&)
+            Coef(15) = PROB_DD_SP_FromWords(&HBFB11133&, &H476E7FE0&)
+            Coef(16) = PROB_DD_SP_FromWords(&H3FB00010&, &H064CDEB2&)
+            Coef(17) = PROB_DD_SP_FromWords(&HBFAE1E2D&, &H311E8ABD&)
+            Coef(18) = PROB_DD_SP_FromWords(&H3FAC71CE&, &H3A20B419&)
+            Coef(19) = PROB_DD_SP_FromWords(&HBFAAF28A&, &H1B5688A0&)
+            Coef(20) = PROB_DD_SP_FromWords(&H3FA9999B&, &H3352D5BA&)
+            Coef(21) = PROB_DD_SP_FromWords(&HBFA86186&, &HDB77BFBF&)
+            Coef(22) = PROB_DD_SP_FromWords(&H3FA745D1&, &HD1778DF9&)
+            Coef(23) = PROB_DD_SP_FromWords(&HBFA642C8&, &H8591B66D&)
+            Coef(24) = PROB_DD_SP_FromWords(&H3FA55555&, &H6AAAFDCD&)
+            Coef(25) = PROB_DD_SP_FromWords(&HBFA47AE1&, &H51EB9FB7&)
+            Coef(26) = PROB_DD_SP_FromWords(&H3FA3B13B&, &H189D925E&)
+            Coef(27) = PROB_DD_SP_FromWords(&HBFA2F684&, &HC00002BC&)
+            Coef(28) = PROB_DD_SP_FromWords(&H3FA24924&, &H936DB7BC&)
+            Coef(29) = PROB_DD_SP_FromWords(&HBFA1A7B9&, &H61A7B9AA&)
+            Coef(30) = PROB_DD_SP_FromWords(&H3FA11111&, &H1155556D&)
+            Ready = True
+        End If
+
+'------------------------------------------------------------------------------
+' COMPUTE THE PAIR TERMS
+'------------------------------------------------------------------------------
+    'Term 2: Zeta(2) A B
+        PROB_B64_TwoProd A, B, PH, PL
+        PROB_BP_Mul PROB_DD_SP_FromWords(&H3FFA51A6&, &H625307D3&), _
+            PROB_DD_SP_FromWords(&H3C81873D&, &H8912200C&), PH, PL, D2H, D2L
+    'Term 3: -Zeta(3) A B (A + B)
+        PROB_BP_Sum A, B, SH, SL
+        PROB_BP_Mul PH, PL, SH, SL, TH, TL
+        PROB_BP_Mul PROB_DD_SP_FromWords(&H3FF33BA0&, &H04F00621&), _
+            PROB_DD_SP_FromWords(&H3C8C1B8B&, &H8AE2CF35&), TH, TL, D3H, D3L
+        PROB_BP_Add D2H, D2L, -D3H, -D3L, TH, TL
+
+'------------------------------------------------------------------------------
+' SUM THE BINARY64 TERMS
+'------------------------------------------------------------------------------
+    'P_3 = 3 A B (A + B); then P_K and C_K P_K for K = 4 .. 30
+        S = A + B
+        Ab = A * B
+        Pk = 3# * Ab * S
+        Ak = A
+        Bk = B
+        Rest = 0#
+        For K = 4 To 30
+            Ak = Ak * A
+            Bk = Bk * B
+            Pk = S * Pk + Ab * (Ak + Bk)
+            Rest = Rest + Coef(K) * Pk
+        Next K
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Add the binary64 terms to the pair terms
+        PROB_BP_Add TH, TL, Rest, 0#, DH, DL
+
+End Sub
+
+Private Function PROB_TryBetaInvPairResidual( _
+    ByVal U As Double, _
+    ByVal Sa As Double, _
+    ByVal Sb As Double, _
+    ByVal MatchLower As Boolean, _
+    ByVal Target As Double, _
+    ByRef Residual As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                    RESIDUAL OF THE BETA INVERSE IN PAIRS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   The residual of PROB_TryBetaInvResidual at small shape sums, with the
+'   matched tail computed directly in pair arithmetic (#518, rule R3)
+'
+' WHY THIS EXISTS
+'   In binary64 the matched tail carries a relative error of a few 2^-53,
+'   enough to settle the beta inverse up to some units of p away from the
+'   nearest Double; the polish needs the residual to about 2^-56
+'
+' INPUTS
+'   U
+'     The iterate; a normal Double below 1/2
+'
+'   Sa
+'     First shape of the solved member
+'
+'   Sb
+'     Second shape; Sa + Sb <= PROB_LG1P_SERIES_MAX
+'
+'   MatchLower
+'     TRUE matches the lower tail, FALSE the upper one
+'
+'   Target
+'     The probability of the matched tail
+'
+'   Residual
+'     Receives the residual, rounded to a Double; it grows with U
+'
+' RETURNS
+'   Boolean
+'     TRUE  => Residual is set
+'     FALSE => U is not a normal Double below 1/2, the exponential is out of
+'              range, or the pair fraction declined
+'
+' BEHAVIOR
+'   - The factor is Exp(Sa Log U + Sb Log(1 - U) + D), D the log-gamma ratio
+'     of PROB_BetaLogGammaRatioPair, every term a pair; 1 - U is an exact pair
+'   - The lower tail is the factor times Sb / (Sa + Sb) times the fraction at
+'     U; the upper tail is the factor times Sa / (Sa + Sb) times the fraction
+'     with the shapes swapped at 1 - U; the pair fraction stops within
+'     2^-PROB_BETAINV_POLISH_STOP of one
+'   - Below PROB_BETAINV_DIRECT_MIN the fraction at 1 - U settles slowly or
+'     not at all, so the upper tail is one minus the lower tail, as pairs
+'   - The residual is the lower tail minus its target, or the target minus
+'     the upper tail, subtracted as pairs
+'
+' ERROR POLICY
+'   Nothing is raised; a piece out of its range declines (FALSE)
+'
+' DEPENDENCIES
+'   - PROB_B64_TwoSum, PROB_B64_PairLog, PROB_B64_PairMul, PROB_B64_Field
+'   - PROB_BetaLogGammaRatioPair, PROB_TryBetaPairExp
+'   - PROB_TryBetaContinuedFractionPair
+'   - PROB_BP_Add, PROB_BP_Mul, PROB_BP_Div, PROB_BP_Sum
+'
+' NOTES
+'   Modelled Double by Double in benchmark/beta_inverse_pair_polish/
+'   pair_model.py (residual)
+'
+' UPDATED
+'   2026-12-05
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim YH                  As Double          '1 - U, high part
+    Dim YL                  As Double          '1 - U, low part
+    Dim LH                  As Double          'A logarithm, high part
+    Dim LL                  As Double          'A logarithm, low part
+    Dim EH                  As Double          'Exponent, high part
+    Dim EL                  As Double          'Exponent, low part
+    Dim TH                  As Double          'Working value, high part
+    Dim TL                  As Double          'Working value, low part
+    Dim FH                  As Double          'Factor, then tail, high part
+    Dim FL                  As Double          'Factor, then tail, low part
+    Dim SH                  As Double          'Sa + Sb, high part
+    Dim SL                  As Double          'Sa + Sb, low part
+    Dim QH                  As Double          'Shape ratio, high part
+    Dim QL                  As Double          'Shape ratio, low part
+    Dim CH                  As Double          'Fraction, high part
+    Dim CL                  As Double          'Fraction, low part
+    Dim RH                  As Double          'Residual, high part
+    Dim RL                  As Double          'Residual, low part
+    Dim UseLower            As Boolean         'The fraction of the lower tail is used
+
+'------------------------------------------------------------------------------
+' VALIDATE INPUTS
+'------------------------------------------------------------------------------
+    'Decline an iterate that is not a normal Double below 1/2
+        If Not (U < 0.5) Then Exit Function
+        If PROB_B64_Field(U) < 1 Then Exit Function
+
+'------------------------------------------------------------------------------
+' COMPUTE THE FACTOR
+'------------------------------------------------------------------------------
+    'Form 1 - U exactly
+        PROB_B64_TwoSum 1#, -U, YH, YL
+    'Exponent: Sa Log U + Sb Log(1 - U) + D
+        PROB_B64_PairLog U, 0#, LH, LL
+        PROB_B64_PairMul LH, LL, Sa, EH, EL
+        PROB_B64_PairLog YH, YL, LH, LL
+        PROB_B64_PairMul LH, LL, Sb, TH, TL
+        PROB_BP_Add EH, EL, TH, TL, EH, EL
+        PROB_BetaLogGammaRatioPair Sa, Sb, TH, TL
+        PROB_BP_Add EH, EL, TH, TL, EH, EL
+    'Exponentiate
+        If Not PROB_TryBetaPairExp(EH, EL, FH, FL) Then Exit Function
+
+'------------------------------------------------------------------------------
+' COMPUTE THE MATCHED TAIL
+'------------------------------------------------------------------------------
+    'The shape ratio and the fraction of the matched tail, or of the lower
+    'tail where the upper one's fraction would be slow
+        UseLower = (MatchLower Or U < PROB_BETAINV_DIRECT_MIN)
+        PROB_BP_Sum Sa, Sb, SH, SL
+        If UseLower Then
+            PROB_BP_Div Sb, 0#, SH, SL, QH, QL
+            If Not PROB_TryBetaContinuedFractionPair( _
+                Sa, Sb, U, 0#, CH, CL, PROB_BETAINV_POLISH_STOP) Then Exit Function
+        Else
+            PROB_BP_Div Sa, 0#, SH, SL, QH, QL
+            If Not PROB_TryBetaContinuedFractionPair( _
+                Sb, Sa, YH, YL, CH, CL, PROB_BETAINV_POLISH_STOP) Then Exit Function
+        End If
+    'Tail = factor * ratio * fraction
+        PROB_BP_Mul FH, FL, QH, QL, FH, FL
+        PROB_BP_Mul FH, FL, CH, CL, FH, FL
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Subtract as pairs, then round
+        If MatchLower Then
+            PROB_BP_Add FH, FL, -Target, 0#, RH, RL
+        ElseIf UseLower Then
+            PROB_BP_Add Target, 0#, -1#, 0#, RH, RL
+            PROB_BP_Add RH, RL, FH, FL, RH, RL
+        Else
+            PROB_BP_Add Target, 0#, -FH, -FL, RH, RL
+        End If
+        Residual = RH + RL
+        PROB_TryBetaInvPairResidual = True
+
+End Function
+
+Private Function PROB_BetaInvPolish( _
+    ByVal U As Double, _
+    ByVal Sa As Double, _
+    ByVal Sb As Double, _
+    ByVal MatchLower As Boolean, _
+    ByVal Target As Double, _
+    ByVal LogBetaAB As Double) _
+    As Double
+'
+'------------------------------------------------------------------------------
+'                 POLISH THE BETA INVERSE ON THE PAIR RESIDUAL
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Polishes the settled iterate of the beta inverse at small shape sums with
+'   Newton steps on the residual of PROB_TryBetaInvPairResidual (#518, rule
+'   R3' of the third attempt)
+'
+' WHY THIS EXISTS
+'   Both loops of PROB_TryBetaInvRegularized settle on the binary64 residual,
+'   whose noise at Sa + Sb <= PROB_LG1P_SERIES_MAX leaves the quantile up to
+'   some units of p away from the nearest Double
+'
+' INPUTS
+'   U
+'     The iterate the loops settled
+'
+'   Sa
+'     First shape of the solved member
+'
+'   Sb
+'     Second shape; Sa + Sb <= PROB_LG1P_SERIES_MAX
+'
+'   MatchLower
+'     TRUE matches the lower tail, FALSE the upper one
+'
+'   Target
+'     The probability of the matched tail
+'
+'   LogBetaAB
+'     Log(Beta(Sa, Sb)), for the density
+'
+' RETURNS
+'   Double
+'     The polished iterate, or U itself where a pair piece declines
+'
+' BEHAVIOR
+'   - A Newton step V = U - r / f on the pair residual r, the density f in
+'     binary64, rounded to a Double; a V outside (0, 1) ends the polish
+'   - The polish ends after a step of at most PROB_BETAINV_POLISH_SPAN times
+'     the spacing of the Doubles above the iterate, else steps again, at
+'     most four steps in all; the residual is not evaluated after the last
+'   - Any declined residual or density returns U: the polish never makes the
+'     call fail
+'
+' ERROR POLICY
+'   Nothing is raised
+'
+' DEPENDENCIES
+'   - PROB_TryBetaInvPairResidual, PROB_BP_Adjacent, PROB_TryExp
+'
+' NOTES
+'   Registered in benchmark/beta_inverse_one_step_polish/PREREGISTRATION.md;
+'   modelled in cost_model.py (polish, variant one65536) with
+'   benchmark/beta_inverse_pair_polish/pair_model.py
+'
+' UPDATED
+'   2026-12-05
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim V                   As Double          'Current iterate
+    Dim VNew                As Double          'Proposed iterate
+    Dim Residual            As Double          'Pair residual at V
+    Dim Density             As Double          'Beta density at V
+    Dim StepSize            As Double          'Newton step, r / f
+    Dim Small               As Boolean         'TRUE when the step ends the polish
+    Dim StepIdx             As Long            'Newton step index
+
+'------------------------------------------------------------------------------
+' INITIALIZE
+'------------------------------------------------------------------------------
+    'Return U unless the polish completes
+        PROB_BetaInvPolish = U
+        V = U
+
+'------------------------------------------------------------------------------
+' NEWTON STEPS
+'------------------------------------------------------------------------------
+    'Step on the pair residual until a step is small
+        For StepIdx = 1 To 4
+            If Not PROB_TryBetaInvPairResidual(V, Sa, Sb, MatchLower, Target, Residual) Then Exit Function
+            If Not PROB_TryExp( _
+                (Sa - 1#) * Log(V) + (Sb - 1#) * Log(1# - V) - LogBetaAB, Density) Then Exit Function
+            If Density <= 0# Then Exit Function
+            StepSize = Residual / Density
+            VNew = V - StepSize
+            If Not (VNew > 0# And VNew < 1#) Then Exit For
+            Small = (Abs(StepSize) <= PROB_BETAINV_POLISH_SPAN * (PROB_BP_Adjacent(V, True) - V))
+            V = VNew
+            If Small Then Exit For
+        Next StepIdx
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Return the polished iterate
+        PROB_BetaInvPolish = V
+
+End Function
+
+Private Function PROB_TryBetaInvStep( _
+    ByVal Residual As Double, _
+    ByVal Density As Double, _
+    ByVal MatchLower As Boolean, _
+    ByVal Target As Double, _
+    ByRef StepSize As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                  NEWTON STEP OF THE BETA INVERSE RESCUE
+'------------------------------------------------------------------------------
+' PURPOSE
+'   The Newton step of the rescue loop and of the re-solved small member of
+'   PROB_TryBetaInvRegularized (#361): on the logarithm of the matched tail
+'   while that tail is more than a factor two from its target, on the
+'   residual otherwise
+'
+' WHY THIS EXISTS
+'   Near a far tail I_U behaves like U^Sa, and Newton on it moves by about
+'   U / Sa per step from the wrong side. Newton on Log(I_U) takes the same
+'   function to its root in one step
+'
+' INPUTS
+'   Residual
+'     The residual at U, which grows with U
+'
+'   Density
+'     The beta density at U; > 0
+'
+'   MatchLower
+'     TRUE when the residual is the lower tail minus its target, FALSE when
+'     it is the target minus the upper tail
+'
+'   Target
+'     The probability of the matched tail; > 0
+'
+'   StepSize
+'     Receives the step; the next iterate is U - StepSize
+'
+' RETURNS
+'   Boolean
+'     TRUE  => StepSize is set
+'     FALSE => the step overflows; the caller bisects
+'
+' BEHAVIOR
+'   - The matched tail is Target + Residual, or Target - Residual
+'   - Outside [Target / 2, 2 * Target] the step is
+'     Log(Tail / Target) * Tail / Density, its sign reversed on the upper
+'     tail; inside, Residual / Density
+'   - Both steps are formed through logarithms, so neither overflows
+'
+' ERROR POLICY
+'   Nothing is raised
+'
+' DEPENDENCIES
+'   PROB_TryExp
+'
+' NOTES
+'   Registered in benchmark/beta_inverse_tiny_tail_correction/PREREGISTRATION.md
+'
+' UPDATED
+'   2026-12-10
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Tail                As Double          'The matched tail at U
+    Dim Ratio               As Double          'Tail / Density, or |Residual| / Density
+    Dim LogRatio            As Double          'Log(Tail / Target), nonzero on the logarithmic step
+
+'------------------------------------------------------------------------------
+' FORM THE STEP
+'------------------------------------------------------------------------------
+    'The matched tail
+        If MatchLower Then
+            Tail = Target + Residual
+        Else
+            Tail = Target - Residual
+        End If
+
+    'On its logarithm far from the target
+        If Tail > 0# And (Tail > 2# * Target Or Tail < 0.5 * Target) Then
+            LogRatio = Log(Tail) - Log(Target)
+            If Not PROB_TryExp( _
+                Log(Tail) - Log(Density) + Log(Abs(LogRatio)), Ratio) Then Exit Function
+            StepSize = Ratio
+            If LogRatio < 0# Then StepSize = -Ratio
+            If Not MatchLower Then StepSize = -StepSize
+
+    'On the residual near it
+        ElseIf Residual = 0# Then
+            StepSize = 0#
+        Else
+            If Not PROB_TryExp(Log(Abs(Residual)) - Log(Density), Ratio) Then Exit Function
+            StepSize = Ratio
+            If Residual < 0# Then StepSize = -Ratio
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN SUCCESS
+'------------------------------------------------------------------------------
+    'Report the step
+        PROB_TryBetaInvStep = True
+
+End Function
+
+Private Function PROB_BetaInvReorient( _
+    ByVal U As Double, _
+    ByVal Sa As Double, _
+    ByVal Sb As Double, _
+    ByVal Target As Double, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'             RE-SOLVE THE SMALL MEMBER AFTER THE OLD ROUTINE
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Re-solves the small member of the pair on its upper tail from 1 - U of
+'   the routine before #35 (#361, R2)
+'
+' WHY THIS EXISTS
+'   Where the lower-tail target of the small member rounds to one, the beta
+'   inverse runs the routine before #35, which solves for the member near one
+'   and forms the small one as 1 - U, wrong by 2^-52 / (1 - U). That error
+'   reached 1.1E-8 in the F quantile (benchmark/beta_inverse_tiny_tail_regime)
+'
+' INPUTS
+'   U
+'     The seed: 1 - U of the old routine, in (0, 1/2]
+'
+'   Sa
+'     First shape of the small member
+'
+'   Sb
+'     Second shape of the small member
+'
+'   Target
+'     The upper-tail probability of the small member; > 0
+'
+'   Result
+'     Receives the re-solved member when the function returns TRUE
+'
+' RETURNS
+'   Boolean
+'     TRUE  => Result holds the member
+'     FALSE => a residual or a density declined, an iterate left (0, 1), or
+'              no step settled within PROB_BETAINV_REORIENT_ITER; the caller
+'              keeps the old routine's answer
+'
+' BEHAVIOR
+'   - Newton steps on the residual of PROB_TryBetaInvResidual, upper tail,
+'     with the step of PROB_TryBetaInvStep and the density through
+'     PROB_Log1p(-V): Log(1 - V) loses 2^-52 / V, which Sb then multiplies
+'   - Settles on the first step of at most 2^-52 times the iterate, and
+'     returns the iterate after it
+'
+' ERROR POLICY
+'   Nothing is raised
+'
+' DEPENDENCIES
+'   - PROB_TryBetaInvResidual, PROB_TryBetaInvStep, PROB_LogBeta, PROB_TryExp,
+'     PROB_Log1p
+'
+' NOTES
+'   Registered in benchmark/beta_inverse_tiny_tail_correction/PREREGISTRATION.md
+'
+' UPDATED
+'   2026-12-10
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim LogBetaAB           As Double          'Log(Beta(Sa, Sb))
+    Dim V                   As Double          'Current iterate
+    Dim Residual            As Double          'Residual at V
+    Dim Density             As Double          'Beta density at V
+    Dim StepSize            As Double          'Newton step
+    Dim FailMsg             As String          'Failure description of a declined residual, unused
+    Dim StepIdx             As Long            'Newton step index
+
+'------------------------------------------------------------------------------
+' NEWTON STEPS
+'------------------------------------------------------------------------------
+    'Step until a step is below the spacing of the Doubles at V
+        LogBetaAB = PROB_LogBeta(Sa, Sb)
+        V = U
+
+        For StepIdx = 1 To PROB_BETAINV_REORIENT_ITER
+            If Not (V > 0# And V < 1#) Then Exit Function
+            If Not PROB_TryBetaInvResidual(V, Sa, Sb, False, Target, Residual, FailMsg) Then Exit Function
+            If Not PROB_TryExp( _
+                (Sa - 1#) * Log(V) + (Sb - 1#) * PROB_Log1p(-V) - LogBetaAB, Density) Then Exit Function
+            If Density <= 0# Then Exit Function
+            If Not PROB_TryBetaInvStep(Residual, Density, False, Target, StepSize) Then Exit Function
+
+            If Abs(StepSize) <= PROB_MACH_EPS * V Then
+                V = V - StepSize
+                If Not (V > 0# And V < 1#) Then Exit Function
+                Result = V
+                PROB_BetaInvReorient = True
+                Exit Function
+            End If
+
+            V = V - StepSize
+        Next StepIdx
+
 End Function
 
 Private Function PROB_BP_Adjacent( _
@@ -2599,18 +5618,49 @@ Public Function PROB_TryBetaInvRegularized( _
     ByRef FailMsg As String) _
     As Boolean
 '
-'==============================================================================
-' PROB_TryBetaInvRegularized
+'------------------------------------------------------------------------------
+'                    INVERT THE REGULARIZED INCOMPLETE BETA
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Solves I_X(A, B) = Probability for X in (0, 1), returning both X and its
-'   complement Y = 1 - X.
+'   complement Y = 1 - X
 '
-' PRECONDITION
-'   A > 0, B > 0, 0 < Probability < 1, and
-'   Probability + ComplementProbability = 1 in exact arithmetic. The caller
-'   supplies the complement because 1 - Probability is exact only when
-'   Probability >= 0.5 (Sterbenz), and the far tail depends on it.
+' WHY THIS EXISTS
+'   The Beta, F and Student t quantiles share one inverse. It returns both X
+'   and Y so that callers such as the F quantile, which needs X / Y, do not
+'   have to re-derive the small one by subtraction. This is what lets F.INV
+'   reach 1E+34
+'
+' INPUTS
+'   Probability
+'     Lower-tail probability to match
+'
+'   ComplementProbability
+'     Its complement; Probability + ComplementProbability = 1 in exact
+'     arithmetic. The caller supplies it because 1 - Probability is exact
+'     only when Probability >= 0.5 (Sterbenz), and the far tail depends on it
+'
+'   A
+'     First shape; A > 0
+'
+'   B
+'     Second shape; B > 0
+'
+'   ResultX
+'     Receives X
+'
+'   ResultY
+'     Receives Y = 1 - X
+'
+'   FailMsg
+'     Receives the failure description when the function returns FALSE
+'
+' RETURNS
+'   Boolean
+'     TRUE  => ResultX and ResultY hold the solution.
+'     FALSE => an inner incomplete beta evaluation failed, Newton/bisection did
+'              not settle within PROB_INV_MAX_ITER, or (both shapes below one)
+'              no representable interior quantile exists; FailMsg says which.
 '
 ' BEHAVIOR
 '   - Solves for the smaller member of the pair (X, Y): the member below 1/2,
@@ -2637,31 +5687,44 @@ Public Function PROB_TryBetaInvRegularized( _
 '     one, or the evaluation at 1/2 fails, the routine before #35 answers
 '     unchanged: it solves on the smaller
 '     probability tail with PROB_TryBetaRegularized and no stagnation guard.
-'   - Returns both X and Y so that callers such as the F quantile, which needs
-'     X / Y, do not have to re-derive the small one by subtraction. This is what
-'     lets F.INV reach 1E+34.
 '   - Seeds from the AS 109 normal approximation when A > 1 and B > 1, and from
 '     the leading series term otherwise, then runs Newton's method safeguarded by
 '     a bisection bracket, which cannot diverge.
+'   - Where Sa + Sb <= PROB_LG1P_SERIES_MAX, outside the routine before #35,
+'     the settled iterate is polished on the matched tail computed in pair
+'     arithmetic (PROB_BetaInvPolish, #518): Newton steps, then the best of
+'     the iterate and its two adjacent Doubles.
+'   - In both loops a Newton quotient Residual / Density that would overflow
+'     is unusable, as a zero density is, and the step bisects (#361, R3).
+'   - Where the safeguarded loop does not settle, a rescue loop starts again
+'     from the seed with Newton steps on the logarithm of the matched tail
+'     while that tail is more than a factor two from its target (#361, R1).
+'     Only a call that would otherwise fail reaches it.
+'   - Where the routine before #35 answered because the lower-tail target of
+'     the small member rounds to one, that member is re-solved on its upper
+'     tail from the answer (PROB_BetaInvReorient, #361, R2); a decline keeps
+'     the answer.
 '
-' RETURNS
-'   Boolean
-'     TRUE  => ResultX and ResultY hold the solution.
-'     FALSE => an inner incomplete beta evaluation failed, Newton/bisection did
-'              not settle within PROB_INV_MAX_ITER, or (both shapes below one)
-'              no representable interior quantile exists; FailMsg says which.
-'
-' METHOD
-'   Candidate P4 of benchmark/f_inverse_large_df_study/fix_comparison, under
-'   the accuracy tiers of #327, with the binary64 first loop of candidate S
-'   of benchmark/f_inverse_large_df_study/cost.
+' ERROR POLICY
+'   Predictable numerical failure is reported through FALSE and FailMsg.
+'   Nothing is raised
 '
 ' DEPENDENCIES
 '   - PROB_NormalInvCDFRaw, PROB_LogBeta, PROB_TryExp
 '   - PROB_TryBetaTailsPair, PROB_TryBetaInvResidual, PROB_BP_Adjacent
-'   - PROB_TryBetaRegularized
-'==============================================================================
+'   - PROB_TryBetaRegularized, PROB_BetaInvPolish
+'   - PROB_TryBetaInvStep, PROB_BetaInvReorient
 '
+' NOTES
+'   Candidate P4 of benchmark/f_inverse_large_df_study/fix_comparison, under
+'   the accuracy tiers of #327, with the binary64 first loop of candidate S
+'   of benchmark/f_inverse_large_df_study/cost. R1 to R3 are registered in
+'   benchmark/beta_inverse_tiny_tail_correction/PREREGISTRATION.md.
+'
+' UPDATED
+'   2026-12-10
+'------------------------------------------------------------------------------
+
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
@@ -2707,6 +5770,14 @@ Public Function PROB_TryBetaInvRegularized( _
     Dim FastFailed          As Boolean         'TRUE when the binary64 loop could not evaluate
     Dim Best                As Double          'Smallest binary64 residual among U and its neighbours, in magnitude
     Dim BestU               As Double          'Where it is attained
+    Dim HalfFailed          As Boolean         'TRUE when the evaluation at 1/2 failed
+    Dim Reorient            As Boolean         'TRUE where R2 may re-solve the small member (#361)
+    Dim NewSa               As Double          'First shape of the small member, #35 orientation
+    Dim NewSb               As Double          'Second shape of the small member, #35 orientation
+    Dim NewTarget           As Double          'Upper-tail target of the small member
+    Dim Seed                As Double          'The seed, kept for the rescue loop (#361)
+    Dim StepSize            As Double          'Newton step of the rescue loop
+    Dim V                   As Double          'The small member re-solved by R2
 
 '------------------------------------------------------------------------------
 ' HANDLE BOUNDARIES
@@ -2733,7 +5804,8 @@ Public Function PROB_TryBetaInvRegularized( _
     'for Y otherwise: the member solved for is the small one (#35)
     'An evaluation at 1/2 that fails decides nothing: the routine before #35
     'did not make it, and answers instead (below)
-        Legacy = Not PROB_TryBetaTailsPair(0.5, A, B, HalfLower, HalfUpper, FailMsg, True)
+        HalfFailed = Not PROB_TryBetaTailsPair(0.5, A, B, HalfLower, HalfUpper, FailMsg, True)
+        Legacy = HalfFailed
         If Legacy Then
             FailMsg = vbNullString
             HalfLower = 0#
@@ -2758,6 +5830,15 @@ Public Function PROB_TryBetaInvRegularized( _
     'of 1/2 - the rule of #35 was never validated and its seed has no
     'information. There the routine is the one before #35, unchanged: solve
     'on the smaller probability tail with the binary64 forward function
+    'Keep the small member of this orientation: where the old routine
+    'answers, it is re-solved from that answer (#361, R2)
+        If TargetLower >= 1# And Not HalfFailed Then
+            Reorient = True
+            NewSa = Sa
+            NewSb = Sb
+            NewTarget = TargetUpper
+        End If
+
         If TargetLower >= 1# Then Legacy = True
         If Legacy Then
             If Probability <= ComplementProbability Then
@@ -2806,6 +5887,9 @@ Public Function PROB_TryBetaInvRegularized( _
     'Force the seed strictly inside the open unit interval
         If U <= 0# Or U >= 1# Or Not PROB_IsFinite(U) Then U = 0.5 * Target + 0.25
 
+    'Keep it for the rescue loop
+        Seed = U
+
 '------------------------------------------------------------------------------
 ' BINARY64 NEWTON
 '------------------------------------------------------------------------------
@@ -2836,6 +5920,11 @@ Public Function PROB_TryBetaInvRegularized( _
                 If U > 0# And U < 1# Then
                     LogDensity = (Sa - 1#) * Log(U) + (Sb - 1#) * Log(1# - U) - LogBetaAB
                     If Not PROB_TryExp(LogDensity, Density) Then Density = 0#
+                End If
+
+                'A quotient that would overflow is unusable too (#361, R3)
+                If Density > 0# And Density < 1# Then
+                    If Abs(Residual) > Density * PROB_DOUBLE_MAX Then Density = 0#
                 End If
 
                 If Density <= 0# Then
@@ -2910,82 +5999,146 @@ Public Function PROB_TryBetaInvRegularized( _
             If Converged Then Exit For
 
             'Evaluate the objective on the matched tail
+            If Legacy Then
+                If Not PROB_TryBetaRegularized(U, 1# - U, Sa, Sb, Ibeta, FailMsg) Then Exit Function
+                Residual = Ibeta - Target
+            ElseIf MatchLower Then
+                If Not PROB_TryBetaInvResidual( _
+                    U, Sa, Sb, True, TargetLower, Residual, FailMsg) Then Exit Function
+            Else
+                If Not PROB_TryBetaInvResidual( _
+                    U, Sa, Sb, False, TargetUpper, Residual, FailMsg) Then Exit Function
+            End If
+
+            'Tighten the bracket; the residual is increasing in U
+            If Residual < 0# Then
+                If U > Low Then Low = U
+            Else
+                If U < High Then High = U
+            End If
+
+            'Evaluate the beta density, the derivative of the objective
+            Density = 0#
+            If U > 0# And U < 1# Then
+                LogDensity = (Sa - 1#) * Log(U) + (Sb - 1#) * Log(1# - U) - LogBetaAB
+                If Not PROB_TryExp(LogDensity, Density) Then Density = 0#
+            End If
+
+            'A quotient that would overflow is unusable too (#361, R3)
+            If Density > 0# And Density < 1# Then
+                If Abs(Residual) > Density * PROB_DOUBLE_MAX Then Density = 0#
+            End If
+
+            'Take a Newton step, falling back to bisection when it is unusable
+            Stagnated = False
+            If Density <= 0# Then
+                UNew = 0.5 * (Low + High)
+            Else
+                UNew = U - Residual / Density
+
+            'A step that returns U itself: settle when the two adjacent
+            'Doubles bracket the root and neither has a smaller residual.
+            'Checked before the bracket test, which would otherwise send a
+            'settled iterate on a distant bisection
+                If Not Legacy And UNew = U And U > 0# And U < 1# Then
+                    Below = PROB_BP_Adjacent(U, False)
+                    Above = PROB_BP_Adjacent(U, True)
+                    If Below > 0# And Above < 1# Then
+                        If MatchLower Then
+                            If Not PROB_TryBetaInvResidual( _
+                                Below, Sa, Sb, True, TargetLower, ResidualBelow, FailMsg) Then Exit Function
+                            If Not PROB_TryBetaInvResidual( _
+                                Above, Sa, Sb, True, TargetLower, ResidualAbove, FailMsg) Then Exit Function
+                        Else
+                            If Not PROB_TryBetaInvResidual( _
+                                Below, Sa, Sb, False, TargetUpper, ResidualBelow, FailMsg) Then Exit Function
+                            If Not PROB_TryBetaInvResidual( _
+                                Above, Sa, Sb, False, TargetUpper, ResidualAbove, FailMsg) Then Exit Function
+                        End If
+                        If ResidualBelow <= Residual And Residual <= ResidualAbove Then
+                            If ResidualBelow <= 0# And 0# <= ResidualAbove Then
+                                If Abs(Residual) <= Abs(ResidualBelow) And _
+                                   Abs(Residual) <= Abs(ResidualAbove) Then Stagnated = True
+                            End If
+                        End If
+                    End If
+                End If
+
+                If Not Stagnated Then
+                    If UNew <= Low Or UNew >= High Then UNew = 0.5 * (Low + High)
+                End If
+            End If
+
+            'Return on convergence, including the case where the iterate has
+            'settled onto a single Double and can no longer move
+            If Abs(UNew - U) <= PROB_MACH_EPS * Abs(UNew) Or UNew = U Then
+                U = UNew
+                Converged = True
+                Exit For
+            End If
+
+            'Advance
+            U = UNew
+        Next IterIdx
+
+'------------------------------------------------------------------------------
+' RESCUE
+'------------------------------------------------------------------------------
+    'Where the safeguarded loop has not settled, start again from the seed
+    '(#361, R1). Newton on I_U, which behaves like U^Sa, moves by about
+    'U / Sa per step from the wrong side; Newton on its logarithm does not.
+    'The residual is the one of the loop that failed. A step of at most
+    '2^-52 times U settles before the bracket test, not after it
+        If Not Converged Then
+            U = Seed
+            Low = 0#
+            High = 1#
+            If Legacy Then MatchTarget = Target
+
+            For IterIdx = 1 To PROB_INV_MAX_ITER
                 If Legacy Then
                     If Not PROB_TryBetaRegularized(U, 1# - U, Sa, Sb, Ibeta, FailMsg) Then Exit Function
                     Residual = Ibeta - Target
-                ElseIf MatchLower Then
-                    If Not PROB_TryBetaInvResidual( _
-                        U, Sa, Sb, True, TargetLower, Residual, FailMsg) Then Exit Function
-                Else
-                    If Not PROB_TryBetaInvResidual( _
-                        U, Sa, Sb, False, TargetUpper, Residual, FailMsg) Then Exit Function
+                ElseIf Not PROB_TryBetaInvResidual( _
+                    U, Sa, Sb, MatchLower, MatchTarget, Residual, FailMsg) Then
+                    Exit Function
                 End If
 
-            'Tighten the bracket; the residual is increasing in U
                 If Residual < 0# Then
                     If U > Low Then Low = U
                 Else
                     If U < High Then High = U
                 End If
 
-            'Evaluate the beta density, the derivative of the objective
                 Density = 0#
                 If U > 0# And U < 1# Then
                     LogDensity = (Sa - 1#) * Log(U) + (Sb - 1#) * Log(1# - U) - LogBetaAB
                     If Not PROB_TryExp(LogDensity, Density) Then Density = 0#
                 End If
 
-            'Take a Newton step, falling back to bisection when it is unusable
-                Stagnated = False
                 If Density <= 0# Then
                     UNew = 0.5 * (Low + High)
+                ElseIf Not PROB_TryBetaInvStep( _
+                    Residual, Density, MatchLower Or Legacy, MatchTarget, StepSize) Then
+                    UNew = 0.5 * (Low + High)
                 Else
-                    UNew = U - Residual / Density
-
-            'A step that returns U itself: settle when the two adjacent
-            'Doubles bracket the root and neither has a smaller residual.
-            'Checked before the bracket test, which would otherwise send a
-            'settled iterate on a distant bisection
-                    If Not Legacy And UNew = U And U > 0# And U < 1# Then
-                        Below = PROB_BP_Adjacent(U, False)
-                        Above = PROB_BP_Adjacent(U, True)
-                        If Below > 0# And Above < 1# Then
-                            If MatchLower Then
-                                If Not PROB_TryBetaInvResidual( _
-                                    Below, Sa, Sb, True, TargetLower, ResidualBelow, FailMsg) Then Exit Function
-                                If Not PROB_TryBetaInvResidual( _
-                                    Above, Sa, Sb, True, TargetLower, ResidualAbove, FailMsg) Then Exit Function
-                            Else
-                                If Not PROB_TryBetaInvResidual( _
-                                    Below, Sa, Sb, False, TargetUpper, ResidualBelow, FailMsg) Then Exit Function
-                                If Not PROB_TryBetaInvResidual( _
-                                    Above, Sa, Sb, False, TargetUpper, ResidualAbove, FailMsg) Then Exit Function
-                            End If
-                            If ResidualBelow <= Residual And Residual <= ResidualAbove Then
-                                If ResidualBelow <= 0# And 0# <= ResidualAbove Then
-                                    If Abs(Residual) <= Abs(ResidualBelow) And _
-                                       Abs(Residual) <= Abs(ResidualAbove) Then Stagnated = True
-                                End If
-                            End If
-                        End If
+                    If Abs(StepSize) <= PROB_MACH_EPS * U Then
+                        Converged = True
+                        Exit For
                     End If
-
-                    If Not Stagnated Then
-                        If UNew <= Low Or UNew >= High Then UNew = 0.5 * (Low + High)
-                    End If
+                    UNew = U - StepSize
+                    If UNew <= Low Or UNew >= High Then UNew = 0.5 * (Low + High)
                 End If
 
-            'Return on convergence, including the case where the iterate has
-            'settled onto a single Double and can no longer move
                 If Abs(UNew - U) <= PROB_MACH_EPS * Abs(UNew) Or UNew = U Then
                     U = UNew
                     Converged = True
                     Exit For
                 End If
 
-            'Advance
                 U = UNew
-        Next IterIdx
+            Next IterIdx
+        End If
 
 '------------------------------------------------------------------------------
 ' REPORT NON-CONVERGENCE
@@ -2995,6 +6148,29 @@ Public Function PROB_TryBetaInvRegularized( _
             FailMsg = "Incomplete beta inverse failed to converge in " & _
                       PROB_INV_MAX_ITER & " iterations for A = " & A & ", B = " & B
             Exit Function
+        End If
+
+'------------------------------------------------------------------------------
+' RE-SOLVE THE SMALL MEMBER
+'------------------------------------------------------------------------------
+    'Where the old routine answered because the lower-tail target of the small
+    'member rounds to one, its 1 - U is wrong by 2^-52 / (1 - U). Re-solve
+    'that member on its upper tail from 1 - U (#361, R2); a decline keeps
+    'the answer
+        If Legacy And Reorient And U > 0.5 Then
+            If PROB_BetaInvReorient(1# - U, NewSa, NewSb, NewTarget, V) Then
+                SolveDirect = Not SolveDirect
+                U = V
+            End If
+        End If
+
+'------------------------------------------------------------------------------
+' POLISH ON THE PAIR RESIDUAL
+'------------------------------------------------------------------------------
+    'At small shape sums polish the settled iterate on the matched tail in
+    'pair arithmetic (#518, rule R3); a declined piece keeps it
+        If Not Legacy And Sa + Sb <= PROB_LG1P_SERIES_MAX Then
+            U = PROB_BetaInvPolish(U, Sa, Sb, MatchLower, MatchTarget, LogBetaAB)
         End If
 
 '------------------------------------------------------------------------------
@@ -3045,8 +6221,8 @@ Public Function PROB_TryBetaInvRegularized( _
 
     'Return success
         PROB_TryBetaInvRegularized = True
-End Function
 
+End Function
 
 '==============================================================================
 ' REGULARIZED INCOMPLETE GAMMA
@@ -3111,7 +6287,6 @@ Public Function PROB_TryGammaRegularizedP( _
     PROB_TryGammaRegularizedP = True
 End Function
 
-
 Public Function PROB_TryGammaRegularizedQ( _
     ByVal A As Double, _
     ByVal X As Double, _
@@ -3170,7 +6345,6 @@ Public Function PROB_TryGammaRegularizedQ( _
     Result = Q
     PROB_TryGammaRegularizedQ = True
 End Function
-
 
 Public Function PROB_TryGammaRoutedP( _
     ByVal A As Double, _
@@ -3266,7 +6440,6 @@ Public Function PROB_TryGammaRoutedP( _
     PROB_TryGammaRoutedP = PROB_TryGammaRegularizedP(A, X, Result, FailMsg)
 End Function
 
-
 Public Function PROB_TryGammaRoutedQ( _
     ByVal A As Double, _
     ByVal X As Double, _
@@ -3361,7 +6534,6 @@ Public Function PROB_TryGammaRoutedQ( _
     PROB_TryGammaRoutedQ = PROB_TryGammaRegularizedQ(A, X, Result, FailMsg)
 End Function
 
-
 Private Function PROB_TryGammaPrefactor( _
     ByVal A As Double, _
     ByVal X As Double, _
@@ -3424,7 +6596,6 @@ Private Function PROB_TryGammaPrefactor( _
 '------------------------------------------------------------------------------
     PROB_TryGammaPrefactor = True
 End Function
-
 
 Public Function PROB_TryGammaSeriesP( _
     ByVal A As Double, _
@@ -3504,7 +6675,6 @@ Public Function PROB_TryGammaSeriesP( _
         FailMsg = "Incomplete gamma series failed to converge in " & _
                   PROB_GAMMA_MAX_ITER & " iterations for A = " & A
 End Function
-
 
 Private Function PROB_GammaSmallLogGamma1p(ByVal A As Double) As Double
 '
@@ -3736,7 +6906,6 @@ Public Function PROB_TryGammaContinuedFractionQ( _
         FailMsg = "Incomplete gamma continued fraction failed to converge in " & _
                   PROB_GAMMA_MAX_ITER & " iterations for A = " & A
 End Function
-
 
 Public Function PROB_TryGammaInvPScaled( _
     ByVal Probability As Double, _
@@ -4156,7 +7325,6 @@ Public Function PROB_TryGammaInvP( _
         PROB_TryGammaInvP = True
 End Function
 
-
 '==============================================================================
 ' STANDARD NORMAL UPPER TAIL
 '==============================================================================
@@ -4271,7 +7439,6 @@ Public Function PROB_NormalUpperTail( _
                 Exponential * (PROB_NT_INV_SQRT_TWO_PI / Denominator)
         End If
 End Function
-
 
 ' BEGIN generated public Gamma integration
 Private Function PROB_DD_SP_FromWords(ByVal HighWord As Long, ByVal LowWord As Long) As Double
@@ -6416,5 +9583,5 @@ Declined:
     Result = 0#
     FailMsg = "binary64 Gamma continued fraction declined"
 End Function
-' END generated binary64 Gamma route (#307)
 
+' END generated binary64 Gamma route (#307)

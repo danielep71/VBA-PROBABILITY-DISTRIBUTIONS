@@ -1,0 +1,24 @@
+{
+ "C4": {
+  "E_max": 0.486,
+  "E_median": 0.0,
+  "E_over_1": 0,
+  "E_over_50": 0,
+  "modelled": 199,
+  "pair_evaluations_max": 5,
+  "pair_evaluations_median": 5,
+  "rel_max": 1.59e-16
+ },
+ "S": {
+  "E_max": 26537.389,
+  "E_median": 4.347,
+  "E_over_1": 144,
+  "E_over_50": 24,
+  "modelled": 199,
+  "rel_max": 2.17e-10
+ },
+ "not_modelled": [
+  "g121"
+ ],
+ "points": 200
+}

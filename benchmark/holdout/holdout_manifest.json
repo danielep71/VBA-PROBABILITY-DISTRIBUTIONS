@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
   "evidence_kind": "independent_holdout",
-  "generated_utc": "2026-11-21T08:57:01Z",
-  "commit_sha": "2ca1c0a",
+  "generated_utc": "2026-12-10T22:12:45Z",
+  "commit_sha": "acfdb69",
   "grid_schema_version": "holdout/arg4+expected_error/v1",
   "grid_schema_columns": [
     "function",
@@ -20,20 +20,20 @@
     "expected_error"
   ],
   "observation_row_count": 659,
-  "observation_grid_sha256": "sha256:c513fd9e2caf75b25090710b1dfb166bb7afd6cd63f4330adbacc4edbc74b5b6",
+  "observation_grid_sha256": "sha256:44054441a4198bbd5341e48ffbd07139838b14e965100fa887a65c99f2f3bd72",
   "source_binding": {
-    "benchmark/holdout/M_STATS_PROBDIST_HOLDOUT.bas": "sha256:914a68538334c0fa127eb4f88cfa8301ce8862d53ee3b093f88d5cbd84f251f5",
-    "src/modules/M_STATS_PROBDIST_CONTINUOUS.bas": "sha256:a8c0fdc466ade29cedecb71e09cccf48c2ddb95ba7d45940c7e61305190d0c1a",
-    "src/modules/M_STATS_PROBDIST_CORE.bas": "sha256:a7a78beaf899b9b26bf11b9754de66e4f3cf074395483e08d87574270d87eba0",
-    "src/modules/M_STATS_PROBDIST_DISCRETE.bas": "sha256:655b338ca51d165d480e837fc55e9bccba5b6bb577de4282dede58c2d96d85ce",
-    "src/modules/M_STATS_PROBDIST_NORMALFAMILY.bas": "sha256:4a5ebe5bce5f9e3d4e9e2b6c7d02b5cb3f4af0c915043646068ada245e8847ee",
-    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:c425b92caa37e326e366dd7ff1b614d987bf8ffcf3bf8fe919ff906400a28208",
-    "src/modules/M_STATS_PROBDIST_TFAMILY.bas": "sha256:04975c94a90390563c3668d72b930cf094b188c3d4990bbe187b545bfe540088"
+    "benchmark/holdout/M_STATS_PROBDIST_HOLDOUT.bas": "sha256:f98be98f45a5eb36ce20661ca4750661263ee7e7c9d3343bbf0afd545cef9d6d",
+    "src/modules/M_STATS_PROBDIST_CONTINUOUS.bas": "sha256:51fde67c49dc555f1beac1f6e2f19425e00999a5baa1e57d1126b8ad0446e568",
+    "src/modules/M_STATS_PROBDIST_CORE.bas": "sha256:b35737e1c9e326fb45788b9b7a07c413468c000ff127f543aa4fc7bc29b6d41b",
+    "src/modules/M_STATS_PROBDIST_DISCRETE.bas": "sha256:ab0ff1c34172d549804bd2ebe7071d791ccf8bd25d723d1896645a78a2019347",
+    "src/modules/M_STATS_PROBDIST_NORMALFAMILY.bas": "sha256:2de7ca66b0493783a64a1481a43c334bf7e35c3a97460cf21eb3502cd18330e7",
+    "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas": "sha256:d95528dad468bc18a10e54249175cfe73f825a5c2bae25deba49e866807f19f4",
+    "src/modules/M_STATS_PROBDIST_TFAMILY.bas": "sha256:8fcc95ed3eddb4c5c1cbf52da13b2edeebd240bfa6cee39f663352c13d61505b"
   },
   "contract_registry_sha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
   "environment": {
     "excel_version": "16.0",
-    "excel_build": "20715",
+    "excel_build": "20802",
     "office_bitness": "64"
   },
   "notes": ""

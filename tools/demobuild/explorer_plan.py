@@ -103,7 +103,7 @@ def shown(value: float) -> str:
 
 
 def parameter_messages(parameter: dict[str, Any]) -> tuple[str, str, str]:
-    """Input message, error title and error message of one parameter, in the K-SACCR style:
+    """Input message, error title and error message of one parameter:
     what the value is and its unit, its limits, and what to enter instead."""
     kind = "a whole number" if parameter["integer"] else "a number"
     limits = f'from {shown(parameter["min"])} to {shown(parameter["max"])}'

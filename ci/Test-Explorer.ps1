@@ -28,7 +28,15 @@ function Near($Actual, $Expected) {
 function Wait-IfBusy($ErrorRecord, [int]$Attempt) {
     $text = [string]$ErrorRecord.Exception + ' ' + [string]$ErrorRecord.Exception.InnerException
     $busy = $ErrorRecord.Exception.HResult -eq -2147418111 -or $text -match '0x80010001|RPC_E_CALL_REJECTED'
-    if (-not $busy -or $Attempt -ge 600) { return $false }
+    if (-not $busy -or $Attempt -ge 600) {
+        # Diagnostic for #507: record what was caught before giving up.
+        $inner = $ErrorRecord.Exception.InnerException
+        Write-Host ('  write rethrows at attempt ' + $Attempt + ': ' +
+            $ErrorRecord.Exception.GetType().FullName + ' HResult ' + $ErrorRecord.Exception.HResult +
+            '; inner ' + $(if ($null -ne $inner) { $inner.GetType().FullName + ' HResult ' + $inner.HResult } else { 'none' }) +
+            '; busy ' + $busy + '; message ' + $ErrorRecord.Exception.Message)
+        return $false
+    }
     Start-Sleep -Milliseconds 500
     return $true
 }

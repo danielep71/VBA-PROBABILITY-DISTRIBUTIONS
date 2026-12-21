@@ -1,0 +1,8 @@
+{
+ "rule": "CONTRIBUTING.md, Excel as the floor; floor 1E-12 (1E-14 until 2026-12-01)",
+ "decided": "2026-11-25",
+ "functions": {
+  "NormalStandard_InverseCumulativeFast": "approximation by design: the fast inverse is documented as approximate and is not held to Excel's accuracy (maintainer, 2026-11-25)"
+ },
+ "points": []
+}

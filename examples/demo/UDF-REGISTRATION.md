@@ -3,7 +3,7 @@
 `src/workbook/M_STATS_PROBDIST_REGISTER.bas` adds descriptions and argument help for the
 complete worksheet surface in `docs/PUBLIC_API.txt`, under the Excel category
 **Probability Distributions**. It adapts the lifecycle of
-[K-PRICING's registration module](https://github.com/danielep71/K-PRICING/blob/main/src/modules/KPR_REGISTER_PUBLIC_UDFS.bas).
+an earlier registration module by the same author.
 
 The Explorer's `Workbook_Open` calls `PROB_Register_PublicUDFs` before its
 existing initialization. Macros must be enabled. For an existing workbook,

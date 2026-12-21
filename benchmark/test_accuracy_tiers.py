@@ -2,8 +2,8 @@
 Negative and positive controls for the two-tier accuracy policy (#327).
 
   1. derive() applies the rule: forward relative errors get max(target, 1E-13),
-     inverses max(target, 1E-12), balanced Beta CDF and survival
-     max(target, 2E-13); absolute, scaled, log-absolute and tail-residual
+     the balanced Beta CDF and survival included since #175, inverses
+     max(target, 1E-12); absolute, scaled, log-absolute and tail-residual
      contracts and contracts without a threshold keep what they have.
   2. The committed accuracy_guarantees.csv is the generator's output; a hand
      edit, a guarantee stricter than its target, a stale file after a registry
@@ -55,9 +55,9 @@ cases = [
     (contract("B.all.q", "Beta_InverseCumulative", measure="quantile_error"), "1E-12"),
     (contract("B.all.inv", "Normal_InverseCumulative"), "1E-12"),
     (contract("B.all.invloose", "F_InverseCumulative", threshold="2E-10"), "2E-10"),
-    (contract("Beta_Survival.balanced.output_rel", "Beta_Survival"), "2E-13"),
+    (contract("Beta_Survival.balanced.output_rel", "Beta_Survival"), "1E-13"),
     (contract("Beta_Cumulative.balanced.output_rel", "Beta_Cumulative", threshold="2E-14"),
-     "2E-13"),
+     "1E-13"),
     (contract("Beta_Survival.unbalanced.output_rel", "Beta_Survival", threshold="2E-10"),
      "2E-10"),
     (contract("C.all.abs", "LogGamma", metric="absolute", threshold="5E-15"), "5E-15"),

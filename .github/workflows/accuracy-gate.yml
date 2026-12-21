@@ -106,6 +106,17 @@ jobs:
           --only-binary=:all: --require-hashes
           -r benchmark/requirements-ci.txt
 
+      - name: "Fetch the certified Excel candidate before the tooling tests (#47)"
+        # A squash merge deletes the pull request branch, so the record's exact
+        # candidate can be reachable from no branch of the checkout. The
+        # tooling tests below read it, so fetch it by SHA first, as the record
+        # validation step does; nothing is substituted for it.
+        working-directory: benchmark
+        run: >-
+          python -c "import json, os, excel_certification as e;
+          e.fetch_candidate(os.path.abspath('..'),
+          json.load(open('excel_regression_record.json', encoding='utf-8-sig'))['candidate_sha'])"
+
       - name: Verify the evaluation tooling itself
         working-directory: benchmark
         # These run BEFORE the gate deliberately. compute_errors.py and

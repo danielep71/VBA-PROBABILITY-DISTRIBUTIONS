@@ -86,7 +86,7 @@ each rule over the spilled grid took Excel 40 to 80 seconds to add. A density th
 point (a pole) is `#N/A` by the library's design.
 
 Every input cell has an input message and an error alert, in the style of
-the K-SACCR template: a title and a text that say what the cell holds, its
+the reference template: a title and a text that say what the cell holds, its
 unit and its limits, and an error that says what to enter instead. The
 parameter cells D7:D10 take the messages of the selected family's parameters,
 written in `explorer-families.json` (`help`, and `note` for a constraint
@@ -138,7 +138,9 @@ recovery of a file saved in that state, while watching for any dialog.
 `ci/Test-ExplorerUI.ps1` drives the real Ribbon through Windows UI Automation
 in an owned Excel process: Recalculate, Home, the Go to destinations, the
 navigation toggle, Reset inputs disabled on Home and README, the reset dialog,
-Cancel and OK, a renamed tab and a deleted sheet.
+Cancel and OK, on the Explorer and on the seven other sheets with inputs, a
+renamed tab and a deleted sheet. `ci/Test-DemoBarAndPrint.ps1` follows every
+navigation bar button on every sheet and exports the printed pages.
 `ci/Test-HandlerErrors.ps1` induces two errors in the Explorer's input handler with a
 second workbook open, each after a routine has unprotected the sheet (the input messages,
 then the number formats, where the handler used to fail before saving the events state), and checks that
@@ -158,7 +160,7 @@ Do not close #254 solely from package checks.
 
 The Probabilities sheet (#255) reads the Explorer's family table, so the 16 distributions, their limits and their input messages are defined once. Its plan is `tools/demobuild/probabilities_plan.py`, applied by `Evolve-Probabilities.ps1` after the Explorer's; its VBA is `src/workbook/M_STATS_PROBDIST_PROBABILITIES.bas`. Inputs are D6:D14 (distribution, up to four parameters, the points a and b, the probability p, the number of decimals); the status is D17, the macros cell D18 and the results D20:D28: P(X <= a), P(X > a), P(X <= b), P(X > b), P(a < X <= b), the quantile Q(p), F(Q(p)), the round-trip difference and its verdict. The grid is F20:I1020: x (or the integer k), the density or mass, and two columns that keep it where x <= a and where a < x <= b and hold 0 elsewhere, for the shaded chart areas.
 
-A discrete family truncates a and b to whole numbers, P(X <= a) includes a, and its quantile is the smallest k with F(k) >= p. The interval is S(a) - S(b) when F(a) is above one half and F(b) - F(a) otherwise. The round trip compares F(Q(p)) with p, relative to min(p, 1 - p), within 1E-8; a discrete family has no exact round trip and the verdict states the definition. The verdict tells apart, in this order: an input the status refuses; a p that is not a number from 0 to 1 ("Invalid input"); p at 0 or 1 ("End of the support"); and a quantile, F(Q) or F(Q - 1) the library could not compute ("ERROR"), never read as a confirmation (#483). For a discrete family, Q - 1 is below the support exactly when Q is the lowest count of the support, which the family table gives as the lower end of its plot; there F(Q - 1) is 0 by definition and is not computed. The library's quantile contract covers p from 0.01 to 0.999 and the deep lower tail (`benchmark/accuracy_contracts.csv`); above 0.999 the verdict may say OUTSIDE.
+A discrete family truncates a and b to whole numbers, P(X <= a) includes a, and its quantile is the smallest k with F(k) >= p. The interval is S(a) - S(b) when F(a) is above one half and F(b) - F(a) otherwise. The round trip compares F(Q(p)) with p, relative to min(p, 1 - p), within 1E-8; a discrete family has no exact round trip and the verdict states the definition. The verdict tells apart, in this order: an input the status refuses; a p that is not a number from 0 to 1 ("Invalid input"); p at 0 or 1 ("End of the support"); and a quantile, F(Q) or F(Q - 1) the library could not compute ("ERROR"), never read as a confirmation (#483). The note in F12 says so, and `ci/Test-Probabilities.ps1` induces each error branch in Excel by putting #N/A in place of the quantile, F(Q) or the round-trip difference. For a discrete family, Q - 1 is below the support exactly when Q is the lowest count of the support, which the family table gives as the lower end of its plot; there F(Q - 1) is 0 by definition and is not computed. The library's quantile contract covers p from 0.01 to 0.999 and the deep lower tail (`benchmark/accuracy_contracts.csv`); above 0.999 the verdict may say OUTSIDE.
 
 `probabilities_references.py` regenerates `probabilities-references.json` with mpmath (112 cases: each family at its defaults with three probabilities, both tails, fractional points for the discrete families and probabilities at the ends of the support). `ci/Test-Probabilities.ps1` sets each case through the sheet's cells with events on and compares the results, then checks the chart of each kind, the shaded columns, an invalid input and the reset.
 
@@ -245,6 +247,8 @@ Rows 21 to 33 give the call with its values, the value returned (and beside it, 
 ## Home and README
 
 Home is the start page (#253), and README is the build record. Both are written in desktop Excel by `tools/demobuild/Evolve-Home.ps1`, after every other sheet, from `home-plan.json`. The plan is made by `tools/demobuild/home_plan.py`. Each sheet keeps its two title bands. Its tables are rewritten from row 5, in the template's own table styles.
+
+The same script then gives every sheet without one a print area (`print-areas.json` records them). It starts in column B, so the dark band of column A under the navigation bar is not printed. It ends at the last visible column with content or a chart, and at the last row of content, of a chart or of a spilled range, whichever is lower: a table that grows with its inputs, such as the Discrete counts, is printed whole, and the formatted empty rows below it are not. The print area is a sheet-level `Print_Area` formula that counts the filled cells below each spill anchor; where Excel does not resolve that formula to a range (a name longer than its limit, as on Tails), the area is fixed to the last value shown, which is the whole table when its size does not depend on the inputs, as on Tails. The Explorer keeps its own print area. `ci/Test-DemoBarAndPrint.ps1` checks that every print area starts in column B and exports the printed pages; the workflow's `print-pages` job fails on a blank page (`tools/demobuild/check_print_pages.py`).
 
 - **Home** has five tables:
   - *What this workbook shows*, with the line between these worked examples and the library's validation, and the version and commit of the package;

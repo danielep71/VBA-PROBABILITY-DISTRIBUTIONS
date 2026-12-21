@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1150" viewBox="0 0 1200 1150" role="img" aria-labelledby="title desc">
+<title id="title">Anatomy of a public call</title>
+<desc id="desc">Flowchart of K_STATS_Gamma_Density: clear Status, validate inputs, check the validated envelope, handle the support boundary, compute with guarded kernels, return a Double. Invalid inputs, an unsupported magnitude, a density pole and a failed kernel return #NUM!; at x = 0 the result is 1/ScaleParam for Shape = 1 and 0 for Shape above 1; any unexpected runtime error returns #VALUE!; a valid underflow returns zero. Every failure writes a readable message to the optional Status argument.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2B3A4E"/></marker></defs>
+<rect width="1200" height="1150" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="36" y="40" font-size="17" fill="#1F5AA6" font-weight="bold" text-anchor="start">VBA PROBABILITY DISTRIBUTIONS</text>
+<text x="36" y="91" font-size="38" fill="#0B2A5B" font-weight="bold" text-anchor="start">Anatomy of a public call</text>
+<text x="36" y="131" font-size="23" fill="#2B3A4E" font-weight="normal" text-anchor="start">K_STATS_Gamma_Density as the worked example  •  one path in, a Double or a typed error out</text>
+<rect x="36" y="154" width="1128" height="44" rx="9" fill="#EAF1FA"/>
+<text x="54" y="183" font-size="17" fill="#0B2A5B" font-weight="normal" text-anchor="start">Read from the source of M_STATS_PROBDIST_CONTINUOUS (the Gamma density). Not an Excel run.</text>
+<rect x="36" y="220" width="1128" height="864" rx="9" fill="#F0F5FB"/>
+<text x="54" y="252" font-size="15" fill="#0B2A5B" font-weight="bold" text-anchor="start">WHAT THE FUNCTION DOES</text>
+<text x="700" y="252" font-size="15" fill="#0B2A5B" font-weight="bold" text-anchor="start">WHAT THE CALLER GETS</text>
+<rect x="54" y="266" width="600" height="80" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="72" y="294" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">1  Call</text>
+<text x="72" y="318" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">=K_STATS_Gamma_Density(x, Shape, ScaleParam) or the same from VBA with</text>
+<text x="72" y="337" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">a Status variable</text>
+<path d="M354.00,346.00 L354.00,366.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="54" y="366" width="600" height="80" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="72" y="394" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">2  Initialize</text>
+<text x="72" y="418" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">On Error GoTo Err_Handler; Status is cleared</text>
+<path d="M354.00,446.00 L354.00,466.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="54" y="466" width="600" height="80" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="72" y="494" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">3  Validate inputs</text>
+<text x="72" y="518" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">PROB_CN_ValidateXShapeScale: X, Shape and ScaleParam under their</text>
+<text x="72" y="537" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">numerical contracts</text>
+<path d="M354.00,546.00 L354.00,566.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M654.00,506.00 L700.00,506.00" fill="none" stroke="#B45309" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="476" width="446" height="60" rx="9" fill="white" stroke="#B45309" stroke-width="2"/>
+<text x="716" y="502" font-size="18" fill="#B45309" font-weight="bold" text-anchor="start">#NUM!</text>
+<text x="716" y="522" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">invalid domain</text>
+<rect x="54" y="566" width="600" height="80" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="72" y="594" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">4  Check the validated envelope</text>
+<text x="72" y="618" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Shape above PROB_DENSITY_SHAPE_MAX is rejected, not answered</text>
+<text x="72" y="637" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">inaccurately</text>
+<path d="M354.00,646.00 L354.00,666.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M654.00,606.00 L700.00,606.00" fill="none" stroke="#B45309" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="576" width="446" height="60" rx="9" fill="white" stroke="#B45309" stroke-width="2"/>
+<text x="716" y="602" font-size="18" fill="#B45309" font-weight="bold" text-anchor="start">#NUM!</text>
+<text x="716" y="622" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">outside the measured envelope</text>
+<rect x="54" y="666" width="600" height="80" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="72" y="694" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">5  Handle the support boundary</text>
+<text x="72" y="718" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">below the support the density is 0; at x = 0 it depends on Shape</text>
+<path d="M354.00,746.00 L354.00,766.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M654.00,706.00 L700.00,706.00" fill="none" stroke="#096D72" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="670" width="446" height="72" rx="9" fill="white" stroke="#096D72" stroke-width="2"/>
+<text x="716" y="694" font-size="18" fill="#096D72" font-weight="bold" text-anchor="start">0, 1/ScaleParam or #NUM!</text>
+<text x="716" y="712" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">x &lt; 0 gives 0; at x = 0 it depends on Shape:</text>
+<text x="716" y="730" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">1/ScaleParam if Shape = 1, 0 if above 1, #NUM! if below</text>
+<rect x="54" y="766" width="600" height="80" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="72" y="794" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">6  Compute with guarded kernels</text>
+<text x="72" y="818" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">log-density via PROB_TryGammaLogPdf; pair route</text>
+<text x="72" y="837" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">PROB_TryGammaDensityPair where needed</text>
+<path d="M354.00,846.00 L354.00,866.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M654.00,806.00 L700.00,806.00" fill="none" stroke="#B45309" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="776" width="446" height="60" rx="9" fill="white" stroke="#B45309" stroke-width="2"/>
+<text x="716" y="802" font-size="18" fill="#B45309" font-weight="bold" text-anchor="start">#NUM!</text>
+<text x="716" y="822" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">kernel failed or overflow</text>
+<rect x="54" y="866" width="600" height="80" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="72" y="894" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">7  Return</text>
+<text x="72" y="918" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">a finite Double; valid exponential underflow is returned as 0</text>
+<path d="M654.00,906.00 L700.00,906.00" fill="none" stroke="#096D72" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="876" width="446" height="60" rx="9" fill="white" stroke="#096D72" stroke-width="2"/>
+<text x="716" y="902" font-size="18" fill="#096D72" font-weight="bold" text-anchor="start">Double</text>
+<text x="716" y="922" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">a number, or 0 on valid underflow</text>
+<rect x="54" y="972" width="600" height="70" rx="9" fill="white" stroke="#B42318" stroke-width="2"/>
+<text x="72" y="1000" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">Err_Handler</text>
+<text x="72" y="1024" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">any unexpected runtime error in steps 2 to 7</text>
+<path d="M654.00,1007.00 L700.00,1007.00" fill="none" stroke="#B42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="982" width="446" height="50" rx="9" fill="white" stroke="#B42318" stroke-width="2"/>
+<text x="716" y="1004" font-size="18" fill="#B42318" font-weight="bold" text-anchor="start">#VALUE!</text>
+<text x="716" y="1024" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">unexpected failure</text>
+<text x="54" y="1066" font-size="15" fill="#0B2A5B" font-weight="normal" text-anchor="start">Every failure path writes a readable message to the optional Status argument; the worksheet sees only the error value.</text>
+<text x="36" y="1122" font-size="17" fill="#0B2A5B" font-weight="normal" text-anchor="start">Invalid input and non-convergence are #NUM!; only the unanticipated is #VALUE!. A valid underflow to 0 is a result, not an error.</text>
+</g>
+</svg>

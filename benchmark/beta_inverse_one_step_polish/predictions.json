@@ -1,0 +1,26 @@
+{
+ "R": {
+  "E_max": 0.131,
+  "E_median": 0.0,
+  "E_over_1": 0,
+  "E_over_50": 0,
+  "fraction_steps_max": 114,
+  "fraction_steps_median": 11,
+  "modelled": 199,
+  "pair_evaluations_max": 2,
+  "pair_evaluations_over_1": 3,
+  "rel_max": 1.72e-16
+ },
+ "S": {
+  "E_max": 18595.635,
+  "E_median": 5.331,
+  "E_over_1": 154,
+  "E_over_50": 23,
+  "modelled": 199,
+  "rel_max": 8.9e-11
+ },
+ "not_modelled": [
+  "g179"
+ ],
+ "points": 200
+}

@@ -20,12 +20,20 @@ on:
       - "ci/Show-ExcelCrash.ps1"
       - "ci/Test-UdfRegistration.ps1"
       - "ci/Test-ExplorerUI.ps1"
+      - "ci/Test-DemoBarAndPrint.ps1"
       - "ci/Test-HandlerErrors.ps1"
       - "ci/Test-ExplorerStates.ps1"
       - "ci/Test-DemoPackage.ps1"
+      - "ci/Watch-ExcelProcesses.ps1"
+      - "ci/Export-DemoScreenshots.ps1"
       - "tests/test_demo_explorer.py"
       - ".github/workflows/demo-explorer.yml"
   workflow_dispatch:
+    inputs:
+      screenshots:
+        description: "Also export every sheet for the documentation screenshots (#535)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -59,11 +67,18 @@ jobs:
     runs-on: [self-hosted, Windows, X64, excel]
     # The job builds the workbook and runs the Excel checks of ten sheets, the Tails sheet included: about 20
     # minutes. 15 was the limit once, and a slower runner cancelled the job in the last UI step.
-    timeout-minutes: 30
+    # 100 of these minutes are the longest wait for the Excel runner lock (#524).
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Take the Excel runner lock
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\ExcelRunnerLock.ps1 -Acquire
+      - name: Record the Excel processes at the start (#570)
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Watch-ExcelProcesses.ps1 -Snapshot
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: explorer-source-package
@@ -99,6 +114,9 @@ jobs:
       - name: Apply the Home and README plan with native Excel objects
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\demobuild\Evolve-Home.ps1 -PackageDirectory test-results\demo
+      - name: Remove the machine folder and the names from the delivered workbook (#262)
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\demobuild\Clear-PackageMetadata.ps1 -PackageDirectory test-results\demo
       - name: Verify Function Wizard registration lifecycle
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-UdfRegistration.ps1 -PackageDirectory test-results\demo
@@ -133,12 +151,20 @@ jobs:
       - name: Exercise the native Ribbon and reset confirmation dialog
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-ExplorerUI.ps1 -PackageDirectory test-results\demo
+      - name: Follow every navigation bar button and export the printed pages
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-DemoBarAndPrint.ps1 -PackageDirectory test-results\demo
       - name: Induce errors in a demo handler with another workbook open
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-HandlerErrors.ps1 -PackageDirectory test-results\demo
       - name: Verify the completed workbook save and navigation contract
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-DemoPackage.ps1 -PackageDirectory test-results\demo
+      - name: Export every sheet as a PDF page for the documentation screenshots
+        # Only on request; documentation, not evidence. Read-only, never saved, no clipboard.
+        if: ${{ inputs.screenshots }}
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Export-DemoScreenshots.ps1 -PackageDirectory test-results\demo -OutputDirectory test-results\demo\screenshots
       - name: Build a workbook from the template with the sync script and synchronize it again
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-SyncWorkbook.ps1 -OutputDirectory test-results\demo\sync
@@ -146,9 +172,69 @@ jobs:
         if: failure()
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Show-ExcelCrash.ps1
+      - name: Report the Excel processes this job left behind, and end the windowless ones (#570)
+        if: always()
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Watch-ExcelProcesses.ps1 -Report -Stop
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: explorer-workbook-and-evidence
           path: test-results/demo/
+          retention-days: 14
+      - name: Release the Excel runner lock
+        if: always()
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\ExcelRunnerLock.ps1 -Release
+  print-pages:
+    needs: excel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: explorer-workbook-and-evidence
+          path: test-results/demo
+      - name: Install poppler
+        run: sudo apt-get update && sudo apt-get install --yes poppler-utils
+      - name: Fail on a blank printed page
+        run: python tools/demobuild/check_print_pages.py test-results/demo/print
+      - name: Check that the delivered workbook is the tested one, without paths, names or external links (#262)
+        run: python tools/demobuild/check_delivery.py test-results/demo
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: delivery-check
+          path: test-results/demo/delivery-check.json
+          retention-days: 14
+  screenshots:
+    needs: excel
+    if: ${{ inputs.screenshots }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: explorer-workbook-and-evidence
+          path: test-results/demo
+      - name: Install poppler
+        run: sudo apt-get update && sudo apt-get install --yes poppler-utils
+      - name: Render the sheet PDFs as PNG screenshots
+        run: python tools/demobuild/render_screenshots.py --input test-results/demo/screenshots --output test-results/screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-screenshots
+          path: test-results/screenshots/
           retention-days: 14

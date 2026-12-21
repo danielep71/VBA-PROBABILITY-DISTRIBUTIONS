@@ -127,7 +127,6 @@ Public Sub Export_GammaCallProfile()
            vbInformation, "Gamma call profile"
 End Sub
 
-
 Private Function ExportFile( _
     ByVal FileName As String, _
     ByVal Title As String, _
@@ -233,7 +232,6 @@ Err_Handler:
     ExportFile = -1
 End Function
 
-
 Private Function PartCode(ByVal Part As String) As Long
 '
 '==============================================================================
@@ -267,7 +265,6 @@ Private Function PartCode(ByVal Part As String) As Long
         Case "inv_p": PartCode = GCP_INV_P
     End Select
 End Function
-
 
 Private Function TimeCode( _
     ByVal Code As Long, _
@@ -317,7 +314,6 @@ Private Function TimeCode( _
     Calls = N
     TimeCode = Elapsed / N * 1000000#
 End Function
-
 
 Private Function RunPart( _
     ByVal Code As Long, _
@@ -407,7 +403,6 @@ Failed:
     RunPart = False
 End Function
 
-
 Private Sub SolverRow( _
     ByVal A As Double, _
     ByVal P As Double, _
@@ -487,7 +482,6 @@ Failed:
     Us = 0#
     Note = "same=0;error"
 End Sub
-
 
 Private Function ReplicaInverse( _
     ByVal Probability As Double, _
@@ -615,7 +609,6 @@ Private Function ReplicaInverse( _
     Next IterIdx
 End Function
 
-
 Private Function TailSource( _
     ByVal A As Double, _
     ByVal X As Double, _
@@ -657,7 +650,6 @@ Private Function TailSource( _
     End If
 End Function
 
-
 Private Function Micro(ByVal Us As Double) As String
 '
 '==============================================================================
@@ -670,7 +662,6 @@ Private Function Micro(ByVal Us As Double) As String
 '
     Micro = Replace(Format$(Us, "0.000"), ",", ".")
 End Function
-
 
 Private Function ToBits(ByVal X As Double) As String
 '
@@ -689,7 +680,6 @@ Private Function ToBits(ByVal X As Double) As String
     ToBits = Right$("00000000" & Hex$(Words.High), 8) & _
              Right$("00000000" & Hex$(Words.Low), 8)
 End Function
-
 
 Private Function ResolveGridPath( _
     ByVal FileName As String, _

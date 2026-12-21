@@ -156,12 +156,12 @@ class RuleTest(unittest.TestCase):
         before = ["Private Sub One()", "End Sub ' explanation _", "    Debug.Print 1",
                   "Private Sub Two()", "End Sub"]
         self.assertFormats(before, ["Private Sub One()", "End Sub ' explanation _",
-                                    "    Debug.Print 1", "", "", "Private Sub Two()",
+                                    "    Debug.Print 1", "", "Private Sub Two()",
                                     "End Sub"])
         self.assertSameLogicalLines(module(*before))
         self.assertFormats(["Private Sub One()", "End Sub ' a _", "  b _", "  c",
                             "Private Sub Two()", "End Sub"],
-                           ["Private Sub One()", "End Sub ' a _", "  b _", "  c", "", "",
+                           ["Private Sub One()", "End Sub ' a _", "  b _", "  c", "",
                             "Private Sub Two()", "End Sub"])
 
     def test_blank_lines_inside_a_logical_line_are_kept(self) -> None:
@@ -187,18 +187,18 @@ class RuleTest(unittest.TestCase):
     def assertSameLogicalLines(self, text: str) -> None:
         self.assertEqual(logical_lines(format_vba.format_text(text)), logical_lines(text))
 
-    def test_two_blank_lines_after_end(self) -> None:
+    def test_one_blank_line_after_end(self) -> None:
         self.assertFormats(["Private Sub One()", "End Sub", "'Header of Two",
                             "Private Sub Two()", "End Sub"],
-                           ["Private Sub One()", "End Sub", "", "", "'Header of Two",
+                           ["Private Sub One()", "End Sub", "", "'Header of Two",
                             "Private Sub Two()", "End Sub"])
-        self.assertFormats(["Private Sub One()", "End Sub", "", "Private Sub Two()",
+        self.assertFormats(["Private Sub One()", "End Sub", "", "", "Private Sub Two()",
                             "End Sub"],
-                           ["Private Sub One()", "End Sub", "", "", "Private Sub Two()",
+                           ["Private Sub One()", "End Sub", "", "Private Sub Two()",
                             "End Sub"])
         self.assertFormats(["Private Sub One()", "End Sub", "", "", "", "",
                             "'=====", "' SUITE", "Private Sub Two()", "End Sub"],
-                           ["Private Sub One()", "End Sub", "", "", "'=====", "' SUITE",
+                           ["Private Sub One()", "End Sub", "", "'=====", "' SUITE",
                             "Private Sub Two()", "End Sub"])
         # Blank lines inside a procedure and between declarations are not touched.
         lines = ["Private Const A As Long = 1", "", "", "", "Private Sub One()", "",

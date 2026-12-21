@@ -302,7 +302,6 @@ Public Sub Test_STATS_PROBDIST_RunAll()
         EndRun
 End Sub
 
-
 Public Sub Test_STATS_PROBDIST_RunCore()
 '
 '==============================================================================
@@ -342,7 +341,6 @@ Public Sub Test_STATS_PROBDIST_RunCore()
     'Print the result
         EndRun
 End Sub
-
 
 Public Sub Test_STATS_PROBDIST_RunNormalFamily()
 '
@@ -384,7 +382,6 @@ Public Sub Test_STATS_PROBDIST_RunNormalFamily()
         EndRun
 End Sub
 
-
 Public Sub Test_STATS_PROBDIST_RunTFamily()
 '
 '==============================================================================
@@ -424,7 +421,6 @@ Public Sub Test_STATS_PROBDIST_RunTFamily()
     'Print the result
         EndRun
 End Sub
-
 
 Public Sub Test_STATS_PROBDIST_RunContinuous()
 '
@@ -466,7 +462,6 @@ Public Sub Test_STATS_PROBDIST_RunContinuous()
         EndRun
 End Sub
 
-
 Public Sub Test_STATS_PROBDIST_RunDiscrete()
 '
 '==============================================================================
@@ -507,7 +502,6 @@ Public Sub Test_STATS_PROBDIST_RunDiscrete()
     'Print the result
         EndRun
 End Sub
-
 
 Private Sub RunCoreSuite()
 '
@@ -557,7 +551,6 @@ Private Sub RunCoreSuite()
     Test_Core_ApiErrorContract
     TimingLap "Test_Core_ApiErrorContract"
 End Sub
-
 
 Private Sub RunNormalFamilySuite()
 '
@@ -623,7 +616,6 @@ Private Sub RunNormalFamilySuite()
     TimingLap "Test_NF_OverflowContract"
 End Sub
 
-
 Private Sub RunTFamilySuite()
 '
 '==============================================================================
@@ -666,6 +658,8 @@ Private Sub RunTFamilySuite()
     TimingLap "Test_TF_StudentTLargeDFQuantile"
     Test_TF_StudentTAboveEight
     TimingLap "Test_TF_StudentTAboveEight"
+    Test_TF_StudentTFarTail
+    TimingLap "Test_TF_StudentTFarTail"
     Test_TF_ChiSquareDensity
     TimingLap "Test_TF_ChiSquareDensity"
     Test_TF_ChiSquareCumulative
@@ -691,7 +685,6 @@ Private Sub RunTFamilySuite()
     Test_TF_SupportEdges
     TimingLap "Test_TF_SupportEdges"
 End Sub
-
 
 Private Sub RunContinuousSuite()
 '
@@ -739,6 +732,8 @@ Private Sub RunContinuousSuite()
     TimingLap "Test_CN_BetaInverse"
     Test_CN_BetaMoments
     TimingLap "Test_CN_BetaMoments"
+    Test_CN_BetaLargeShape
+    TimingLap "Test_CN_BetaLargeShape"
     Test_CN_ExponentialDensity
     TimingLap "Test_CN_ExponentialDensity"
     Test_CN_ExponentialCumulative
@@ -774,7 +769,6 @@ Private Sub RunContinuousSuite()
     Test_CN_SupportEdges
     TimingLap "Test_CN_SupportEdges"
 End Sub
-
 
 Private Sub RunDiscreteSuite()
 '
@@ -836,6 +830,8 @@ Private Sub RunDiscreteSuite()
     TimingLap "Test_DS_Hypergeometric"
     Test_DS_InverseStepTies
     TimingLap "Test_DS_InverseStepTies"
+    Test_DS_InverseStepWindow
+    TimingLap "Test_DS_InverseStepWindow"
     Test_DS_DiscreteUniformPMF
     TimingLap "Test_DS_DiscreteUniformPMF"
     Test_DS_DiscreteUniformCumulative
@@ -855,7 +851,6 @@ Private Sub RunDiscreteSuite()
     Test_DS_ManualExamples
     TimingLap "Test_DS_ManualExamples"
 End Sub
-
 
 '==============================================================================
 ' RUN HARNESS
@@ -888,7 +883,6 @@ Public Sub Test_STATS_PROBDIST_RunStudies()
     EndRun
 End Sub
 
-
 Private Sub RunStudyBatteries()
 '
 '==============================================================================
@@ -915,7 +909,6 @@ Private Sub RunStudyBatteries()
     TimingLap "Test_WideGamma_Fidelity"
 End Sub
 
-
 Private Sub RunSlowProductionBatteries()
 '
 '==============================================================================
@@ -935,6 +928,7 @@ Private Sub RunSlowProductionBatteries()
     Test_PublicGamma_Integration
     TimingLap "Test_PublicGamma_Integration"
 End Sub
+
 ' END study batteries (#300)
 
 
@@ -985,7 +979,6 @@ Private Function HarnessTiming( _
     End Select
 End Function
 
-
 Private Sub TimingStart(ByVal Label As String)
 '
 '==============================================================================
@@ -998,7 +991,6 @@ Private Sub TimingStart(ByVal Label As String)
     HarnessTiming "start", Label
 End Sub
 
-
 Private Sub TimingLap(ByVal Label As String)
 '
 '==============================================================================
@@ -1010,6 +1002,7 @@ Private Sub TimingLap(ByVal Label As String)
 '
     HarnessTiming "lap", Label
 End Sub
+
 ' END harness timing (#298)
 
 
@@ -1059,7 +1052,6 @@ Private Sub BeginRun( _
             Format$(Now, "yyyy-mm-dd hh:nn:ss")
         Debug.Print String(70, "=")
 End Sub
-
 
 Private Sub EndRun()
 '
@@ -1112,7 +1104,6 @@ Private Sub EndRun()
     'Close the run output
         Debug.Print String(70, "=")
 End Sub
-
 
 Private Sub Test_Core_Constants()
 '
@@ -1172,7 +1163,6 @@ Private Sub Test_Core_Constants()
             0.5 * Log(4# * Atn(1#))
 End Sub
 
-
 Private Sub Test_Core_Log1p()
 '
 '==============================================================================
@@ -1208,7 +1198,6 @@ Private Sub Test_Core_Log1p()
     AssertRelClose "Log1p(1)", PROB_Log1p(1#), 0.693147180559945, TOL_REL_TIGHT
     AssertRelClose "Log1p(1e300)", PROB_Log1p(1E+300), 690.775527898214, TOL_REL_TIGHT
 End Sub
-
 
 Private Sub Test_Core_TryExp()
 '
@@ -1274,7 +1263,6 @@ Private Sub Test_Core_TryExp()
     AssertTrue "TryDivide overflow rejected", _
         (Not PROB_TryDivide(1E+308, 1E-308, ArithmeticResult))
 End Sub
-
 
 Private Sub Test_Core_AffineAndStandardize()
 '
@@ -1350,7 +1338,6 @@ Private Sub Test_Core_AffineAndStandardize()
     AssertTrue "successful standardization reports no overflow", _
         PROB_TryStandardize(10#, 4#, 2#, R, RSign) And RSign = 0
 End Sub
-
 
 Private Sub Test_Core_LogGamma()
 '
@@ -1452,7 +1439,6 @@ Private Sub Test_Core_LogGamma()
         PROB_LogBeta(1000000#, 2.5), -34.2540953994365, TOL_REL_TIGHT
 End Sub
 
-
 Private Sub Test_Core_LogBetaTinyUnbalanced()
 '
 '==============================================================================
@@ -1522,7 +1508,6 @@ Private Sub Test_Core_LogBetaTinyUnbalanced()
         K_STATS_F_Survival(0.099, 0.000000000002, 0.000000000000198), _
         0.909918107370337, TOL_REL_TIGHT
 End Sub
-
 
 Private Sub Test_Core_SpecialFunctionKernels()
 '
@@ -1735,7 +1720,6 @@ Private Sub Test_Core_SpecialFunctionKernels()
             TOL_REL_TIGHT
 End Sub
 
-
 Private Sub Test_Core_GammaSeriesPrefactorAccuracy()
 '
 '==============================================================================
@@ -1841,7 +1825,6 @@ Private Sub Test_Core_GammaSeriesPrefactorAccuracy()
             3E-15
 End Sub
 
-
 Private Sub Test_Core_NormalInvRaw()
 '
 '==============================================================================
@@ -1882,6 +1865,7 @@ Private Sub Test_Core_NormalInvRaw()
     AssertTrue "raw lower branch", (PROB_NormalInvCDFRaw(0.001) < -3#)
     AssertTrue "raw upper branch", (PROB_NormalInvCDFRaw(0.999) > 3#)
 End Sub
+
 Private Sub Test_Core_ExpNegHalfSquare()
 '
 '==============================================================================
@@ -1925,7 +1909,6 @@ Private Sub Test_Core_ExpNegHalfSquare()
         PROB_ExpNegHalfSquare(33.4191), _
         3.03452587304421E-243 - 3.64218297787732E-258, TOL_REL_NORMAL_TAIL
 End Sub
-
 
 Private Sub Test_Core_Characterization()
 '
@@ -2176,8 +2159,6 @@ Private Sub Test_Core_Characterization()
             TOL_REL_ACKLAM
 End Sub
 
-
-
 '==============================================================================
 ' SUITE - NORMAL FAMILY
 '==============================================================================
@@ -2228,7 +2209,6 @@ Private Sub Test_NF_StandardNormalDensity()
     AssertClose "phi far tail = 0", K_STATS_NormalStandard_Density(50#), 0#, 0#
 End Sub
 
-
 Private Sub Test_NF_StandardNormalCumulative()
 '
 '==============================================================================
@@ -2278,7 +2258,6 @@ Private Sub Test_NF_StandardNormalCumulative()
     AssertClose "Phi(40) saturates", K_STATS_NormalStandard_Cumulative(40#), 1#, 0#
 End Sub
 
-
 Private Sub Test_NF_StandardNormalInverse()
 '
 '==============================================================================
@@ -2317,7 +2296,6 @@ Private Sub Test_NF_StandardNormalInverse()
     AssertClose "InvPhi(0.005)", _
         K_STATS_NormalStandard_InverseCumulative(0.005), -2.5758293035489, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_NF_InverseTails()
 '
@@ -2363,7 +2341,6 @@ Private Sub Test_NF_InverseTails()
         K_STATS_NormalStandard_InverseCumulative(0.000001), _
         -4.75342430882289, TOL_REL_TIGHT
 End Sub
-
 
 Private Sub Test_NF_TailRelativeAccuracy()
 '
@@ -2465,7 +2442,6 @@ Private Sub Test_NF_TailRelativeAccuracy()
         1135.10884648154 + 2.95585778076202E-12, TOL_REL_NORMAL_TAIL
 End Sub
 
-
 Private Sub Test_NF_InverseRoundTrips()
 '
 '==============================================================================
@@ -2509,7 +2485,6 @@ Private Sub Test_NF_InverseRoundTrips()
         End If
     Next I
 End Sub
-
 
 Private Sub Test_NF_Symmetry()
 '
@@ -2560,7 +2535,6 @@ Private Sub Test_NF_Symmetry()
         CDbl(K_STATS_NormalStandard_InverseCumulative(0.98)), 0#, TOL_ABS_TIGHT
 End Sub
 
-
 Private Sub Test_NF_GeneralNormal()
 '
 '==============================================================================
@@ -2600,7 +2574,6 @@ Private Sub Test_NF_GeneralNormal()
         10# + 1.95996398454005 * 2#, TOL_ABS_TIGHT
 End Sub
 
-
 Private Sub Test_NF_ZScore()
 '
 '==============================================================================
@@ -2630,7 +2603,6 @@ Private Sub Test_NF_ZScore()
     AssertClose "z(4,4,2)", K_STATS_Normal_ZScore(4#, 4#, 2#), 0#, TOL_ABS_TIGHT
     AssertClose "z(1,4,2)", K_STATS_Normal_ZScore(1#, 4#, 2#), -1.5, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_NF_IntervalProbability()
 '
@@ -2688,7 +2660,6 @@ Private Sub Test_NF_IntervalProbability()
         1.1285122074236E-19, TOL_REL_TAIL
 End Sub
 
-
 Private Sub Test_NF_FastInverse()
 '
 '==============================================================================
@@ -2735,7 +2706,6 @@ Private Sub Test_NF_FastInverse()
     AssertTrue "fast InvPhi(1) clipped positive", (R > 5#)
 End Sub
 
-
 Private Sub Test_NF_LognormalCore()
 '
 '==============================================================================
@@ -2779,7 +2749,6 @@ Private Sub Test_NF_LognormalCore()
     AssertClose "logn inv@0.5", _
         K_STATS_Lognormal_InverseCumulative(0.5, 0#, 1#), 1#, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_NF_LognormalMoments()
 '
@@ -2833,7 +2802,6 @@ Private Sub Test_NF_LognormalMoments()
         K_STATS_Lognormal_StdDev(0#, 0.00000001), _
         0.00000001, TOL_REL_TIGHT
 End Sub
-
 
 Private Sub Test_NF_LognormalUnderflow()
 '
@@ -2928,7 +2896,6 @@ Private Sub Test_NF_LognormalUnderflow()
         K_STATS_Lognormal_StdDev(-710#, Sqr(710#)), 1.00000000000008, TOL_REL_TIGHT
 End Sub
 
-
 Private Sub Test_NF_ParameterRoundTrip()
 '
 '==============================================================================
@@ -3000,7 +2967,6 @@ Private Sub Test_NF_ParameterRoundTrip()
     End If
 End Sub
 
-
 Private Sub Test_NF_ErrorContract()
 '
 '==============================================================================
@@ -3060,7 +3026,6 @@ Private Sub Test_NF_ErrorContract()
     AssertClose "normal cdf ok with status", K_STATS_Normal_Cumulative(0#, 0#, 1#, Diag), 0.5, TOL_ABS_TIGHT
     AssertTrue "NF status cleared on success", (Len(Diag) = 0)
 End Sub
-
 
 Private Sub Test_NF_Survival()
 '
@@ -3136,7 +3101,6 @@ Private Sub Test_NF_Survival()
         CDbl(K_STATS_Lognormal_Survival(2#, 0#, 1#)) + _
         CDbl(K_STATS_Lognormal_Cumulative(2#, 0#, 1#)), 1#, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_NF_MagnitudePolicy()
 '
@@ -3223,7 +3187,6 @@ Private Sub Test_NF_MagnitudePolicy()
     AssertClose "lognormal survival recovers 0 on standardization overflow", _
         K_STATS_Lognormal_Survival(1E+99, 0#, 1E-306), 0#, 0#
 End Sub
-
 
 Private Sub Test_NF_InverseSurvival()
 '
@@ -3365,7 +3328,6 @@ Private Sub Test_NF_InverseSurvival()
     AssertTrue "lognormal isf success clears status", (OverflowStatus = vbNullString)
 End Sub
 
-
 Private Sub Test_NF_OverflowContract()
 '
 '==============================================================================
@@ -3402,7 +3364,6 @@ Private Sub Test_NF_OverflowContract()
     AssertTrue "logn mean underflow ok", _
         (Not IsError(K_STATS_Lognormal_Mean(-1000#, 1#)))
 End Sub
-
 
 '==============================================================================
 ' SUITE - T FAMILY: STUDENT T
@@ -3456,7 +3417,6 @@ Private Sub Test_TF_StudentTDensity()
     AssertClose "t pdf huge x underflows", _
         K_STATS_StudentT_Density(1E+200, 5#), 0#, 0#
 End Sub
-
 
 Private Sub Test_TF_StudentTCumulative()
 '
@@ -3540,7 +3500,6 @@ Private Sub Test_TF_StudentTCumulative()
         7.69459864555626E-23, 0.00000000001
 End Sub
 
-
 Private Sub Test_TF_StudentTCentralRegion()
 '
 '==============================================================================
@@ -3582,7 +3541,6 @@ Private Sub Test_TF_StudentTCentralRegion()
         (CDbl(K_STATS_StudentT_Cumulative(0.000000001, 5#)) > _
          CDbl(K_STATS_StudentT_Cumulative(0#, 5#)))
 End Sub
-
 
 Private Sub Test_TF_StudentTSurvival()
 '
@@ -3630,7 +3588,6 @@ Private Sub Test_TF_StudentTSurvival()
     'Negative arguments are accepted, unlike Excel's T.DIST.RT
     AssertClose "t sf(-1,1)", K_STATS_StudentT_Survival(-1#, 1#), 0.75, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_TF_StudentTInverse()
 '
@@ -3699,7 +3656,6 @@ Private Sub Test_TF_StudentTInverse()
         4.30265272974946, TOL_REL_TIGHT
 End Sub
 
-
 Private Sub Test_TF_StudentTRoundTrips()
 '
 '==============================================================================
@@ -3740,7 +3696,6 @@ Private Sub Test_TF_StudentTRoundTrips()
         K_STATS_StudentT_Survival(-CDbl(Quantile), 6#), 0.00000001, TOL_REL_TIGHT
 End Sub
 
-
 Private Sub Test_TF_StudentTSymmetry()
 '
 '==============================================================================
@@ -3776,7 +3731,6 @@ Private Sub Test_TF_StudentTSymmetry()
         CDbl(K_STATS_StudentT_Survival(2.2, 4#)) - _
         CDbl(K_STATS_StudentT_Cumulative(-2.2, 4#)), 0#, 0#
 End Sub
-
 
 Private Sub Test_TF_StudentTLargeDFTail()
 '
@@ -3889,7 +3843,6 @@ Private Sub Test_TF_StudentTLargeDFTail()
         6.22102625411468E-16, TOL_REL_TAIL
 End Sub
 
-
 Private Sub Test_TF_StudentTLargeDFQuantile()
 '
 '==============================================================================
@@ -3941,7 +3894,6 @@ Private Sub Test_TF_StudentTLargeDFQuantile()
         3.09023312118091 + 1.33226762955019E-15, TOL_REL_LDF_QUANTILE
 End Sub
 
-
 '==============================================================================
 ' SUITE - T FAMILY: CHI-SQUARE
 '==============================================================================
@@ -3987,7 +3939,6 @@ Private Sub Test_TF_ChiSquareDensity()
         K_STATS_ChiSquare_Density(2E+20, 2E+20)
 End Sub
 
-
 Private Sub Test_TF_ChiSquareCumulative()
 '
 '==============================================================================
@@ -4027,7 +3978,6 @@ Private Sub Test_TF_ChiSquareCumulative()
         CDbl(K_STATS_ChiSquare_Cumulative(11.99999999, 10#)) - _
         CDbl(K_STATS_ChiSquare_Cumulative(12.00000001, 10#)), 0#, 0.00000001
 End Sub
-
 
 Private Sub Test_TF_ChiSquareLargeDF()
 '
@@ -4087,7 +4037,6 @@ Private Sub Test_TF_ChiSquareLargeDF()
         (Not IsError(K_STATS_ChiSquare_Density(1E+16, 1E+16)))
 End Sub
 
-
 Private Sub Test_TF_ChiSquareSurvival()
 '
 '==============================================================================
@@ -4128,7 +4077,6 @@ Private Sub Test_TF_ChiSquareSurvival()
     AssertTrue "1 - chi2 cdf(200,10) is exactly zero", _
         ((1# - CDbl(K_STATS_ChiSquare_Cumulative(200#, 10#))) = 0#)
 End Sub
-
 
 Private Sub Test_TF_ChiSquareInverse()
 '
@@ -4171,7 +4119,6 @@ Private Sub Test_TF_ChiSquareInverse()
     AssertRoundTripChi2 "chi2 round-trip p=0.999999999 df=2", 0.999999999, 2#
     AssertRoundTripChi2 "chi2 round-trip p=0.5 df=0.5", 0.5, 0.5
 End Sub
-
 
 '==============================================================================
 ' SUITE - T FAMILY: F
@@ -4235,7 +4182,6 @@ Private Sub Test_TF_FDensity()
     AssertIsError "F pdf above density envelope (1e24 mirrored)", _
         K_STATS_F_Density(1#, 1000000000000#, 1E+24)
 End Sub
-
 
 Private Sub Test_TF_FCumulative()
 '
@@ -4303,7 +4249,6 @@ Private Sub Test_TF_FCumulative()
         K_STATS_F_Density(1E+308, 1E+99, 1E-99)
 End Sub
 
-
 Private Sub Test_TF_FSurvival()
 '
 '==============================================================================
@@ -4350,7 +4295,6 @@ Private Sub Test_TF_FSurvival()
         K_STATS_F_Survival(1E+308, 1E+99, 1E-99)
 End Sub
 
-
 Private Sub Test_TF_FInverse()
 '
 '==============================================================================
@@ -4393,7 +4337,6 @@ Private Sub Test_TF_FInverse()
     AssertRoundTripF "F round-trip p=0.99 df=(10,4)", 0.99, 10#, 4#
     AssertRoundTripF "F round-trip p=0.975 df=(100,1000)", 0.975, 100#, 1000#
 End Sub
-
 
 Private Sub Test_TF_StudentTAboveEight()
 '
@@ -4462,6 +4405,111 @@ Private Sub Test_TF_StudentTAboveEight()
         -7.99999999999999, TOL_A8_INV
 End Sub
 
+Private Sub Test_TF_StudentTFarTail()
+
+'
+'------------------------------------------------------------------------------
+'                         TEST THE STUDENT T FAR TAIL
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Pins the Student t tail beyond Abs(X) = 16 below df = 1E5, where the
+'   incomplete beta is carried as pairs of Doubles (#365)
+'
+' WHY THIS EXISTS
+'   With the logarithm of the prefactor in one Double the survival there was
+'   less accurate than T.DIST.RT, by up to 2.8E-13 on the comparison rows of
+'   the issue. The tolerance of the rule's rows is below that, so the route
+'   of before fails them
+'
+' INPUTS
+'   None
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - Prints one section heading
+'   - Asserts the survival at four comparison rows of the issue, each named
+'     with the error of the route of before, and the cumulative at the
+'     negative of two of them
+'   - Asserts the survival at a small df and a very large argument
+'   - Asserts the survival at Abs(X) = 16 and at df = 1E5, where the rule
+'     does not answer, at the forward guarantee
+'   - Asserts one inverse whose quantile is beyond -16, at the inverse
+'     guarantee
+'
+' ERROR POLICY
+'   Installs no handler: the assertions record a failure and continue
+'
+' DEPENDENCIES
+'   - Production functions under test
+'   - AssertRelClose
+'
+' NOTES
+'   References are the correctly rounded Doubles of 60-digit values of
+'   I_x(df/2, 1/2) / 2 and of its inverse
+'   (benchmark/student_t_far_tail_study/tt_study.py), restored from split
+'   literals. Called from RunTFamilySuite
+'
+' UPDATED
+'   2026-11-28
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Const TOL_FAR_TAIL      As Double = 0.00000000000002   '2E-14 relative
+
+'------------------------------------------------------------------------------
+' PRINT THE HEADING
+'------------------------------------------------------------------------------
+    'Name the section in the log
+        Debug.Print "-- Student t far tail below df = 1E5 (#365)"
+
+'------------------------------------------------------------------------------
+' ASSERT THE RULE
+'------------------------------------------------------------------------------
+    'Assert the survival at four comparison rows of the issue
+        AssertRelClose "t sf(40, 1999) (route of before 2.8E-13)", _
+            K_STATS_StudentT_Survival(40#, 1999#), _
+            7.67081549735203E-258 - 4.62129760221396E-273, TOL_FAR_TAIL
+        AssertRelClose "t sf(24, 10000) (route of before 2.1E-13)", _
+            K_STATS_StudentT_Survival(24#, 10000#), _
+            4.21587174221768E-124 - 4.19867256722943E-139, TOL_FAR_TAIL
+        AssertRelClose "t sf(17, 99999) (route of before 1.5E-13)", _
+            K_STATS_StudentT_Survival(17#, 99999#), _
+            5.06468552808257E-65 - 3.37350334183377E-80, TOL_FAR_TAIL
+        AssertRelClose "t sf(24, 1998) (route of before 1.5E-13)", _
+            K_STATS_StudentT_Survival(24#, 1998#), _
+            2.35426527885539E-112 - 4.61648930889287E-128, TOL_FAR_TAIL
+    'Assert the cumulative at the negative argument
+        AssertRelClose "t cdf(-40, 1999)", _
+            K_STATS_StudentT_Cumulative(-40#, 1999#), _
+            7.67081549735203E-258 - 4.62129760221396E-273, TOL_FAR_TAIL
+        AssertRelClose "t cdf(-17, 99999)", _
+            K_STATS_StudentT_Cumulative(-17#, 99999#), _
+            5.06468552808257E-65 - 3.37350334183377E-80, TOL_FAR_TAIL
+    'Assert a small df at a very large argument
+        AssertRelClose "t sf(1E+30, 5)", _
+            K_STATS_StudentT_Survival(1E+30, 5#), _
+            9.49016724556236E-150, TOL_FAR_TAIL
+
+'------------------------------------------------------------------------------
+' ASSERT THE EDGES AND THE INVERSE
+'------------------------------------------------------------------------------
+    'Assert the survival where the rule does not answer
+        AssertRelClose "t sf(16, 10000) at the t edge", _
+            K_STATS_StudentT_Survival(16#, 10000#), _
+            3.23986922631687E-57 + 4.52783953941336E-72, TOL_REL_GUARANTEE
+        AssertRelClose "t sf(17, 1E+05) at the df edge", _
+            K_STATS_StudentT_Survival(17#, 100000#), _
+            5.06467492056485E-65, TOL_REL_GUARANTEE
+    'Assert an inverse whose quantile is beyond -16
+        AssertRelClose "t inv(1E-150, 20000)", _
+            K_STATS_StudentT_InverseCumulative(1E-150, 20000#), _
+            -26.3477191854781 - 1.4210854715202E-14, TOL_REL_INV_GUARANTEE
+
+End Sub
 
 Private Sub Test_TF_FInversePair()
 '
@@ -4527,7 +4575,6 @@ Private Sub Test_TF_FInversePair()
     AssertRelClose "FIP Beta inv(1e-200,1000,1) target rounds to one, series seed", _
         K_STATS_Beta_InverseCumulative(1E-200, 1000#, 1#), 0.630957344480193, TOL_FIP
 End Sub
-
 
 '==============================================================================
 ' SUITE - T FAMILY: CONTRACT
@@ -4601,7 +4648,6 @@ Private Sub Test_TF_ErrorContract()
         K_STATS_F_InverseCumulative(0.999999999999999, 1#, 0.01), xlErrNum
 End Sub
 
-
 Private Sub Test_TF_SupportEdges()
 '
 '==============================================================================
@@ -4650,7 +4696,6 @@ Private Sub Test_TF_SupportEdges()
         CDbl(K_STATS_StudentT_Cumulative(2.7, 1#)), 0.5 + Atn(2.7) / (4# * Atn(1#)), TOL_ABS_TIGHT
 End Sub
 
-
 '==============================================================================
 ' ROUND-TRIP HELPERS
 '==============================================================================
@@ -4682,7 +4727,6 @@ Private Sub AssertRoundTripT( _
         AssertRelClose TestName, Recovered, Probability, TOL_REL_TIGHT
 End Sub
 
-
 Private Sub AssertRoundTripChi2( _
     ByVal TestName As String, _
     ByVal Probability As Double, _
@@ -4709,7 +4753,6 @@ Private Sub AssertRoundTripChi2( _
         Recovered = K_STATS_ChiSquare_Cumulative(CDbl(Quantile), DegreesFreedom)
         AssertRelClose TestName, Recovered, Probability, TOL_REL_TIGHT
 End Sub
-
 
 Private Sub AssertRoundTripF( _
     ByVal TestName As String, _
@@ -4738,7 +4781,6 @@ Private Sub AssertRoundTripF( _
         Recovered = K_STATS_F_Cumulative(CDbl(Quantile), DegreesFreedom1, DegreesFreedom2)
         AssertRelClose TestName, Recovered, Probability, TOL_REL_TIGHT
 End Sub
-
 
 '==============================================================================
 ' ASSERTION HELPERS
@@ -4807,7 +4849,6 @@ Private Sub AssertExactlyEqual( _
                 False
         End If
 End Sub
-
 
 Private Sub AssertClose( _
     ByVal TestName As String, _
@@ -4920,7 +4961,6 @@ Private Sub AssertClose( _
                 False
         End If
 End Sub
-
 
 Private Sub AssertRelClose( _
     ByVal TestName As String, _
@@ -5054,7 +5094,6 @@ Private Sub AssertRelClose( _
         End If
 End Sub
 
-
 Private Sub AssertInUnitInterval( _
     ByVal TestName As String, _
     ByVal Actual As Variant)
@@ -5127,7 +5166,6 @@ Private Sub AssertInUnitInterval( _
         End If
 End Sub
 
-
 Private Sub AssertTrue( _
     ByVal TestName As String, _
     ByVal Condition As Boolean)
@@ -5141,7 +5179,6 @@ Private Sub AssertTrue( _
 '
     RecordResult TestName, Condition
 End Sub
-
 
 Private Sub AssertIsError( _
     ByVal TestName As String, _
@@ -5160,7 +5197,6 @@ Private Sub AssertIsError( _
         RecordResult TestName & " -> expected error, got " & CStr(Actual), False
     End If
 End Sub
-
 
 Private Sub AssertErrorCode( _
     ByVal TestName As String, _
@@ -5222,7 +5258,6 @@ Private Sub AssertErrorCode( _
         End If
 End Sub
 
-
 Private Sub RecordResult( _
     ByVal TestName As String, _
     ByVal Passed As Boolean)
@@ -5245,9 +5280,6 @@ Private Sub RecordResult( _
             mFailureLog = mFailureLog & TestName & vbCrLf
         End If
 End Sub
-
-
-
 
 '==============================================================================
 ' CONTINUOUS FAMILY SECTIONS
@@ -5352,7 +5384,6 @@ Private Sub Test_CN_GammaDensity()
         371.301097427486, TOL_ABS_TIGHT
 End Sub
 
-
 Private Sub Test_CN_GammaCumulative()
 '
 '==============================================================================
@@ -5401,7 +5432,6 @@ Private Sub Test_CN_GammaCumulative()
         K_STATS_Gamma_Cumulative(999000#, 1000000#, 1#), _
         0.158655213574304, 0.00000000001
 End Sub
-
 
 ' BEGIN generated scaled-product study
 Private Function SP_FromWords(ByVal HighWord As Long, ByVal LowWord As Long) As Double
@@ -5780,7 +5810,6 @@ Private Sub Test_ScaledProduct_Invalid()
     AssertTrue "SP word layout minus one", (SP_FromWords(&HBFF00000, 0) = -1#)
     AssertTrue "SP signed zeros distinct", Not SP_SameBits(0#, SP_FromWords(&H80000000, 0))
 End Sub
-
 
 Private Sub Test_ScaledProduct_Chunk0()
 '==============================================================================
@@ -6820,6 +6849,7 @@ Private Sub Test_ScaledProduct_Fidelity()
         SP_FromWords(&H3FE00000&, &H00000000&), SP_FromWords(&HBC700000&, &H00000000&), _
         -1074, SP_FromWords(&H00000000&, &H00000000&)
 End Sub
+
 ' END generated scaled-product study
 
 ' BEGIN generated scaled-DD study
@@ -6970,7 +7000,6 @@ Private Sub SD_Case(ByVal Label As String, ByVal Operation As Long, _
             (Not OK And H = 0# And L = 0# And E = 0)
     End If
 End Sub
-
 
 Private Sub Test_ScaledDD_Chunk0()
 '==============================================================================
@@ -9819,6 +9848,7 @@ Private Sub Test_ScaledDD_Fidelity()
     Test_ScaledDD_Chunk24
     Test_ScaledDD_Chunk25
 End Sub
+
 ' END generated scaled-DD study
 
 ' BEGIN generated scaled-Gamma study
@@ -10662,7 +10692,6 @@ Private Sub SG_Seam(ByVal A As Double, ByVal XL As Double, ByVal XC As Double, B
     AssertTrue "SG seam Q right", (OC And ORight And QC >= QR)
 End Sub
 
-
 Private Sub Test_ScaledGamma_Chunk0()
 '==============================================================================
 ' PURPOSE
@@ -11159,6 +11188,7 @@ Private Sub Test_ScaledGamma_Fidelity()
     SG_Seam SP_FromWords(&H3FF00000&, &H00000000&), SP_FromWords(&H3FFFFFFF&, &HFFFFFFFF&), _
         SP_FromWords(&H40000000&, &H00000000&), SP_FromWords(&H40000000&, &H00000001&)
 End Sub
+
 ' END generated scaled-Gamma study
 
 ' BEGIN generated public Gamma integration
@@ -12910,6 +12940,7 @@ Private Sub Test_PublicGamma_Integration()
     PG_Invalid SP_FromWords(&H7FF80000&, &H00000000&), SP_FromWords(&H3FF00000&, &H00000000&)
     PG_Invalid SP_FromWords(&H3FF00000&, &H00000000&), SP_FromWords(&H7FF80000&, &H00000000&)
 End Sub
+
 ' END generated public Gamma integration
 
 ' BEGIN generated wide-Gamma study
@@ -13185,7 +13216,6 @@ Private Sub WG_CapControls()
     OK = WG_Pair(129#, 130#, P, Q, Diag)
     AssertTrue "WG recovery after caps", (OK And Diag = "" And P > 0# And Q > 0# And P < 1# And Q < 1#)
 End Sub
-
 
 Private Sub Test_WideGamma_Chunk0()
 '==============================================================================
@@ -14014,6 +14044,7 @@ Private Sub Test_WideGamma_Fidelity()
     WG_RoutingControl
     WG_CapControls
 End Sub
+
 ' END generated wide-Gamma study
 
 ' BEGIN generated extended-Gamma study
@@ -14295,7 +14326,6 @@ Private Sub EG_RoutingControl()
     AssertTrue "EG repaired shape seam P", (OK And LP >= P)
     AssertTrue "EG repaired shape seam Q", (OK And LQ <= Q)
 End Sub
-
 
 Private Sub Test_ExtendedGamma_Chunk0()
 '==============================================================================
@@ -15943,6 +15973,7 @@ Private Sub Test_ExtendedGamma_Fidelity()
     EG_Invalid SP_FromWords(&H7FF80000&, &H00000000&), SP_FromWords(&H3FF00000&, &H00000000&)
     EG_RoutingControl
 End Sub
+
 ' END generated extended-Gamma study
 
 Private Function PV2_H(ByVal V As Variant) As Double
@@ -16449,6 +16480,7 @@ Err_Handler:
     Err.Clear
     PV2_Pair = False
 End Function
+
 Private Sub Test_PrecisionV2_Fidelity()
 '==============================================================================
 ' PURPOSE
@@ -18540,7 +18572,6 @@ Private Sub Test_GammaCF_CapAndXSeam()
          CDbl(K_STATS_Gamma_Survival((1.01000000000000E+02 + (1.42108547152020E-14)), (1.00000000000000E+02 + (0.00000000000000E+00)), 1#)))
 End Sub
 
-
 Private Function GammaCF_WithinGuarantee(ByVal Actual As Double, ByVal Expected As Double) As Boolean
 '
 '==============================================================================
@@ -18564,7 +18595,6 @@ Private Function GammaCF_WithinGuarantee(ByVal Actual As Double, ByVal Expected 
     End If
 End Function
 
-
 Private Function GammaCF_NotAbove(ByVal Lower As Double, ByVal Upper As Double) As Boolean
 '
 '==============================================================================
@@ -18582,7 +18612,6 @@ Private Function GammaCF_NotAbove(ByVal Lower As Double, ByVal Upper As Double) 
     End If
 End Function
 
-
 Private Function GammaCF_NotBelow(ByVal Upper As Double, ByVal Lower As Double) As Boolean
 '
 '==============================================================================
@@ -18595,7 +18624,6 @@ Private Function GammaCF_NotBelow(ByVal Upper As Double, ByVal Lower As Double) 
 '
     GammaCF_NotBelow = GammaCF_NotAbove(Lower, Upper)
 End Function
-
 
 Private Function GammaCF_FullPrecision(ByVal X As Double) As String
 '
@@ -18641,7 +18669,6 @@ Private Function GammaCF_FullPrecision(ByVal X As Double) As String
 
     GammaCF_FullPrecision = HiStr & ";" & GammaCF_Fmt15(Lo)
 End Function
-
 
 Private Function GammaCF_Fmt15(ByVal X As Double) As String
 '
@@ -19366,7 +19393,6 @@ Private Sub Test_CN_GammaSurvival()
         K_STATS_Gamma_Survival(1E+308, 2#, 9.99988867182683E-321), 0#, 0#
 End Sub
 
-
 Private Sub Test_CN_PositiveRatioRecovery()
 '
 '==============================================================================
@@ -19663,7 +19689,6 @@ Private Sub Test_CN_GammaInverseFinalScale()
     End If
 End Sub
 
-
 Private Sub Test_CN_GammaInverse()
 '
 '==============================================================================
@@ -19695,7 +19720,6 @@ Private Sub Test_CN_GammaInverse()
         0.859107169546327, TOL_REL_TIGHT
 End Sub
 
-
 Private Sub Test_CN_GammaMoments()
 '
 '==============================================================================
@@ -19726,7 +19750,6 @@ Private Sub Test_CN_GammaMoments()
     AssertClose "gamma std(2.5,1.5)", K_STATS_Gamma_StdDev(2.5, 1.5), _
         2.37170824512628, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_CN_BetaDensity()
 '
@@ -19768,7 +19791,6 @@ Private Sub Test_CN_BetaDensity()
         K_STATS_Beta_Density(0.5, 2E+20, 2#)
 End Sub
 
-
 Private Sub Test_CN_BetaCumulative()
 '
 '==============================================================================
@@ -19801,7 +19823,6 @@ Private Sub Test_CN_BetaCumulative()
     AssertClose "beta cdf(-0.2,2,5)=0", K_STATS_Beta_Cumulative(-0.2, 2#, 5#), 0#, 0#
     AssertClose "beta cdf(1.2,2,5)=1", K_STATS_Beta_Cumulative(1.2, 2#, 5#), 1#, 0#
 End Sub
-
 
 Private Sub Test_CN_BetaSurvival()
 '
@@ -19839,7 +19860,6 @@ Private Sub Test_CN_BetaSurvival()
         CDbl(K_STATS_Beta_Survival(0.3, 2#, 5#)), 1#, TOL_ABS_TIGHT
 End Sub
 
-
 Private Sub Test_CN_BetaInverse()
 '
 '==============================================================================
@@ -19868,7 +19888,6 @@ Private Sub Test_CN_BetaInverse()
     AssertRelClose "beta inv(0.6,2,5)", K_STATS_Beta_InverseCumulative(0.6, 2#, 5#), _
         0.309444427545314, TOL_REL_TIGHT
 End Sub
-
 
 Private Sub Test_CN_BetaMoments()
 '
@@ -19922,6 +19941,113 @@ Private Sub Test_CN_BetaMoments()
             TOL_REL_LOOSE
 End Sub
 
+Private Sub Test_CN_BetaLargeShape()
+
+'
+'------------------------------------------------------------------------------
+'                   TEST THE INCOMPLETE BETA AT LARGE SHAPES
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Pins the incomplete beta from A + B = 1E5, where its arguments, its
+'   factor and its continued fraction are carried as pairs of Doubles (#495)
+'
+' WHY THIS EXISTS
+'   The continued fraction in one Double stopped short of its limit at large
+'   shapes, and the Beta, F and Binomial probabilities were less accurate
+'   than Excel there. The tolerance of the rule's rows is below the error of
+'   the route of before at the points that name it
+'
+' INPUTS
+'   None
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - Prints one section heading
+'   - Asserts the Beta and F probabilities at the centre of a symmetric
+'     distribution, where the value is one half exactly
+'   - Asserts three Binomial points of the issue, each named with the error
+'     of the route of before, a Negative Binomial point and the Beta
+'     cumulative at shapes of 1E10
+'   - Asserts a Beta cumulative below the threshold, where the rule does not
+'     answer, at the forward guarantee, and one inverse at the inverse
+'     guarantee
+'
+' ERROR POLICY
+'   Installs no handler: the assertions record a failure and continue
+'
+' DEPENDENCIES
+'   - Production functions under test
+'   - AssertRelClose
+'
+' NOTES
+'   References are the correctly rounded Doubles of 60-digit Binomial tails
+'   summed term by term
+'   (benchmark/beta_large_shape_pair_study/ls_reference.py), restored from
+'   split literals. Called from RunContinuousSuite
+'
+' UPDATED
+'   2026-11-30
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Const TOL_LARGE_SHAPE   As Double = 0.00000000000002   '2E-14 relative
+
+'------------------------------------------------------------------------------
+' PRINT THE HEADING
+'------------------------------------------------------------------------------
+    'Name the section in the log
+        Debug.Print "-- Incomplete beta at large shapes (#495)"
+
+'------------------------------------------------------------------------------
+' ASSERT THE CENTRE OF A SYMMETRIC DISTRIBUTION
+'------------------------------------------------------------------------------
+    'Assert one half at the centre of the Beta and F distributions
+        AssertRelClose "beta cdf(0.5, 1E+06, 1E+06) (route of before 1.7E-13)", _
+            K_STATS_Beta_Cumulative(0.5, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
+        AssertRelClose "beta sf(0.5, 1E+06, 1E+06) (route of before 1.7E-13)", _
+            K_STATS_Beta_Survival(0.5, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
+        AssertRelClose "F cdf(1, 1E+08, 1E+08) (route of before 7.8E-13)", _
+            K_STATS_F_Cumulative(1#, 100000000#, 100000000#), 0.5, TOL_LARGE_SHAPE
+        AssertRelClose "F sf(1, 1E+06, 1E+06) (route of before 1.1E-13)", _
+            K_STATS_F_Survival(1#, 1000000#, 1000000#), 0.5, TOL_LARGE_SHAPE
+
+'------------------------------------------------------------------------------
+' ASSERT THE POINTS OF THE ISSUE
+'------------------------------------------------------------------------------
+    'Assert three Binomial points of the issue
+        AssertRelClose "binom cdf(5E+06, 1E+07, 0.5) (route of before 3.2E-13)", _
+            K_STATS_Binomial_Cumulative(5000000#, 10000000#, 0.5), _
+            0.500126156622947 + 1.11022302462516E-16, TOL_LARGE_SHAPE
+        AssertRelClose "binom sf(9002846, 1E+07, 0.9) (route of before 2.9E-13)", _
+            K_STATS_Binomial_Survival(9002846#, 10000000#, 0.9), _
+            1.34282099901932E-03 - 8.67361737988404E-19, TOL_LARGE_SHAPE
+        AssertRelClose "binom sf(501500, 1E+06, 0.5) (route of before 1.9E-13)", _
+            K_STATS_Binomial_Survival(501500#, 1000000#, 0.5), _
+            1.34546397836528E-03 - 6.50521303491303E-19, TOL_LARGE_SHAPE
+    'Assert a Negative Binomial point and the Beta cumulative at shapes of 1E10
+        AssertRelClose "nbinom cdf(554000, 5E+06, 0.9)", _
+            K_STATS_NegativeBinomial_Cumulative(554000#, 5000000#, 0.9), _
+            0.0238506356998288 + 4.85722573273506E-17, TOL_LARGE_SHAPE
+        AssertRelClose "beta cdf(0.500003535533906, 1E+10, 1E+10) (route of before 2.1E-12)", _
+            K_STATS_Beta_Cumulative(0.500003535533906, 10000000000#, 10000000000#), _
+            0.841344746071363, TOL_LARGE_SHAPE
+
+'------------------------------------------------------------------------------
+' ASSERT THE EDGE AND THE INVERSE
+'------------------------------------------------------------------------------
+    'Assert the Beta cumulative where the rule does not answer
+        AssertRelClose "beta cdf(0.5, 40000, 40000) below the threshold", _
+            K_STATS_Beta_Cumulative(0.5, 40000#, 40000#), 0.5, TOL_REL_GUARANTEE
+    'Assert an inverse that evaluates the incomplete beta at large shapes
+        AssertRelClose "beta inv(0.5, 1E+06, 1E+06)", _
+            K_STATS_Beta_InverseCumulative(0.5, 1000000#, 1000000#), 0.5, _
+            TOL_REL_INV_GUARANTEE
+
+End Sub
 
 Private Sub Test_CN_ExponentialDensity()
 '
@@ -19955,7 +20081,6 @@ Private Sub Test_CN_ExponentialDensity()
     AssertClose "exp pdf product overflow tends zero", _
         K_STATS_Exponential_Density(1E+308, 1E+308), 0#, 0#
 End Sub
-
 
 Private Sub Test_CN_ExponentialCumulative()
 '
@@ -20008,7 +20133,6 @@ Private Sub Test_CN_ExponentialCumulative()
         K_STATS_Exponential_Cumulative(745.13, 1#), 1#
 End Sub
 
-
 Private Sub Test_CN_ExponentialSurvival()
 '
 '==============================================================================
@@ -20047,7 +20171,6 @@ Private Sub Test_CN_ExponentialSurvival()
         K_STATS_Exponential_Survival(1E+308, 1E+308), 0#, 0#
 End Sub
 
-
 Private Sub Test_CN_ExponentialInverse()
 '
 '==============================================================================
@@ -20080,7 +20203,6 @@ Private Sub Test_CN_ExponentialInverse()
         1.0000000000005E-12, TOL_REL_TAIL
 End Sub
 
-
 Private Sub Test_CN_WeibullDensity()
 '
 '==============================================================================
@@ -20110,7 +20232,6 @@ Private Sub Test_CN_WeibullDensity()
         0.372391688219422, TOL_ABS_TIGHT
     AssertClose "weibull pdf(-1,1.5,2)=0", K_STATS_Weibull_Density(-1#, 1.5, 2#), 0#, 0#
 End Sub
-
 
 Private Sub Test_CN_WeibullCumulative()
 '
@@ -20155,7 +20276,6 @@ Private Sub Test_CN_WeibullCumulative()
         K_STATS_Weibull_Cumulative(745.13, 1#, 1#), 1#
 End Sub
 
-
 Private Sub Test_CN_WeibullSurvival()
 '
 '==============================================================================
@@ -20191,7 +20311,6 @@ Private Sub Test_CN_WeibullSurvival()
         CDbl(K_STATS_Weibull_Survival(1#, 1.5, 2#)), 1#, TOL_ABS_TIGHT
 End Sub
 
-
 Private Sub Test_CN_WeibullInverse()
 '
 '==============================================================================
@@ -20220,7 +20339,6 @@ Private Sub Test_CN_WeibullInverse()
     AssertClose "weibull inv(0.4,1.5,2)", K_STATS_Weibull_InverseCumulative(0.4, 1.5, 2#), _
         1.27804195727092, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_CN_WeibullMoments()
 '
@@ -20268,7 +20386,6 @@ Private Sub Test_CN_WeibullMoments()
         1.64493406684823, TOL_REL_LOOSE
 End Sub
 
-
 Private Sub Test_CN_UniformDensity()
 '
 '==============================================================================
@@ -20309,7 +20426,6 @@ Private Sub Test_CN_UniformDensity()
             TOL_REL_LOOSE
 End Sub
 
-
 Private Sub Test_CN_UniformCumulative()
 '
 '==============================================================================
@@ -20347,7 +20463,6 @@ Private Sub Test_CN_UniformCumulative()
             0.5, _
             TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_CN_UniformSurvival()
 '
@@ -20391,7 +20506,6 @@ Private Sub Test_CN_UniformSurvival()
             0.5, _
             TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_CN_UniformInverse()
 '
@@ -20440,7 +20554,6 @@ Private Sub Test_CN_UniformInverse()
             5E+307, _
             TOL_REL_TIGHT
 End Sub
-
 
 Private Sub Test_CN_CrossFamilyIdentities()
 '
@@ -20505,7 +20618,6 @@ Private Sub Test_CN_CrossFamilyIdentities()
         0.698805788087798, TOL_ABS_TIGHT
 End Sub
 
-
 Private Sub Test_CN_RoundTrips()
 '
 '==============================================================================
@@ -20548,7 +20660,6 @@ Private Sub Test_CN_RoundTrips()
         CDbl(K_STATS_Uniform_Cumulative( _
             CDbl(K_STATS_Uniform_InverseCumulative(0.25, 2#, 5#)), 2#, 5#)), 0.25, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_CN_ErrorContract()
 '
@@ -20673,7 +20784,6 @@ Private Sub Test_CN_ErrorContract()
             TOL_ABS_TIGHT
 End Sub
 
-
 Private Sub Test_CN_SupportEdges()
 '
 '==============================================================================
@@ -20722,7 +20832,6 @@ Private Sub Test_CN_SupportEdges()
     AssertInUnitInterval "uniform cdf in [0,1]", K_STATS_Uniform_Cumulative(3#, 2#, 5#)
 End Sub
 
-
 Private Sub Test_DS_BinomialPMF()
 '
 '==============================================================================
@@ -20758,7 +20867,6 @@ Private Sub Test_DS_BinomialPMF()
         1#, 0#
 End Sub
 
-
 Private Sub Test_DS_BinomialCumulative()
 '
 '==============================================================================
@@ -20789,7 +20897,6 @@ Private Sub Test_DS_BinomialCumulative()
     AssertClose "binom cdf(20,20,.35)=1", K_STATS_Binomial_Cumulative(20#, 20#, 0.35), _
         1#, 0#
 End Sub
-
 
 Private Sub Test_DS_BinomialSurvival()
 '
@@ -20822,7 +20929,6 @@ Private Sub Test_DS_BinomialSurvival()
         0#, 0#
 End Sub
 
-
 Private Sub Test_DS_BinomialInverse()
 '
 '==============================================================================
@@ -20854,7 +20960,6 @@ Private Sub Test_DS_BinomialInverse()
         4#, 0#
 End Sub
 
-
 Private Sub Test_DS_BinomialMoments()
 '
 '==============================================================================
@@ -20883,7 +20988,6 @@ Private Sub Test_DS_BinomialMoments()
     AssertClose "binom std(20,.35)", K_STATS_Binomial_StdDev(20#, 0.35), _
         2.13307290077015, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_DS_PoissonPMF()
 '
@@ -20918,7 +21022,6 @@ Private Sub Test_DS_PoissonPMF()
         1#, 0#
 End Sub
 
-
 Private Sub Test_DS_PoissonCumulative()
 '
 '==============================================================================
@@ -20950,7 +21053,6 @@ Private Sub Test_DS_PoissonCumulative()
         1#, 0#
 End Sub
 
-
 Private Sub Test_DS_PoissonSurvival()
 '
 '==============================================================================
@@ -20979,7 +21081,6 @@ Private Sub Test_DS_PoissonSurvival()
     AssertClose "pois sf mean=0=0", K_STATS_Poisson_Survival(0#, 0#), _
         0#, 0#
 End Sub
-
 
 Private Sub Test_DS_PoissonInverse()
 '
@@ -21012,7 +21113,6 @@ Private Sub Test_DS_PoissonInverse()
         150#, 0#
 End Sub
 
-
 Private Sub Test_DS_PoissonMoments()
 '
 '==============================================================================
@@ -21041,7 +21141,6 @@ Private Sub Test_DS_PoissonMoments()
     AssertClose "pois std(3)", K_STATS_Poisson_StdDev(3#), _
         1.73205080756888, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_DS_GeometricPMF()
 '
@@ -21076,7 +21175,6 @@ Private Sub Test_DS_GeometricPMF()
         1#, 0#
 End Sub
 
-
 Private Sub Test_DS_GeometricCumulative()
 '
 '==============================================================================
@@ -21106,7 +21204,6 @@ Private Sub Test_DS_GeometricCumulative()
         5.09987250208248E-05, TOL_REL_TAIL
 End Sub
 
-
 Private Sub Test_DS_GeometricSurvival()
 '
 '==============================================================================
@@ -21135,7 +21232,6 @@ Private Sub Test_DS_GeometricSurvival()
     AssertClose "geo sf(50,1e-6)", K_STATS_Geometric_Survival(50#, 0.000001), _
         0.999949001274979, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_DS_GeometricInverse()
 '
@@ -21168,7 +21264,6 @@ Private Sub Test_DS_GeometricInverse()
         693146#, 0#
 End Sub
 
-
 Private Sub Test_DS_GeometricMoments()
 '
 '==============================================================================
@@ -21197,7 +21292,6 @@ Private Sub Test_DS_GeometricMoments()
     AssertClose "geo std(.3)", K_STATS_Geometric_StdDev(0.3), _
         2.78886675511359, TOL_ABS_TIGHT
 End Sub
-
 
 Private Sub Test_DS_NegativeBinomial()
 '
@@ -21252,7 +21346,6 @@ Private Sub Test_DS_NegativeBinomial()
     AssertIsError "nb inverse prob = 1", K_STATS_NegativeBinomial_InverseCumulative(1#, 3#, 0.4)
 End Sub
 
-
 Private Sub Test_DS_Hypergeometric()
 '
 '==============================================================================
@@ -21306,8 +21399,6 @@ Private Sub Test_DS_Hypergeometric()
     AssertIsError "hyp population < 1", K_STATS_Hypergeometric_PMF(0#, 0#, 0#, 0#)
 End Sub
 
-
-
 Private Sub Test_DS_InverseStepTies()
 '
 '==============================================================================
@@ -21321,7 +21412,7 @@ Private Sub Test_DS_InverseStepTies()
 '   - Exact steps: targets that are binary64 values of F(k), on both sides of
 '     0.5, so both the cumulative and the survival comparisons are exercised.
 '   - Fine steps: a Geometric with p down to 1E-14, whose steps are narrower
-'     than a relative 1E-12, keeps the answer of the strict comparison.
+'     than the tie window, keeps the answer of the strict comparison.
 '   - Round trips: InverseCumulative(Cumulative(k)) = k for the Binomial,
 '     Poisson, Geometric, Negative Binomial and Hypergeometric, with every
 '     target at most 0.999 so that 1 - q keeps its relative precision.
@@ -21368,8 +21459,8 @@ Private Sub Test_DS_InverseStepTies()
     AssertClose "hyp inv(.5,1,2,4)=0", K_STATS_Hypergeometric_InverseCumulative(0.5, 1#, 2#, 4#), _
         0#, 0#
 
-    'Steps finer than the tie window keep the strict answer: with p = 1E-14 a
-    'relative 1E-12 spans about 100 counts (mpmath: fractional parts .37, .51, .11)
+    'Steps finer than the tie window keep the strict answer: with p = 1E-14 the
+    'steps are about 2.5E-15 wide (mpmath: fractional parts .37, .51, .11)
     AssertClose "geo inv(.75,1e-14)=138629436111988", _
         K_STATS_Geometric_InverseCumulative(0.75, 0.00000000000001), 138629436111988#, 0#
     AssertClose "geo inv(.75,1e-10)=13862943610", _
@@ -21400,7 +21491,6 @@ Private Sub Test_DS_InverseStepTies()
         AssertDiscreteRoundTrip "Hypergeometric", Count, 10#, 20#, 50#
     Next Count
 End Sub
-
 
 Private Sub AssertDiscreteRoundTrip( _
     ByVal Family As String, _
@@ -21475,6 +21565,163 @@ Private Sub AssertDiscreteRoundTrip( _
         End Select
 End Sub
 
+Private Sub Test_DS_InverseStepWindow()
+'
+'==============================================================================
+' Test_DS_InverseStepWindow
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Verifies the width of the step-tie window of the discrete inverses (#484):
+'   a target on a step, or within a few ulps of it, returns k; a target 1E-13
+'   above a step returns k + 1.
+'
+' BEHAVIOR
+'   - The case of #484: Geometric(0.5) at 0.5 + 1E-13 returns 1.
+'   - Each of the five inverses on a step below 0.5 (the cumulative branch)
+'     and on a step above 0.5 (the survival branch). The steps are exact
+'     binary64 values except the Poisson, whose targets are the computed
+'     cumulative values.
+'   - A Geometric whose steps near 1 are finer than the window keeps the
+'     strict answer though the CDF rounds onto the target.
+'   - Records 42 assertions.
+'
+' CALLED FROM
+'   - RunDiscreteSuite
+'
+' UPDATED
+'   2026-11-24 - Added for #484.
+'==============================================================================
+'
+        Debug.Print "-- Discrete inverse near a step (#484)"
+
+    'Geometric(0.5): F(0) = 0.5, F(1) = 0.75; the target lies 1E-13 above F(0)
+        AssertClose "geo inv(.5000000000001,.5)=1", _
+            K_STATS_Geometric_InverseCumulative(0.5000000000001, 0.5), 1#, 0#
+
+    'Binomial(2, 0.5): F(0) = 0.25, F(1) = 0.75
+        AssertStepWindow "Binomial", 0.25, 0, 2#, 0.5, 0#
+        AssertStepWindow "Binomial", 0.75, 1, 2#, 0.5, 0#
+
+    'Poisson(3): the computed F(1) (about 0.199) and F(4) (about 0.815)
+        AssertStepWindow "Poisson", CDbl(K_STATS_Poisson_Cumulative(1#, 3#)), 1, 3#, 0#, 0#
+        AssertStepWindow "Poisson", CDbl(K_STATS_Poisson_Cumulative(4#, 3#)), 4, 3#, 0#, 0#
+
+    'Geometric: F(1) = 0.4375 for p = 0.25, F(1) = 0.75 for p = 0.5
+        AssertStepWindow "Geometric", 0.4375, 1, 0.25, 0#, 0#
+        AssertStepWindow "Geometric", 0.75, 1, 0.5, 0#, 0#
+
+    'Negative Binomial(2, 0.5): F(0) = 0.25, F(2) = 0.6875
+        AssertStepWindow "NegativeBinomial", 0.25, 0, 2#, 0.5, 0#
+        AssertStepWindow "NegativeBinomial", 0.6875, 2, 2#, 0.5, 0#
+
+    'Hypergeometric, one draw: P(X = 0) = 3/8 with five successes in eight,
+    '3/4 with one success in four
+        AssertStepWindow "Hypergeometric", 0.375, 0, 1#, 5#, 8#
+        AssertStepWindow "Hypergeometric", 0.75, 0, 1#, 1#, 4#
+
+    'Steps of about 1E-16 near q = 0.999999: the CDF rounds onto q at the count
+    'below, so only the SF may decide (mpmath: 138155105572.447 - 1)
+        AssertClose "geo inv(.999999,1e-10)=138155105572", _
+            K_STATS_Geometric_InverseCumulative(0.999999, 0.0000000001), 138155105572#, 0#
+End Sub
+
+Private Sub AssertStepWindow( _
+    ByVal Family As String, _
+    ByVal StepValue As Double, _
+    ByVal Count As Long, _
+    ByVal A1 As Double, _
+    ByVal A2 As Double, _
+    ByVal A3 As Double)
+'
+'==============================================================================
+' AssertStepWindow
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Checks one step F(Count) = StepValue of a discrete inverse from both sides.
+'
+' INPUTS
+'   Family     Binomial, Poisson, Geometric, NegativeBinomial or
+'              Hypergeometric.
+'   StepValue  The step value F(Count).
+'   Count      The count of the step.
+'   A1-A3      The family parameters in the order of the public functions.
+'
+' BEHAVIOR
+'   - Records exactly four assertions: the step and its two adjacent Doubles
+'     return Count; the step plus 1E-13 returns Count + 1.
+'
+' CALLED FROM
+'   - Test_DS_InverseStepWindow
+'
+' UPDATED
+'   2026-11-24 - Added for #484.
+'==============================================================================
+'
+    Dim Label               As String          'Assertion label prefix
+    Dim Mantissa            As Double          'Fraction of StepValue in [0.5, 1)
+    Dim Exponent            As Long            'Binary exponent of StepValue
+    Dim UlpAbove            As Double          'Gap to the next Double up
+    Dim UlpBelow            As Double          'Gap to the next Double down
+
+    'Gaps to the adjacent Doubles: half as wide below a power of two
+        SP_Frexp StepValue, Mantissa, Exponent
+        UlpAbove = SP_Shift(1#, Exponent - 53)
+        If Mantissa = 0.5 Then UlpBelow = UlpAbove / 2# Else UlpBelow = UlpAbove
+
+        Label = Family & " step " & CStr(Count) & " [" & CStr(A1) & ", " & _
+                CStr(A2) & ", " & CStr(A3) & "]"
+
+        AssertClose Label & " on the step", _
+            DS_FamilyInverse(Family, StepValue, A1, A2, A3), CDbl(Count), 0#
+        AssertClose Label & " one ulp above", _
+            DS_FamilyInverse(Family, StepValue + UlpAbove, A1, A2, A3), CDbl(Count), 0#
+        AssertClose Label & " one ulp below", _
+            DS_FamilyInverse(Family, StepValue - UlpBelow, A1, A2, A3), CDbl(Count), 0#
+        AssertClose Label & " 1E-13 above", _
+            DS_FamilyInverse(Family, StepValue + 0.0000000000001, A1, A2, A3), _
+            CDbl(Count + 1), 0#
+End Sub
+
+Private Function DS_FamilyInverse( _
+    ByVal Family As String, _
+    ByVal Probability As Double, _
+    ByVal A1 As Double, _
+    ByVal A2 As Double, _
+    ByVal A3 As Double) _
+    As Variant
+'
+'==============================================================================
+' DS_FamilyInverse
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Calls the public discrete inverse of Family.
+'
+' INPUTS
+'   Family       Binomial, Poisson, Geometric, NegativeBinomial or
+'                Hypergeometric.
+'   Probability  Target cumulative probability.
+'   A1-A3        The family parameters in the order of the public functions.
+'
+' CALLED FROM
+'   - AssertStepWindow
+'
+' UPDATED
+'   2026-11-24 - Added for #484.
+'==============================================================================
+'
+        Select Case Family
+            Case "Binomial"
+                DS_FamilyInverse = K_STATS_Binomial_InverseCumulative(Probability, A1, A2)
+            Case "Poisson"
+                DS_FamilyInverse = K_STATS_Poisson_InverseCumulative(Probability, A1)
+            Case "Geometric"
+                DS_FamilyInverse = K_STATS_Geometric_InverseCumulative(Probability, A1)
+            Case "NegativeBinomial"
+                DS_FamilyInverse = K_STATS_NegativeBinomial_InverseCumulative(Probability, A1, A2)
+            Case Else
+                DS_FamilyInverse = K_STATS_Hypergeometric_InverseCumulative(Probability, A1, A2, A3)
+        End Select
+End Function
 
 Private Sub Test_DS_DiscreteUniformPMF()
 '
@@ -21535,7 +21782,6 @@ Private Sub Test_DS_DiscreteUniformPMF()
         1.11022302462516E-16, TOL_REL_TIGHT
 End Sub
 
-
 Private Sub Test_DS_DiscreteUniformCumulative()
 '
 '==============================================================================
@@ -21587,7 +21833,6 @@ Private Sub Test_DS_DiscreteUniformCumulative()
         K_STATS_DiscreteUniform_Cumulative(200#, -2#, 2#), _
         1#, 0#
 End Sub
-
 
 Private Sub Test_DS_DiscreteUniformSurvival()
 '
@@ -21648,7 +21893,6 @@ Private Sub Test_DS_DiscreteUniformSurvival()
         1#, TOL_ABS_TIGHT
 End Sub
 
-
 Private Sub Test_DS_DiscreteUniformInverse()
 '
 '==============================================================================
@@ -21696,7 +21940,6 @@ Private Sub Test_DS_DiscreteUniformInverse()
         2#, 0#
 End Sub
 
-
 Private Sub Test_DS_DiscreteUniformMoments()
 '
 '==============================================================================
@@ -21742,7 +21985,6 @@ Private Sub Test_DS_DiscreteUniformMoments()
         K_STATS_DiscreteUniform_Mean(-4.5E+15, 4.5E+15), _
         0#, 0#
 End Sub
-
 
 Private Sub Test_DS_LogPMF()
 '
@@ -21814,7 +22056,6 @@ Private Sub Test_DS_LogPMF()
     AssertErrorCode "du logpmf outside support", _
         K_STATS_DiscreteUniform_LogPMF(3#, -2#, 2#), xlErrNum
 End Sub
-
 
 Private Sub Test_DS_ErrorContract()
 '
@@ -21892,7 +22133,6 @@ Private Sub Test_DS_ErrorContract()
         0.2, TOL_ABS_TIGHT
     AssertTrue "du status cleared on success", (Len(Diag) = 0)
 End Sub
-
 
 Private Sub Test_DS_SupportEdges()
 '
@@ -22042,6 +22282,10 @@ Private Sub Test_DS_ManualExamples()
         K_STATS_Binomial_Cumulative(4#, 10#, 0.3), 0.8497316674, TOL_PRINTED
     AssertExactlyEqual "7.5 Binomial inv(0.8,10,0.3)", _
         K_STATS_Binomial_InverseCumulative(0.8, 10#, 0.3), 4#
+    AssertExactlyEqual "7.5 Binomial inv(0.75,2,0.5)", _
+        K_STATS_Binomial_InverseCumulative(0.75, 2#, 0.5), 1#
+    AssertExactlyEqual "7.5 Geometric inv(0.5000000000001,0.5)", _
+        K_STATS_Geometric_InverseCumulative(0.5000000000001, 0.5), 1#
     AssertRelClose "7.6 Discrete Uniform cdf(2.8,-3,5)", _
         K_STATS_DiscreteUniform_Cumulative(2.8, -3#, 5#), 0.6666666667, TOL_PRINTED
 
@@ -22111,7 +22355,6 @@ Private Sub Test_DS_ManualExamples()
     AssertTrue "9.5 Status names the argument", _
         Status = "ProbSuccess must be between 0 and 1"
 End Sub
-
 
 ' BEGIN generated public API error contract (#331)
 Private Sub Test_Core_ApiErrorContract()
@@ -22363,7 +22606,6 @@ Private Sub Test_Core_ApiErrorContract()
         3#, 5#, 0#, 0#
 End Sub
 
-
 Private Function ApiContractCall(ByVal FunctionName As String, ByRef A() As Double) As Variant
 '
 '==============================================================================
@@ -22613,6 +22855,7 @@ Private Function ApiContractCall(ByVal FunctionName As String, ByRef A() As Doub
 Raised:
     ApiContractCall = "RAISED " & CStr(Err.Number)
 End Function
+
 ' END generated public API error contract (#331)
 
 Private Sub ApiContractRow( _

@@ -23,7 +23,7 @@ and a procedure whose parameters cannot be read are not resolved, and parenthese
 after a function without parameters may index its result, so they are not
 counted. tools/README.md, "VBA source checks", says what it cannot see.
 
-Ported from tools/check_vba_calls.py of danielep71/K-TEMPLATE at
+Ported from tools/check_vba_calls.py of the repository template at
 9fef90ddd20b8f8c43b39b964a63ed186079b7a4 (MPL-2.0, as this repository). There it is
 advisory; here it blocks, because the tracked source has no finding.
 """

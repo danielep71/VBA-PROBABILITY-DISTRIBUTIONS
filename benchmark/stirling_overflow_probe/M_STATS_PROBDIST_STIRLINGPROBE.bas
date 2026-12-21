@@ -178,7 +178,6 @@ Err_Handler:
            vbExclamation, "Stirling probe"
 End Sub
 
-
 Private Sub BuildPoints( _
     ByRef Ids() As String, _
     ByRef Hows() As String, _
@@ -271,7 +270,6 @@ Private Sub BuildPoints( _
                  "2 ^ -1074 by halving", MinSub
 End Sub
 
-
 Private Sub AddPoint( _
     ByRef Ids() As String, _
     ByRef Hows() As String, _
@@ -296,7 +294,6 @@ Private Sub AddPoint( _
         Ns(Count) = N
         Count = Count + 1
 End Sub
-
 
 Private Function EvaluatePoint( _
     ByVal Id As String, _
@@ -416,7 +413,6 @@ Private Function EvaluatePoint( _
     EvaluatePoint = Row
 End Function
 
-
 Private Function ErrorNumberOf(ByVal V As Variant) As String
 '
 '==============================================================================
@@ -446,7 +442,6 @@ Err_Handler:
     ErrorNumberOf = "unreadable"
 End Function
 
-
 Private Function FieldCount(ByVal Text As String) As Long
 '
 '==============================================================================
@@ -464,7 +459,6 @@ Private Function FieldCount(ByVal Text As String) As Long
     FieldCount = UBound(Split(Text, ",")) + 1
 End Function
 
-
 Private Function CleanDesc(ByVal Text As String) As String
 '
 '==============================================================================
@@ -479,7 +473,6 @@ Private Function CleanDesc(ByVal Text As String) As String
 '------------------------------------------------------------------------------
     CleanDesc = Replace(Replace(Trim$(Text), ",", ";"), vbCrLf, " ")
 End Function
-
 
 Private Function ResolveOutputPath() As String
 '
@@ -514,7 +507,6 @@ Private Function ResolveOutputPath() As String
         ResolveOutputPath = CStr(Picked)
     End If
 End Function
-
 
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
@@ -552,7 +544,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
 
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
-
 
 Private Function Fmt15(ByVal X As Double) As String
 '

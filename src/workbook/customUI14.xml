@@ -2,8 +2,8 @@
 <!--
   The Ribbon of the Explorer workbook. explorer_build.py writes this file into
   the package, and src/workbook/PROBDIST_Template.xlsx holds the same part. It
-  started as the demo Ribbon of tools/demobuild/build_demo.py; the structure
-  follows the K-SACCR tab. The callbacks hold no numerical logic: those of
+  started as the demo Ribbon of tools/demobuild/build_demo.py. The callbacks
+  hold no numerical logic: those of
   src/workbook/M_STATS_PROBDIST_EXPLORER.bas recalculate the Explorer
   (ExplorerAction) and reset its inputs (ExplorerEnabled tells whether they
   can run: Reset inputs acts on the active sheet only, and is disabled on

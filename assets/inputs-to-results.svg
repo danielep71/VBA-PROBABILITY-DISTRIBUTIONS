@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1510" viewBox="0 0 1200 1510" role="img" aria-labelledby="title desc">
+<title id="title">From inputs to results</title>
+<desc id="desc">Six steps from a question to a checked result, with one worked example: the 95th percentile of a Gamma waiting time with shape 2 and scale 1.5 is 7.1158. Choose the distribution, supply parameters in its convention and domain, select the function and the tail, calculate in a worksheet or in VBA, interpret the result, and handle #NUM! and #VALUE! with the Status message. Illustration, not an Excel run.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2B3A4E"/></marker></defs>
+<rect width="1200" height="1510" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="36" y="40" font-size="17" fill="#1F5AA6" font-weight="bold" text-anchor="start">VBA PROBABILITY DISTRIBUTIONS</text>
+<text x="36" y="91" font-size="38" fill="#0B2A5B" font-weight="bold" text-anchor="start">From inputs to results</text>
+<text x="36" y="131" font-size="23" fill="#2B3A4E" font-weight="normal" text-anchor="start">Choose  •  parametrize  •  select  •  calculate  •  interpret  •  handle errors</text>
+<rect x="36" y="154" width="1128" height="44" rx="9" fill="#EAF1FA"/>
+<text x="54" y="183" font-size="17" fill="#0B2A5B" font-weight="normal" text-anchor="start">One worked example throughout: the 95th percentile of a Gamma waiting time. Values computed with mpmath.</text>
+<rect x="36" y="222" width="1128" height="120" rx="9" fill="#F0F5FB"/>
+<rect x="36" y="222" width="10" height="120" rx="4" fill="#1F5AA6"/>
+<text x="66" y="256" font-size="21" fill="#1F5AA6" font-weight="bold" text-anchor="start">1  CHOOSE THE DISTRIBUTION</text>
+<rect x="36" y="368" width="1128" height="150" rx="9" fill="#F0F5FB"/>
+<rect x="36" y="368" width="10" height="150" rx="4" fill="#1F5AA6"/>
+<text x="66" y="402" font-size="21" fill="#1F5AA6" font-weight="bold" text-anchor="start">2  SUPPLY THE PARAMETERS</text>
+<rect x="36" y="544" width="1128" height="252" rx="9" fill="#F0F5FB"/>
+<rect x="36" y="544" width="10" height="252" rx="4" fill="#096D72"/>
+<text x="66" y="578" font-size="21" fill="#096D72" font-weight="bold" text-anchor="start">3  SELECT THE FUNCTION AND THE TAIL</text>
+<rect x="36" y="822" width="1128" height="150" rx="9" fill="#F0F5FB"/>
+<rect x="36" y="822" width="10" height="150" rx="4" fill="#0B2A5B"/>
+<text x="66" y="856" font-size="21" fill="#0B2A5B" font-weight="bold" text-anchor="start">4  CALCULATE</text>
+<rect x="36" y="998" width="1128" height="128" rx="9" fill="#F0F5FB"/>
+<rect x="36" y="998" width="10" height="128" rx="4" fill="#096D72"/>
+<text x="66" y="1032" font-size="21" fill="#096D72" font-weight="bold" text-anchor="start">5  INTERPRET THE RESULT</text>
+<rect x="36" y="1152" width="1128" height="236" rx="9" fill="#F0F5FB"/>
+<rect x="36" y="1152" width="10" height="236" rx="4" fill="#B42318"/>
+<text x="66" y="1186" font-size="21" fill="#B42318" font-weight="bold" text-anchor="start">6  HANDLE ERRORS</text>
+<path d="M600.00,344.00 L600.00,365.00" fill="none" stroke="#2B3A4E" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.00,520.00 L600.00,541.00" fill="none" stroke="#2B3A4E" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.00,798.00 L600.00,819.00" fill="none" stroke="#2B3A4E" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.00,974.00 L600.00,995.00" fill="none" stroke="#2B3A4E" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600.00,1128.00 L600.00,1149.00" fill="none" stroke="#2B3A4E" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="66" y="288" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">Match what one observation measures to a family:</text>
+<text x="66" y="314" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">support, mechanism and tails. See the decision guide.</text>
+<text x="636" y="288" font-size="17" fill="#2B3A4E" font-weight="bold" text-anchor="start">Example: a positive waiting time</text>
+<text x="636" y="314" font-size="18" fill="#1F5AA6" font-weight="bold" text-anchor="start">→ Gamma (shape k, scale θ)</text>
+<text x="66" y="434" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">Use the function’s convention and stay in its domain.</text>
+<text x="66" y="460" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">Only the Normal functions have defaults:</text>
+<text x="66" y="486" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">Mean = 0, StdDev = 1.</text>
+<text x="636" y="434" font-size="18" fill="#1F5AA6" font-weight="bold" text-anchor="start">Shape = 2, ScaleParam = 1.5</text>
+<text x="636" y="460" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">a scale, not a rate: mean = 2 × 1.5 = 3</text>
+<text x="636" y="486" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">Domain: both finite and &gt; 0; Shape &lt; 1E100</text>
+<text x="66" y="608" font-size="14" fill="#2B3A4E" font-weight="bold" text-anchor="start">QUESTION</text>
+<text x="486" y="608" font-size="14" fill="#2B3A4E" font-weight="bold" text-anchor="start">K_STATS_&lt;Family&gt;_…</text>
+<text x="66" y="636" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">Height of the density at x</text>
+<text x="486" y="636" font-size="17" fill="#096D72" font-family="DejaVu Sans Mono, Consolas, monospace">Density</text>
+<text x="706" y="636" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">PMF for discrete families</text>
+<text x="66" y="663" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">P(X ≤ x), the lower tail</text>
+<text x="486" y="663" font-size="17" fill="#096D72" font-family="DejaVu Sans Mono, Consolas, monospace">Cumulative</text>
+<text x="66" y="690" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">P(X &gt; x), the upper tail</text>
+<text x="486" y="690" font-size="17" fill="#096D72" font-family="DejaVu Sans Mono, Consolas, monospace">Survival</text>
+<text x="706" y="690" font-size="15" fill="#B45309" font-weight="normal" text-anchor="start">directly: not 1 − Cumulative</text>
+<text x="66" y="717" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">x for a lower-tail probability p</text>
+<text x="486" y="717" font-size="17" fill="#096D72" font-family="DejaVu Sans Mono, Consolas, monospace">InverseCumulative</text>
+<text x="66" y="744" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">x for an upper-tail probability p</text>
+<text x="486" y="744" font-size="17" fill="#096D72" font-family="DejaVu Sans Mono, Consolas, monospace">InverseSurvival</text>
+<text x="706" y="744" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">Standard Normal, Normal, Lognormal</text>
+<text x="66" y="780" font-size="17" fill="#0B2A5B" font-weight="bold" text-anchor="start">Example: x with P(X ≤ x) = 0.95  →  K_STATS_Gamma_InverseCumulative</text>
+<text x="66" y="888" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">Worksheet: the cell shows the value or an error.</text>
+<text x="66" y="916" font-size="17" fill="#0B2A5B" font-family="DejaVu Sans Mono, Consolas, monospace">=K_STATS_Gamma_InverseCumulative(0.95, 2, 1.5)</text>
+<text x="66" y="946" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">VBA: the last argument, Status, returns the reason.</text>
+<text x="616" y="888" font-size="16" fill="#0B2A5B" font-family="DejaVu Sans Mono, Consolas, monospace">Dim X As Variant, S As String</text>
+<text x="616" y="916" font-size="16" fill="#0B2A5B" font-family="DejaVu Sans Mono, Consolas, monospace">X = K_STATS_Gamma_InverseCumulative( _</text>
+<text x="656" y="944" font-size="16" fill="#0B2A5B" font-family="DejaVu Sans Mono, Consolas, monospace">0.95, 2#, 1.5#, S)</text>
+<text x="66" y="1072" font-size="26" fill="#096D72" font-weight="bold" text-anchor="start">7.1158</text>
+<text x="176" y="1072" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">P(X ≤ 7.1158) = 0.95: 95% of waiting times are at most 7.1158.</text>
+<text x="66" y="1104" font-size="16" fill="#2B3A4E" font-weight="normal" text-anchor="start">On success Status is empty. Round trip: K_STATS_Gamma_Cumulative(7.1158, 2, 1.5) ≈ 0.95.</text>
+<text x="66" y="1216" font-size="17" fill="#2B3A4E" font-weight="normal" text-anchor="start">The function returns an error value, never a guess. In VBA, test IsError and read Status:</text>
+<text x="66" y="1244" font-size="16" fill="#0B2A5B" font-family="DejaVu Sans Mono, Consolas, monospace">If IsError(X) Then Debug.Print S</text>
+<text x="66" y="1280" font-size="16" fill="#2B3A4E" font-family="DejaVu Sans Mono, Consolas, monospace">Probability = 1</text>
+<text x="256" y="1280" font-size="16" fill="#B42318" font-family="DejaVu Sans Mono, Consolas, monospace">#NUM!</text>
+<text x="336" y="1280" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">Status: Probability must be strictly between 0 and 1</text>
+<text x="66" y="1314" font-size="16" fill="#2B3A4E" font-family="DejaVu Sans Mono, Consolas, monospace">Shape = 0</text>
+<text x="256" y="1314" font-size="16" fill="#B42318" font-family="DejaVu Sans Mono, Consolas, monospace">#NUM!</text>
+<text x="336" y="1314" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">Status: Shape must be a finite strictly positive number within the parameter-</text>
+<text x="336" y="1334" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">magnitude guard (&lt; 1E100)</text>
+<text x="66" y="1366" font-size="16" fill="#2B3A4E" font-weight="normal" text-anchor="start">#NUM!: outside the domain or the supported range.  #VALUE!: an unexpected runtime failure.</text>
+<rect x="36" y="1418" width="1128" height="74" rx="9" fill="#EAF1FA"/>
+<text x="54" y="1444" font-size="16" fill="#0B2A5B" font-weight="normal" text-anchor="start">Install: INSTALLATION.md  •  Every function: docs/PUBLIC_API.txt, wiki API Reference</text>
+<text x="54" y="1474" font-size="16" fill="#0B2A5B" font-weight="normal" text-anchor="start">Errors: wiki Error Handling and Diagnostics, Troubleshooting  •  Companion: docs/visuals/inputs-to-results.md</text>
+</g>
+</svg>

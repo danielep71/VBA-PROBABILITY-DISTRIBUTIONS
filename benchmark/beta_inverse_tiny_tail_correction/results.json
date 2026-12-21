@@ -1,0 +1,96 @@
+{
+  "baseline_ref": "31cebd2",
+  "checks": {
+    "D": [],
+    "H1": [],
+    "H2": [],
+    "H3": [],
+    "H4": []
+  },
+  "holdout": {
+    "beta/legacy": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 53,
+      "worst_public": "1.42e-16",
+      "worst_x": "1.42e-16",
+      "worst_y": "3.55e-16"
+    },
+    "beta/new": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 19,
+      "worst_public": "2.07e-16",
+      "worst_x": "2.07e-16",
+      "worst_y": "2.66e-16"
+    },
+    "diag/new": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 5,
+      "worst_public": "4.61e-17",
+      "worst_x": "4.61e-17",
+      "worst_y": "6.67e-17"
+    },
+    "f/legacy": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 66,
+      "worst_public": "2.93e-15",
+      "worst_x": "1.09e-16",
+      "worst_y": "2.45e-16"
+    },
+    "f/new": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 24,
+      "worst_public": "2.09e-15",
+      "worst_x": "5.87e-16",
+      "worst_y": "1.23e-16"
+    }
+  },
+  "regime": {
+    "beta/legacy": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 75,
+      "worst_public": "1.4e-16",
+      "worst_x": "1.4e-16",
+      "worst_y": "2.74e-16"
+    },
+    "beta/new": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 35,
+      "worst_public": "4.57e-16",
+      "worst_x": "4.57e-16",
+      "worst_y": "2.18e-16"
+    },
+    "f/legacy": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 88,
+      "worst_public": "2.02e-15",
+      "worst_x": "1.78e-16",
+      "worst_y": "2.49e-16"
+    },
+    "f/new": {
+      "above_guarantee": 0,
+      "pair_fail": 0,
+      "public_error": 0,
+      "rows": 52,
+      "worst_public": "1.97e-15",
+      "worst_x": "8.84e-16",
+      "worst_y": "2.22e-16"
+    }
+  },
+  "verdict": "accept"
+}

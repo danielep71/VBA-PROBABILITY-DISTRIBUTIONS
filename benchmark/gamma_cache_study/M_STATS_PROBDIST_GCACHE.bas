@@ -17,7 +17,6 @@ Private Function GC_Bits(ByVal Value As Double) As String
     GC_Bits = Right$("00000000" & Hex$(W.High), 8) & Right$("00000000" & Hex$(W.Low), 8)
 End Function
 
-
 Private Function GC_Eval(ByVal A As Double, ByVal X As Double, ByVal Route As String) As Double
     Dim V As Double, Message As String, OK As Boolean, Result As Variant
     Select Case Route
@@ -32,7 +31,6 @@ Private Function GC_Eval(ByVal A As Double, ByVal X As Double, ByVal Route As St
     If Not OK Then Err.Raise 5, "GC", Message
     GC_Eval = V
 End Function
-
 
 Public Function GC_Sample(ByVal A As Double, ByVal X As Double, ByVal Route As String, ByVal Cold As Boolean) As String
     Dim T0 As Currency, T1 As Currency, Frequency As Currency, Elapsed As Currency

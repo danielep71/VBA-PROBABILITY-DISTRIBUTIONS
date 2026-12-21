@@ -38,7 +38,6 @@ Public Function ParameterEffectsSheet() As Worksheet
     Err.Raise vbObjectError + 267, "ParameterEffectsSheet", "Parameter Effects worksheet is missing."
 End Function
 
-
 Public Function ParameterEffectsIsActive() As Boolean
     ' True when this workbook's active sheet is the Parameter Effects sheet:
     ' the Ribbon commands then act on it instead of the Explorer.
@@ -48,7 +47,6 @@ Public Function ParameterEffectsIsActive() As Boolean
     End If
 End Function
 
-
 Public Function ParameterEffectsReady() As Boolean
     ' True when the sheet exists with its two charts, so the commands can run.
     On Error GoTo Failed
@@ -57,7 +55,6 @@ Public Function ParameterEffectsReady() As Boolean
 Failed:
     ParameterEffectsReady = False
 End Function
-
 
 Public Sub ResetParameterEffectsInputs(Optional ByVal Confirm As Boolean = True)
     Dim Sheet As Worksheet
@@ -83,7 +80,6 @@ Failed:
     Application.EnableEvents = SavedEvents
     Err.Raise vbObjectError + 268, "ResetParameterEffectsInputs", Failure
 End Sub
-
 
 Public Sub ParameterEffectsInputsChanged(ByVal Target As Range)
     ' Called by Workbook_SheetChange. Choosing a family in D6 loads its base
@@ -129,7 +125,6 @@ Failed:
            "Parameter Effects"
 End Sub
 
-
 Public Sub ParameterEffectsOpened()
     ' Called by Workbook_Open. A file saved while macros were off, or with
     ' another family's chart types, opens with stale charts, number formats that
@@ -144,7 +139,6 @@ Public Sub ParameterEffectsOpened()
     ThisWorkbook.Saved = WasSaved
     On Error GoTo 0
 End Sub
-
 
 Public Sub RefreshParameterEffects()
     ' Recalculates the sheet and sets the two charts for the family's kind: a
@@ -178,7 +172,6 @@ Failed:
     On Error GoTo 0
     Err.Raise vbObjectError + 269, "RefreshParameterEffects", Failure
 End Sub
-
 
 Private Sub FormatChart(ByVal Target As Chart, ByVal Discrete As Boolean, ByVal IsDensity As Boolean)
     Dim Index As Long
@@ -235,7 +228,6 @@ Private Sub FormatChart(ByVal Target As Chart, ByVal Discrete As Boolean, ByVal 
     End If
 End Sub
 
-
 Public Sub ApplyParameterEffectsDecimals(ByVal Sheet As Worksheet)
     ' Formats the table with the number of decimals in D16. A value that is not a
     ' whole number from 0 to 15 leaves the formats as they are.
@@ -262,7 +254,6 @@ Failed:
     On Error GoTo 0
     Err.Raise vbObjectError + 264, "ApplyParameterEffectsDecimals", Failure
 End Sub
-
 
 Public Sub ApplyParameterEffectsMessages(ByVal Sheet As Worksheet)
     ' Gives the base parameter cells D7:D10 the input and error messages of the
@@ -315,13 +306,11 @@ Failed:
     Err.Raise vbObjectError + 265, "ApplyParameterEffectsMessages", Failure
 End Sub
 
-
 Private Function TableRange(ByVal TableName As String) As Range
     ' A range of a table by its workbook name: the names refer to other
     ' ranges than the sheet's own, which a sheet's Range(Name) does not follow.
     Set TableRange = ThisWorkbook.Names.Item(TableName).RefersToRange
 End Function
-
 
 Private Function FamilyRow(ByVal Sheet As Worksheet) As Long
     ' Row of the selected family in the table, or 0 when D6 is not a family.
@@ -329,7 +318,6 @@ Private Function FamilyRow(ByVal Sheet As Worksheet) As Long
     Position = Application.Match(Sheet.Range(FAMILY_CELL).Value2, TableRange("ExplorerFamily"), 0)
     If IsError(Position) Then FamilyRow = 0 Else FamilyRow = CLng(Position)
 End Function
-
 
 Private Function VarySlot(ByVal Sheet As Worksheet) As Long
     ' Number of the parameter chosen in D11 among the labels of the selected
@@ -343,13 +331,11 @@ Private Function VarySlot(ByVal Sheet As Worksheet) As Long
     If CLng(Position) <= CLng(TableRange("ExplorerNP").Cells(Row, 1).Value2) Then VarySlot = CLng(Position)
 End Function
 
-
 Private Function IsDiscrete(ByVal Sheet As Worksheet) As Boolean
     Dim Row As Long
     Row = FamilyRow(Sheet)
     If Row > 0 Then IsDiscrete = (CStr(TableRange("ExplorerKind").Cells(Row, 1).Value2) = "Discrete")
 End Function
-
 
 Private Sub LoadFamilyDefaults(ByVal Sheet As Worksheet)
     ' Writes the family's base parameters, the parameter to vary and its four
@@ -368,7 +354,6 @@ Private Sub LoadFamilyDefaults(ByVal Sheet As Worksheet)
     ApplyParameterEffectsMessages Sheet
 End Sub
 
-
 Private Sub LoadVaryDefaults(ByVal Sheet As Worksheet)
     ' Chooses the parameter the family varies first and writes its four values.
     Dim Row As Long
@@ -379,7 +364,6 @@ Private Sub LoadVaryDefaults(ByVal Sheet As Worksheet)
     Sheet.Range(VARY_CELL).Value2 = TableRange("ExplorerLabels").Cells(Row, Slot).Value2
     LoadCurveValues Sheet
 End Sub
-
 
 Private Sub LoadCurveValues(ByVal Sheet As Worksheet)
     ' Writes the four default values of the parameter chosen in D11.

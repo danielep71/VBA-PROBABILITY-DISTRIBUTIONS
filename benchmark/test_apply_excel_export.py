@@ -360,6 +360,32 @@ class ApplyExcelExportTests(unittest.TestCase):
         write(out, "grids/" + MAIN, raw.replace(b"2.5E+000", b"2.6E+000", 1))
         self.refused(out, "differ from the raw SHA-256")
 
+    def test_main_scope_holds_the_four_sets_of_499(self):
+        spec = A.GRIDS["main"]
+        row = (b"PROB_LogBeta,PROB_LogBeta,abs<=2E-13,abs,0.5,0.25,,,1.1,,all,"
+               b"delta_seam_study,")
+        self.assertTrue(A.row_in_scope(spec, "full", row))
+        for study in (b"beta_f_unbalanced", b"beta_f_inverse", b"density_helpers"):
+            self.assertTrue(A.row_in_scope(spec, "full", row.replace(b"delta_seam_study", study)))
+        self.assertFalse(A.row_in_scope(spec, "full", row.replace(b"delta_seam_study",
+                                                                  b"cdf_large_shape")))
+
+    def test_main_scope_mirrors_the_exporter_and_the_runner(self):
+        root = os.path.dirname(HERE)
+        with open(os.path.join(HERE, "M_STATS_PROBDIST_ACCURACYEXPORT.bas"), encoding="latin-1") as f:
+            vba = f.read()
+        with open(os.path.join(root, "ci", "ExcelGridExport.psm1"), encoding="utf-8") as f:
+            psm1 = f.read()
+        import re
+        cases = re.search(r'Select Case Trim\$\(Cols\(11\)\)\s+Case (.+?)\r?\n\s+Case Else',
+                          vba, re.S).group(1)
+        vba_sets = set(re.findall(r'"([^"]+)"', cases))
+        runner = re.search(r'ScopeValue\s+=\s+@\((.+?)\)', psm1, re.S).group(1)
+        ps_sets = set(re.findall(r'"([^"]+)"', runner))
+        py_sets = {v.decode() for v in A.MAIN_SCOPE}
+        self.assertEqual(vba_sets, py_sets)
+        self.assertEqual(ps_sets, py_sets)
+
     def test_changed_out_of_scope_row_is_refused(self):
         out = self.fx.artifact()
         raw = read(os.path.join(out, "grids", MAIN))

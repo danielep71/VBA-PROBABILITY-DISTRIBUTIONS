@@ -10,14 +10,15 @@ Accuracy Gate, and it is derived here by a fixed rule, never chosen by hand:
     functions):           guarantee = max(target, 1E-13)
   * inverses (quantile_error, or any *Inverse* function scored relative):
                           guarantee = max(target, 1E-12)
-  * balanced Beta CDF and survival (shape ratio >= 0.1): guarantee =
-    max(target, 2E-13). The route is modelled bit for bit (#174; 383 of 383
-    Excel observations since #327) at up to 1.38E-13 for shapes 20 to 100;
-    2E-13 is the recalibration decided in #163. Excel confirmed the six
-    modelled worst points (run 43423207780), now main-grid rows. The model covers shapes 0.5 to 100; the
-    regime's rows outside that range are measured in the main grid.
   * absolute, scaled, log-absolute and tail-residual metrics: guarantee =
     target, unchanged.
+
+The balanced Beta CDF and survival had their own guarantee, max(target,
+2E-13), from #327 until #175: the literal prefactor below a + b = 1000 lost
+up to 1.38E-13 there. The Loader prefactor of #175 (pull request 500) brought
+the modelled worst over the balanced domain to 1.42E-14 and the worst Excel
+observation to 1.53E-14 (beta_balanced_survival/results.json), so the two
+contracts follow the forward rule again.
 
 No guarantee is ever stricter than its target. The derived values live in
 accuracy_guarantees.csv, a generated file: the registry itself is untouched
@@ -44,11 +45,6 @@ FIELDS = ["contract_id", "measured_target", "guarantee", "basis"]
 
 FORWARD_FLOOR = Decimal("1E-13")
 INVERSE_FLOOR = Decimal("1E-12")
-BALANCED_BETA_FLOOR = Decimal("2E-13")
-BALANCED_BETA = frozenset({
-    "Beta_Cumulative.balanced.output_rel",
-    "Beta_Survival.balanced.output_rel",
-})
 # Measures whose threshold is not a relative output error of a probability
 # or a value; their thresholds stay as they are.
 UNCHANGED_MEASURES = frozenset({
@@ -59,7 +55,6 @@ BASIS_NONE = "no numeric threshold: no guarantee"
 BASIS_SAME = "absolute or residual metric: guarantee = target"
 BASIS_FORWARD = "forward relative error: max(target, 1E-13)"
 BASIS_INVERSE = "inverse: max(target, 1E-12)"
-BASIS_BETA = "balanced Beta exception (#163, #174): max(target, 2E-13)"
 
 
 def is_inverse(contract):
@@ -77,9 +72,7 @@ def derive(contract):
     measure = contract["measure"].strip()
     if metric != "relative" or measure in UNCHANGED_MEASURES:
         return target_text, BASIS_SAME
-    if contract["contract_id"] in BALANCED_BETA:
-        floor, basis = BALANCED_BETA_FLOOR, BASIS_BETA
-    elif is_inverse(contract):
+    if is_inverse(contract):
         floor, basis = INVERSE_FLOOR, BASIS_INVERSE
     else:
         floor, basis = FORWARD_FLOOR, BASIS_FORWARD

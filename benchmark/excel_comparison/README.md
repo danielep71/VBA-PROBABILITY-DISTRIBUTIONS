@@ -33,6 +33,14 @@ At the 2026-09-30 audit, rerunning the analyzer on the committed observations gi
 
 *Note, 2026-11-07.* The large-df Student t survival row, `K_STATS_StudentT_Survival(2,1E7)`, predates #34. That point now takes the large-df route, whose `StudentT_Survival.envelope_domain.output_rel` contract is 5E-15, so the recorded library observation, and this row's grade, will change at the next export of this grid.
 
+## SciPy on the same cases
+
+The demo workbook's Comparison sheet (`examples/demo/`) grades the same 29 cases for three implementations, Excel, this library and SciPy 1.17.1 (`examples/demo/comparison_references.py`), each against the 50-digit references of this directory. SciPy is a third implementation, not a reference. [`scipy_comparison_47860207443.json`](scipy_comparison_47860207443.json) keeps the correct digits of each case from Distribution Explorer run 47860207443 (commit `c87d855`, Excel 16.0 build 20729).
+
+Counting a difference of one digit or more: level on 22 cases, library ahead on 5 (normal survival at z = 8 and z = 15, chi-square, gamma and Poisson deep survival), SciPy ahead on 2 (Weibull and binomial deep survival).
+
+The library digits in that file are the live library at that commit. The `observed_kstats` column of `excel_comparison_grid.csv` predates #34 and is not used for this comparison: the large-df Student t row, for example, is graded 16.0 digits in the run against 9.5 in the grid.
+
 ## How the results are judged
 
 Two columns, because "which is more accurate" and "is this fit for use" are

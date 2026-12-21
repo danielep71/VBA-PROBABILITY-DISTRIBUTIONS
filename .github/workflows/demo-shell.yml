@@ -54,11 +54,15 @@ jobs:
       (github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: [self-hosted, Windows, X64, excel]
-    timeout-minutes: 10
+    # 100 of these minutes are the longest wait for the Excel runner lock (#524).
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Take the Excel runner lock
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\ExcelRunnerLock.ps1 -Acquire
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: demo-shell-unverified
@@ -76,3 +80,7 @@ jobs:
             test-results/demo/Excel-after-close.xlsm
           if-no-files-found: warn
           retention-days: 14
+      - name: Release the Excel runner lock
+        if: always()
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\ExcelRunnerLock.ps1 -Release

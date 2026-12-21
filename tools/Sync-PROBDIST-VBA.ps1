@@ -37,9 +37,6 @@ workbook uses it to build test-results\Probability-Distributions-Development.xls
 Exit codes: 0 synchronized; 2 cancelled or nothing to import, the workbook
 not changed; 1 failed, the workbook closed without saving.
 
-The script follows the synchronization tool of the K-SACCR repository, by
-the same author.
-
 .REQUIREMENTS
 - Windows desktop Excel.
 - Excel > Options > Trust Center > Macro Settings >

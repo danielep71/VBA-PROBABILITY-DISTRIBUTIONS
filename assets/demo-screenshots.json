@@ -1,0 +1,84 @@
+{
+  "source": "demo-screenshots artifact of the Distribution Explorer workflow",
+  "run": 47889189119,
+  "commit": "75035ca47ee1a2858b45b80f1133bfe645699c00",
+  "workbook_sha256": "78E25D1D3C7760FCBE2B209BBB13653BFC382804C634182869E19A608756FBD6",
+  "excel_version": "16.0",
+  "excel_build": 20729,
+  "dpi": 150,
+  "page": "first printed page of each sheet",
+  "images": [
+    {
+      "sheet": "Home",
+      "file": "demo-home.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 166973,
+      "sha256": "db84b480e2389d76ef94babd398299f57fd3dc0cb3cbd99aa35a70e4a1d3a04e"
+    },
+    {
+      "sheet": "Explorer",
+      "file": "demo-explorer.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 217354,
+      "sha256": "92ce8848f232488005d0a26205b24cb49b01d123c1e9de779a147950e804a5fe"
+    },
+    {
+      "sheet": "Probabilities",
+      "file": "demo-probabilities.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 198882,
+      "sha256": "17fa2ccc56680f8e58001e006e67e845c21e8c7bc68338fcc3931f6391a2adf6"
+    },
+    {
+      "sheet": "Parameters",
+      "file": "demo-parameters.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 206062,
+      "sha256": "4d4cc911166dfde1ec56153866ed5cc5a6f72197291fca98773e1b37c88e0358"
+    },
+    {
+      "sheet": "Comparison",
+      "file": "demo-comparison.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 271265,
+      "sha256": "e7c33599b2adf064aec5a367e6670186d6ba87eb711a6cf0a795ffbc4f879502"
+    },
+    {
+      "sheet": "Tails",
+      "file": "demo-tails.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 290290,
+      "sha256": "36e041e09b8ff357f7d4b2add49da474c3fa0a9e6b042f728eff0268069190ba"
+    },
+    {
+      "sheet": "Discrete",
+      "file": "demo-discrete.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 268610,
+      "sha256": "8fd05afde1f2402a27c0c33df8126c78af9079c44f40b2f09cd1a048c86f165f"
+    },
+    {
+      "sheet": "Risk",
+      "file": "demo-risk.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 290145,
+      "sha256": "ebe234c1272b8fae5a85aa812521bf2d85f7a1994f7a146b7625c69b05d16b7b"
+    },
+    {
+      "sheet": "Diagnostics",
+      "file": "demo-diagnostics.png",
+      "width": 1754,
+      "height": 1241,
+      "bytes": 241327,
+      "sha256": "0237e4748275ff418a3677079e0861d89fe0caf98f2cfdf8c626864e8459368f"
+    }
+  ]
+}

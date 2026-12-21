@@ -27,7 +27,9 @@
 #   LF, rewrite one column of the rows they own, and Print every line back
 #   (CRLF-terminated), except a final empty element. A row is owned when it is
 #   not blank after trimming spaces and has at least MinimumColumns fields;
-#   the main exporter also requires evidence_set = "main grid", and its
+#   the main exporter also requires evidence_set to be one of its sets ("main
+#   grid" and, since #499, delta_seam_study, beta_f_unbalanced, beta_f_inverse,
+#   density_helpers), and its
 #   missing-only mode also requires a blank observed_vba cell. VBA compares
 #   strings case-sensitively (Option Compare Binary) and Trim$ removes spaces
 #   only, so the checks below do the same.
@@ -47,7 +49,9 @@ $script:StudyGridNames = @(
     "prs_chisquare_holdout", "prs_gamma_q_complement", "gss_small_shape",
     "glq_lower_q", "gbr_binary64_map", "prs_gamma_holdout2", "prs_chisquare_holdout2",
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
-    "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey"
+    "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
+    "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout"
 )
 
 function Get-StudyGridNames {
@@ -116,7 +120,10 @@ function Get-ExportGridSpec {
                      "prs_chisquare_holdout2", "grh_route_holdout", "gis_holdout",
                      "gis_holdout2", "fip_baseline", "fip_holdout",
                      "bic_baseline", "bic_holdout", "gcp_profile",
-                     "xfm_examples", "erb_survey")]
+                     "xfm_examples", "erb_survey", "xfl_floor",
+                     "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
+                     "xdn_pair", "xhg_pair", "xnb_pair",
+                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -137,7 +144,8 @@ function Get-ExportGridSpec {
                 ObservedIndex  = 9
                 MinimumColumns = 12
                 ScopeIndex     = 11
-                ScopeValue     = "main grid"
+                ScopeValue     = @("main grid", "delta_seam_study", "beta_f_unbalanced",
+                                   "beta_f_inverse", "density_helpers")
                 SuccessPrefix  = "Accuracy observations written to:"
                 ReportsCount   = $false
                 Kind           = "observed"
@@ -296,11 +304,119 @@ function Get-ExportGridSpec {
                 -Exporter "M_STATS_PROBDIST_GCP.bas" -Macro "Export_GammaCallProfile" `
                 -Columns 8 -KeyColumns 5 -SuccessPrefix "Gamma call profile complete: "
         }
+        "xpg_gate" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xpg_gate" `
+                -FileName "pair_gate_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_PairGateHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Pair gate holdout complete: "
+        }
+        "btr_regime" {
+            return New-GeneratedGridSpec -Folder "beta_inverse_tiny_tail_regime" -Name "btr_regime" `
+                -FileName "beta_inverse_tiny_tail_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_BTR.bas" -Macro "Export_BetaInverseTinyTail" `
+                -Columns 18 -KeyColumns 14 -SuccessPrefix "Beta inverse tiny-tail regime complete: "
+        }
+        "bth_holdout" {
+            return New-GeneratedGridSpec -Folder "beta_inverse_tiny_tail_correction" -Name "bth_holdout" `
+                -FileName "beta_inverse_tiny_tail_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_BTH.bas" -Macro "Export_BetaInverseTinyTailHoldout" `
+                -Columns 18 -KeyColumns 14 -SuccessPrefix "Beta inverse tiny-tail holdout complete: "
+        }
+        "xbi_tiny" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbi_tiny" `
+                -FileName "beta_inverse_tiny_shape_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaInverseTinyShapeHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta inverse small-shape holdout complete: "
+        }
+        "xbi_fix" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbi_fix" `
+                -FileName "beta_inverse_small_shape_fix_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaInverseSmallShapeFix" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta inverse small-shape fix holdout complete: "
+        }
+        "xbi_pol" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbi_pol" `
+                -FileName "beta_inverse_pair_polish_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaInversePairPolish" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta inverse pair polish holdout complete: "
+        }
+        "xbi_one" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbi_one" `
+                -FileName "beta_inverse_one_step_polish_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaInverseOneStepPolish" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta inverse one-step polish holdout complete: "
+        }
+        "xbc_cost" {
+            return New-GeneratedGridSpec -Folder "pair_route_cost" -Name "xbc_cost" `
+                -FileName "beta_inverse_cost_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_PRC.bas" -Macro "Export_BetaInversePolishCost" `
+                -Columns 10 -KeyColumns 7 -SuccessPrefix "Beta inverse cost complete: "
+        }
+        "prc_cost" {
+            return New-GeneratedGridSpec -Folder "pair_route_cost" -Name "prc_cost" `
+                -FileName "pair_route_cost_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_PRC.bas" -Macro "Export_PairRouteCost" `
+                -Columns 10 -KeyColumns 7 -SuccessPrefix "Pair route cost complete: "
+        }
         "xfm_examples" {
             return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xfm_examples" `
                 -FileName "excel_function_map_grid.csv" `
                 -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_ExcelFunctionMap" `
                 -Columns 7 -KeyColumns 5 -SuccessPrefix "Excel function map complete: "
+        }
+        "xfl_floor" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xfl_floor" `
+                -FileName "excel_floor_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_ExcelFloor" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Excel floor complete: "
+        }
+        "xfp_prefactor" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xfp_prefactor" `
+                -FileName "prefactor_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_PrefactorHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Prefactor holdout complete: "
+        }
+        "xfp_prefactor2" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xfp_prefactor2" `
+                -FileName "prefactor_holdout2_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_PrefactorHoldout2" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Prefactor holdout 2 complete: "
+        }
+        "xdp_pair" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xdp_pair" `
+                -FileName "deviance_pair_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_DeviancePairHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Deviance pair holdout complete: "
+        }
+        "xdn_pair" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xdn_pair" `
+                -FileName "density_pair_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_DensityPairHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Density pair holdout complete: "
+        }
+        "xhg_pair" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xhg_pair" `
+                -FileName "hypergeometric_pair_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_HypergeometricPairHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Hypergeometric pair holdout complete: "
+        }
+        "xnb_pair" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xnb_pair" `
+                -FileName "negative_binomial_pair_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_NegativeBinomialPairHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Negative Binomial pair holdout complete: "
+        }
+        "xtt_tail" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xtt_tail" `
+                -FileName "student_t_far_tail_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_StudentTFarTailHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Student t far-tail holdout complete: "
+        }
+        "xls_shape" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xls_shape" `
+                -FileName "beta_large_shape_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaLargeShapeHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta large-shape holdout complete: "
         }
         "erb_survey" {
             return New-GeneratedGridSpec -Folder "error_behavior" -Name "erb_survey" `
@@ -380,7 +496,7 @@ function Test-GridRowInScope {
     if ($Line.Trim(' ').Length -eq 0) { return $false }
     $cols = $Line.Split([char[]]@([char]','))
     if ($cols.Length -lt $Spec.MinimumColumns) { return $false }
-    if ($Spec.ScopeIndex -ge 0 -and ($cols[$Spec.ScopeIndex].Trim(' ') -cne $Spec.ScopeValue)) {
+    if ($Spec.ScopeIndex -ge 0 -and ($Spec.ScopeValue -cnotcontains $cols[$Spec.ScopeIndex].Trim(' '))) {
         return $false
     }
     if ($Spec.Mode -eq "missing-only" -and $cols[$Spec.ObservedIndex].Trim(' ').Length -gt 0) {

@@ -13,7 +13,7 @@
 [![Tails](https://img.shields.io/badge/Tails-Direct_survival_%C2%B7_Inverse_survival-1f3a5f?style=for-the-badge)](#why-direct-survival-functions-matter)
 [![Release](https://img.shields.io/github/v/release/danielep71/VBA-PROBABILITY-DISTRIBUTIONS?style=for-the-badge&label=Release&color=2ea44f)](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/releases/latest)
 <!-- BEGIN generated: assurance badges via benchmark/render_readme_assurance.py. Do not hand-edit. -->
-[![Excel CI](https://img.shields.io/badge/Excel_Regression-3023%2F3023_PASS-2ea44f?style=for-the-badge)](docs/EXCEL_VBA_CI.md)
+[![Excel CI](https://img.shields.io/badge/Excel_Regression-3088%2F3088_PASS-2ea44f?style=for-the-badge)](docs/EXCEL_VBA_CI.md)
 [![Accuracy Contracts](https://img.shields.io/badge/Accuracy_Contracts-179%2F179_PASS-2ea44f?style=for-the-badge)](benchmark/accuracy_summary.md)
 [![Independent Holdout](https://img.shields.io/badge/Holdout-84%2F84_PASS-2ea44f?style=for-the-badge)](benchmark/holdout/holdout_summary.md)
 <!-- END generated: assurance badges -->
@@ -60,8 +60,8 @@
 ---
 
 <p align="center">
-  <img src="assets/social3.jpg"
-       alt="VBA Probability Distributions — complete, accurate numerical library for probability distributions; native Excel VBA implementation, not a thin wrapper around worksheet functions"
+  <img src="assets/banner.png"
+       alt="VBA Probability Distributions: densities, distribution functions, direct tails and inverses for 17 distributions, 112 worksheet functions, native Excel VBA. The standard Normal density, with the lower 5% tail below z = −1.6449 shaded."
        width="100%">
 </p>
 
@@ -82,10 +82,10 @@
 | | |
 |---:|:---|
 | **112** | worksheet-facing `K_STATS_` functions across **17** distribution surfaces |
-| **3,023** | of 3,023 deterministic VBA assertions passed in the retained Excel run on `2ca1c0a`; regression sources unchanged since |
+| **3,088** | of 3,088 deterministic VBA assertions passed in the retained Excel run on `acfdb69`; regression sources unchanged since |
 | **13,005** | further VBA assertions declared in 8 study and slow production batteries, run on the Excel runner apart from the pull-request regression; their result is in each run's log, not in the retained record |
 | **179** | active accuracy contracts (180 registry rows; 1 characterization-only): 179 PASS, 0 FAIL, 0 PENDING |
-| **2,215** | observation rows; main grid 1,859: 1,859 claimed, 0 exempt, 0 without a disposition |
+| **2,219** | observation rows; main grid 1,863: 1,863 claimed, 0 exempt, 0 without a disposition |
 | **84** | of 84 contracts PASS on an **independent holdout** of 659 observations |
 | **Certified** | v1.0.0 release |
 
@@ -97,11 +97,11 @@
 <!-- BEGIN generated: evidence state via benchmark/render_readme_assurance.py. Do not hand-edit. -->
 **Evidence state.** Generated from the committed records listed in [benchmark/PROVENANCE.md](benchmark/PROVENANCE.md#readme-assurance-block). Documentation and tooling commits do not re-run Excel; the Excel evidence stays current only while the regression source content is unchanged.
 
-- **Excel regression** — 3,023/3,023 assertions passed on `2ca1c0a` (Excel 16.0 build 20715, 64-bit; finished 2026-11-21). Regression sources are unchanged since that run.
-- **Main-grid observations** — 2,215 rows bound to the current source by `observation_manifest.json` (exported from `2ca1c0a`).
+- **Excel regression** — 3,088/3,088 assertions passed on `acfdb69` (Excel 16.0 build 20802, 64-bit; finished 2026-12-10). Regression sources are unchanged since that run.
+- **Main-grid observations** — 2,219 rows bound to the current source by `observation_manifest.json` (exported from `acfdb69`).
 - **Main-grid export certification** — certified by the retained Excel record.
-- **Main-grid coverage** — complete: every one of 1,859 main-grid rows is claimed or exempt.
-- **Contract verdicts** — 179 PASS, 0 FAIL, 0 KNOWN LIMITATION, 0 PENDING; 1 characterization-only. Verdicts are scored against each contract's guarantee; 2 passing contract(s) exceed the stricter measured target, which is reported and never gates ([#327](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/327)).
+- **Main-grid coverage** — complete: every one of 1,863 main-grid rows is claimed or exempt.
+- **Contract verdicts** — 179 PASS, 0 FAIL, 0 KNOWN LIMITATION, 0 PENDING; 1 characterization-only. Verdicts are scored against each contract's guarantee; 0 passing contract(s) exceed the stricter measured target, which is reported and never gates ([#327](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/327)).
 - **Independent holdout** — 84 PASS, 0 FAIL of 84 contracts on 659 observations bound to the current source.
 - **Holdout export certification** — certified by the retained Excel record.
 - **Release v1.0.0** — certified.
@@ -318,6 +318,13 @@ The current release is **[v1.0.0](https://github.com/danielep71/VBA-PROBABILITY-
 
 Coming from Excel's own functions? [The function map](docs/PUBLIC_API.md#coming-from-excels-functions) gives, for each of `NORM.DIST`, `T.INV`, `CHISQ.DIST.RT`, `GAMMA.DIST`, `BINOM.INV` and the others, the `K_STATS_` call that replaces it, what differs in argument order or parameterization, and an example evaluated on both sides.
 
+### From inputs to results
+
+![Six steps from a question to a checked result: choose the distribution, supply its parameters, select the function and the tail, calculate in a worksheet or in VBA, interpret the result and handle #NUM! and #VALUE! with the Status message. Worked example: the 95th percentile of a Gamma waiting time with shape 2 and scale 1.5 is 7.1158.](assets/inputs-to-results.png)
+
+One worked example through the six steps, from the choice of a distribution to the handling of errors.
+[Accessible explanation and step table](docs/visuals/inputs-to-results.md) · [Editable SVG](assets/inputs-to-results.svg).
+
 ## 1. Import the production modules
 
 Import the files in this order:
@@ -347,6 +354,24 @@ Save the workbook as `.xlsm` or `.xlsb`.
 
 Density is a height; probability is an area under the density. The four panels use the same Standard Normal example and full-precision probability for inversion.
 [Accessible explanation and worksheet examples](docs/visuals/probability-functions.md) · [Editable SVG](assets/probability-functions.svg).
+
+### Why small upper tails need the direct function
+
+![Relative error of 1 − F(z) and of direct Survival for the Standard Normal upper tail against an 80-digit reference: 1 − F(z) rounds to zero at z = 8.3, direct Survival stays below 2e-13 up to z = 37 and loses digits only in the subnormal range near its underflow.](assets/tail-aware.png)
+
+Subtracting a rounded cumulative probability from one loses a small upper tail long before it leaves the Double range; the direct Survival function keeps it far deeper, until the Double range itself runs out. Binary64 illustration, not certified accuracy.
+[Accessible explanation and worksheet mapping](docs/visuals/tail-aware.md) · [Editable SVG](assets/tail-aware.svg).
+
+### How parameters change a distribution
+
+![Six small multiples varying one parameter at a time: Normal Mean and StdDev, Student t DegreesFreedom, Gamma Shape and ScaleParam, and Poisson Mean, with a table of each effect.](assets/parameter-effects.png)
+
+Each panel varies one public-API parameter over three values and fixes the others; Gamma uses a scale, not a rate. Density heights are not probabilities. Binary64 illustration, not certified accuracy.
+[Accessible explanation and worksheet mapping](docs/visuals/parameter-effects.md) · [Editable SVG](assets/parameter-effects.svg).
+
+Four explanatory diagrams (module map, anatomy of a call, accuracy tiers, evidence pipeline) are described in [docs/visuals/wiki-diagrams.md](docs/visuals/wiki-diagrams.md).
+
+Screenshots of nine sheets of the demo workbook, as desktop Excel computed them, are in [docs/visuals/demo-screenshots.md](docs/visuals/demo-screenshots.md).
 
 ### Standard Normal cumulative probability
 
@@ -539,8 +564,24 @@ A further four common needs have **no Excel function at all**: inverse survival,
 uniform and discrete-uniform distribution functions, and log-mass for any
 discrete family.
 
+### And against SciPy, on the same cases
+
+The demo workbook's Comparison sheet grades a third implementation on the same 29 cases: SciPy 1.17.1, against the same 50-digit mpmath reference. On these cases, counting a difference of one correct digit or more:
+
+| Outcome | Cases |
+|---|---:|
+| Library and SciPy within one digit | 22 |
+| Library ahead | 5 |
+| SciPy ahead | 2 |
+
+The library is ahead on the standard normal survival at `z = 8` (15.8 against 14.2 correct digits) and `z = 15` (16.0 against 13.8), the deep chi-square survival (16.0 against 14.2), the deep gamma survival (16.0 against 14.9) and the deep Poisson survival (15.4 against 13.5). SciPy is ahead on the deep Weibull survival (16.0 against 13.4) and the deep binomial survival (15.9 against 14.6).
+
+These are 29 selected cases, chosen to show difficult tails, with one value each; they are not a systematic study of SciPy, and near 16 digits a difference of one or two digits rarely matters in use. The numbers come from one recorded run, kept in [`benchmark/excel_comparison/scipy_comparison_47860207443.json`](benchmark/excel_comparison/scipy_comparison_47860207443.json).
+
+<!-- BEGIN excel-floor note: generated by benchmark/excel_function_map/floor_check.py. Do not hand-edit. -->
 > [!NOTE]
-> Across the 29 committed comparison cases, **15 have both implementations at reference grade**, **12 compare an unusable or absent listed Excel formula with a usable library result**, and **2 have both usable but at different grades**. The latter are Beta survival (library reference grade, Excel report grade) and Student t survival at `df = 1E7` (Excel reference grade, library about 10 correct digits). The library observations in this comparison predate the Student t large-df route (#34) and the normal-tail repair (#72); Student t survival at `df = 1E7` is now held to a `5E-15` relative contract for `df` from `1E5` to `1E8` and `|t| <= 8`, and the comparison grid has not been re-exported since. These study grades are not universal accuracy guarantees. See [`benchmark/excel_comparison/`](benchmark/excel_comparison/) for the measured formulas, references and grading criteria.
+> Measured in Excel at **1517 points** of the certified grids, on 59 functions with an Excel counterpart, the library is less accurate than Excel above the floor of 1E-12 at **0**. Excel is above 1E-13 at 141 of the points, the library at 1. A further 61 points are not compared because Excel returns an error there. The comparison, its rule and a table by family are in [`CONTRIBUTING.md`](CONTRIBUTING.md#excel-as-the-floor) and [`benchmark/excel_function_map/`](benchmark/excel_function_map/); approximations by design, such as the fast normal inverse, are outside it.
+<!-- END excel-floor note -->
 
 For example:
 
@@ -720,7 +761,7 @@ The repository contains two additional assurance channels:
 1. **Excel regression automation** through a self-hosted Windows runner, desktop Excel, PowerShell, and COM.
 2. **External accuracy contracts** generated from exported numerical results and summarized in `benchmark/accuracy_summary.md`.
 
-Every accuracy contract has two numbers ([#327](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/327)). The **guarantee** is what the release promises and what the Accuracy Gate enforces: at most 1E-13 relative error for densities, CDFs and survivals, 1E-12 for inverses, and 2E-13 for the balanced Beta CDF and survival, or the contract's own looser bound where it has one. The **measured target** is the contract's registry threshold, often 5E-15: what the code achieves today. It is reported beside every verdict and never blocks a release on its own. Inputs in a worksheet rarely carry more than a few significant digits, so the difference between 5E-15 and 1E-13 is not visible in use. It was costing speed and release time.
+Every accuracy contract has two numbers ([#327](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/327)). The **guarantee** is what the release promises and what the Accuracy Gate enforces: at most 1E-13 relative error for densities, CDFs and survivals, 1E-12 for inverses, or the contract's own looser bound where it has one. The **measured target** is the contract's registry threshold, often 5E-15: what the code achieves today. It is reported beside every verdict and never blocks a release on its own. Inputs in a worksheet rarely carry more than a few significant digits, so the difference between 5E-15 and 1E-13 is not visible in use. It was costing speed and release time.
 
 Some properties gate whatever the tier: no silent wrong value (a result off by more than 1E-6, or an exact 0 or 1 where the true value differs), monotone CDFs, survivals and inverses, `P + Q = 1` within the two guarantees, and the documented `#NUM!`/`#VALUE!` behavior. [`benchmark/accuracy_tiers.py`](benchmark/accuracy_tiers.py) derives every guarantee from the registry by that rule; nobody sets one by hand.
 
@@ -1621,7 +1662,7 @@ No. Student t, Chi-square, and F degrees of freedom are accepted as positive rea
 <details>
 <summary><strong>Is this a replacement for SciPy, R, MATLAB, or Boost.Math?</strong></summary>
 
-No. Those ecosystems offer much broader functionality, compiled performance, and extensive independent validation. This repository provides a focused native-VBA probability engine for Excel-based applications.
+No. Those ecosystems offer much broader functionality, compiled performance, and extensive independent validation. This repository provides a focused native-VBA probability engine for Excel-based applications. On the 29 tail-heavy cases of the demo workbook it is level with SciPy on most and a digit or two ahead on a few deep tails, and behind on two; see [And against SciPy, on the same cases](#and-against-scipy-on-the-same-cases).
 
 </details>
 

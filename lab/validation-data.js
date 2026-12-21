@@ -2,14 +2,14 @@
 const ProbabilityLabValidationData = {
   "schema": 1,
   "sourceBlobs": {
-    "benchmark/excel_regression_record.json": "60a01513b8046bdcf053114026c48aca4f75dca4",
-    "benchmark/observation_manifest.json": "7f8f8f5d25b1a0b12011100fe6b4c5e15cb269f9",
-    "benchmark/holdout/holdout_manifest.json": "f7b0fd6ff0d1a64ec54b4bcd487ef045ff2aebbf",
-    "benchmark/accuracy_summary.md": "c676f8ff5da61b8dfd3b0651dc7f8a8db0937904",
-    "benchmark/holdout/holdout_summary.md": "b667fbeb5cb228dcec142f6d89bcb2a10456c81c",
+    "benchmark/excel_regression_record.json": "f16188d7b5e25c01c56016d429ad46623d66e65d",
+    "benchmark/observation_manifest.json": "fd9bc04701b2e800a5a4497d6bb0d6fdca2ddd68",
+    "benchmark/holdout/holdout_manifest.json": "e3e25ac72001d6fbc3ac05c00b8c2d330e3d34fd",
+    "benchmark/accuracy_summary.md": "c9b36918bd7b82adc1eeb920f7e7592ba277fe72",
+    "benchmark/holdout/holdout_summary.md": "2514e91d9cccb323da3fca5a53c7612991a82c5f",
     "benchmark/accuracy_contracts.csv": "7e11b917d71fefd718797f7910837898968a6ced",
-    "benchmark/accuracy_guarantees.csv": "d01ce979c666df0a4b644cf1ceb2f4e2c6a0b19f",
-    "benchmark/numerical_limitations.csv": "6de457e3f459b7ce4385f4532b31ca0746614aa2",
+    "benchmark/accuracy_guarantees.csv": "2dee1ab08df504048e37ea50f307ae5436657641",
+    "benchmark/numerical_limitations.csv": "3af339bdedbca979d983670280a7627f087e7699",
     "benchmark/release_readiness.json": "3409adc67a627a8d56ee3952073132d02c3938ba",
     "docs/PUBLIC_API.txt": "9982e0bb84bc6671f5a82ade7d43805aadf89354",
     "VERSION": "3eefcb9dd5b38e2c1dc061052455dd97bcd51e6c"
@@ -145,19 +145,19 @@ const ProbabilityLabValidationData = {
     ]
   },
   "regression": {
-    "candidate": "2ca1c0a28812e1dd9525f1f72faded9c3084cafb",
+    "candidate": "acfdb6901178880c3a0cbcdc36121200335716ea",
     "execution": "automated",
-    "startedAt": "2026-11-21T08:48:30.3365192Z",
-    "finishedAt": "2026-11-21T08:55:31.0922184Z",
-    "runId": 44886036625,
+    "startedAt": "2026-12-10T22:02:41.2008955Z",
+    "finishedAt": "2026-12-10T22:10:07.5681849Z",
+    "runId": 48657982649,
     "attempt": 1,
     "environment": {
       "version": "16.0",
-      "build": "20715",
+      "build": "20802",
       "bitness": "64-bit"
     },
-    "assertions": 3023,
-    "passed": 3023,
+    "assertions": 3088,
+    "passed": 3088,
     "failed": 0,
     "stages": [
       {
@@ -178,29 +178,29 @@ const ProbabilityLabValidationData = {
       }
     ],
     "sourceCount": 9,
-    "logSha256": "sha256:0739e00bcc547c6d67de3730341f98073c65663f58adb89a66a4557f826bf8d0"
+    "logSha256": "sha256:3765629ad1a2667c89dcc05eee4b772999c94efd33228656afa804c52c8d2662"
   },
   "main": {
     "manifest": {
-      "commit": "2ca1c0a",
-      "exportedAt": "2026-11-21T08:57:01Z",
-      "gridSha256": "sha256:ad5e23297c60de978277f5694279e2b679190e61804245ba6a00b212bdd930e2",
+      "commit": "acfdb69",
+      "exportedAt": "2026-12-10T22:12:45Z",
+      "gridSha256": "sha256:b57abf06fe77096088ff62e1d917a14e2e0720a928dd16a493f9f904ab1fddb1",
       "registrySha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
-      "sourceCount": 51,
+      "sourceCount": 54,
       "environment": {
         "version": "16.0",
-        "build": "20715",
+        "build": "20802",
         "bitness": "64"
       },
       "retainedExport": "certified",
-      "recordedRows": 2215,
-      "recordedExportAt": "2026-11-21T08:57:00Z"
+      "recordedRows": 2219,
+      "recordedExportAt": "2026-12-10T22:12:45Z"
     },
     "coverage": {
       "mode": "strict",
-      "total": 2215,
-      "main": 1859,
-      "claimed": 1859,
+      "total": 2219,
+      "main": 1863,
+      "claimed": 1863,
       "exempt": 0,
       "missing": 0
     },
@@ -211,11 +211,11 @@ const ProbabilityLabValidationData = {
       "FAIL": 0,
       "PASS": 179
     },
-    "targetMissed": 2,
+    "targetMissed": 0,
     "checks": [
       {
         "name": "silent wrong",
-        "evaluated": 1847,
+        "evaluated": 1851,
         "violations": 0,
         "note": ""
       },
@@ -235,19 +235,19 @@ const ProbabilityLabValidationData = {
   },
   "holdout": {
     "manifest": {
-      "commit": "2ca1c0a",
-      "exportedAt": "2026-11-21T08:57:01Z",
-      "gridSha256": "sha256:c513fd9e2caf75b25090710b1dfb166bb7afd6cd63f4330adbacc4edbc74b5b6",
+      "commit": "acfdb69",
+      "exportedAt": "2026-12-10T22:12:45Z",
+      "gridSha256": "sha256:44054441a4198bbd5341e48ffbd07139838b14e965100fa887a65c99f2f3bd72",
       "registrySha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
       "sourceCount": 7,
       "environment": {
         "version": "16.0",
-        "build": "20715",
+        "build": "20802",
         "bitness": "64"
       },
       "retainedExport": "certified",
       "recordedRows": 659,
-      "recordedExportAt": "2026-11-21T08:57:00Z"
+      "recordedExportAt": "2026-12-10T22:12:45Z"
     },
     "observations": 659,
     "contracts": 84,
@@ -288,19 +288,19 @@ const ProbabilityLabValidationData = {
       "measure": "output_error",
       "metric": "relative",
       "status": "active",
-      "guarantee": "2E-13",
+      "guarantee": "1E-13",
       "target": "2E-14",
-      "basis": "balanced Beta exception (#163, #174): max(target, 2E-13)",
+      "basis": "forward relative error: max(target, 1E-13)",
       "domain": "min(shape)/max(shape) >= 0.1",
       "provenance": "validated and frozen",
       "evidence": "holdout_older",
       "notes": "Established balanced contract, unchanged",
       "main": {
         "verdict": "PASS",
-        "targetMissed": true,
-        "worst": "1.34e-13",
+        "targetMissed": false,
+        "worst": "2.66e-15",
         "points": "9/9",
-        "rawVerdict": "✅ PASS · target missed"
+        "rawVerdict": "✅ PASS"
       },
       "holdout": null
     },
@@ -322,7 +322,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.42e-10",
+        "worst": "1.76e-15",
         "points": "6/6",
         "rawVerdict": "✅ PASS"
       },
@@ -346,7 +346,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.69e-13",
+        "worst": "2.27e-14",
         "points": "9/9",
         "rawVerdict": "✅ PASS"
       },
@@ -401,7 +401,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "5.30e-11",
+        "worst": "2.06e-15",
         "points": "16/16",
         "rawVerdict": "✅ PASS"
       },
@@ -456,7 +456,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "6.79e-07",
+        "worst": "4.40e-15",
         "points": "46/46",
         "rawVerdict": "✅ PASS"
       },
@@ -511,7 +511,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.23e-12",
+        "worst": "1.26e-15",
         "points": "16/16",
         "rawVerdict": "✅ PASS"
       },
@@ -542,7 +542,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "3.33e-16",
+        "worst": "1.11e-16",
         "points": "2/2",
         "rawVerdict": "✅ PASS"
       },
@@ -566,15 +566,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "8.97e-16",
-        "points": "5/5",
+        "worst": "5.69e-15",
+        "points": "9/9",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "2.33e-15",
+        "worst": "1.32e-16",
         "points": "5",
-        "margin": "4.3x",
+        "margin": "75.6x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -597,7 +597,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "4.72e-11",
+        "worst": "1.90e-15",
         "points": "36/36",
         "rawVerdict": "✅ PASS"
       },
@@ -697,19 +697,19 @@ const ProbabilityLabValidationData = {
       "measure": "output_error",
       "metric": "relative",
       "status": "active",
-      "guarantee": "2E-13",
+      "guarantee": "1E-13",
       "target": "5E-15",
-      "basis": "balanced Beta exception (#163, #174): max(target, 2E-13)",
+      "basis": "forward relative error: max(target, 1E-13)",
       "domain": "min(shape)/max(shape) >= 0.1",
       "provenance": "validated and frozen",
       "evidence": "holdout_older",
       "notes": "Established balanced contract, unchanged",
       "main": {
         "verdict": "PASS",
-        "targetMissed": true,
-        "worst": "1.38e-13",
+        "targetMissed": false,
+        "worst": "4.54e-15",
         "points": "9/9",
-        "rawVerdict": "✅ PASS · target missed"
+        "rawVerdict": "✅ PASS"
       },
       "holdout": null
     },
@@ -731,7 +731,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.67e-11",
+        "worst": "1.76e-15",
         "points": "6/6",
         "rawVerdict": "✅ PASS"
       },
@@ -755,7 +755,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.69e-13",
+        "worst": "2.27e-14",
         "points": "9/9",
         "rawVerdict": "✅ PASS"
       },
@@ -810,7 +810,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "9.16e-11",
+        "worst": "3.73e-15",
         "points": "16/16",
         "rawVerdict": "✅ PASS"
       },
@@ -865,15 +865,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "3.17e-13",
+        "worst": "9.02e-15",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "1.56e-15",
+        "worst": "9.31e-17",
         "points": "5",
-        "margin": "32121958.2x",
+        "margin": "536837760.9x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -989,15 +989,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "4.00e-14",
+        "worst": "1.59e-15",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "2.68e-14",
+        "worst": "7.82e-15",
         "points": "5",
-        "margin": "37.3x",
+        "margin": "127.8x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -1051,15 +1051,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "3.17e-13",
+        "worst": "9.49e-15",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "6.61e-14",
+        "worst": "6.20e-15",
         "points": "5",
-        "margin": "756436.6x",
+        "margin": "8070829.0x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -1185,15 +1185,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.37e-14",
+        "worst": "3.08e-16",
         "points": "8/8",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "6.15e-15",
+        "worst": "1.12e-15",
         "points": "4",
-        "margin": "16.3x",
+        "margin": "89.6x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -1216,7 +1216,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "5.35e-15",
+        "worst": "3.78e-15",
         "points": "24/24",
         "rawVerdict": "✅ PASS"
       },
@@ -1776,7 +1776,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.16e-12",
+        "worst": "8.88e-16",
         "points": "6/6",
         "rawVerdict": "✅ PASS"
       },
@@ -1831,7 +1831,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.59e-14",
+        "worst": "3.00e-15",
         "points": "16/16",
         "rawVerdict": "✅ PASS"
       },
@@ -1862,15 +1862,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "4.81e-14",
+        "worst": "7.27e-16",
         "points": "6/6",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "3.45e-15",
+        "worst": "1.16e-15",
         "points": "4",
-        "margin": "29.0x",
+        "margin": "86.2x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -1893,7 +1893,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "6.96e-13",
+        "worst": "1.52e-15",
         "points": "15/15",
         "rawVerdict": "✅ PASS"
       },
@@ -1917,7 +1917,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.78e-06",
+        "worst": "3.85e-15",
         "points": "45/45",
         "rawVerdict": "✅ PASS"
       },
@@ -2003,7 +2003,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "8.16e-15",
+        "worst": "2.08e-15",
         "points": "9/9",
         "rawVerdict": "✅ PASS"
       },
@@ -2034,7 +2034,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.51e-12",
+        "worst": "2.93e-15",
         "points": "20/20",
         "rawVerdict": "✅ PASS"
       },
@@ -2065,7 +2065,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "6.44e-12",
+        "worst": "4.97e-15",
         "points": "20/20",
         "rawVerdict": "✅ PASS"
       },
@@ -2096,7 +2096,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.50e-12",
+        "worst": "1.08e-15",
         "points": "6/6",
         "rawVerdict": "✅ PASS"
       },
@@ -2151,15 +2151,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.98e-14",
+        "worst": "5.20e-15",
         "points": "16/16",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "2.46e-15",
+        "worst": "2.44e-15",
         "points": "8",
-        "margin": "44643.7x",
+        "margin": "45131.7x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -2302,7 +2302,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "3.49e-15",
+        "worst": "4.52e-15",
         "points": "24/24",
         "rawVerdict": "✅ PASS"
       },
@@ -2844,9 +2844,9 @@ const ProbabilityLabValidationData = {
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "2.44e-14",
+        "worst": "2.98e-15",
         "points": "9",
-        "margin": "4.1x",
+        "margin": "33.6x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -2900,15 +2900,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.08e-15",
+        "worst": "6.99e-16",
         "points": "10/10",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "1.61e-15",
+        "worst": "2.66e-16",
         "points": "9",
-        "margin": "124.4x",
+        "margin": "752.3x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -2962,15 +2962,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "5.01e-15",
+        "worst": "5.60e-16",
         "points": "10/10",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "1.20e-13",
+        "worst": "4.33e-14",
         "points": "9",
-        "margin": "1.7x",
+        "margin": "4.6x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -3024,15 +3024,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "6.24e-15",
+        "worst": "8.04e-16",
         "points": "10/10",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "1.56e-14",
+        "worst": "3.79e-16",
         "points": "9",
-        "margin": "6.4x",
+        "margin": "263.9x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -3594,15 +3594,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.82e-13",
+        "worst": "2.07e-14",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "6.13e-15",
+        "worst": "5.91e-17",
         "points": "4",
-        "margin": "3263.5x",
+        "margin": "338527.0x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -3656,15 +3656,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.21e-15",
+        "worst": "1.16e-15",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "1.02e-15",
+        "worst": "3.52e-16",
         "points": "4",
-        "margin": "195.3x",
+        "margin": "568.3x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -3718,15 +3718,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.22e-14",
+        "worst": "5.42e-15",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "4.20e-15",
+        "worst": "1.72e-15",
         "points": "4",
-        "margin": "476.6x",
+        "margin": "1160.0x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -3780,15 +3780,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "4.88e-13",
+        "worst": "3.68e-14",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "2.22e-13",
+        "worst": "1.86e-15",
         "points": "4",
-        "margin": "225.4x",
+        "margin": "26936.7x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -4182,7 +4182,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.17e-15",
+        "worst": "2.51e-16",
         "points": "7/7",
         "rawVerdict": "✅ PASS"
       },
@@ -4495,15 +4495,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.28e-15",
+        "worst": "2.20e-16",
         "points": "12/12",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "1.30e-15",
+        "worst": "1.38e-16",
         "points": "3",
-        "margin": "77.1x",
+        "margin": "726.6x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -4557,15 +4557,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "9.12e-15",
+        "worst": "1.30e-15",
         "points": "8/8",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "4.93e-15",
+        "worst": "3.80e-16",
         "points": "3",
-        "margin": "20.3x",
+        "margin": "263.2x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -4705,7 +4705,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.94e-14",
+        "worst": "9.53e-16",
         "points": "25/25",
         "rawVerdict": "✅ PASS"
       },
@@ -4760,7 +4760,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.93e-14",
+        "worst": "1.38e-14",
         "points": "25/25",
         "rawVerdict": "✅ PASS"
       },
@@ -4808,7 +4808,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "9.98e-14",
+        "worst": "4.48e-15",
         "points": "20/20",
         "rawVerdict": "✅ PASS"
       },
@@ -4887,7 +4887,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.55e-13",
+        "worst": "4.07e-14",
         "points": "25/25",
         "rawVerdict": "✅ PASS"
       },
@@ -5255,7 +5255,7 @@ const ProbabilityLabValidationData = {
       "functions": "StudentT_Cumulative;StudentT_Survival",
       "domain": "the Doubles on either side of the large-df seams: df = 1E5 (|t| <= 8) and |t| = 8 (df 1E5..1E8) (#210)",
       "cause": "the incomplete-beta continued fraction, which serves the outside of each seam, is less accurate than the large-df expansion inside it",
-      "effect": "survival and cumulative are not monotone across df = 1E5: up to 3.16E-12 relative (t = 2), in Excel. Across |t| = 8 they are monotone at df 1E5, 1E6, 1E7 and 1E8 since #213 (they broke by 8.1E-11 at df = 1E7 before); inside the expansion's region they are monotone to within 5.4E-16. Complement (survival + cumulative - 1) is within 0.5 * 2^-53 and survival(t) equals cumulative(-t) bit for bit at all 52 seam pairs",
+      "effect": "across df = 1E5 the survival and the cumulative move against the required direction by at most 6.4E-15 relative since #365 (run 45618391642; 3.16E-12 at t = 2 before), which is a bound and not strict monotonicity. Across |t| = 8 they are monotone at df 1E5, 1E6, 1E7 and 1E8 since #213 (they broke by 8.1E-11 at df = 1E7 before); inside the expansion's region they are monotone to within 5.4E-16. Complement (survival + cumulative - 1) is within 0.5 * 2^-53 and survival(t) equals cumulative(-t) bit for bit at all 52 seam pairs",
       "evidence": "student_t_large_df_study",
       "status": "characterized",
       "notes": "Measured by seam_study.py on the seam rows of tchi_large_df (Excel run 43637035288; first measured on run 42281403598); seam_results.json records every value. The inverse near |q| = 8 was off by 1.29E-12 at df = 1E7 until #213 and is within 1.2E-15 since."
@@ -5293,12 +5293,12 @@ const ProbabilityLabValidationData = {
     {
       "id": "IncompleteBeta.StudentTBelowLargeDF",
       "functions": "StudentT_Cumulative;StudentT_Survival",
-      "domain": "Student t with df below 1E5 where df / (df + t^2) is near one",
-      "cause": "the incomplete-beta continued fraction receives that argument as one Double; its first denominator cancels and the rounding is multiplied by about a / (1/2 + a y), a = df / 2",
-      "effect": "measured in Excel only at the Double below df = 1E5: 3.16E-12 relative at t = 2, above the 1.3E-12 guarantee of this region; 5.97E-13 at t = 4 and 4.19E-13 at t = 8, within that guarantee and above the 1E-13 that holds from df = 1E5. How far below 1E5 it stays above 1E-13 is not measured",
+      "domain": "Student t with df below 1E5, outside the rule of #365: |t| above 16 (and df below 1999, where only the far tail remains above 1E-13 since #175)",
+      "cause": "for |t| above 16 the tail is the exponential of a logarithm of size up to 700. Until #365 the continued fraction at a rounded argument near one also lost up to 3.16E-12 for df from 1999 to 1E5 and |t| from about 1.73 to 16",
+      "effect": "in Excel (run 45789721558, after the prefactor rule of #175), on 314 map rows with df from 100 to 1E5 and t from 0.5 to 40: 17 rows above 1E-13, every one at |t| above 16 (worst 3.1E-13; 5 of them with df below 1999, worst 1.3E-13), all within the 1.3E-12 guarantee. Before #175: 24 rows, worst 8.2E-13. Where the rule of #365 answers, 278 rows are within 2.87E-14",
       "evidence": "student_t_large_df_study",
       "status": "characterized",
-      "notes": "The mechanism corrected for df >= 1E5 and |t| > 8 (ABOVE8_RESULT.md); the seam rows of tchi_large_df hold these figures (seam_results.json). It is also the cause of StudentT.LargeDFSeamMonotonicity. Measurement and decision are planned for v1.0.2."
+      "notes": "PROB_TryStudentTTail forms the beta argument directly for df below 1E5 and |t| up to 16 and calls PROB_TryBetaLowerNearOne (BELOW1E5_PREREGISTRATION.md, BELOW1E5_RESULT.md); the rows of regimes below1e5, below1e5_holdout and below1e5_seam in tchi_large_df hold the measurements. The factor below df 1999 was #175, now fixed (beta_prefactor_study/RESULT_2.md); what remains is the far tail above |t| = 16. The cost per call of the rule is not measured."
     }
   ]
 };

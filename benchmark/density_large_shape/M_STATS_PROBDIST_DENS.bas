@@ -134,7 +134,6 @@ Err_Handler:
            vbExclamation, "Density large-shape"
 End Sub
 
-
 Private Function EvaluateDensity( _
     ByVal FuncName As String, _
     ByVal A1 As Double, _
@@ -197,7 +196,6 @@ Err_Handler:
     EvaluateDensity = "ERROR"
 End Function
 
-
 Private Function ResolveGridPath() As String
 '
 '==============================================================================
@@ -245,7 +243,6 @@ Private Function ResolveGridPath() As String
     End If
 End Function
 
-
 Private Function ParseDouble(ByVal Text As String) As Double
 '
 '==============================================================================
@@ -267,7 +264,6 @@ Private Function ParseDouble(ByVal Text As String) As Double
     S = Replace(S, ",", ".")                   'Guard against a stray locale comma
     ParseDouble = Val(S)                       'Val always reads "." as decimal
 End Function
-
 
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
@@ -304,7 +300,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
 
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
-
 
 Private Function Fmt15(ByVal X As Double) As String
 '

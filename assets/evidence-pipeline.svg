@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1100" viewBox="0 0 1200 1100" role="img" aria-labelledby="title desc">
+<title id="title">From a merged change to certified evidence</title>
+<desc id="desc">Pipeline: changes merge into the release branch; the Excel VBA Regression workflow is dispatched on the candidate commit; the self-hosted runner executes the exact candidate modules in an isolated Excel and exports the grids; a person downloads the artifact, applies it with apply_excel_export.py, which refuses unless every binding holds, and commits the evidence as the direct child of the candidate; the Accuracy Gate then validates it. A table lists which kinds of change need a wave.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2B3A4E"/></marker></defs>
+<rect width="1200" height="1100" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="36" y="40" font-size="17" fill="#1F5AA6" font-weight="bold" text-anchor="start">VBA PROBABILITY DISTRIBUTIONS</text>
+<text x="36" y="91" font-size="38" fill="#0B2A5B" font-weight="bold" text-anchor="start">From a merged change to certified evidence</text>
+<text x="36" y="131" font-size="23" fill="#2B3A4E" font-weight="normal" text-anchor="start">Excel waves are batched  •  the runner exports, a person commits the evidence</text>
+<rect x="36" y="154" width="1128" height="44" rx="9" fill="#EAF1FA"/>
+<text x="54" y="183" font-size="17" fill="#0B2A5B" font-weight="normal" text-anchor="start">Read from docs/EXCEL_CERTIFICATION.md and docs/EXCEL_VBA_CI.md. A process picture, not a run.</text>
+<rect x="36" y="220" width="1128" height="470" rx="9" fill="#F0F5FB"/>
+<rect x="54" y="262" width="200" height="190" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="68" y="292" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">1  Merge</text>
+<text x="68" y="318" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Task pull requests</text>
+<text x="68" y="337" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">land on release/*.</text>
+<text x="68" y="356" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">One wave certifies</text>
+<text x="68" y="375" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">every change merged</text>
+<text x="68" y="394" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">since the last.</text>
+<path d="M254.00,357.00 L276.00,357.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="276" y="262" width="200" height="190" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="290" y="292" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">2  Dispatch</text>
+<text x="290" y="318" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Run the Excel VBA</text>
+<text x="290" y="337" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Regression workflow</text>
+<text x="290" y="356" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">on the commit to</text>
+<text x="290" y="375" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">export, selecting</text>
+<text x="290" y="394" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">only the grids to</text>
+<text x="290" y="413" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">claim.</text>
+<path d="M476.00,357.00 L498.00,357.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="498" y="262" width="200" height="190" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="512" y="292" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">3  Runner</text>
+<text x="512" y="318" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Isolated Excel</text>
+<text x="512" y="337" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">instance; imports the</text>
+<text x="512" y="356" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">exact candidate</text>
+<text x="512" y="375" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">modules, runs every</text>
+<text x="512" y="394" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">suite, exports the</text>
+<text x="512" y="413" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">grids.</text>
+<path d="M698.00,357.00 L720.00,357.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="720" y="262" width="200" height="190" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="734" y="292" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">4  Download</text>
+<text x="734" y="318" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">Fetch the export</text>
+<text x="734" y="337" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">artifact into an</text>
+<text x="734" y="356" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">empty directory. A</text>
+<text x="734" y="375" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">failed run still</text>
+<text x="734" y="394" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">uploads it, with the</text>
+<text x="734" y="413" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">reason.</text>
+<path d="M920.00,357.00 L942.00,357.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="942" y="262" width="200" height="190" rx="9" fill="white" stroke="#1F5AA6" stroke-width="2"/>
+<text x="956" y="292" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">5  Apply</text>
+<text x="956" y="318" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">apply_excel_export.py</text>
+<text x="956" y="337" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">refuses, writing</text>
+<text x="956" y="356" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">nothing, unless the</text>
+<text x="956" y="375" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">export passed and</text>
+<text x="956" y="394" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">every binding holds.</text>
+<text x="54" y="252" font-size="15" fill="#0B2A5B" font-weight="bold" text-anchor="start">THE WAVE, STEP BY STEP</text>
+<rect x="54" y="500" width="500" height="130" rx="9" fill="white" stroke="#096D72" stroke-width="2"/>
+<text x="72" y="530" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">6  Evidence commit</text>
+<text x="72" y="556" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">A person commits it, as the direct child of the</text>
+<text x="72" y="575" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">exported candidate. The runner never writes to the</text>
+<text x="72" y="594" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">repository.</text>
+<rect x="646" y="500" width="500" height="130" rx="9" fill="white" stroke="#096D72" stroke-width="2"/>
+<text x="664" y="530" font-size="18" fill="#0B2A5B" font-weight="bold" text-anchor="start">7  Validate</text>
+<text x="664" y="556" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">The Accuracy Gate checks the committed records on</text>
+<text x="664" y="575" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">every change. A later change to certified VBA</text>
+<text x="664" y="594" font-size="14" fill="#2B3A4E" font-weight="normal" text-anchor="start">invalidates them.</text>
+<path d="M554.00,575.00 L646.00,575.00" fill="none" stroke="#096D72" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M1042.00,452.00 L1042.00,476.00" fill="none" stroke="#1F5AA6" stroke-width="2"/>
+<path d="M1042.00,476.00 L304.00,476.00" fill="none" stroke="#1F5AA6" stroke-width="2"/>
+<path d="M304.00,476.00 L304.00,500.00" fill="none" stroke="#1F5AA6" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="36" y="710" width="1128" height="300" rx="9" fill="#F0F5FB"/>
+<text x="54" y="742" font-size="22" fill="#0B2A5B" font-weight="bold" text-anchor="start">Which changes need a wave</text>
+<text x="54" y="784" font-size="16" fill="#0B2A5B" font-weight="bold" text-anchor="start">New numerical claim</text>
+<text x="420" y="784" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">a preregistration with predictions, frozen before evaluation, and an untouched holdout</text>
+<text x="54" y="820" font-size="16" fill="#0B2A5B" font-weight="bold" text-anchor="start">Defect fix inside existing guarantees</text>
+<text x="420" y="820" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">a regression test, and the main-grid export of the batch wave that certifies it</text>
+<text x="54" y="856" font-size="16" fill="#0B2A5B" font-weight="bold" text-anchor="start">VBA change with identical code</text>
+<text x="420" y="856" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">the existing certification, reused (#301); no wave</text>
+<text x="54" y="892" font-size="16" fill="#0B2A5B" font-weight="bold" text-anchor="start">Python, CI or documentation only</text>
+<text x="420" y="892" font-size="15" fill="#2B3A4E" font-weight="normal" text-anchor="start">the static checks and the evidence-tool suite</text>
+<text x="54" y="960" font-size="15" fill="#0B2A5B" font-weight="normal" text-anchor="start">A release needs an Excel run of the tagged commit itself; a retained record does not certify a later commit.</text>
+<text x="36" y="1060" font-size="17" fill="#0B2A5B" font-weight="normal" text-anchor="start">Documentation-only changes need no wave: the carried certification stays valid.</text>
+</g>
+</svg>

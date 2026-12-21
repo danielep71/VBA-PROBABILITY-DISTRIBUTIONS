@@ -62,7 +62,15 @@ function Invoke-Excel([scriptblock]$Action) {
         catch {
             $text = [string]$_.Exception + ' ' + [string]$_.Exception.InnerException
             $busy = $_.Exception.HResult -eq -2147418111 -or $text -match '0x80010001|RPC_E_CALL_REJECTED'
-            if (-not $busy -or $attempt -ge 600) { throw }
+            if (-not $busy -or $attempt -ge 600) {
+                # Diagnostic for #507: record what was caught before giving up.
+                $inner = $_.Exception.InnerException
+                Write-Host ('  Invoke-Excel rethrows at attempt ' + $attempt + ': ' +
+                    $_.Exception.GetType().FullName + ' HResult ' + $_.Exception.HResult +
+                    '; inner ' + $(if ($null -ne $inner) { $inner.GetType().FullName + ' HResult ' + $inner.HResult } else { 'none' }) +
+                    '; busy ' + $busy + '; message ' + $_.Exception.Message)
+                throw
+            }
             if ($attempt % 20 -eq 1) { Write-Host "  Excel is busy; waiting (attempt $attempt)" }
             if ($attempt -eq 40) { Show-Dialogs }
             Start-Sleep -Milliseconds 500
@@ -174,7 +182,7 @@ try {
     $decimals.Validation.Delete()
     $decimals.Validation.Add(3, 1, 1, $plan.validation.decimals_list)
     $decimals.Validation.ShowError = $true
-    # Input and error messages of the fixed inputs, in the K-SACCR style; the
+    # Input and error messages of the fixed inputs; the
     # parameter cells get theirs from the Explorer module when a family loads.
     foreach ($entry in $plan.messages.PSObject.Properties) {
         $rule = $sheet.Range($entry.Name).Validation

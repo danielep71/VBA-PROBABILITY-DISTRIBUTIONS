@@ -31,7 +31,6 @@ Public Function ComparisonSheet() As Worksheet
     Err.Raise vbObjectError + 270, "ComparisonSheet", "Comparison worksheet is missing."
 End Function
 
-
 Public Function ComparisonIsActive() As Boolean
     ' True when this workbook's active sheet is the Comparison sheet: the
     ' Ribbon commands then act on it instead of the Explorer.
@@ -41,7 +40,6 @@ Public Function ComparisonIsActive() As Boolean
     End If
 End Function
 
-
 Public Function ComparisonReady() As Boolean
     ' True when the sheet exists with its chart, so the commands can run.
     On Error GoTo Failed
@@ -50,7 +48,6 @@ Public Function ComparisonReady() As Boolean
 Failed:
     ComparisonReady = False
 End Function
-
 
 Public Sub ResetComparisonInputs(Optional ByVal Confirm As Boolean = True)
     ' Restores the case shown, the study's two grade thresholds and an empty
@@ -79,7 +76,6 @@ Failed:
     Err.Raise vbObjectError + 271, "ResetComparisonInputs", Failure
 End Sub
 
-
 Public Sub ComparisonInputsChanged(ByVal Target As Range)
     ' Called by Workbook_SheetChange. The values, digits and grades follow the
     ' sheet's own formulas; a change of a grade threshold also refreshes the
@@ -95,7 +91,6 @@ Failed:
     MsgBox "The Comparison sheet could not follow that change: " & Err.Description, vbExclamation, _
            "Excel vs VBA vs Python"
 End Sub
-
 
 Public Sub ComparisonOpened()
     ' Called by Workbook_Open: names the Excel that now computes the sheet,
@@ -114,7 +109,6 @@ Public Sub ComparisonOpened()
     On Error GoTo 0
 End Sub
 
-
 Public Function ComparisonExcelBuild() As String
     ' The Excel that computes the Excel column: version, build, bitness and
     ' operating system, as the issue asks every observation to record.
@@ -127,7 +121,6 @@ Public Function ComparisonExcelBuild() As String
     ComparisonExcelBuild = "Microsoft Excel " & Application.Version & ", build " & CStr(Application.Build) & _
                            ", " & Bitness & ", " & Application.OperatingSystem
 End Function
-
 
 Public Sub RefreshComparison()
     ' Recalculates the sheet, writes the Excel that computed it and sets the

@@ -34,7 +34,6 @@ Private Sub Workbook_Open()
     M_STATS_PROBDIST_DIAGNOSTICS.DiagnosticsOpened
 End Sub
 
-
 Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal Target As Range)
     If Sh.CodeName = "shExplorer" Then M_STATS_PROBDIST_EXPLORER.ExplorerInputsChanged Target
     If Sh.CodeName = "shProbability" Then M_STATS_PROBDIST_PROBABILITIES.ProbabilitiesInputsChanged Target
@@ -46,18 +45,15 @@ Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal Target As Range)
     If Sh.CodeName = "shDiagnostics" Then M_STATS_PROBDIST_DIAGNOSTICS.DiagnosticsInputsChanged Target
 End Sub
 
-
 Private Sub Workbook_SheetActivate(ByVal Sh As Object)
     ' Reset inputs is enabled only on a sheet with inputs: the Ribbon reads its state again.
     M_STATS_PROBDIST_DEMO.RefreshRibbon
 End Sub
 
-
 Private Sub Workbook_BeforeSave(ByVal SaveAsUI As Boolean, Cancel As Boolean)
     ' Save the navigation bar shown even while it is hidden.
     M_STATS_PROBDIST_DEMO.NavigationBarBeforeSave
 End Sub
-
 
 Private Sub Workbook_AfterSave(ByVal Success As Boolean)
     ' Hide the navigation bar again if it was hidden before the save.

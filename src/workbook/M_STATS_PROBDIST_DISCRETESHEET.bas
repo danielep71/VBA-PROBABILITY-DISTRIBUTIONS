@@ -40,7 +40,6 @@ Public Function DiscreteSheet() As Worksheet
     Err.Raise vbObjectError + 290, "DiscreteSheet", "Discrete worksheet is missing."
 End Function
 
-
 Public Function DiscreteIsActive() As Boolean
     ' True when this workbook's active sheet is the Discrete sheet: the Ribbon
     ' commands then act on it instead of the Explorer.
@@ -50,7 +49,6 @@ Public Function DiscreteIsActive() As Boolean
     End If
 End Function
 
-
 Public Function DiscreteReady() As Boolean
     ' True when the sheet exists with its two charts, so the commands can run.
     On Error GoTo Failed
@@ -59,7 +57,6 @@ Public Function DiscreteReady() As Boolean
 Failed:
     DiscreteReady = False
 End Function
-
 
 Public Sub ResetDiscreteInputs(Optional ByVal Confirm As Boolean = True)
     ' Restores the default example: 100 independent loans that default with
@@ -92,7 +89,6 @@ Failed:
     Err.Raise vbObjectError + 291, "ResetDiscreteInputs", Failure
 End Sub
 
-
 Public Sub DiscreteInputsChanged(ByVal Target As Range)
     ' Called by Workbook_SheetChange. The results and the table follow the
     ' sheet's own formulas; a new input refreshes the two charts, whose titles
@@ -108,7 +104,6 @@ Failed:
     MsgBox "The Discrete sheet could not follow that change: " & Err.Description, vbExclamation, _
            "Discrete Distributions"
 End Sub
-
 
 Public Sub DiscreteOpened()
     ' Called by Workbook_Open: names the Excel that now computes the sheet,
@@ -127,7 +122,6 @@ Public Sub DiscreteOpened()
     On Error GoTo 0
 End Sub
 
-
 Public Function DiscreteExcelBuild() As String
     ' The Excel that computes the sheet: version, build, bitness and operating
     ' system, as the issue asks every observation to record.
@@ -140,7 +134,6 @@ Public Function DiscreteExcelBuild() As String
     DiscreteExcelBuild = "Microsoft Excel " & Application.Version & ", build " & CStr(Application.Build) & _
                          ", " & Bitness & ", " & Application.OperatingSystem
 End Function
-
 
 Public Sub RefreshDiscrete()
     ' Recalculates the sheet, writes the Excel that computed it and sets the
@@ -179,7 +172,6 @@ Failed:
     Err.Raise vbObjectError + 292, "RefreshDiscrete", Failure
 End Sub
 
-
 Private Function CellText(ByVal Sheet As Worksheet, ByVal Address As String) As String
     ' The value of a cell for a chart title; an error value reads as "n/a".
     Dim Value As Variant
@@ -190,7 +182,6 @@ Private Function CellText(ByVal Sheet As Worksheet, ByVal Address As String) As 
         CellText = CStr(Value)
     End If
 End Function
-
 
 Private Function ModelText(ByVal Sheet As Worksheet) As String
     ' The model and its parameters, as the chart titles name them.
@@ -203,7 +194,6 @@ Private Function ModelText(ByVal Sheet As Worksheet) As String
     End If
 End Function
 
-
 Private Sub FormatMassChart(ByVal Chart As Chart, ByVal Title As String)
     ' Series: the mass of every count, the mass of the counts from k up.
     With Chart
@@ -215,7 +205,6 @@ Private Sub FormatMassChart(ByVal Chart As Chart, ByVal Title As String)
         FormatAxes Chart, Title, "Probability"
     End With
 End Sub
-
 
 Private Sub FormatCumulativeChart(ByVal Chart As Chart, ByVal Title As String)
     ' Series: F(k) of every count, F(Q) at the quantile, the probability q.
@@ -235,7 +224,6 @@ Private Sub FormatCumulativeChart(ByVal Chart As Chart, ByVal Title As String)
         .Axes(xlValue).MaximumScale = 1#
     End With
 End Sub
-
 
 Private Sub FormatAxes(ByVal Chart As Chart, ByVal Title As String, ByVal YTitle As String)
     With Chart

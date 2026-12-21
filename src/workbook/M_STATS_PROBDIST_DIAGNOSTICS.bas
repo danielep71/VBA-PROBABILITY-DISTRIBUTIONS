@@ -43,7 +43,6 @@ Public Function DiagnosticsSheet() As Worksheet
     Err.Raise vbObjectError + 400, "DiagnosticsSheet", "Diagnostics worksheet is missing."
 End Function
 
-
 Public Function DiagnosticsIsActive() As Boolean
     ' True when this workbook's active sheet is the Diagnostics sheet: the
     ' Ribbon commands then act on it instead of the Explorer.
@@ -53,7 +52,6 @@ Public Function DiagnosticsIsActive() As Boolean
     End If
 End Function
 
-
 Public Function DiagnosticsReady() As Boolean
     ' True when the sheet exists with its chart, so the commands can run.
     On Error GoTo Failed
@@ -62,7 +60,6 @@ Public Function DiagnosticsReady() As Boolean
 Failed:
     DiagnosticsReady = False
 End Function
-
 
 Public Function DiagnosticsStatus( _
     ByVal FunctionName As String, _
@@ -116,7 +113,6 @@ Failed:
     DiagnosticsStatus = "Not called: " & Err.Description
 End Function
 
-
 Private Function ArgumentValue(ByVal Argument As Variant) As Variant
     ' The value of an argument: the first cell of a range, 0 for a missing
     ' argument or an empty cell.
@@ -131,7 +127,6 @@ Private Function ArgumentValue(ByVal Argument As Variant) As Variant
         ArgumentValue = Argument
     End If
 End Function
-
 
 Private Function DiagnosticsArity(ByVal FunctionName As String) As Long
     ' The number of arguments, Status aside, of each function of the sheet's
@@ -157,7 +152,6 @@ Private Function DiagnosticsArity(ByVal FunctionName As String) As Long
             DiagnosticsArity = 0
     End Select
 End Function
-
 
 Private Function DiagnosticsCall( _
     ByVal FunctionName As String, _
@@ -228,7 +222,6 @@ Private Function DiagnosticsCall( _
     End Select
 End Function
 
-
 Public Sub ResetDiagnosticsInputs(Optional ByVal Confirm As Boolean = True)
     ' Restores the default example: the Gamma quantile at 0.95 with shape 2
     ' and scale 1.5, the probability swept from 0 to 1.
@@ -253,7 +246,6 @@ Failed:
     Application.EnableEvents = SavedEvents
     Err.Raise vbObjectError + 401, "ResetDiagnosticsInputs", Failure
 End Sub
-
 
 Private Sub LoadDiagnosticsExample(ByVal Sheet As Worksheet)
     ' Writes the example arguments and the sweep of the chosen function, from
@@ -283,7 +275,6 @@ Private Sub LoadDiagnosticsExample(ByVal Sheet As Worksheet)
     Sheet.Range(SWEEP_TO_CELL).Value2 = Found.Offset(0, 11).Value2
 End Sub
 
-
 Public Sub DiagnosticsInputsChanged(ByVal Target As Range)
     ' Called by Workbook_SheetChange. A new function loads its example
     ' arguments and sweep; any input refreshes the chart's title.
@@ -308,7 +299,6 @@ Failed:
            "Errors and Diagnostics"
 End Sub
 
-
 Public Sub DiagnosticsOpened()
     ' Called by Workbook_Open: names the Excel that now computes the sheet,
     ' when it is not the one that saved it. The chart keeps the type and title
@@ -326,7 +316,6 @@ Public Sub DiagnosticsOpened()
     On Error GoTo 0
 End Sub
 
-
 Public Function DiagnosticsExcelBuild() As String
     ' The Excel that computes the sheet: version, build, bitness and operating
     ' system, as the issue asks every observation to record.
@@ -339,7 +328,6 @@ Public Function DiagnosticsExcelBuild() As String
     DiagnosticsExcelBuild = "Microsoft Excel " & Application.Version & ", build " & CStr(Application.Build) & _
                             ", " & Bitness & ", " & Application.OperatingSystem
 End Function
-
 
 Public Sub RefreshDiagnostics()
     ' Recalculates the sheet, writes the Excel that computed it and sets the
@@ -376,7 +364,6 @@ Failed:
     Err.Raise vbObjectError + 402, "RefreshDiagnostics", Failure
 End Sub
 
-
 Private Function ArgumentName(ByVal Sheet As Worksheet) As String
     ' The name of argument 1, from its label "Argument 1: Name".
     Dim Label As String
@@ -388,7 +375,6 @@ Private Function ArgumentName(ByVal Sheet As Worksheet) As String
     End If
 End Function
 
-
 Private Function CellText(ByVal Sheet As Worksheet, ByVal Address As String) As String
     ' The value of a cell for a chart title; an error value reads as "n/a".
     Dim Value As Variant
@@ -399,7 +385,6 @@ Private Function CellText(ByVal Sheet As Worksheet, ByVal Address As String) As 
         CellText = CStr(Value)
     End If
 End Function
-
 
 Private Sub FormatSweepChart(ByVal Chart As Chart, ByVal Title As String, ByVal XTitle As String)
     ' One series, the value returned, a line with a gap at each error. A

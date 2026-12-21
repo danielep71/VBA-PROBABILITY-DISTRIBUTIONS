@@ -130,7 +130,7 @@ as before.
 | `export_holdout_older` | `true`/`false` | Export `benchmark/holdout_older/holdout_older_grid.csv` |
 | `export_survival_boundary` | `true`/`false` | Export `benchmark/survival_boundary/survival_boundary_grid.csv` |
 | `export_tchi_large_df` | `true`/`false` | Export `benchmark/tchi_large_df/tchi_large_df_grid.csv` |
-| `export_studies` | comma-separated names, default empty | Export these study grids (#225): `prs_gamma_probe`, `prs_chisquare_probe`, `prs_gamma_holdout`, `prs_chisquare_holdout`, `prs_gamma_q_complement` (the `benchmark/positive_ratio_subnormal/` CSVs), `gss_small_shape` (the #23 study grid), `glq_lower_q` (the #24 holdout) and `gbr_binary64_map` (the #307 binary64 route map), `prs_gamma_holdout2`, `prs_chisquare_holdout2`, `grh_route_holdout` (the #314 routing holdout), `gis_holdout` and `gis_holdout2` (the two #14 holdouts of the Gamma inverse at the final scale), `fip_baseline` and `fip_holdout` (the #35 production holdout of the beta inverse, before and after the change), `bic_baseline`, `bic_holdout` (the #359 holdout of the cheaper beta inverse, on the source of v1.0.0 and on the candidate), `gcp_profile` (the #348 profile of the public Gamma call and of the Gamma inverse solver: timings and counts, no accuracy observation), `xfm_examples` (the #330 examples of the map from Excel's distribution functions to the library's: each Excel formula and its library equivalent, evaluated side by side), `erb_survey` (the #331 survey of what every public function returns on each class of bad input). The #307 fit set `gbf_b64_fit` is no longer exportable: the routines it calls left production after #307 closed |
+| `export_studies` | comma-separated names, default empty | Export these study grids (#225): `prs_gamma_probe`, `prs_chisquare_probe`, `prs_gamma_holdout`, `prs_chisquare_holdout`, `prs_gamma_q_complement` (the `benchmark/positive_ratio_subnormal/` CSVs), `gss_small_shape` (the #23 study grid), `glq_lower_q` (the #24 holdout) and `gbr_binary64_map` (the #307 binary64 route map), `prs_gamma_holdout2`, `prs_chisquare_holdout2`, `grh_route_holdout` (the #314 routing holdout), `gis_holdout` and `gis_holdout2` (the two #14 holdouts of the Gamma inverse at the final scale), `fip_baseline` and `fip_holdout` (the #35 production holdout of the beta inverse, before and after the change), `bic_baseline`, `bic_holdout` (the #359 holdout of the cheaper beta inverse, on the source of v1.0.0 and on the candidate), `gcp_profile` (the #348 profile of the public Gamma call and of the Gamma inverse solver: timings and counts, no accuracy observation), `xfm_examples` (the #330 examples of the map from Excel's distribution functions to the library's: each Excel formula and its library equivalent, evaluated side by side), `erb_survey` (the #331 survey of what every public function returns on each class of bad input), `xfl_floor` (the #493 comparison of the library with Excel on every comparable point of the certified grids), `xfp_prefactor` (the #175 holdout of the incomplete-beta prefactor rule, the library and Excel side by side), `xfp_prefactor2` (the holdout of its second registration), `xdp_pair` (the #498 holdout of the deviance carried as a pair of Doubles), `xdn_pair` (the #501 holdout of the Beta, F and Student t densities carried as pairs), `xhg_pair` (the #496 holdout of the Hypergeometric mass function carried as pairs), `xnb_pair` (the #504 holdout of the Negative Binomial and Geometric mass functions carried as pairs), `xtt_tail` (the #365 holdout of the Student t tail beyond |t| = 16 carried as pairs), `xls_shape` (the #495 holdout of the incomplete beta at large shapes carried as pairs), `prc_cost` (the time per call of the pair routes, `benchmark/pair_route_cost`), `xpg_gate` (the #513 holdout of the pair routes taken only where they are needed), `xbi_tiny` (the #518 holdout of the Beta inverse at small shapes), `xbi_fix` (the fresh holdout of the registered #518 rule), `xbi_pol` (the fresh holdout of the second #518 rule, the pair polish), `xbi_one` (the fresh holdout of the third #518 rule, the one-step polish), `xbc_cost` (the time per call of the Beta inverse at 20 points of that holdout), `btr_regime` (the #361 grid of the Beta and F inverses where a probability within 2^-54 of zero leaves the old pair reconstruction in charge: both members of the pair and the public result), `bth_holdout` (the untouched holdout of the #361 correction of that regime, which also records the number and description of any runtime fault). The #307 fit set `gbf_b64_fit` is no longer exportable: the routines it calls left production after #307 closed |
 | `run_studies` | boolean, default `true` | Also run the study batteries of #300 and the slow production batteries of #13 (`Test_STATS_PROBDIST_RunStudies`, against `.github/excel-study-policy.json`) after a green regression. Always on when any grid is exported, and a failure stops the job before the export; pull-request runs never run them |
 | `suite` | `full`, `fast`; default `full` | The regression level of [Suite levels](#suite-levels). An export always runs the full level |
 | `main_mode` | `full`, `missing-only` | Main grid only: `Export_Accuracy_Observations` or `Export_Accuracy_MissingOnly`. The holdout exporters always fill every row |
@@ -262,21 +262,66 @@ four labels, so only one machine has the `excel` label at a time.
 
 | Runner | Excel | Role |
 | --- | --- | --- |
-| `DESKTOP-UV7P4JQ` | 16.0 build 20710, 64-bit | Reference from 2026-11-15: a desktop that stays on |
-| `ITPF545VX1` | 16.0 build 20430, 64-bit | Produced every record up to the integration of 2026-11-15. A spare: its `excel` label was removed on 2026-11-15, and adding it back in the runner's settings returns it to service |
+| `excel-runner-b` | 16.0 build 20710, 64-bit | Reference from 2026-11-15: a desktop that stays on |
+| `excel-runner-a` | 16.0 build 20430, 64-bit | Produced every record up to the integration of 2026-11-15. A spare: its `excel` label was removed on 2026-11-15, and adding it back in the runner's settings returns it to service |
+
+The names in the table are aliases. The repository is public, so no record,
+manifest or document names a machine: `ci/Run-ExcelVbaTests.ps1` and
+`ci/Export-ExcelGrids.ps1` write the name the runner is registered under only
+when it differs from the machine name, and `self-hosted-excel` otherwise. A
+manual run writes `local`. Register a runner under its alias
+(`config.cmd --name excel-runner-b`), so that the workflow logs carry the alias
+too. Which machine is behind an alias is kept by the maintainer, outside the
+repository. `tools/check_machine_names.py`, one of the static checks, fails
+when a tracked file holds a machine name.
 
 Before the reference changed, the same commit was run on both. On
-`DESKTOP-UV7P4JQ` every assertion of the full regression passed, and the
+`excel-runner-b` every assertion of the full regression passed, and the
 export of the main grid and the holdout was identical, byte for byte, to the
-one then retained from `ITPF545VX1`: no observation differs between the two
+one then retained from `excel-runner-a`: no observation differs between the two
 builds.
 [`benchmark/excel_build_comparison_2026-11-15.json`](../benchmark/excel_build_comparison_2026-11-15.json)
 holds that run, the counts and the digests. The retained record of v1.0.0 was
-then produced on `DESKTOP-UV7P4JQ`, with the same raw digests.
+then produced on `excel-runner-b`, with the same raw digests.
 
 A record states the build that produced it. An export on a different build
 that changes an observation is not an error, but it is read row by row before
 it is committed.
+
+## One Excel job at a time
+
+The runner machine can host the runners of several repositories. Their Excel
+jobs drive Excel in the same interactive session, and two at once lose their
+Excel processes: the failing step reports 0x800706BA or 0x800706BE and no
+fault is recorded. `concurrency` groups do not help across repositories, so
+every job on the Excel runner takes a machine-wide lock (#524).
+
+- The lock is `C:\ProgramData\excel-runner-lock\excel.lock`. It names its
+  holder: the repository, the run, and the process id and start time of the
+  job's `Runner.Worker`.
+- `ci/ExcelRunnerLock.ps1 -Acquire` is the step after the checkout. While
+  another job holds the lock it waits, up to 90 minutes, and logs the holder.
+  A lock whose `Runner.Worker` is gone (a crash, a cancelled job, a restart)
+  is taken over.
+- With the lock held, an Excel that is still open belongs to someone who did
+  not take it. The job waits up to 10 minutes for it to close and then fails;
+  it never closes an Excel it did not start.
+- `ci/ExcelRunnerLock.ps1 -Release` is the last step and runs `if: always()`.
+  It removes the lock only if this job holds it.
+- Each Excel job's `timeout-minutes` includes 100 minutes for the two waits.
+  `tests/test_excel_runner_lock.py` checks the steps and the timeout of every
+  such job, and exercises the script without a runner or Excel.
+
+A repository that shares the machine runs the same code as
+`ci/ExcelRunnerLock.ps1` and adds the same two steps; the lock only works for
+the jobs that take it. The copy here is the reference. A copy may differ in
+its opening comment, its folder and its line endings, so it is compared on
+its code, not on its bytes, and is brought back in line by hand when the
+reference changes.
+What must not differ is the lock file, the name of the guard mutex, the
+fields of the lock and the format of the start time, and the rule that
+decides whether the holder is alive. All the runners must run under the same Windows
+account. An Excel opened by hand does not take the lock.
 
 ## Hardened runner set-up
 
@@ -286,7 +331,7 @@ out, the checkout could not resolve `github.com`, and the machine went to
 standby (#295). The set-up below removes the causes that are on the machine.
 It keeps the interactive session that Excel COM needs.
 
-**Status: applied and tested on `DESKTOP-UV7P4JQ` on 2026-11-15, except
+**Status: applied and tested on `excel-runner-b` on 2026-11-15, except
 step 1.** Steps 2 and 3 are in place: the logon task, and no standby or
 hibernation on mains power. Automatic logon is not set up, by choice: after a
 restart someone signs in, and the runner then starts by itself.

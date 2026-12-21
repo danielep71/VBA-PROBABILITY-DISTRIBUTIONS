@@ -8,6 +8,21 @@ at build time, is built from `src/workbook/PROBDIST_Template.xlsx` as
 [EXPLORER.md](EXPLORER.md) describes. Its Ribbon is documented in
 [RIBBON.md](RIBBON.md). No library kernel is changed.
 
+## Download
+
+From v1.0.1 the demo workbook is an asset of each GitHub Release:
+
+```text
+https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/releases/download/vX.Y.Z/Probability-Distributions-Demo.xlsm
+```
+
+The release notes give its SHA-256 and the run that built it, and the
+acceptance record of that exact file is in [reference/](reference/). The file
+is built from the tag, checked on the Excel runner and by a person at desktop
+Excel before it is attached ([RELEASING.md](../../RELEASING.md#demo-workbook)).
+A workbook built from any other commit, such as a workflow artifact, is a test
+build, not a release. Only 64-bit Excel 16.0 has been tested.
+
 ## User-supplied baseline
 
 On 2026-11-17 the user supplied `Probability-Distributions-Demo.xlsm` and
@@ -49,12 +64,12 @@ production modules plus `src/workbook/M_STATS_PROBDIST_DEMO.bas`. README, the la
 shows the source commit and the library version. The manifest is an inventory,
 not certification.
 
-## Reference: the K-SACCR workbook template
+## Reference: the workbook template
 
-Reference inspected: K-SACCR commit `400871e`, `src/workbook/SACCR_Template.xlsx`,
-`customUI14.xml`, `M_Ribbon.bas`, `M_Main.bas` (navigation bar),
-`tools/navigation_bar.py`, `docs/workbook/RIBBON.md` and
-`docs/workbook/sheet-style.json`. The demo takes these from it:
+The demo takes the presentation of a workbook template by the same author.
+The parts inspected were
+the template workbook, its Ribbon definition and callbacks, its navigation bar
+and its sheet-style contract. The demo takes these from it:
 
 | Element | In the demo |
 | --- | --- |
@@ -72,11 +87,6 @@ button with its menu, CSV import, evidence export, the Status labels, and the
 stored Ribbon pointer that lets the template refresh its tab after a reset of
 the VBA state. After such a reset the demo's Navigation bar toggle keeps
 working, but its pressed state is refreshed only when the workbook is reopened.
-
-Adapted from K-SACCR, maintained by Daniele Penza, under MPL-2.0.
-Source: https://github.com/danielep71/K-SACCR/tree/400871e/src/workbook
-The source license is retained with the extracted parts. No SA-CCR cell
-content, command or code is included.
 
 The old `examples/STATS-Distributions demo.xlsm` was removed intentionally by
 commit `6d919e97765b79085bfb6b2ffb23d0a8b753127f` for v1.0.0: its embedded VBA
@@ -122,10 +132,37 @@ Record the exact commit, workbook digest, Excel build and Office bitness.
 8. Record tested environments only; do not infer 32-bit compatibility.
 
 The automated test covers opening, embedded VBA execution, mapped targets,
-navigation visibility, two-workbook isolation and save events. Actual Ribbon
-and hyperlink clicks, renamed/missing targets, visual/print review and
-screenshots remain pending. The shell does not close #253. Integrated demo
-validation remains #262; screenshots remain #250.
+navigation visibility, two-workbook isolation, save events, every Home
+hyperlink with macros disabled and the same links after a tab is renamed.
+
+On the self-hosted Excel runner, `ci/Test-ExplorerUI.ps1` also covers the
+Ribbon controls, the Explorer reset dialog, the renamed tab and the message for
+a missing sheet. `ci/Test-DemoBarAndPrint.ps1` and the `print-pages` job cover
+the reset dialog of every other sheet, every navigation-bar button, the print
+areas and every sheet as Excel prints it, with the bar not printed.
+
+One check still needs a person at desktop Excel, because automation follows the
+same targets without moving the mouse: a look at every sheet and physical
+clicks on the Ribbon controls, the bar buttons and the Home links. It is
+recorded in the acceptance record, not inferred from the automated runs.
+`tools/demobuild/Record-DesktopAcceptance.ps1 -RunId <run>` guides it: it
+fetches the workbook of an Explorer run, checks its digest, opens it, reads
+the Excel version and bitness, asks one question per check, confirms that the
+file was not saved and writes the answers as JSON. Besides the clicks and the
+look at every sheet, it asks for a single demo tab, a Ribbon click with a
+second workbook open, the protected and editable cells, the stored Python
+column and a side-by-side look with the template. A check not done is
+recorded as `SKIPPED` with its reason and the status reads `PASS_WITH_SKIPS`,
+never `PASS`. The acceptance of
+2026-12-13, automated and manual on the same workbook, is
+[reference/excel-acceptance-2026-12-13.json](reference/excel-acceptance-2026-12-13.json).
+
+The eight thematic sheets (#254–#261) are built and tested one by one. The
+integrated acceptance of the whole workbook (#262), of 2026-12-20, is
+[reference/excel-acceptance-2026-12-20.json](reference/excel-acceptance-2026-12-20.json):
+the fourteen reports of the runner, the delivery check and the thirteen manual
+checks, all PASS on the workbook with SHA-256 `10E6522D…D8B6`, in 64-bit
+Excel 16.0 only. The screenshots are #250.
 
 ## Visual review
 
@@ -172,8 +209,36 @@ The observed comparison is retained in
 
 The distinct headless `Workbook.Save` COM path did **not** pass: its save
 callbacks ran, but navigation visibility/protection writes within them were
-ignored and the saved file retained a hidden bar. This remains an automation
-limitation under #253; do not infer support for that path from the native Save
-result. It can be reproduced explicitly with `-SaveMode Com`; the diagnostic
+ignored and the saved file retained a hidden bar. This is a documented limit
+of that automation path, not of the workbook a person saves in Excel; do not
+infer support for it from the native Save result. It can be reproduced explicitly with `-SaveMode Com`; the diagnostic
 still exits unsuccessfully on a failed assertion. The required workflow tests
 the supported native Save interaction and does not suppress a failing result.
+
+## Documentation screenshots
+
+The Distribution Explorer workflow can also export every sheet of the
+completed workbook for the documentation (#535). Run it by hand with the
+`screenshots` input set; pull-request runs never export.
+
+1. On the Excel runner, `ci/Export-DemoScreenshots.ps1` opens the checked
+   workbook read-only, makes the navigation bar printable, fits each sheet to
+   one page wide in landscape and exports it as a PDF, without document
+   properties and ignoring saved print areas, so the bar in column A is on
+   every page. Nothing is saved and nothing passes through the clipboard, so
+   no window, user name, path or other workbook can appear.
+2. A Linux job renders the PDFs to PNG with poppler (`pdftoppm`, 150 dpi),
+   leaving out pages without text (formatted empty cells below a table), and
+   writes `screenshots.json`: per sheet, its pages and pixel sizes and the
+   number of blank pages left out, with the
+   commit, the workbook hash and the Excel build they come from
+   (`tools/demobuild/render_screenshots.py`).
+
+The images are uploaded as the `demo-screenshots` artifact. They are
+documentation, not evidence, and are not byte-reproducible: regenerate them
+when the workbook changes.
+
+The images chosen for the documentation, the first page of nine sheets, are the
+`assets/demo-*.png` files, described in
+[docs/visuals/demo-screenshots.md](../../docs/visuals/demo-screenshots.md);
+`tools/demobuild/select_screenshots.py` takes them from the artifact.

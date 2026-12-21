@@ -211,7 +211,6 @@ Err_Handler:
         PROB_IsFinite = False
 End Function
 
-
 Public Function PROB_IsWithinSupportedMagnitude( _
     ByVal X As Double) _
     As Boolean
@@ -266,7 +265,6 @@ Public Function PROB_IsWithinSupportedMagnitude( _
         PROB_IsWithinSupportedMagnitude = (Abs(X) < PROB_PARAMETER_MAGNITUDE_GUARD)
 End Function
 
-
 Public Function PROB_IsPositiveFinite( _
     ByVal X As Double) _
     As Boolean
@@ -295,7 +293,6 @@ Public Function PROB_IsPositiveFinite( _
     'Return whether X is strictly positive
         PROB_IsPositiveFinite = (X > 0#)
 End Function
-
 
 Public Function PROB_IsPositiveWithinSupportedMagnitude( _
     ByVal X As Double) _
@@ -327,7 +324,6 @@ Public Function PROB_IsPositiveWithinSupportedMagnitude( _
         PROB_IsPositiveWithinSupportedMagnitude = (X > 0#)
 End Function
 
-
 Public Function PROB_IsValidProbabilityOpen( _
     ByVal Probability As Double) _
     As Boolean
@@ -354,7 +350,6 @@ Public Function PROB_IsValidProbabilityOpen( _
     'Return success
         PROB_IsValidProbabilityOpen = True
 End Function
-
 
 '==============================================================================
 ' NUMERIC PRIMITIVES
@@ -418,7 +413,6 @@ Err_Handler:
         End If
 End Function
 
-
 Public Function PROB_TryAdd( _
     ByVal A As Double, _
     ByVal B As Double, _
@@ -467,7 +461,6 @@ Err_Handler:
     'Clear the fault; the default FALSE return stands
         Err.Clear
 End Function
-
 
 Public Function PROB_TryMultiply( _
     ByVal A As Double, _
@@ -518,7 +511,6 @@ Err_Handler:
     'Clear the fault; the default FALSE return stands
         Err.Clear
 End Function
-
 
 Public Function PROB_TryDivide( _
     ByVal Numerator As Double, _
@@ -623,7 +615,6 @@ Public Function PROB_TryAffineTransform( _
         PROB_TryAffineTransform = True
 End Function
 
-
 Public Function PROB_TryStandardize( _
     ByVal Value As Double, _
     ByVal Location As Double, _
@@ -701,7 +692,6 @@ Public Function PROB_TryStandardize( _
     PROB_TryStandardize = True
 End Function
 
-
 Public Function PROB_Log1p( _
     ByVal X As Double) _
     As Double
@@ -750,7 +740,6 @@ Public Function PROB_Log1p( _
             PROB_Log1p = Log(U) * X / (U - 1#)
         End If
 End Function
-
 
 Public Function PROB_Expm1( _
     ByVal X As Double) _
@@ -822,7 +811,6 @@ Public Function PROB_Expm1( _
         End If
 End Function
 
-
 Public Function PROB_LogExpm1( _
     ByVal X As Double) _
     As Double
@@ -861,7 +849,6 @@ Public Function PROB_LogExpm1( _
         PROB_LogExpm1 = Log(PROB_Expm1(X))
     End If
 End Function
-
 
 Public Function PROB_ExpNegHalfSquare( _
     ByVal Z As Double) _
@@ -916,7 +903,6 @@ Public Function PROB_ExpNegHalfSquare( _
         PROB_ExpNegHalfSquare = _
             Exp(-0.5 * (ZHigh * ZHigh)) * Exp(-0.5 * ((Z - ZHigh) * (Z + ZHigh)))
 End Function
-
 
 Public Function PROB_NormalInvCDFRaw( _
     ByVal Probability As Double) _
@@ -1034,7 +1020,6 @@ Public Function PROB_NormalInvCDFRaw( _
         End If
 End Function
 
-
 '==============================================================================
 ' DIAGNOSTICS
 '==============================================================================
@@ -1097,5 +1082,3 @@ Public Sub PROB_SetStatus( _
         On Error GoTo 0
 #End If
 End Sub
-
-

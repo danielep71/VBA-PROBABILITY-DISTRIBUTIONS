@@ -33,7 +33,7 @@ A name of ACCEPTED_KEYWORD_NAMES is not reported: it is in a released module
 that Excel compiled, and it is not renamed. Each entry names its file and its
 reason.
 
-Ported from tools/check_vba_identifiers.py of danielep71/K-TEMPLATE at
+Ported from tools/check_vba_identifiers.py of the repository template at
 9fef90ddd20b8f8c43b39b964a63ed186079b7a4 (MPL-2.0, as this repository). The form,
 class and document-module rules are kept unchanged although this repository
 tracks standard modules only: one implementation, not a fork to maintain.

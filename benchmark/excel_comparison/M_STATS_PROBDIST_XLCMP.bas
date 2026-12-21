@@ -116,7 +116,6 @@ Err_Handler:
     MsgBox "Excel comparison failed: " & Err.Description, vbExclamation
 End Sub
 
-
 Private Function EvaluateExpression(ByVal Expr As String) As String
 '
 '==============================================================================
@@ -157,7 +156,6 @@ Private Function EvaluateExpression(ByVal Expr As String) As String
 Err_Handler:
     EvaluateExpression = "ERROR"
 End Function
-
 
 Private Function ResolveGridPath() As String
 '
@@ -200,7 +198,6 @@ Private Function ResolveGridPath() As String
     End If
 End Function
 
-
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
 '==============================================================================
@@ -227,7 +224,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
         FormatFullPrecision = Fmt15(Hi) & ";" & Fmt15(Lo)
     End If
 End Function
-
 
 Private Function Fmt15(ByVal X As Double) As String
 '

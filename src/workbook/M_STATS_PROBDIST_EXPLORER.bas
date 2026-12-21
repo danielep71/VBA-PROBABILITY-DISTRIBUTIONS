@@ -38,7 +38,6 @@ Public Function ExplorerSheet() As Worksheet
     Err.Raise vbObjectError + 254, "ExplorerSheet", "Explorer worksheet is missing."
 End Function
 
-
 Public Function ExplorerIsActive() As Boolean
     ' True when this workbook's active sheet is the Explorer.
     On Error Resume Next
@@ -46,7 +45,6 @@ Public Function ExplorerIsActive() As Boolean
         ExplorerIsActive = (ActiveSheet.CodeName = "shExplorer")
     End If
 End Function
-
 
 Public Sub ExplorerAction(ByVal Control As IRibbonControl)
     ' Recalculate refreshes every built sheet. Reset inputs acts on the active
@@ -90,7 +88,6 @@ Failed:
     MsgBox Err.Description, vbExclamation, "Distribution Explorer"
 End Sub
 
-
 Public Sub ExplorerEnabled(ByVal Control As IRibbonControl, ByRef ReturnedVal As Variant)
     ' Whether a control can run. On a sheet with inputs, every control follows
     ' that sheet's readiness. Elsewhere (Home, README) Reset inputs is disabled,
@@ -128,7 +125,6 @@ Failed:
     ReturnedVal = False
 End Sub
 
-
 Public Sub ResetExplorerInputs(Optional ByVal Confirm As Boolean = True)
     Dim Sheet As Worksheet
     Dim SavedEvents As Boolean
@@ -154,7 +150,6 @@ Failed:
     Application.EnableEvents = SavedEvents
     Err.Raise vbObjectError + 255, "ResetExplorerInputs", Failure
 End Sub
-
 
 Public Sub ExplorerInputsChanged(ByVal Target As Range)
     ' Called by Workbook_SheetChange. Choosing a family loads its parameters,
@@ -188,7 +183,6 @@ Failed:
            "Distribution Explorer"
 End Sub
 
-
 Public Sub ExplorerOpened()
     ' Called by Workbook_Open. A file saved while macros were off, or with
     ' another family's chart types, opens with stale charts, number formats
@@ -203,7 +197,6 @@ Public Sub ExplorerOpened()
     ThisWorkbook.Saved = WasSaved
     On Error GoTo 0
 End Sub
-
 
 Public Sub RefreshExplorer()
     ' Recalculates the sheet and sets the two charts for the family's kind:
@@ -262,7 +255,6 @@ Failed:
     Err.Raise vbObjectError + 256, "RefreshExplorer", Failure
 End Sub
 
-
 Public Sub ApplyDecimals(ByVal Sheet As Worksheet)
     ' Formats the results and the grid with the number of decimals in D16. A
     ' value that is not a whole number from 0 to 15 leaves the formats as they
@@ -295,7 +287,6 @@ Failed:
     On Error GoTo 0
     Err.Raise vbObjectError + 260, "ApplyDecimals", Failure
 End Sub
-
 
 Public Sub ApplyParameterMessages(ByVal Sheet As Worksheet)
     ' Gives the parameter cells D7:D10 the input and error messages of the
@@ -332,7 +323,6 @@ Failed:
     Err.Raise vbObjectError + 261, "ApplyParameterMessages", Failure
 End Sub
 
-
 Private Function FamilyRow(ByVal Sheet As Worksheet) As Long
     ' Row of the selected family in the table, or 0 when D6 is not a family.
     Dim Position As Variant
@@ -340,13 +330,11 @@ Private Function FamilyRow(ByVal Sheet As Worksheet) As Long
     If IsError(Position) Then FamilyRow = 0 Else FamilyRow = CLng(Position)
 End Function
 
-
 Private Function IsDiscrete(ByVal Sheet As Worksheet) As Boolean
     Dim Row As Long
     Row = FamilyRow(Sheet)
     If Row > 0 Then IsDiscrete = (CStr(Sheet.Range("ExplorerKind").Cells(Row, 1).Value2) = "Discrete")
 End Function
-
 
 Private Sub LoadFamilyDefaults(ByVal Sheet As Worksheet)
     ' Writes the family's parameters, probe point and plot window. The caller
@@ -365,7 +353,6 @@ Private Sub LoadFamilyDefaults(ByVal Sheet As Worksheet)
     ApplyDecimals Sheet
     ApplyParameterMessages Sheet
 End Sub
-
 
 Private Sub RefitPlotWindow(ByVal Sheet As Worksheet)
     ' Sets the plot window to the family's suggestion for the current

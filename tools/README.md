@@ -19,7 +19,8 @@ registered in [`benchmark/verification_depth.json`](../benchmark/verification_de
 | `check_release_semantics.py` | `VERSION` is strict SemVer, `CHANGELOG.md` has exactly one `[Unreleased]`, release headings are ordered and dated, and comparison links match the repository |
 | `_gatelib.py` | Shared command-line and report helpers for the checks above |
 | `check_binaries.py` | Every tracked binary is an approved `assets/` image or has a reviewed SHA-256 in [`.github/binary-allowlist.json`](../.github/binary-allowlist.json) ([below](#tracked-binaries)); tested by `tests/test_check_binaries.py` |
-| `format_vba.py` | Checks (`--check`) or applies (`--write`) the [VBA source layout](#vba-source-layout), ratcheting `vba_layout_baseline.json`; its fixtures are [`tests/test_format_vba.py`](../tests/test_format_vba.py) |
+| `check_machine_names.py` | No tracked file names a machine: a default Windows name, or a line of the local, untracked deny list `.git/info/machine-names` ([#491](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/491)) |
+| `format_vba.py` | Checks (`--check`) or applies (`--write`) the [VBA source layout](#vba-source-layout), with an optional baseline for modules bound to Excel evidence; its fixtures are [`tests/test_format_vba.py`](../tests/test_format_vba.py) |
 | `run_static_checks.py` | Runs every static check with one command and records the run |
 | `check_vba_identifiers.py`, `check_vba_calls.py` | Names and calls, read without Excel: an undeclared assignment, a call to a missing procedure, a keyword used as a name, a wrong argument count, a qualified call to a `Private` procedure ([VBA source checks](#vba-source-checks)); their fixtures are unit tests in [`tests/test_check_vba_names.py`](../tests/test_check_vba_names.py) |
 | `check_vba_source.py`, `check_vba_conditionals.py`, `check_vba_visibility.py` | The VBA source rules of [VBA source checks](#vba-source-checks); their fixtures are unit tests in [`tests/test_check_vba.py`](../tests/test_check_vba.py), not `--self-test` |
@@ -36,7 +37,6 @@ registered in [`benchmark/verification_depth.json`](../benchmark/verification_de
 | `check_issues.py` | Read-only audit of open-issue metadata and dependency status that issue forms cannot enforce; run by `issue-triage.yml` |
 | `setup_repository.py` | Previews, applies or verifies the repository settings baseline through the `gh` CLI ([Repository settings](#repository-settings)) |
 | `requirements-lint-ci.txt` | Hash-locked Ruff and mypy, with mypy's dependencies, and PyYAML for the workflow rule tests, for the Static checks workflow ([Dependency updates](#dependency-updates)) |
-| `vba_layout_baseline.json` | Modules still out of the VBA source layout, ratcheted by `format_vba.py` ([VBA source layout](#vba-source-layout)) |
 | `devbuild/` | Builds the Excel workbook under test from source and verifies its binding to a commit ([below](#building-the-workbook-under-test-devbuild)) |
 
 ## Running every static check
@@ -60,9 +60,10 @@ It works on the repository that contains it, from any directory. It runs:
 | `vba-jumps` | `check_vba_jumps.py` on every tracked VBA module |
 | `vba-source`, `vba-conditionals`, `vba-visibility` | `check_vba_source.py`, `check_vba_conditionals.py` and `check_vba_visibility.py` on every tracked VBA module |
 | `vba-identifiers`, `vba-calls` | `check_vba_identifiers.py` and `check_vba_calls.py` on every tracked VBA module |
-| `vba-layout` | `format_vba.py --check` on every tracked VBA module, against `vba_layout_baseline.json` |
+| `vba-layout` | `format_vba.py --check` on every tracked VBA module; a committed `tools/vba_layout_baseline.json` would be honoured |
 | `release-semantics` | `check_release_semantics.py` |
 | `binaries` | `check_binaries.py` on every tracked file ([tracked binaries](#tracked-binaries)) |
+| `machine-names-self-test`, `machine-names` | `check_machine_names.py` on made-up names, then on every tracked file |
 | `release-bundle-self-test` | `.github/scripts/build_release_bundle.py --self-test` |
 | `markdown-links` | `check_links.py`: relative links and anchors in every tracked Markdown file |
 | `restated-counts` | `check_restated_counts.py`: no record-held count copied into `docs/*.md` |
@@ -527,7 +528,7 @@ fixtures, and the `python-tests` check runs them.
 4. procedure declarations (`Sub`, `Function`, `Property Get/Let/Set`, with any
    `Public`, `Private`, `Friend` or `Static`), their `End` statements and labels
    such as `Err_Handler:` start in column one;
-5. exactly two blank lines after each procedure's `End` statement, before the
+5. exactly one blank line after each procedure's `End` statement, before the
    next procedure, its comment banner or a section banner.
 
 Every other line keeps its indentation. That covers this repository's indented
@@ -536,8 +537,8 @@ statements indented under them, the documentation banner after a declaration,
 continuation lines and blank lines inside procedures and between module-level
 declarations. A physical line carried over by a continuation (a line ending in
 white space and `_`, in code or in a comment) is never moved, and no blank line
-is added to or removed from a logical line: after `End Sub ' note _`, the two
-blank lines wait until the continued comment has ended, and a blank line that
+is added to or removed from a logical line: after `End Sub ' note _`, the
+blank line waits until the continued comment has ended, and a blank line that
 ends a continuation stays, even at the end of the file. String literals, comments and the header the VBE
 writes (`VERSION`, `BEGIN ... END`, `Object` and `Attribute` lines) are never
 changed; statement keywords followed by a colon (`Else:`, `Loop:`) are not
@@ -546,30 +547,28 @@ synthetic case, that formatting leaves the token stream (everything but white
 space and line layout) and the logical lines and statements read by
 [`vba_lexer.py`](vba_lexer.py) unchanged.
 
-I chose these rules from the modules as they are. When I added the check (module
-bytes as of `937e3a6`), the only differences between the 35 tracked modules and this layout
-are blank lines: 38 missing and 37 surplus, in 17 modules. 494 of the 535 gaps
-after an `End` statement are already two blank lines (36 are one, one is none,
-four are three or four), and 20 of the 35 modules already end without blank
-lines (15 end with two or four). No module has a tab, trailing white space, an
-LF-only line ending, or a procedure, `End` or label line out of column one.
+The rule after a procedure's `End` was two blank lines until #516 and is one
+now, as the house style asks. The rewrite of the tracked modules changed white
+space only: `benchmark/vba_code_identity.py` proved every module's code
+identical to the commit Excel executed, so the certification is carried (#301).
 
 ```bash
-python3 tools/format_vba.py --check            # every tracked module, with the baseline
+python3 tools/format_vba.py --check            # every tracked module, with the baseline if the file exists
 python3 tools/format_vba.py --check --no-baseline
 python3 tools/format_vba.py --write src/modules/M_STATS_PROBDIST_CORE.bas
 ```
 
 Every module is bound by hash to the Excel certification record or the
-observation manifest, so I do not reformat one outside an Excel evidence wave.
-Until then, [`vba_layout_baseline.json`](vba_layout_baseline.json) lists the
-modules still out of layout, and the `vba-layout` check ratchets it: a module
-out of layout that it does not list fails, a listed module that is in layout
-fails until its entry is removed, and a listed path that is not a tracked
-module fails. To reformat during an Excel wave, run `--write` on the listed
-modules, remove their entries (delete the baseline file once it lists none)
-and commit; then refresh their evidence for that commit. The runner does this
-without a manual VBE re-import: dispatch a full export of the Excel VBA Regression
+observation manifest. A layout-only rewrite keeps the certification when
+`benchmark/vba_code_identity.py --from COMMIT` proves the code identical to the
+executed commit (#301); otherwise reformat a module only inside an Excel
+evidence wave. A module bound to evidence that cannot be rewritten yet can be
+listed in a committed `tools/vba_layout_baseline.json` (`{"schema_version": 1,
+"files": [...]}`, sorted paths), which the check ratchets: a module out of layout
+that it does not list fails, a listed module that is in layout fails until its
+entry is removed, and a listed path that is not a tracked module fails. The
+file is absent while every module is in layout. For a wave, the runner needs no
+manual VBE re-import: dispatch a full export of the Excel VBA Regression
 workflow and apply its artifact with `benchmark/apply_excel_export.py`, as
 [Automated fresh export](../docs/EXCEL_CERTIFICATION.md#automated-fresh-export)
 describes. Exit codes: 0 pass,
@@ -673,9 +672,8 @@ there are no open findings.
 
 ## Provenance
 
-These four files are imported **verbatim** from the portfolio template
-[`danielep71/EXCEL-VBA-PROJECT-TEMPLATE`](https://github.com/danielep71/EXCEL-VBA-PROJECT-TEMPLATE)
-at commit `b903fe4` (template v1.3.0). Fix defects upstream and re-import, so the
+These four files are imported **verbatim** from the portfolio template, by the
+same author, at commit `b903fe4` (template v1.3.0). Fix defects upstream and re-import, so the
 copies stay identical to a published template revision.
 
 | File | SHA-256 at import |
@@ -699,7 +697,7 @@ only when the profile sets `"mode": "template"`, so the merge commits that
 [`tests/test_release_history_scope.py`](../tests/test_release_history_scope.py)
 fails if that changes.
 
-### Adapted from `danielep71/MyTemplate` at `9ff7670`
+### Adapted from the repository template at `9ff7670`
 
 These files adapt a template solution to this repository's own names, checks and
 layout; they are not verbatim copies.
@@ -739,7 +737,7 @@ layout; they are not verbatim copies.
 | `tests/test_traffic_alert.py` | The alert cases of `tests/test_traffic_history.py`, rewritten for this repository's CSV files, plus a check that the generated issue passes `check_issues.py`. |
 | `.github/workflows/daily-traffic.yml` (alert job) | The `alert` job of `.github/workflows/traffic-history.yml`: no environment, milestone lookup and duplicate check, `gh issue create` with assignee, labels and milestone. |
 
-### Adapted from `danielep71/MyTemplate` at `6927f23`
+### Adapted from the repository template at `6927f23`
 
 Label management, adapted from template revision
 `6927f233b8bd23479dc7f0cfb045e59139814b40` (#201, #202, #203). Both repositories
@@ -753,7 +751,7 @@ are licensed under the Mozilla Public License 2.0.
 | `docs/repo_governance/ISSUE_LABELS.md` | The structure of the template's guide: the pruning paragraph, the usage tables, closing issues and the catalogue table. It is rewritten for this repository's 28 labels, with an Areas table for its 8 repository-specific labels, and keeps this repository's issue rules, `External condition:` example, milestone automation and self-test commands. |
 | `tests/test_issue_labels.py` | The catalogue, usage, label-count and Dependabot checks of the template's `tests/test_repository_consistency.py`. They are extended to the common/repository-specific split, a rule for each area label, the closing-issues section, the assignee of all four issue forms, and flow-style YAML lists. |
 
-### Adapted from `danielep71/MyTemplate` at `627bdb0`
+### Adapted from the repository template at `627bdb0`
 
 Repository settings, adapted from template revision `627bdb0` on its
 `release/1.0.0` branch (#206). Both repositories are licensed under the Mozilla
@@ -766,11 +764,11 @@ template skips those features with a note, and does not read Actions settings.
 | `tools/setup_repository.py` | The template's handling of paused Dependabot security updates. `automated-security-fixes` is always read, and the feature counts as on only when it is enabled and not paused. Pause notes say how to resume the feature, the read-back fails while it stays paused, and turning it off still issues the DELETE. It is applied to this repository's observe, assess and plan steps and its JSON evidence (`"on (paused)"`, a `paused` field), with an unreadable endpoint falling back to `security_and_analysis` and stating that the paused state is unknown. |
 | `tests/test_setup_repository.py` | The template's paused-updates cases (paused is drift, enabled and not paused matches, an apply that does not resume fails), on this repository's recorded responses, plus the unreadable-endpoint and turn-off cases. |
 
-### Adapted from `danielep71/K-TEMPLATE` at `9fef90d`
+### Adapted from the repository template at `9fef90d`
 
 The checks of VBA names and calls (#291), adapted from template revision
-`9fef90ddd20b8f8c43b39b964a63ed186079b7a4`. The template was named `MyTemplate`
-when the sections above were written. Both repositories are licensed under the
+`9fef90ddd20b8f8c43b39b964a63ed186079b7a4`, the same template as the sections
+above, by the same author. Both repositories are licensed under the
 Mozilla Public License 2.0.
 
 | File | Adaptation |
@@ -778,14 +776,3 @@ Mozilla Public License 2.0.
 | `tools/check_vba_identifiers.py` | `tools/check_vba_identifiers.py`, with its rules unchanged and one correction (a comma inside a date literal no longer splits a declaration), on this repository's `vba_lexer.py` and `check_vba_conditionals.py`, which already provide every function it imports. Added: `Scale` on the keyword list, and `ACCEPTED_KEYWORD_NAMES` for one local of the released source. The form, class and document-module rules are kept; `src/workbook/ThisWorkbook.cls` is the one document module tracked here |
 | `tools/check_vba_calls.py` | `tools/check_vba_calls.py`, unchanged. Advisory in the template; blocking here, since the tracked source has no finding |
 | `tests/test_check_vba_names.py` | The identifier and call fixtures and cases of `tests/test_check_vba.py`, without the form, class and document-module cases; with cases for `Scale`, for the accepted name and for this repository's own source |
-
-### Adapted from `danielep71/k-saccr` at `400871e`
-
-The VBA synchronization (#438), adapted from revision
-`400871e` of the K-SACCR repository, by the same author.
-
-| File | Adaptation |
-| --- | --- |
-| `tools/Sync-PROBDIST-VBA.ps1` | `tools/Sync-SACCR-VBA.ps1`: the same functions for names, encodings, document modules, folder imports and the template, with the components read from `src/`, `src/workbook/` and `tests/` instead of a manifest, the project prefix `M_STATS_PROBDIST_`, the template `src/workbook/PROBDIST_Template.xlsx`, and without the list of retired K-SACCR components |
-| `tools/Sync-PROBDIST-VBA.cmd` | `tools/Sync-SACCR-VBA.cmd`, with this repository's names and development workbook |
-| `tools/Sync-PROBDIST-VBA-Downloads.cmd` | `tools/Sync-SACCR-VBA-Downloads.cmd`, with this repository's names |

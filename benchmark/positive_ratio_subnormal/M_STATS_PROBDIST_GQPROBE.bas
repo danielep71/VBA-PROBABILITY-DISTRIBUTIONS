@@ -120,7 +120,6 @@ Public Sub Probe_GammaQComplement()
         WriteGammaQComplement Path
 End Sub
 
-
 Public Sub Export_GammaQComplement()
 '
 '==============================================================================
@@ -138,7 +137,6 @@ Public Sub Export_GammaQComplement()
         WriteGammaQComplement ThisWorkbook.Path & _
             Application.PathSeparator & "gamma_q_complement.csv"
 End Sub
-
 
 Private Sub WriteGammaQComplement(ByVal Path As String)
 '
@@ -226,7 +224,6 @@ Err_Handler:
     MsgBox "Gamma Q complement probe failed: " & Err.Description, _
            vbExclamation, "Gamma Q probe"
 End Sub
-
 
 Private Function EvaluatePoint( _
     ByVal Id As String, _
@@ -325,7 +322,6 @@ Private Function EvaluatePoint( _
     EvaluatePoint = Row
 End Function
 
-
 Private Function SurfaceFields( _
     ByVal ErrNum As Long, _
     ByVal Value As Variant) _
@@ -350,7 +346,6 @@ Private Function SurfaceFields( _
         SurfaceFields = ",OK," & FormatFullPrecision(CDbl(Value))
     End If
 End Function
-
 
 Private Function TryCandidate( _
     ByVal X As Double, _
@@ -407,7 +402,6 @@ Err_Handler:
     Err.Clear
 End Function
 
-
 Private Function FieldCount(ByVal Text As String) As Long
 '
 '==============================================================================
@@ -423,7 +417,6 @@ Private Function FieldCount(ByVal Text As String) As Long
 '------------------------------------------------------------------------------
     FieldCount = UBound(Split(Text, ",")) + 1
 End Function
-
 
 Private Function ResolveOutputPath() As String
 '
@@ -454,7 +447,6 @@ Private Function ResolveOutputPath() As String
         ResolveOutputPath = CStr(Picked)
     End If
 End Function
-
 
 Private Function FormatFullPrecision(ByVal X As Double) As String
 '
@@ -487,7 +479,6 @@ Private Function FormatFullPrecision(ByVal X As Double) As String
 
     FormatFullPrecision = HiStr & ";" & Fmt15(Lo)
 End Function
-
 
 Private Function Fmt15(ByVal X As Double) As String
 '

@@ -1,0 +1,54 @@
+{
+  "recorded_date": "2026-12-13",
+  "issue": 253,
+  "source_commit": "ba913ec04b1e54628de6b2e207a1efd3b54cb406",
+  "workflow_run": "https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/actions/runs/48783496603",
+  "evidence_artifact": "explorer-workbook-and-evidence (16523182918)",
+  "workbook_sha256": "D21B1BEF128E646F8177958B1EBF87B15AB0B1ADECC9C5947691C7DCEFA06850",
+  "scope": "Shell acceptance of the demo workbook: the automated desktop checks of the self-hosted Excel runner and the manual check of a person at desktop Excel, on the same workbook. Integrated acceptance of the whole workbook is #262; the screenshots are #250.",
+  "automated": {
+    "runner": "Self-hosted Excel runner, Excel 16.0 build 20802, x64",
+    "tested_input_sha256": "62BA1C6BEF4F8C6CB2ED895951CFC33E03E97FC4004F600291AB5618BDA8BD50",
+    "reports": [
+      {
+        "report": "excel-open-report.json",
+        "status": "PASS",
+        "checks": "open, embedded VBA, navigation targets, hide and isolation, native save events and save/reopen, saved navigation, Home and README, 9 Home links followed with macros disabled and after a tab rename"
+      },
+      {
+        "report": "explorer-ui-report.json",
+        "status": "PASS",
+        "checks": "Ribbon Home, Recalculate and Navigation bar through Windows UI Automation, Go to with a renamed tab and with a missing sheet, the Explorer reset dialog (Cancel and OK)"
+      },
+      {
+        "report": "bar-and-print-report.json",
+        "status": "PASS",
+        "checks": "every navigation-bar button followed with the current sheet marked, print areas from column B, the bar not printed, the ten sheets exported as Excel prints them"
+      }
+    ]
+  },
+  "manual": {
+    "excel_version": "16.0.20527.20194",
+    "excel_platform": "x64",
+    "tool": "tools/demobuild/Record-DesktopAcceptance.ps1",
+    "checks": [
+      {"id": "open", "check": "The workbook opened without a repair message and with macros enabled.", "result": "PASS"},
+      {"id": "ribbon_goto", "check": "Ribbon: Home and every Go to entry, clicked, show the right sheet.", "result": "PASS"},
+      {"id": "ribbon_recalculate", "check": "Ribbon: Recalculate, clicked, recalculates with no error.", "result": "PASS"},
+      {"id": "ribbon_navigation_bar", "check": "Ribbon: Navigation bar, clicked twice, hides then shows column A and the bar.", "result": "PASS"},
+      {"id": "ribbon_reset", "check": "Ribbon: Reset inputs on Probabilities: Cancel changes nothing, OK restores the inputs.", "result": "PASS"},
+      {"id": "bar_clicks", "check": "Bar: a few buttons on two or three sheets go to the right sheet, the current one marked.", "result": "PASS"},
+      {"id": "home_links", "check": "Home: every link of the table, clicked, goes to its sheet.", "result": "PASS"},
+      {"id": "visual", "check": "Every sheet at 100% zoom: no clipped text, no #NAME?/#VALUE!, no empty chart.", "result": "PASS"}
+    ],
+    "workbook_unchanged_after_close": true,
+    "status": "PASS"
+  },
+  "status": "PASS",
+  "remaining": [
+    "Screenshots of the workbook (#250).",
+    "Integrated acceptance of the whole workbook (#262).",
+    "Only 64-bit Excel was tested; no inference of 32-bit compatibility.",
+    "The headless Workbook.Save COM path stays a documented limit of that automation path (see excel-acceptance-2026-11-17.json)."
+  ]
+}

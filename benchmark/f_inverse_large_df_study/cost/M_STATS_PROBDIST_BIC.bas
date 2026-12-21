@@ -73,7 +73,6 @@ Public Sub Export_BetaInverseCostBaseline()
            vbInformation, "Beta inverse cost baseline"
 End Sub
 
-
 Public Sub Export_BetaInverseCost()
 '
 '==============================================================================
@@ -93,7 +92,6 @@ Public Sub Export_BetaInverseCost()
            " observation(s) written to" & vbCrLf & Path, _
            vbInformation, "Beta inverse cost holdout"
 End Sub
-
 
 Private Function ExportFile( _
     ByVal FileName As String, _
@@ -194,7 +192,6 @@ Err_Handler:
     ExportFile = -1
 End Function
 
-
 Private Function Quantile( _
     ByVal Func As String, _
     ByVal P As Double, _
@@ -228,7 +225,6 @@ Err_Handler:
     Quantile = "ERROR"
 End Function
 
-
 Private Function IsBits(ByVal Text As String) As Boolean
 '
 '==============================================================================
@@ -249,7 +245,6 @@ Private Function IsBits(ByVal Text As String) As Boolean
     IsBits = True
 End Function
 
-
 Private Function FromBits(ByVal Text As String) As Double
 '
 '==============================================================================
@@ -269,7 +264,6 @@ Private Function FromBits(ByVal Text As String) As Double
     FromBits = Number.Value
 End Function
 
-
 Private Function ToBits(ByVal X As Double) As String
 '
 '==============================================================================
@@ -287,7 +281,6 @@ Private Function ToBits(ByVal X As Double) As String
     ToBits = Right$("00000000" & Hex$(Words.High), 8) & _
              Right$("00000000" & Hex$(Words.Low), 8)
 End Function
-
 
 Private Function ResolveGridPath( _
     ByVal FileName As String, _

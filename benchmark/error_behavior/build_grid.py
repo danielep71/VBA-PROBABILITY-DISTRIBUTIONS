@@ -144,7 +144,7 @@ def battery_lines():
         rejects = "False" if name in NOT_VALIDATING else "True"
         out.append(f'    ApiContractRow "{name}", {len(parameters)}, {rejects}, _')
         out.append("        " + ", ".join(vba_number(v) for v in valid))
-    out += ["End Sub", "", "",
+    out += ["End Sub", "",
             "Private Function ApiContractCall(ByVal FunctionName As String, ByRef A() As Double) As Variant",
             "'",
             "'" + "=" * 78,
@@ -173,7 +173,7 @@ def battery_lines():
             "",
             "Raised:",
             '    ApiContractCall = "RAISED " & CStr(Err.Number)',
-            "End Function",
+            "End Function", "",
             BATTERY_END]
     return out
 

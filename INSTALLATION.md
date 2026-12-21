@@ -127,6 +127,26 @@ After extracting, `sha256sum --check MANIFEST.sha256` (inside the bundle folder)
 verifies every module and document. On Windows, `Get-FileHash -Algorithm SHA256`
 gives the same digests.
 
+### Demo workbook
+
+From v1.0.1 each GitHub Release also attaches the demo workbook,
+`Probability-Distributions-Demo.xlsm`: Home, eight worked sheets on the
+library and a README sheet, with the production modules embedded. It is a
+learning aid, not an installation: to use the functions in your own workbooks,
+import the modules as described below. Its SHA-256 is in the release notes, not
+in `SHA256SUMS`, together with the acceptance record of that exact file. The
+stable link of a version is
+
+```text
+https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/releases/download/vX.Y.Z/Probability-Distributions-Demo.xlsm
+```
+
+It needs desktop Excel for Windows with macros enabled; only 64-bit Excel 16.0
+has been tested. Check its digest before opening it
+(`Get-FileHash -Algorithm SHA256 .\Probability-Distributions-Demo.xlsm`), and
+follow your organization's macro policy. See
+[examples/demo/README.md](examples/demo/README.md#download).
+
 ---
 
 ## 🚀 Fresh installation

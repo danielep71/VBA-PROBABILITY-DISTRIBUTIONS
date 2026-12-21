@@ -265,6 +265,27 @@ for a tag whose exact-commit certification is **CERTIFIED**.
 A demo or validation workbook is not part of the automated release; publish one
 only if the installation guide promises it, following the steps below.
 
+<a id="demo-workbook"></a>
+
+**Demo workbook (from v1.0.1, #262).** The installation guide promises
+`Probability-Distributions-Demo.xlsm` as a release asset. Its build is not
+byte-reproducible, so the published file must be the one that was accepted:
+
+1. After tagging, run **Actions → Distribution Explorer → Run workflow** on the
+   tag (`gh workflow run demo-explorer.yml --ref vX.Y.Z`). Every job must pass,
+   including `print-pages` with `delivery-check.json` at status PASS.
+2. Take `Probability-Distributions-Demo.xlsm` from that run's
+   `explorer-workbook-and-evidence` artifact; its `manifest.json` must name the
+   tag commit.
+3. Run the guided desktop pass on that file:
+   `.\tools\demobuild\Record-DesktopAcceptance.ps1 -RunId <run> -ExpectedSha256 <sha>`.
+   Its status must be PASS; a `PASS_WITH_SKIPS` or FAIL stops the upload.
+4. Commit the acceptance record as
+   `examples/demo/reference/excel-acceptance-<date>.json` on the next
+   development branch, as the record of 2026-12-20 does.
+5. Attach the same file, unchanged, to the draft in step 10 and add its row,
+   with size and SHA-256, to the asset table, with a link to the run.
+
 For each artifact:
 
 1. Start from a clean build location.
@@ -454,7 +475,8 @@ Before publishing, make sure it includes:
 8. Security-reporting link.
 
 Attach the user-manual PDF and add its row, with size and SHA-256, to the asset
-table before publishing. Apart from it, the draft holds only the already-hashed
+table before publishing. From v1.0.1, do the same for the accepted demo
+workbook ([demo workbook](#demo-workbook)). Apart from it, the draft holds only the already-hashed
 artifacts the workflow attached. Do not rebuild between tagging and upload. If the workflow failed, fix the cause, delete the draft if one exists, and re-run the workflow; never edit an asset by hand.
 
 ## 11. Verify after publication
