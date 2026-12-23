@@ -373,6 +373,13 @@ Four explanatory diagrams (module map, anatomy of a call, accuracy tiers, eviden
 
 Screenshots of nine sheets of the demo workbook, as desktop Excel computed them, are in [docs/visuals/demo-screenshots.md](docs/visuals/demo-screenshots.md).
 
+### Anatomy of a demo worksheet
+
+![The Comparison sheet of the demo workbook with ten numbered parts: navigation, editable inputs, how to read it, input status, Excel's and the library's formulas with their values, the 50-digit mpmath and SciPy references, the grades against the reference, provenance, the correct-digits chart and the table of every case.](assets/worksheet-anatomy.png)
+
+One executed page of the demo workbook with its parts numbered: Excel's `1-NORM.S.DIST(8,TRUE)` returns 0, the library's `K_STATS_NormalStandard_Survival(8)` keeps 15.8 correct digits against a 50-digit reference. One Excel run, documentation and not evidence.
+[Accessible explanation, provenance and how to reproduce it](docs/visuals/worksheet-anatomy.md) · [Editable SVG](assets/worksheet-anatomy.svg).
+
 ### Standard Normal cumulative probability
 
 ```excel

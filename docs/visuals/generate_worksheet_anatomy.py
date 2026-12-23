@@ -4,16 +4,16 @@
 The picture is a real page of the demo workbook: the first printed page of the
 Comparison sheet, exported by desktop Excel in a Distribution Explorer run with
 the `screenshots` input set and rendered to PNG by poppler. The page is kept
-unaltered in assets/demo-anatomy-source.png; the SVG embeds it and draws
+unaltered in assets/worksheet-anatomy-source.png; the SVG embeds it and draws
 numbered boxes and a legend over it, and the PNG is rendered from the SVG.
 
 Every legend claim is tied to text of the executed sheet: --import checks each
 annotation's evidence strings against the text of the sheet's PDF before it
-writes the record (assets/demo-anatomy.json).
+writes the record (assets/worksheet-anatomy.json).
 
-    python docs/visuals/generate_demo_anatomy.py --import EVIDENCE_DIR --screenshots SHOTS_DIR --run RUN_ID
-    python docs/visuals/generate_demo_anatomy.py [--png]
-    python docs/visuals/generate_demo_anatomy.py --check
+    python docs/visuals/generate_worksheet_anatomy.py --import EVIDENCE_DIR --screenshots SHOTS_DIR --run RUN_ID
+    python docs/visuals/generate_worksheet_anatomy.py [--png]
+    python docs/visuals/generate_worksheet_anatomy.py --check
 """
 import argparse
 import base64
@@ -25,10 +25,10 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'assets/demo-anatomy-source.png'
-RECORD = ROOT / 'assets/demo-anatomy.json'
-SVG = ROOT / 'assets/demo-anatomy.svg'
-PNG = ROOT / 'assets/demo-anatomy.png'
+SOURCE = ROOT / 'assets/worksheet-anatomy-source.png'
+RECORD = ROOT / 'assets/worksheet-anatomy.json'
+SVG = ROOT / 'assets/worksheet-anatomy.svg'
+PNG = ROOT / 'assets/worksheet-anatomy.png'
 SHEET = 'Comparison'
 NAVY, BLUE, INK, AMBER, PAPER = '#0B2A5B', '#1F5AA6', '#2B3A4E', '#B45309', '#F0F5FB'
 WIDTH, HEIGHT = 2600, 1580
@@ -124,7 +124,7 @@ def import_run(evidence_dir, screenshots_dir, run):
 def load_record():
     record = json.loads(RECORD.read_text(encoding='utf-8'))
     if sha256(SOURCE) != record['source_png']['sha256']:
-        raise ValueError('assets/demo-anatomy-source.png does not match its record')
+        raise ValueError('assets/worksheet-anatomy-source.png does not match its record')
     return record
 
 
@@ -186,7 +186,7 @@ def build_svg(record):
          f"{record['run']}  •  commit {record['commit'][:7]}  •  Excel {record['excel_version']} build "
          f"{record['excel_build']}, 64-bit", 19)
     text(40, foot + 32, 'Documentation, not evidence: the page shows one run. Decimal commas are the runner\u2019s '
-         'regional setting. Reproduce it with docs/visuals/demo-anatomy.md.', 19)
+         'regional setting. Reproduce it with docs/visuals/worksheet-anatomy.md.', 19)
     out.append('</g></svg>')
     return '\n'.join(out) + '\n'
 
@@ -207,8 +207,8 @@ def main():
     svg = build_svg(record)
     if args.check:
         if SVG.read_text(encoding='utf-8') != svg:
-            raise SystemExit('FAIL: assets/demo-anatomy.svg is stale; run the generator')
-        print('PASS: demo anatomy SVG matches its source and record')
+            raise SystemExit('FAIL: assets/worksheet-anatomy.svg is stale; run the generator')
+        print('PASS: worksheet anatomy SVG matches its source and record')
         return
     SVG.write_text(svg, encoding='utf-8')
     if args.png:
