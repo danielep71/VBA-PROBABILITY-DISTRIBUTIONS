@@ -1,0 +1,20 @@
+{
+  "source": "demo-screenshots and explorer-workbook-and-evidence artifacts of the Distribution Explorer workflow",
+  "run": 51302872510,
+  "commit": "bb9d98f864282f3ad0ae8f5bfad61625ff7e58ee",
+  "workbook_sha256": "05C017AFB36B654125A552BFC1A49D89F39DD1FB638FDCD21D73A2D946716E93",
+  "excel_version": "16.0",
+  "excel_build": 20817,
+  "dpi": 150,
+  "sheet": "Comparison",
+  "page": 1,
+  "sheet_pdf_sha256": "0d0f22311ed3f74aeabadb9f7ca13aa814c4773534fa0e2f02e4b8b731ddf1f5",
+  "evidence_checked": 25,
+  "source_png": {
+    "file": "worksheet-anatomy-source.png",
+    "width": 1754,
+    "height": 1241,
+    "bytes": 271594,
+    "sha256": "fae542a1135312b88c2a6ce02965e0eaec4bf956f0cf23c30a49e4fa3441859d"
+  }
+}

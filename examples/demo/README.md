@@ -162,7 +162,8 @@ integrated acceptance of the whole workbook (#262), of 2026-12-20, is
 [reference/excel-acceptance-2026-12-20.json](reference/excel-acceptance-2026-12-20.json):
 the fourteen reports of the runner, the delivery check and the thirteen manual
 checks, all PASS on the workbook with SHA-256 `10E6522D…D8B6`, in 64-bit
-Excel 16.0 only. The screenshots are #250.
+Excel 16.0 only. The documentation screenshots are described in
+[Documentation screenshots](#documentation-screenshots).
 
 ## Visual review
 
@@ -242,3 +243,10 @@ The images chosen for the documentation, the first page of nine sheets, are the
 `assets/demo-*.png` files, described in
 [docs/visuals/demo-screenshots.md](../../docs/visuals/demo-screenshots.md);
 `tools/demobuild/select_screenshots.py` takes them from the artifact.
+
+The annotated anatomy of one sheet (#250), the first page of the Comparison
+sheet with its parts numbered, is
+[docs/visuals/worksheet-anatomy.md](../../docs/visuals/worksheet-anatomy.md):
+`docs/visuals/generate_worksheet_anatomy.py` takes the page unaltered from the
+`demo-screenshots` artifact and checks every legend claim against the text of
+the sheet's PDF in `explorer-workbook-and-evidence`.
