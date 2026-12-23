@@ -5,11 +5,11 @@ const ProbabilityLabValidationData = {
     "benchmark/excel_regression_record.json": "f16188d7b5e25c01c56016d429ad46623d66e65d",
     "benchmark/observation_manifest.json": "fd9bc04701b2e800a5a4497d6bb0d6fdca2ddd68",
     "benchmark/holdout/holdout_manifest.json": "e3e25ac72001d6fbc3ac05c00b8c2d330e3d34fd",
-    "benchmark/accuracy_summary.md": "c9b36918bd7b82adc1eeb920f7e7592ba277fe72",
+    "benchmark/accuracy_summary.md": "cfae01699509a8f202cf7f0f9253c3827a9d38bf",
     "benchmark/holdout/holdout_summary.md": "2514e91d9cccb323da3fca5a53c7612991a82c5f",
     "benchmark/accuracy_contracts.csv": "7e11b917d71fefd718797f7910837898968a6ced",
     "benchmark/accuracy_guarantees.csv": "2dee1ab08df504048e37ea50f307ae5436657641",
-    "benchmark/numerical_limitations.csv": "3af339bdedbca979d983670280a7627f087e7699",
+    "benchmark/numerical_limitations.csv": "d7ac431207b4b8c9b144539df85a69449f3dc5f9",
     "benchmark/release_readiness.json": "3409adc67a627a8d56ee3952073132d02c3938ba",
     "docs/PUBLIC_API.txt": "9982e0bb84bc6671f5a82ade7d43805aadf89354",
     "VERSION": "3eefcb9dd5b38e2c1dc061052455dd97bcd51e6c"
@@ -5287,8 +5287,8 @@ const ProbabilityLabValidationData = {
       "cause": "the pair reconstruction of the beta inverse solves for the member at most 1/2, whose lower-tail target is one in binary64 here; the routine before that change answers instead and forms the small member as 1 - U",
       "effect": "the small pair member carries an error of about 2^-52 / (1 - x), as before the pair reconstruction; not measured in Excel. Two calls of the regime are held by the regression at 1E-12, both with a small member that is not tiny",
       "evidence": "f_inverse_large_df_study",
-      "status": "characterized",
-      "notes": "Recorded in benchmark/f_inverse_large_df_study/production/PRODUCTION_RESULT.md. Two repairs failed a model sweep of the regime. No grid row is in it. Measurement and decision are planned for v1.0.2."
+      "status": "resolved",
+      "notes": "Resolved by #361 (2026-12-10): the target of the solved member rounds to one for a probability or complement at most 2^-54, not 2^-53 as the domain says; there the small member is now re-solved on its upper tail, a loop that does not settle restarts with Newton steps on the logarithm of the tail, and an overflowing step bisects. Excel wave 48657982649 on acfdb69 (benchmark/beta_inverse_tiny_tail_correction, verdict accept): every one of 417 holdout and regime rows returns OK within 1E-12, the worst public result 2.9E-15. The text below describes the routine before #361 and is kept as history. Recorded in benchmark/f_inverse_large_df_study/production/PRODUCTION_RESULT.md. Two repairs failed a model sweep of the regime. No grid row is in it. Measurement and decision are planned for v1.0.2."
     },
     {
       "id": "IncompleteBeta.StudentTBelowLargeDF",
@@ -5297,8 +5297,8 @@ const ProbabilityLabValidationData = {
       "cause": "for |t| above 16 the tail is the exponential of a logarithm of size up to 700. Until #365 the continued fraction at a rounded argument near one also lost up to 3.16E-12 for df from 1999 to 1E5 and |t| from about 1.73 to 16",
       "effect": "in Excel (run 45789721558, after the prefactor rule of #175), on 314 map rows with df from 100 to 1E5 and t from 0.5 to 40: 17 rows above 1E-13, every one at |t| above 16 (worst 3.1E-13; 5 of them with df below 1999, worst 1.3E-13), all within the 1.3E-12 guarantee. Before #175: 24 rows, worst 8.2E-13. Where the rule of #365 answers, 278 rows are within 2.87E-14",
       "evidence": "student_t_large_df_study",
-      "status": "characterized",
-      "notes": "PROB_TryStudentTTail forms the beta argument directly for df below 1E5 and |t| up to 16 and calls PROB_TryBetaLowerNearOne (BELOW1E5_PREREGISTRATION.md, BELOW1E5_RESULT.md); the rows of regimes below1e5, below1e5_holdout and below1e5_seam in tchi_large_df hold the measurements. The factor below df 1999 was #175, now fixed (beta_prefactor_study/RESULT_2.md); what remains is the far tail above |t| = 16. The cost per call of the rule is not measured."
+      "status": "resolved",
+      "notes": "Resolved by #365 (2026-11-28): beyond |t| = 16 below 1E5 degrees of freedom the tail is computed in pairs of Doubles (PROB_TryStudentTTailPair). Excel run 46174349334 on 215094d (benchmark/student_t_far_tail_study, verdict ACCEPTED): worst 9.9E-16 on 132 points, none less accurate than Excel. The text below describes the far tail before that rule and is kept as history. PROB_TryStudentTTail forms the beta argument directly for df below 1E5 and |t| up to 16 and calls PROB_TryBetaLowerNearOne (BELOW1E5_PREREGISTRATION.md, BELOW1E5_RESULT.md); the rows of regimes below1e5, below1e5_holdout and below1e5_seam in tchi_large_df hold the measurements. The factor below df 1999 was #175, now fixed (beta_prefactor_study/RESULT_2.md); what remains is the far tail above |t| = 16. The cost per call of the rule is not measured."
     }
   ]
 };
