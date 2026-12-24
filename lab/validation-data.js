@@ -10,9 +10,9 @@ const ProbabilityLabValidationData = {
     "benchmark/accuracy_contracts.csv": "7e11b917d71fefd718797f7910837898968a6ced",
     "benchmark/accuracy_guarantees.csv": "2dee1ab08df504048e37ea50f307ae5436657641",
     "benchmark/numerical_limitations.csv": "d7ac431207b4b8c9b144539df85a69449f3dc5f9",
-    "benchmark/release_readiness.json": "3409adc67a627a8d56ee3952073132d02c3938ba",
+    "benchmark/release_readiness.json": "8f76de86fbd4d6a738d509cf6995dde99bb65aff",
     "docs/PUBLIC_API.txt": "9982e0bb84bc6671f5a82ade7d43805aadf89354",
-    "VERSION": "3eefcb9dd5b38e2c1dc061052455dd97bcd51e6c"
+    "VERSION": "7dea76edb3dc51b6e5e8223e9f941a35c1e364d6"
   },
   "binding": {
     "regression": "exact",
@@ -24,11 +24,11 @@ const ProbabilityLabValidationData = {
     "surfaces": 17
   },
   "release": {
-    "version": "1.0.0",
-    "recordedRelease": "v1.0.0",
+    "version": "1.0.1",
+    "recordedRelease": "v1.0.1",
     "certified": true,
-    "reviewed": "2026-11-15",
-    "trackerIssue": 31,
+    "reviewed": "2026-12-24",
+    "trackerIssue": 591,
     "blockers": [
       {
         "issue": 11,
