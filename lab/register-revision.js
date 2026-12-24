@@ -12,7 +12,7 @@ const ProbabilityLabRegisterRevision = {
     "comparison.js": "74a8403b007773616e54e2a50eebc1979fab252c",
     "diagnostics-data.js": "5b21dfaa3d5a1413ef550b272752c42edec05cdd",
     "diagnostics.js": "2a3c10835de6a5252648e02791065659980b9f71",
-    "validation-data.js": "5eaa7e85963128a3dde00e3574a7aa26abad870b",
+    "validation-data.js": "4cb3fe63b785b16c2063543503a5123f64052ce2",
     "validation.js": "05fcd9c180c6c8d69c8b8c2e762dbe7ac0f42d06",
     "register.js": "4422b9a4a878f179d86c16fe01d10113f6ce2721"
   }
