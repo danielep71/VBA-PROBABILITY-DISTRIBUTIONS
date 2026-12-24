@@ -84,5 +84,5 @@ inspection baseline: `release/1.0.1` at `817ffb2`.
 - **Wiki:** candidate for the Normal and Lognormal, Student t, Chi-square and F,
   Continuous and Discrete family pages.
 - **User manual and demo worksheets:** candidate for the v1.0.1 manual update
-  (#264) and the Parameter Effects demo (#250); this figure does not itself
-  change either.
+  (#264) and the Parameters sheet of the demo workbook (#262); this figure does
+  not itself change either.

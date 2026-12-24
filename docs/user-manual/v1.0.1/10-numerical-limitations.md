@@ -102,8 +102,8 @@ The project keeps a register of numerical limitations. Every entry for v1.0.1 fo
 
 Timing depends on the machine. These figures come from the project's measured Excel run.
 
-- Gamma, Chi-square and Poisson probabilities: about 0.06 to 0.23 ms per call for shapes from 0.0001 to 10,000.
-- Slower cases: an upper tail evaluated below `Shape + 1` when the lower tail exceeds 0.9, and results below 1E-290, at 13 to 400 ms per call; inverses for shapes below 0.01 whose quantile is not extremely small, at up to a second. Shapes above 1E15 are also slow.
-- Gamma or Chi-square inverse: 0.05 to 2 ms up to shape 100, about 20 ms at shape 10,000.
+- Gamma, Chi-square and Poisson probabilities: about 0.006 to 0.09 ms per call for shapes from 0.0001 to 10,000, in the run of 2026-11-16 (64-bit Excel 16.0).
+- Slower cases: an upper tail evaluated below `Shape + 1` when the lower tail exceeds 0.9, and results below 1E-290, at 5 to 160 ms per call in that run; inverses for shapes below 0.01 whose quantile is not extremely small, at up to a second in an earlier run. Shapes above 1E15 are also slow.
+- Gamma or Chi-square inverse: 0.01 to 0.4 ms up to shape 100, 30 ms at shape 0.01 and probability 0.9, about 6 ms at shape 10,000.
 - Beta or F inverse: 0.03 to 0.12 ms per call where the member of the pair $(x, 1 - x)$ being solved settles below the mean of its distribution; 0.4 to 6 ms where it settles at or above it, which includes an F with degrees of freedom far apart. Beta shapes summing to at most 0.25, and F degrees of freedom summing to at most 0.5, take about 0.5 ms at the median.
 - Some densities and mass functions far from the mode, or at very large shapes, take a route in pairs of Doubles that keeps their accuracy, 7 to 350 times as slow per call as the route in one Double. It is taken only where it is needed: where the logarithm of the result is 60 or more in size, or a shape is 1E4 or more (1E3 for the F, Gamma and Chi-square densities).
