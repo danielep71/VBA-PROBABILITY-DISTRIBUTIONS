@@ -1,8 +1,8 @@
 {
   "schema_version": "release-readiness/v1",
-  "release": "v1.0.0",
-  "tracker_issue": 31,
-  "reviewed": "2026-11-15",
+  "release": "v1.0.1",
+  "tracker_issue": 591,
+  "reviewed": "2026-12-24",
   "certified": true,
   "blockers": [
     {
