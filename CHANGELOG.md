@@ -97,6 +97,18 @@ Use only the categories needed by a release.
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-15
+
+A usability release. The public API is unchanged: the same 112 functions with the same arguments. It adds the demo workbook as a release asset, a visual guide, a revised user manual and the Probability Lab, and corrects a few numerical results in their last digits, each with its Excel evidence.
+
+### Release contents (#591)
+
+- The release attaches the source bundle, its checksum and build-provenance attestation, the user manual for v1.0.1 as a PDF, and the demo workbook `Probability-Distributions-Demo.xlsm`. The SHA-256 of the manual and of the workbook are in the release notes, not in `SHA256SUMS`.
+- Tested environment: Excel 16.0, 64-bit, on Windows, as for v1.0.0. The demo workbook needs desktop Excel 365 or 2024 with macros; 32-bit Office is not tested.
+- The distribution review of this release is #592.
+
+### Added
+
 - Distribution Explorer for 16 distributions, built from the hand-formatted
   workbook: dynamic-array outputs (spilled grid of density, survival and
   cumulative, results and charts that follow the plot window), the quantile
@@ -105,9 +117,6 @@ Use only the categories needed by a release.
   reference checks (#254). Every input cell has an input message and an
   error alert in the style of the workbook template; the parameter cells follow the selected
   family (#435). Requires desktop Excel 365 or 2024 with macros.
-
-### Added
-
 - The demo workbook becomes a release asset from v1.0.1 (#262): `INSTALLATION.md` promises `Probability-Distributions-Demo.xlsm` with a stable link per version, `RELEASING.md` adds the steps (build from the tag, runner checks, guided desktop pass on that exact file, SHA-256 in the asset table) and the demo README gains a Download section.
 - The integrated acceptance record of the demo workbook (`examples/demo/reference/excel-acceptance-2026-12-20.json`, #262): the fourteen automated reports of the self-hosted runner, the delivery check and the thirteen manual checks at desktop Excel, all PASS on the same workbook and SHA-256. Tested in 64-bit Excel 16.0 only.
 - The guided desktop pass of the demo workbook (`tools/demobuild/Record-DesktopAcceptance.ps1`, #262) also asks for a single demo tab, a Ribbon click with a second workbook open, the protected and editable cells, the stored Python column of Comparison and a side-by-side look with the template. A check not done is recorded as `SKIPPED` with its reason and the status reads `PASS_WITH_SKIPS`, never `PASS`.
@@ -846,5 +855,6 @@ The first release. It ships the six production modules in `src/`: 112 worksheet 
 
 ---
 
-[Unreleased]: https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/releases/tag/v1.0.0
