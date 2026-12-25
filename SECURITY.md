@@ -68,7 +68,7 @@ current one is `v1.0.1`, published on 2026-12-25. Development
 code on **main** or on a release branch is not a release.
 
 Security fixes normally land on **main** and are included in a new tagged
-release. While a release branch such as `release/1.0.1` is active, they land on
+release. While a release branch such as `release/1.0.2` is active, they land on
 that branch first and reach **main** through its integration pull request. Older releases are not normally patched in place unless the maintainer
 states otherwise.
 
