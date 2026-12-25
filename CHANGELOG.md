@@ -97,6 +97,10 @@ Use only the categories needed by a release.
 
 ## [Unreleased]
 
+### Changed
+
+- After the publication of v1.0.1 on 2026-12-25 (#591): the project webpage links the v1.0.1 release, its demo workbook and its user manual PDF, states the known layout issue of the demo (#595) and drops the "in preparation" notice (#252); `SECURITY.md` gives the publication date; the acceptance record of the release file, `examples/demo/reference/excel-acceptance-2026-12-25.json` (#262), is linked from the demo README. The changelog section of v1.0.1 keeps the date 2027-01-15 fixed before tagging, since a tagged release is not edited.
+
 ## [1.0.1] - 2027-01-15
 
 A usability release. The public API is unchanged: the same 112 functions with the same arguments. It adds the demo workbook as a release asset, a visual guide, a revised user manual and the Probability Lab, and corrects a few numerical results in their last digits, each with its Excel evidence.

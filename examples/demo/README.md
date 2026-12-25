@@ -162,7 +162,10 @@ integrated acceptance of the whole workbook (#262), of 2026-12-20, is
 [reference/excel-acceptance-2026-12-20.json](reference/excel-acceptance-2026-12-20.json):
 the fourteen reports of the runner, the delivery check and the thirteen manual
 checks, all PASS on the workbook with SHA-256 `10E6522D…D8B6`, in 64-bit
-Excel 16.0 only. The documentation screenshots are described in
+Excel 16.0 only. The release file of v1.0.1, built from the tag, has its own
+record, [reference/excel-acceptance-2026-12-25.json](reference/excel-acceptance-2026-12-25.json):
+the same reports, delivery check and manual checks, all PASS on the workbook with
+SHA-256 `E6FF15AC…3C5E`, with one known layout issue (#595). The documentation screenshots are described in
 [Documentation screenshots](#documentation-screenshots).
 
 ## Visual review
