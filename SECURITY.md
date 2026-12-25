@@ -64,7 +64,7 @@ A wrong density, probability, quantile, moment, error classification, or toleran
 | **Modified copies, unofficial forks, or mirrors** | ❌ Unsupported unless the issue reproduces in official supported source |
 
 The first functional release, `v1.0.0`, was published on 2026-11-15; the
-current one is `v1.0.1`, released on 2027-01-15. Development
+current one is `v1.0.1`, published on 2026-12-25. Development
 code on **main** or on a release branch is not a release.
 
 Security fixes normally land on **main** and are included in a new tagged

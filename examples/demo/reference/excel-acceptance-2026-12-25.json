@@ -1,0 +1,284 @@
+{
+  "recorded_date": "2026-12-25",
+  "issue": 262,
+  "source_commit": "f32e657d63a7b035ac7a02bb84476004dc69a3c6",
+  "source_note": "The commit of the annotated tag v1.0.1 (merge of pull request #594 into main); the workflow was dispatched on the tag.",
+  "workflow_run": "https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/actions/runs/51650616503",
+  "evidence_artifact": "explorer-workbook-and-evidence (17796755171)",
+  "workbook": "Probability-Distributions-Demo.xlsm",
+  "workbook_sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+  "workbook_size_bytes": 1542607,
+  "release_asset": "https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/releases/download/v1.0.1/Probability-Distributions-Demo.xlsm",
+  "scope": "Integrated acceptance of the whole demo workbook (Home, the eight thematic sheets and README): the automated desktop checks of the self-hosted Excel runner, the delivery check of the uploaded file, and the manual check of a person at desktop Excel, all on the same workbook. Demo evidence is educational and integration evidence, not numerical certification of the library.",
+  "automated": {
+    "runner": "Self-hosted Excel runner, Excel 16.0 build 20817, x64",
+    "reports": [
+      {
+        "report": "bar-and-print-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "bar_current_mark",
+          "bar_not_printed",
+          "print_area_from_column_b"
+        ]
+      },
+      {
+        "report": "comparison-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "detail",
+          "python",
+          "reset",
+          "structure",
+          "thresholds"
+        ]
+      },
+      {
+        "report": "diagnostics-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "case_insensitive",
+          "cases_check",
+          "error_value",
+          "invalid",
+          "reset",
+          "structure",
+          "sweep",
+          "trials_check"
+        ]
+      },
+      {
+        "report": "discrete-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "cases_check",
+          "invalid",
+          "reset",
+          "structure"
+        ]
+      },
+      {
+        "report": "excel-open-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "embedded_vba",
+          "hide_and_isolation",
+          "home_and_readme",
+          "navigation_targets",
+          "open",
+          "original_unchanged",
+          "roundtrip",
+          "save_events",
+          "save_helpers",
+          "saved_navigation",
+          "session_state_after_save"
+        ]
+      },
+      {
+        "report": "explorer-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "decimals",
+          "edits_move_grid_and_charts",
+          "invalid_input",
+          "reset_isolation",
+          "structure"
+        ]
+      },
+      {
+        "report": "explorer-states-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "every_family_through_events",
+          "macros_off_is_stated",
+          "stale_file_recovers_at_open"
+        ]
+      },
+      {
+        "report": "explorer-ui-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "goto_missing_sheet",
+          "goto_renamed_tab",
+          "reset_cancel",
+          "reset_confirm",
+          "ribbon_home",
+          "ribbon_navigation_toggle",
+          "ribbon_recalculate"
+        ]
+      },
+      {
+        "report": "handler-errors-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "error_in_decimals",
+          "error_in_messages"
+        ]
+      },
+      {
+        "report": "parameters-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "charts",
+          "invalid",
+          "paste",
+          "reset",
+          "small_population",
+          "structure",
+          "vary"
+        ]
+      },
+      {
+        "report": "probabilities-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "charts",
+          "invalid",
+          "paste",
+          "reset",
+          "structure",
+          "verdict_outcomes"
+        ]
+      },
+      {
+        "report": "risk-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "cases_check",
+          "invalid",
+          "reset",
+          "structure",
+          "zero_var"
+        ]
+      },
+      {
+        "report": "tails-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "cancellation",
+          "ladder",
+          "reset",
+          "structure",
+          "thresholds"
+        ]
+      },
+      {
+        "report": "udf-registration-report.json",
+        "status": "PASS",
+        "sha256": "E6FF15AC4B5B51DA164E013279ACE85F2A15FB73F24A5951CE27C345E3CF3C5E",
+        "passed": [
+          "automatic_open",
+          "repeat_register_clear",
+          "saved_and_application_state",
+          "signature_metadata"
+        ]
+      }
+    ],
+    "delivery_check": {
+      "artifact": "delivery-check",
+      "status": "PASS",
+      "failures": [],
+      "checks": "every report PASS and naming the uploaded file, one Excel build, the delivered file unchanged by the save checks, no external link, data connection, absolute folder, machine path, author or last editor in the package"
+    }
+  },
+  "manual": {
+    "excel_version": "16.0.20625.20254",
+    "excel_platform": "x64",
+    "tool": "tools/demobuild/Record-DesktopAcceptance.ps1 -RunId 51650616503 -ExpectedSha256 <workbook_sha256>",
+    "workflow_run_verified": true,
+    "checks": [
+      {
+        "id": "open",
+        "check": "The workbook opened without a repair message and with macros enabled.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_goto",
+        "check": "Ribbon: Home and every Go to entry, clicked, show the right sheet.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_recalculate",
+        "check": "Ribbon: Recalculate, clicked, recalculates with no error.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_navigation_bar",
+        "check": "Ribbon: Navigation bar, clicked twice, hides then shows column A and the bar.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_reset",
+        "check": "Ribbon: Reset inputs on Probabilities: Cancel changes nothing, OK restores the inputs.",
+        "result": "PASS"
+      },
+      {
+        "id": "bar_clicks",
+        "check": "Bar: a few buttons on two or three sheets go to the right sheet, the current one marked.",
+        "result": "PASS"
+      },
+      {
+        "id": "home_links",
+        "check": "Home: every link of the table, clicked, goes to its sheet.",
+        "result": "PASS"
+      },
+      {
+        "id": "visual",
+        "check": "Every sheet at 100% zoom: no clipped text, no #NAME?/#VALUE!, no empty chart.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_single",
+        "check": "Ribbon: exactly one demo tab, no duplicated group or button; Alt shows its keytip.",
+        "result": "PASS"
+      },
+      {
+        "id": "isolation_click",
+        "check": "Ctrl+N for a blank workbook, back to the demo, Ribbon Go to Explorer: the demo shows Explorer, the blank one is untouched. Close the blank one without saving.",
+        "result": "PASS"
+      },
+      {
+        "id": "protection",
+        "check": "Explorer: typing over a formula cell is refused; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "python_fallback",
+        "check": "Comparison: the Python column shows its stored values and no error, with no Python running.",
+        "result": "PASS"
+      },
+      {
+        "id": "template_look",
+        "check": "Beside the template workbook: same bands, fonts, colours, table style and frozen panes on every sheet (S if the template is not at hand).",
+        "result": "PASS"
+      }
+    ],
+    "workbook_unchanged_after_close": true,
+    "status": "PASS"
+  },
+  "status": "PASS",
+  "environments_tested": [
+    "Excel 16.0 build 20817, x64 (automated)",
+    "Excel 16.0.20625.20254, x64 (manual)"
+  ],
+  "known_issues": [
+    "Layout only, values not affected: on the Discrete and Comparison sheets the second line of some two-line table headers is cut at the bottom, and the Discrete section title is cut at the edge of its band. It shows in the runner print previews of this run too. The person at desktop Excel judged it minor and answered PASS to the visual check; it is listed as a known issue in the v1.0.1 release notes and is to be corrected in v1.0.2 (#595)."
+  ],
+  "remaining": [
+    "Only 64-bit Excel 16.0 was tested, in the two builds above; no inference of 32-bit, other versions or other locales.",
+    "The headless Workbook.Save COM path stays a documented limit of that automation path (see excel-acceptance-2026-11-17.json)."
+  ]
+}
