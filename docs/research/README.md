@@ -13,6 +13,9 @@ and links, not copies of publisher articles or third-party implementations.
 | [Gamma performance status](GAMMA_PERFORMANCE_STATUS.md) | Accepted #307 scope, production/cache distinction, B4/B5 results and deferred routing work |
 | [Issue map](ISSUE_MAP.md) | Existing implementation owners, roadmap links and feasibility work |
 | [Article note template](ARTICLE_NOTE_TEMPLATE.md) | Fields for future reviews and decisions |
+| [Gamma precision review](GAMMA_PRECISION_REVIEW.md) | 2026-11-08, historical: research applicability and the truncation bound behind `research_checks.py` |
+| [Precision v2 arithmetic review](PRECISION_V2_ARITHMETIC_REVIEW.md) | 2026-11-08, historical: R18–R22 against the two-Double primitives |
+| [B5 evidence](gamma_scalar_evidence/run_43070672334/README.md) | Retained B5 run snapshot |
 
 ## Scope and status
 

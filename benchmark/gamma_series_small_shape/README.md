@@ -169,8 +169,13 @@ rule of `MOVEMENT_MANIFEST.md` (Part B). Its results are in
 | `test_gamma_series_small_shape.py` | fixture proofs of the generator and the analyzer |
 | `wave_results.json` | the analyzer's record of the 2026-11-07 wave |
 | `WAVE_RESULT.md` | that wave's result, including the falsified B4 prediction |
+| [`COMPLETION_PLAN.md`](COMPLETION_PLAN.md) | the evidence still needed after that wave, as planned on 2026-11-07 |
+| [`COMPLETION_RESULT.md`](COMPLETION_RESULT.md) | the outcome of that plan |
+| `promote_representatives.py` | promotes the representative rows into the main grid |
 
-## Closure evidence still required
+## Closure evidence (completed; see WAVE_RESULT.md and COMPLETION_RESULT.md)
+
+The list as it stood before the wave:
 
 - real-Excel pre-fix results for the preregistered scope probe;
 - a source-change movement comparison against `MOVEMENT_MANIFEST.md`;

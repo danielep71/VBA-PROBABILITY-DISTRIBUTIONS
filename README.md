@@ -1202,6 +1202,9 @@ VBA-PROBABILITY-DISTRIBUTIONS/
 │  ├─ PUBLIC_API.md
 │  ├─ PUBLIC_API.txt             # frozen K_STATS_* API inventory
 │  └─ VERIFICATION_DEPTH.md
+├─ examples/
+│  └─ demo/                      # demo workbook documentation and references
+├─ lab/                          # Probability Lab, browser development preview
 ├─ src/
 │  ├─ modules/                   # the six production modules
 │  └─ workbook/                  # Explorer workbook: template, Ribbon, workbook modules
@@ -1233,6 +1236,8 @@ The Wiki is maintained separately through the repository's Wiki interface.
 | Documentation | Purpose |
 |---|---|
 | [Installation](INSTALLATION.md) | Import and environment requirements |
+| [Demo workbook](examples/demo/README.md) | Download, verification and build of the demo workbook |
+| [Probability Lab](lab/README.md) | Browser development preview |
 | [Contributing](CONTRIBUTING.md) | Workflow, source rules and evidence requirements |
 | [Changelog](CHANGELOG.md) | Unreleased and released changes |
 | [Security policy](SECURITY.md) | Private vulnerability reporting and supported versions |

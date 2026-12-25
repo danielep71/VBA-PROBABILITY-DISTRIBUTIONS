@@ -1,6 +1,10 @@
 # Deferred design: stable `PROB_LogGammaDelta` for unbalanced LogBeta
 
-Status: **banked, not started.** Build only after pending work is pushed and
+Status (2026-12-25): **implemented** (see [`README.md`](README.md), status
+2026-11-07, and [`../delta_seam_study/`](../delta_seam_study/README.md)). Kept as
+the design record.
+
+Status when the design was written: **banked, not started.** Build only after pending work is pushed and
 `RunAll` is confirmed green. This is a validated feature project, not a quick fix.
 
 ## Problem (measured, not theoretical)

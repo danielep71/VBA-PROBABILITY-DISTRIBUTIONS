@@ -1,12 +1,6 @@
-# Demo workbook shell
+# Demo workbook
 
-The shell of #253: the page, the navigation bar, the Ribbon and the sheet map
-that the demo workbook keeps. `tools/demobuild/build_demo.py` builds this shell
-alone, with placeholder sheets. It is not a release asset. The demo workbook
-itself, with the eight thematic sheets (#254–#261) and Home and README written
-at build time, is built from `src/workbook/PROBDIST_Template.xlsx` as
-[EXPLORER.md](EXPLORER.md) describes. Its Ribbon is documented in
-[RIBBON.md](RIBBON.md). No library kernel is changed.
+How to download and verify the released demo workbook, and how it is built.
 
 ## Download
 
@@ -23,10 +17,20 @@ Excel before it is attached ([RELEASING.md](../../RELEASING.md#demo-workbook)).
 A workbook built from any other commit, such as a workflow artifact, is a test
 build, not a release. Only 64-bit Excel 16.0 has been tested.
 
-## User-supplied baseline
+## Shell builder
 
-On 2026-11-17 the user supplied `Probability-Distributions-Demo.xlsm` and
-instructed us to use it. A fresh build at commit
+The shell of #253: the page, the navigation bar, the Ribbon and the sheet map
+that the demo workbook keeps. `tools/demobuild/build_demo.py` builds this shell
+alone, with placeholder sheets. It is not a release asset. The demo workbook
+itself, with the eight thematic sheets (#254–#261) and Home and README written
+at build time, is built from `src/workbook/PROBDIST_Template.xlsx` as
+[EXPLORER.md](EXPLORER.md) describes. Its Ribbon is documented in
+[RIBBON.md](RIBBON.md). No library kernel is changed.
+
+## Maintainer-supplied baseline
+
+On 2026-11-17 the maintainer supplied `Probability-Distributions-Demo.xlsm`
+and selected it as the baseline. A fresh build at commit
 `2da91db696da6fa45509eeb5ed21ee1385d5886e` is byte-identical to that file.
 The exact digest and comparison record are in
 [reference/user-workbook.json](reference/user-workbook.json).
@@ -34,7 +38,8 @@ The exact digest and comparison record are in
 Preserve this workbook's presentation, sheet structure and navigation when
 adding the thematic examples. The supplied file is already represented by
 the committed sources; no binary replacement or reverse-engineered override
-is needed. This selection does not close the outstanding runtime checks.
+is needed. The runtime checks were completed later (see the acceptance records
+in [reference/](reference/)).
 
 ## Build
 
@@ -79,7 +84,7 @@ and its sheet-style contract. The demo takes these from it:
 | Ribbon | One tab with a keytip; a Navigate group with a Go to split button (the button opens Home, the menu lists every sheet under section separators, with tooltips) and the Navigation bar toggle. Callbacks named as in the template: `RibbonOnLoad`, `RibbonAction`, `RibbonGoTo`, `RibbonGetEnabled`, `RibbonToggle`, `RibbonGetPressed`, with `RibbonSheet` mapping an entry to a CodeName. |
 | Home | First tab, last entry of the bar. Three tables: what the workbook shows, how to use it, and a link to every sheet with its section. |
 | Tab names and colours | Plain names without numbers; one colour per role, as the template's sheet-style contract gives them. |
-| Protection | Every sheet protected without a password; workbook structure locked. |
+| Protection | Home and README protected without a password; the eight thematic sheets, Explorer included, are not protected ([#600](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/600)); workbook structure locked. |
 | Saving | The workbook is always saved with the bar shown (`Workbook_BeforeSave`, `Workbook_AfterSave`). |
 
 Not taken, because the demo has nothing for them yet: the Calculation split
@@ -112,7 +117,9 @@ entry point rather than restoring uncertified embedded code.
   No timer or shortcut is set.
 - Sheets are protected against unintended edits, without a password, and the
   structure is locked so that tabs cannot be renamed under the links. This is
-  an editing aid, not a security boundary. All cells are currently locked.
+  an editing aid, not a security boundary. In the shell every sheet is protected
+  and all cells are locked. In the released demo workbook only Home and README
+  are protected; protection of the thematic sheets is tracked in #600.
 - The links of the bar and of Home target defined names (`nav_<CodeName>`), so
   they work with macros disabled.
 
@@ -164,8 +171,10 @@ the fourteen reports of the runner, the delivery check and the thirteen manual
 checks, all PASS on the workbook with SHA-256 `10E6522D…D8B6`, in 64-bit
 Excel 16.0 only. The release file of v1.0.1, built from the tag, has its own
 record, [reference/excel-acceptance-2026-12-25.json](reference/excel-acceptance-2026-12-25.json):
-the same reports, delivery check and manual checks, all PASS on the workbook with
-SHA-256 `E6FF15AC…3C5E`, with one known layout issue (#595). The documentation screenshots are described in
+the same reports, delivery check and manual checks on the workbook with SHA-256
+`E6FF15AC…3C5E`, recorded as PASS, with one known layout issue (#595). One manual
+item, typing over a formula cell of the Explorer sheet, is now marked
+`NOT_VERIFIED`: that sheet is not protected (#600). The documentation screenshots are described in
 [Documentation screenshots](#documentation-screenshots).
 
 ## Visual review

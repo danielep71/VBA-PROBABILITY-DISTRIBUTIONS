@@ -21,9 +21,9 @@ cannot meet?
 
 | Item | Where | What it does |
 |---|---|---|
-| `K_STATS_Beta_Survival` | `src/M_STATS_PROBDIST_CONTINUOUS.bas` | Calls `PROB_TryBetaRegularized(1 - X, X, Beta, Alpha)`: the swapped incomplete beta I_{1-x}(b, a). |
+| `K_STATS_Beta_Survival` | `src/modules/M_STATS_PROBDIST_CONTINUOUS.bas` | Calls `PROB_TryBetaRegularized(1 - X, X, Beta, Alpha)`: the swapped incomplete beta I_{1-x}(b, a). |
 | `K_STATS_Beta_Cumulative` | same | Calls `PROB_TryBetaRegularized(X, 1 - X, Alpha, Beta)`. |
-| `PROB_TryBetaRegularized` | `src/M_STATS_PROBDIST_SPECIALFUNCS.bas` | Prefactor Bt = X^A Y^B / B(A, B). Below A + B = 1000 (`PROB_IBETA_LOADER_MIN_SHAPE`) it is `Exp(A Log X + B Log Y - PROB_LogBeta(A, B))`; at and above, the Loader decomposition `PROB_TryBetaLogPdf`. Then the continued fraction: `Bt * CF / A` directly when X < (A + 1) / (A + B + 2), otherwise `1 - Bt * CF / B`. |
+| `PROB_TryBetaRegularized` | `src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas` | Prefactor Bt = X^A Y^B / B(A, B). Below A + B = 1000 (`PROB_IBETA_LOADER_MIN_SHAPE`) it is `Exp(A Log X + B Log Y - PROB_LogBeta(A, B))`; at and above, the Loader decomposition `PROB_TryBetaLogPdf`. Then the continued fraction: `Bt * CF / A` directly when X < (A + 1) / (A + B + 2), otherwise `1 - Bt * CF / B`. |
 | `PROB_TryBetaContinuedFraction` | same | Modified Lentz; stops when abs(Del - 1) <= `PROB_NUM_EPS` (3E-14). |
 | `PROB_LogBeta` | same | For ratio >= 0.1: `PROB_LogGamma(A) + PROB_LogGamma(B) - PROB_LogGamma(A + B)`. |
 | `PROB_LogGamma` | same | Lanczos g = 7, n = 9, with coefficients written as 15-significant-digit literals (`PROB_LANCZOS_P0` to `P8`). |

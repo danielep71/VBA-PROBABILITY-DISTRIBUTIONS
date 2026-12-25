@@ -51,9 +51,10 @@ orders of magnitude. Seams — the CF route switch at every fitting df, and
 both edges of the adopted predicate — were probed below, at and above.
 
 **Dispatch:** `df ≥ 1E5 AND |t| ≤ 8` → order-5 expansion; otherwise the
-existing route. The CF is retained outside the region, where it is not
-accurate to the bound: below df 1E5 it errs by up to 3.16E-12 (Excel), and
-above |t| = 8 it erred by up to 7.8E-10 at df 1E8 (Excel) until #213 gave it
+existing route. The CF is retained outside the region, where it was not
+accurate to the bound: below df 1E5 it erred by up to 3.16E-12 (Excel) until
+#365 replaced it, for df from 1999 and |t| up to 16, by the pair fraction
+(`BELOW1E5_RESULT.md`), and above |t| = 8 it erred by up to 7.8E-10 at df 1E8 (Excel) until #213 gave it
 an exact-pair argument (3.4E-15 since). Both
 are recorded in `numerical_limitations.csv`
 (`IncompleteBeta.StudentTLargeDFFarTail`, `StudentT.LargeDFSeamMonotonicity`).
@@ -105,6 +106,13 @@ are recorded in `numerical_limitations.csv`
 | `SEAM_STUDY.md` | Excel behaviour across the df = 1E5 and \|t\| = 8 seams (#210) |
 | `seam_study.py` | appends the 130 seam rows to `tchi_large_df` and checks them |
 | `seam_results.json` | every seam measurement |
+| `ABOVE8_PREREGISTRATION.md` | the fix of the tail above \|t\| = 8 at large df, registered before its Excel wave (#213) |
+| `above8_model.py`, `above8_study.py`, `test_above8.py` | its model, its rows and rules, and its CI fixture |
+| `ABOVE8_RESULT.md` | accepted |
+| `BELOW1E5_PREREGISTRATION.md` | the rule for the tail below df = 1E5, registered before its Excel wave (#365) |
+| `below1e5_model.py`, `below1e5_study.py`, `test_below1e5.py` | its model, its map, rows and rules, and its CI fixture |
+| `below1e5_results.json`, `below1e5_before.json`, `below1e5_excel.json` | the map, the observations before the rule and the Excel record |
+| `BELOW1E5_RESULT.md` | accepted |
 
 ## Production feasibility (finding F1)
 
@@ -164,6 +172,8 @@ VBA statement by statement on `PROB_NormalUpperTail` and
 - **Defect #213, resolved.** At `df = 1E7` near `q = −8` the inverse was
   1.29E-12 off, inside its 5E-15 contract's domain; it is within 1.2E-15
   since the tail above 8 was corrected (`ABOVE8_RESULT.md`).
+- **#365, resolved.** Below df = 1E5 the loss is mapped and corrected for
+  df from 1999, |t| up to 16; see `BELOW1E5_RESULT.md`.
 
 ## Oracle gap
 

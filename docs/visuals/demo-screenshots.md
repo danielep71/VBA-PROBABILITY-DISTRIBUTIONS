@@ -9,6 +9,10 @@ default inputs and the values desktop Excel computed with macros enabled.
 on one run; they certify no function. The accuracy evidence of the library is
 described in [EXCEL_CERTIFICATION.md](../EXCEL_CERTIFICATION.md).
 
+**Note, 2026-12-25.** These images predate the released v1.0.1 workbook;
+regenerate them from the release build after #595 (clipped headers on Discrete
+and Comparison).
+
 ## Where the images come from
 
 | Item | Value |

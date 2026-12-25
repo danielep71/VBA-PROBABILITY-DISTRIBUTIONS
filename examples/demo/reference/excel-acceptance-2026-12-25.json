@@ -253,7 +253,8 @@
       {
         "id": "protection",
         "check": "Explorer: typing over a formula cell is refused; an input cell accepts a value (then Ctrl+Z).",
-        "result": "PASS"
+        "result": "NOT_VERIFIED",
+        "note": "Corrected 2026-12-25 (#600): recorded as PASS on the day. The released workbook protects only Home and README, and this item cannot be confirmed for the Explorer sheet. The overall status fields are as recorded on the day. The copy attached to the release is not changed."
       },
       {
         "id": "python_fallback",

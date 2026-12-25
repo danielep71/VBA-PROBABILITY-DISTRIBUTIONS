@@ -282,7 +282,7 @@ byte-reproducible, so the published file must be the one that was accepted:
    Its status must be PASS; a `PASS_WITH_SKIPS` or FAIL stops the upload.
 4. Commit the acceptance record as
    `examples/demo/reference/excel-acceptance-<date>.json` on the next
-   development branch, as the record of 2026-12-20 does.
+   development branch, as the record of 2026-12-25 (v1.0.1) does.
 5. Attach the same file, unchanged, to the draft in step 10 and add its row,
    with size and SHA-256, to the asset table, with a link to the run.
 

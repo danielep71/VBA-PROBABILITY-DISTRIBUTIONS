@@ -90,7 +90,7 @@ python generate_reference_values.py --out reference_rows.csv
 # Changing the committed grid goes through promote_grid_rows.py (add rows,
 # patch metadata, accept a counted and reasoned set of reference changes,
 # retire rows) or migrate_references.py (audited references). Both are
-# report-only unless --write. Full clean regeneration is #32, not a v1.0.0 path.
+# report-only unless --write. Full clean regeneration is #32 (open, v1.0.2).
 
 # Phase 2 — observed (Excel)
 #   Import M_STATS_PROBDIST_ACCURACYEXPORT.bas into the workbook,

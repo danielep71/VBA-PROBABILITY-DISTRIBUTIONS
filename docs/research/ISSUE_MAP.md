@@ -5,6 +5,11 @@
 Planning snapshot: 2026-11-08, with the #307 row added on 2026-11-11. Live issues own status, dependencies, dates and
 acceptance criteria. This map is not a duplicate completion or release tracker.
 
+Note, 2026-12-25: the owner and milestone cells are as of the snapshot, and live
+issues win. Since then #175's prefactor repair closed it in v1.0.1, #173 closed,
+#163 is open in v1.0.2 and #314 closed in v1.0.0; a new routing study needs a new
+issue.
+
 | Research | Owning work | Intended use |
 | --- | --- | --- |
 | R01, R02: incomplete beta | [#175](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/175) | Compare candidate methods after diagnosing prefactor versus iteration error; v1.0.2 numerical maintenance |
