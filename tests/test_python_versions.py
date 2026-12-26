@@ -5,13 +5,14 @@ patch release in its top-level env, and every setup-python step reads it (or,
 in the minimum-python job, MINIMUM_PYTHON_VERSION). All workflows agree on the
 version. The minimum Python is the same series in the minimum-python job,
 mypy.ini, ruff.toml and tools/README.md, and every interpreter guard in the
-repository's Python (`sys.version_info < (X, Y)`) refuses exactly what is
+repository's tracked Python (`sys.version_info < (X, Y)`) refuses exactly what is
 below it, with a message naming it.
 """
 
 from __future__ import annotations
 
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -145,8 +146,11 @@ class RepositoryTest(unittest.TestCase):
         static = (WORKFLOWS / "static-checks.yml").read_text(encoding="utf-8")
         minimum = series(top_level_env(static)["MINIMUM_PYTHON_VERSION"][0])
         guards = 0
-        for path in sorted(ROOT.glob("**/*.py")):
-            if ".git" in path.parts or path == Path(__file__).resolve():
+        listed = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "*.py"],
+                                check=True, capture_output=True).stdout
+        tracked = sorted(ROOT / p for p in listed.decode("utf-8").split("\0") if p)
+        for path in tracked:
+            if path == Path(__file__).resolve():
                 continue
             lines = path.read_text(encoding="utf-8").splitlines()
             for number, line in enumerate(lines):
