@@ -435,9 +435,10 @@ Private Function ApplyNavigationBar( _
 '   Show or hide column A and the shape groups NAV_GROUP_TOP and
 '   NAV_GROUP_REST of every worksheet in one pass, with screen updating
 '   off, so the layout changes at once. A protected sheet is protected
-'   again for the user interface only, without a password, so that the
-'   macro can change it; an unprotected sheet stays unprotected. The
-'   workbook's Saved flag and screen updating are kept.
+'   again with the policy of M_STATS_PROBDIST_PROTECTION (for the user
+'   interface only, without a password), so that the macro can change
+'   it; an unprotected sheet stays unprotected. The workbook's Saved flag
+'   and screen updating are kept.
 '
 ' RETURNS
 '   The number of worksheets changed.
@@ -468,7 +469,7 @@ Private Function ApplyNavigationBar( _
         Application.ScreenUpdating = False
         For Each Sheet In ThisWorkbook.Worksheets
             If Sheet.ProtectContents Then
-                Sheet.Protect DrawingObjects:=True, Contents:=True, Scenarios:=True, UserInterfaceOnly:=True
+                M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
             End If
             Sheet.Columns(1).Hidden = Not Shown
             For Each Item In Sheet.Shapes

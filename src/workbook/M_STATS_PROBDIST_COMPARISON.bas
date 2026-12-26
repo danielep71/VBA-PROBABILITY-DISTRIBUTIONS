@@ -172,13 +172,13 @@ Public Sub RefreshComparison()
             End With
         End If
     End If
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     Exit Sub
 Failed:
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     On Error GoTo 0
     Err.Raise vbObjectError + 272, "RefreshComparison", Failure

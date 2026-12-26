@@ -147,9 +147,9 @@ def readme() -> dict[str, Any]:
                 row("Sheet colours", TAB_LEGEND),
                 row("Navigation", "Go to, the bar on the left and the links on Home open a sheet by its name. The "
                                   "bar and the links work with macros disabled."),
-                row("Protection", "Home and README are protected without a password, and the workbook structure is "
-                                  "locked so that the links keep working. This is an editing aid, not a security "
-                                  "boundary."),
+                row("Protection", "Every sheet is protected without a password: only the input cells can be "
+                                  "edited, and the formulas stay visible. The workbook structure is locked so that "
+                                  "the links keep working. This is an editing aid, not a security boundary."),
             ]),
             table("Build", [
                 row("Library", "VBA Probability Distributions, version {version}: the production modules of "

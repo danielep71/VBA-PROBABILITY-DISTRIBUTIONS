@@ -84,7 +84,7 @@ and its sheet-style contract. The demo takes these from it:
 | Ribbon | One tab with a keytip; a Navigate group with a Go to split button (the button opens Home, the menu lists every sheet under section separators, with tooltips) and the Navigation bar toggle. Callbacks named as in the template: `RibbonOnLoad`, `RibbonAction`, `RibbonGoTo`, `RibbonGetEnabled`, `RibbonToggle`, `RibbonGetPressed`, with `RibbonSheet` mapping an entry to a CodeName. |
 | Home | First tab, last entry of the bar. Three tables: what the workbook shows, how to use it, and a link to every sheet with its section. |
 | Tab names and colours | Plain names without numbers; one colour per role, as the template's sheet-style contract gives them. |
-| Protection | Home and README protected without a password; the eight thematic sheets, Explorer included, are not protected ([#600](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/600)); workbook structure locked. |
+| Protection | Every sheet protected without a password, only the plan inputs unlocked, formulas visible; workbook structure locked ([#600](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/600)). The v1.0.1 workbook protects only Home and README. |
 | Saving | The workbook is always saved with the bar shown (`Workbook_BeforeSave`, `Workbook_AfterSave`). |
 
 Not taken, because the demo has nothing for them yet: the Calculation split
@@ -118,8 +118,9 @@ entry point rather than restoring uncertified embedded code.
 - Sheets are protected against unintended edits, without a password, and the
   structure is locked so that tabs cannot be renamed under the links. This is
   an editing aid, not a security boundary. In the shell every sheet is protected
-  and all cells are locked. In the released demo workbook only Home and README
-  are protected; protection of the thematic sheets is tracked in #600.
+  and all cells are locked. From v1.0.2 every sheet of the demo workbook is
+  protected, and only the inputs of the sheet plans are unlocked (#600); the
+  v1.0.1 workbook protects only Home and README.
 - The links of the bar and of Home target defined names (`nav_<CodeName>`), so
   they work with macros disabled.
 

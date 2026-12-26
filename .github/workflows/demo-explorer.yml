@@ -114,6 +114,9 @@ jobs:
       - name: Apply the Home and README plan with native Excel objects
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\demobuild\Evolve-Home.ps1 -PackageDirectory test-results\demo
+      - name: Protect every sheet and the workbook structure, the last build step (#600)
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\demobuild\Protect-Package.ps1 -PackageDirectory test-results\demo
       - name: Remove the machine folder and the names from the delivered workbook (#262)
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\demobuild\Clear-PackageMetadata.ps1 -PackageDirectory test-results\demo

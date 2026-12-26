@@ -101,8 +101,9 @@ continuous one plots lines. Geometric and negative binomial count failures,
 not trials, and say so in their support text. Hypergeometric takes the sample
 size, the successes in the population and the population size.
 
-The Explorer sheet is unprotected, as in the template; the result cells are
-locked and the inputs are not. Reset inputs on the Ribbon asks for confirmation and
+The Explorer sheet is protected without a password, like every sheet of the
+workbook (#600): only the inputs D6:D16 can be edited, and the formulas stay
+visible and selectable. Reset inputs on the Ribbon asks for confirmation and
 restores Normal(0,1), probe 0, p = 0.95, 201 points and 6 decimals. Cancelling changes nothing.
 On every sheet with inputs the button resets that sheet only; on Home and README it is
 disabled. [RIBBON.md](RIBBON.md) documents every control of the Ribbon.

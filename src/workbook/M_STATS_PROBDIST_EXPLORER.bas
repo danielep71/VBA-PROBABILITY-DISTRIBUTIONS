@@ -243,13 +243,13 @@ Public Sub RefreshExplorer()
         Item.Chart.Axes(xlValue).TickLabels.NumberFormat = "General"
         Item.Chart.Axes(xlCategory).TickLabelPosition = xlTickLabelPositionLow
     Next Item
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     Exit Sub
 Failed:
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     On Error GoTo 0
     Err.Raise vbObjectError + 256, "RefreshExplorer", Failure
@@ -277,13 +277,13 @@ Public Sub ApplyDecimals(ByVal Sheet As Worksheet)
     Else
         Sheet.Range(X_CELLS).NumberFormat = Pattern
     End If
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Exit Sub
 Failed:
     ' Protect the sheet again as it was found, then pass the error to the caller.
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     On Error GoTo 0
     Err.Raise vbObjectError + 260, "ApplyDecimals", Failure
 End Sub
@@ -312,13 +312,13 @@ Public Sub ApplyParameterMessages(ByVal Sheet As Worksheet)
             .ShowError = True
         End With
     Next Slot
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Exit Sub
 Failed:
     ' Protect the sheet again as it was found, then pass the error to the caller.
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     On Error GoTo 0
     Err.Raise vbObjectError + 261, "ApplyParameterMessages", Failure
 End Sub

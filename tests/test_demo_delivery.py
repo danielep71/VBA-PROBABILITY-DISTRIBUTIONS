@@ -18,10 +18,30 @@ PACKAGE_TEST = ROOT / "ci" / "Test-DemoPackage.ps1"
 EVOLVE_HOME = ROOT / "tools" / "demobuild" / "Evolve-Home.ps1"
 CLEAR = ROOT / "tools" / "demobuild" / "Clear-PackageMetadata.ps1"
 DESKTOP = ROOT / "tools" / "demobuild" / "Record-DesktopAcceptance.ps1"
+PROTECT = ROOT / "tools" / "demobuild" / "Protect-Package.ps1"
 
 CLEAN_CORE = ('<cp:coreProperties xmlns:cp="c" xmlns:dc="d"><dc:creator></dc:creator>'
               '<cp:lastModifiedBy></cp:lastModifiedBy></cp:coreProperties>')
-CLEAN_BOOK = '<workbook><workbookPr codeName="ThisWorkbook"/></workbook>'
+MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+LOCK = '<workbookProtection lockStructure="1"/>'
+
+
+def book_xml(lock=LOCK):
+    return (f'<workbook xmlns="{MAIN}" xmlns:r="{REL}"><workbookPr codeName="ThisWorkbook"/>{lock}'
+            '<sheets><sheet name="Home" sheetId="1" r:id="rId1"/><sheet name="Tails" sheetId="2" r:id="rId2"/>'
+            '</sheets></workbook>')
+
+
+CLEAN_BOOK = book_xml()
+GUARD = '<sheetProtection sheet="1" objects="1" scenarios="1"/>'
+STYLES = (f'<styleSheet xmlns="{MAIN}"><cellXfs count="2"><xf/><xf applyProtection="1">'
+          '<protection locked="0"/></xf></cellXfs></styleSheet>')
+
+
+def sheet_xml(cells=("D6", "D7", "D8"), guard=GUARD, locked="E1"):
+    data = "".join(f'<c r="{ref}" s="1"/>' for ref in cells) + f'<c r="{locked}"/>'
+    return f'<worksheet xmlns="{MAIN}"><sheetData><row r="1">{data}</row></sheetData>{guard}</worksheet>'
 
 
 def make_package(directory, core=CLEAN_CORE, book=CLEAN_BOOK, extra=None):
@@ -31,10 +51,17 @@ def make_package(directory, core=CLEAN_CORE, book=CLEAN_BOOK, extra=None):
         package.writestr("docProps/core.xml", core)
         package.writestr("xl/workbook.xml", book)
         package.writestr("xl/_rels/workbook.xml.rels",
-                         '<Relationships><Relationship Target="styles.xml"/></Relationships>')
+                         '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/>'
+                         '<Relationship Id="rId2" Target="worksheets/sheet2.xml"/>'
+                         '<Relationship Id="rId3" Target="styles.xml"/></Relationships>')
         package.writestr("xl/vbaProject.bin", b"C:\\Windows\\System32\\stdole2.tlb")
-        for name, data in (extra or {}).items():
+        parts = {"xl/styles.xml": STYLES, "xl/worksheets/sheet1.xml": sheet_xml(cells=()),
+                 "xl/worksheets/sheet2.xml": sheet_xml()}
+        parts.update(extra or {})
+        for name, data in parts.items():
             package.writestr(name, data)
+    (directory / "tails-plan.json").write_text(json.dumps({"sheet": "Tails", "layout": {"inputs": "D6:D8"}}),
+                                               encoding="utf-8")
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
@@ -108,6 +135,40 @@ class DeliveryTests(unittest.TestCase):
         _, failures = self.run_check(extra={"xl/vbaProject.bin": b"C:\\Users\\someone\\lib.tlb"})
         self.assertIn("user path in xl/vbaProject.bin", failures)
 
+    def test_unprotected_sheet_fails(self):
+        _, failures = self.run_check(extra={"xl/worksheets/sheet2.xml": sheet_xml(guard="")})
+        self.assertIn("Tails: the sheet is not protected", failures)
+
+    def test_sheet_protection_without_objects_fails(self):
+        guard = '<sheetProtection sheet="1" scenarios="1"/>'
+        _, failures = self.run_check(extra={"xl/worksheets/sheet1.xml": sheet_xml(cells=(), guard=guard)})
+        self.assertIn("Home: sheetProtection objects is not set", failures)
+
+    def test_password_fails(self):
+        guard = '<sheetProtection password="CC3D" sheet="1" objects="1" scenarios="1"/>'
+        _, failures = self.run_check(extra={"xl/worksheets/sheet2.xml": sheet_xml(guard=guard)},
+                                     book=book_xml('<workbookProtection workbookPassword="CC3D" lockStructure="1"/>'))
+        self.assertIn("Tails: the sheet protection has a password", failures)
+        self.assertIn("the workbook protection has a password", failures)
+
+    def test_unlocked_structure_fails(self):
+        _, failures = self.run_check(book=book_xml(lock=""))
+        self.assertIn("the workbook structure is not protected", failures)
+
+    def test_unlocked_cell_outside_the_plan_fails(self):
+        _, failures = self.run_check(extra={"xl/worksheets/sheet2.xml": sheet_xml(cells=("D6", "D7", "D8", "F9")),
+                                            "xl/worksheets/sheet1.xml": sheet_xml(cells=("C5",))})
+        self.assertIn("Tails: 1 unlocked cell(s) outside the plan inputs", failures)
+        self.assertIn("Home: 1 unlocked cell(s) outside the plan inputs", failures)
+
+    def test_locked_plan_input_fails(self):
+        _, failures = self.run_check(extra={"xl/worksheets/sheet2.xml": sheet_xml(cells=("D6", "D7"))})
+        self.assertIn("Tails: 1 plan input cell(s) are locked", failures)
+
+    def test_cells_of(self):
+        self.assertEqual(check_delivery.cells_of("$D$6:D8"), {(6, 4), (7, 4), (8, 4)})
+        self.assertEqual(check_delivery.cells_of("AA1"), {(1, 27)})
+
     def test_missing_report_fails(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
@@ -118,6 +179,29 @@ class DeliveryTests(unittest.TestCase):
 
 
 class WiringTests(unittest.TestCase):
+    def test_protection_is_the_last_build_step(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        protect = text.index("tools\\demobuild\\Protect-Package.ps1")
+        self.assertGreater(protect, text.index("Evolve-Home.ps1"))
+        self.assertLess(protect, text.index("Clear-PackageMetadata.ps1"))
+        self.assertLess(protect, text.index("ci\\Test-UdfRegistration.ps1"))
+
+    def test_protection_follows_the_plans_without_a_password(self):
+        text = PROTECT.read_text(encoding="utf-8")
+        self.assertIn("'*-plan.json'", text)
+        self.assertIn("$sheet.Cells.Locked = $true", text)
+        self.assertIn("$sheet.Range($range).Locked = $false", text)
+        self.assertIn("$sheet.Protect($missing, $true, $true, $true, $false)", text)
+        self.assertIn("$book.Protect($missing, $true, $false)", text)
+        self.assertNotIn("Password", text.replace("Protect(Password", ""))
+
+    def test_the_package_test_exempts_no_sheet(self):
+        text = PACKAGE_TEST.read_text(encoding="utf-8")
+        self.assertNotIn("'shExplorer', 'shProbability'", text)
+        for field in ("saved_protection", "macro_enabled_protection", "protection_after_save"):
+            self.assertIn(f"$report.{field} = 'PASS'", text)
+        self.assertIn("$sheet.ProtectionMode", text)
+
     def test_workflow_runs_the_check_on_the_uploaded_evidence(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("python tools/demobuild/check_delivery.py test-results/demo", text)

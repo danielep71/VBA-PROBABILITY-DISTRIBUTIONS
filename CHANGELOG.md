@@ -106,6 +106,7 @@ Use only the categories needed by a release.
 ### Fixed
 
 - `tools/setup_repository.py` refuses Python below 3.11, the documented and CI-tested minimum; it accepted 3.10 (#220). A test binds every interpreter guard in the repository's Python to that minimum.
+- Demo workbook: every sheet is saved protected, without a password, with only the input ranges of the sheet plans unlocked and the formulas visible, and the workbook structure is locked in the file (#600, part 1). `tools/demobuild/Protect-Package.ps1` is the last build step; `M_STATS_PROBDIST_PROTECTION` holds the one protection policy, and `Workbook_Open` restores the user-interface-only mode, which Excel does not save, before the sheets' open handlers write to them. `ci/Test-DemoPackage.ps1` no longer exempts the eight thematic sheets, and `check_delivery.py` reads the saved protection and the unlocked cells from the package.
 
 ## [1.0.1] - 2027-01-15
 
