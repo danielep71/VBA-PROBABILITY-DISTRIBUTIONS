@@ -534,8 +534,8 @@ def run(args: argparse.Namespace, call: Call = api, now: datetime | None = None)
 
 
 def main() -> int:
-    if sys.version_info < (3, 10):
-        print('ERROR: Python 3.10 or later is required.', file=sys.stderr)
+    if sys.version_info < (3, 11):
+        print('ERROR: Python 3.11 or later is required.', file=sys.stderr)
         return 2
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)

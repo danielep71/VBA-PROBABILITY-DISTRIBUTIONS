@@ -194,7 +194,7 @@ visibility, merge methods and repository features, the five security features,
 six GitHub Actions settings, and the five repository rulesets with their required checks and allowed merge
 methods. [SETTINGS.md](../docs/repo_governance/SETTINGS.md) explains each
 value. It calls the REST API through an authenticated `gh` CLI and needs
-the documented minimum, Python 3.11 (the script itself still accepts 3.10).
+the documented minimum, Python 3.11; it refuses older interpreters.
 
 ```bash
 python3 tools/setup_repository.py                  # preview: differences and the plan; read-only
