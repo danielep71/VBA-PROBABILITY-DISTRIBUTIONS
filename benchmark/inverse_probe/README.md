@@ -28,7 +28,7 @@ kept their previously validated caps:
 
 These separate inverse caps no longer exist. On this probe's evidence the
 inverses now share the forward caps `PROB_F_MAX_DF` (1E10), `PROB_T_MAX_DF`
-(1E8) and `PROB_CHI_MAX_DF` (1E8) in `src/M_STATS_PROBDIST_TFAMILY.bas`.
+(1E8) and `PROB_CHI_MAX_DF` (1E8) in `src/modules/M_STATS_PROBDIST_TFAMILY.bas`.
 
 ## Approach
 

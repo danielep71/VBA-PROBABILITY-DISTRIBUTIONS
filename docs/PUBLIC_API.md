@@ -237,7 +237,7 @@ files and fails closed. `benchmark/check_module_lists.py` separately reports an
 untracked `.bas` file under `src/modules/` or `tests/`, and binds the Excel evidence
 policy to the same tracked modules.
 
-The v1.0.0 baseline contains **112 declarations**.
+The baseline contains **112 declarations**, unchanged from v1.0.0 to v1.0.1.
 
 The manifest deliberately does not equate VBA `Public` scope with product API
 scope. `PROB_*` routines may be `Public` inside `Option Private Module` modules
@@ -309,7 +309,7 @@ intentional API change:
 6. commit the source, tests, documentation, changelog, and reviewed baseline in
    the same change set.
 
-Once a stable release exists, removing or incompatibly changing a supported
+Since v1.0.0, removing or incompatibly changing a supported
 signature is a breaking change. Adding a new supported worksheet function is an
 API addition and must also be explicit rather than slipping through an internal
 numerical change.

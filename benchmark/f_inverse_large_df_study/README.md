@@ -72,7 +72,10 @@ stray copy of `PREREGISTRATION.md` in `t_density_large_df/`; removed in
 | File | Role |
 | --- | --- |
 | `PREREGISTRATION.md` | frozen design, with §0 disclosure |
-| `FIX_COMPARISON_PREREGISTRATION.md` | frozen protocol for the prospective fix comparison (not yet executed) |
+| `FIX_COMPARISON_PREREGISTRATION.md` | frozen protocol for the prospective fix comparison (executed; see `fix_comparison/`) |
+| `fix_comparison/` | the executed fix comparison: tight CF, stagnation, tail-aware and pair-CF screens; P4 accepted. Its dated statements that #35 remains open predate the closure |
+| `production/` | the pair reconstruction's production registration and result (#35) |
+| `cost/` | #359, a cheaper beta inverse: fit sweep, registration and result (rejected by its rules, adopted all the same by the maintainer) |
 | `f_inverse_model.py` | seven-component swappable model |
 | `run_isolation.py` | applies §5–6 mechanically; writes `results.json` |
 | `results.json` | faithfulness, both sweeps, per-component verdicts, post-hoc |

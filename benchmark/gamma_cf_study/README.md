@@ -93,3 +93,19 @@ the remaining domains and callers, permanent VBA regressions and a fresh
 exact-source Excel wave. The historical #23 ladder and global holdout remain
 unchanged. These revealed coordinates cannot be reused as an untouched set
 when tuning another candidate.
+
+*Status after #242 and #289 (note of 2026-12-25).* #26 is closed. The B6/B7 work,
+the scaled-kernel VBA waves and the public-caller results are under
+[`coverage/`](coverage/); PR #242 put the scaled kernel into production, and
+[`MAIN_GRID_PROMOTION.md`](MAIN_GRID_PROMOTION.md) records the promotion of the
+X=2 ladder. The status above describes B1 only.
+
+## Index of `coverage/`
+
+- B6 and B7: [`CALLERS`](coverage/CALLERS.md), [`RESULT`](coverage/RESULT.md), [`B7_PROTOCOL`](coverage/B7_PROTOCOL.md), [`B7_RESULT`](coverage/B7_RESULT.md), [`CAP_SEAM_RESULT`](coverage/CAP_SEAM_RESULT.md), [`DIRECT_Q_DIAGNOSIS`](coverage/DIRECT_Q_DIAGNOSIS.md)
+- Precision: [`PRECISION_PROTOCOL`](coverage/PRECISION_PROTOCOL.md), [`PRECISION_RESULT`](coverage/PRECISION_RESULT.md), [`PRECISION_V2_PROTOCOL`](coverage/PRECISION_V2_PROTOCOL.md), [`PRECISION_V2_RESULT`](coverage/PRECISION_V2_RESULT.md), [`CF_ENCLOSURE_REVIEW`](coverage/CF_ENCLOSURE_REVIEW.md)
+- Extended Gamma: [`EXTENDED_GAMMA_PROTOCOL`](coverage/EXTENDED_GAMMA_PROTOCOL.md), [`EXTENDED_GAMMA_REVIEW`](coverage/EXTENDED_GAMMA_REVIEW.md), [`EXTENDED_GAMMA_VBA_RESULT`](coverage/EXTENDED_GAMMA_VBA_RESULT.md)
+- Wide Gamma: [`WIDE_GAMMA_PROTOCOL`](coverage/WIDE_GAMMA_PROTOCOL.md), [`WIDE_GAMMA_RESULT`](coverage/WIDE_GAMMA_RESULT.md), [`WIDE_GAMMA_VBA_PROTOCOL`](coverage/WIDE_GAMMA_VBA_PROTOCOL.md), [`WIDE_ORACLE_COMPLETION`](coverage/WIDE_ORACLE_COMPLETION.md), [`WIDE_UPPER_ORACLE_COMPLETION`](coverage/WIDE_UPPER_ORACLE_COMPLETION.md)
+- Scaled arithmetic: [`SCALED_DD_REVIEW`](coverage/SCALED_DD_REVIEW.md), [`SCALED_DD_VBA_PROTOCOL`](coverage/SCALED_DD_VBA_PROTOCOL.md), [`SCALED_DD_VBA_RESULT`](coverage/SCALED_DD_VBA_RESULT.md), [`SCALED_GAMMA_REVIEW`](coverage/SCALED_GAMMA_REVIEW.md), [`SCALED_GAMMA_VBA_PROTOCOL`](coverage/SCALED_GAMMA_VBA_PROTOCOL.md), [`SCALED_GAMMA_VBA_RESULT`](coverage/SCALED_GAMMA_VBA_RESULT.md), [`SCALED_PRODUCT_REVIEW`](coverage/SCALED_PRODUCT_REVIEW.md), [`SCALED_PRODUCT_VBA_PROTOCOL`](coverage/SCALED_PRODUCT_VBA_PROTOCOL.md), [`SCALED_PRODUCT_VBA_RESULT`](coverage/SCALED_PRODUCT_VBA_RESULT.md)
+- Public functions: [`PUBLIC_GAMMA_PROTOCOL`](coverage/PUBLIC_GAMMA_PROTOCOL.md), [`PUBLIC_GAMMA_RESULT`](coverage/PUBLIC_GAMMA_RESULT.md), [`PUBLIC_FRESH_PROTOCOL`](coverage/PUBLIC_FRESH_PROTOCOL.md), [`PUBLIC_REFERENCE_COMPLETION`](coverage/PUBLIC_REFERENCE_COMPLETION.md), [`PUBLIC_EXPORT_RESULT`](coverage/PUBLIC_EXPORT_RESULT.md)
+- Other: [`VBA_FIDELITY_PROTOCOL`](coverage/VBA_FIDELITY_PROTOCOL.md), [`REVIEW_FIX_PREDICTIONS`](coverage/REVIEW_FIX_PREDICTIONS.md)

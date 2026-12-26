@@ -91,14 +91,13 @@ Provenance: original project-authored layout and prose; facts from the
 repository's own files; no external artwork or data. API inspection baseline:
 `release/1.0.1` at `810830e`.
 
-## Integration and reuse
+## Where it is used
 
-| Figure | Wiki page candidates |
+| Figure | Wiki page |
 | --- | --- |
-| Module map | Module-Reference, Repository-Structure, Architecture |
-| Call flow | Error-Handling-and-Diagnostics, Getting-Started |
-| Accuracy tiers | Benchmarking-and-Accuracy-Contracts, Accuracy-Envelopes-and-Validated-Domains |
-| Evidence pipeline | Testing-and-Regression-Harness, Excel-VBA-CI, Evidence-and-Provenance |
+| Module map | Module-Reference |
+| Call flow | Error-Handling-and-Diagnostics |
+| Accuracy tiers | Benchmarking-and-Accuracy-Contracts |
+| Evidence pipeline | Evidence-and-Provenance |
 
-The wiki edits are delivered separately; the user manual (#264) and the demo
-documentation can reuse the same files.
+The demo documentation can reuse the same files.

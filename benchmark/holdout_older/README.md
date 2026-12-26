@@ -14,6 +14,12 @@ calibrate a threshold.
 | `check_holdout_older_summary.py` | Fails when the committed summary differs from a re-run on the committed grid and registry, or when a row is neither scored nor covered by a `characterization_only` contract. Runs in `../test_evidence_tools.py`. |
 | `test_analyze_holdout_older.py` | Fixture proof that a stale, hand-edited or missing summary fails the check, and so does a row with no disposition. |
 
+## Status, 2026-12-01
+
+Re-exported at `ff0a50c` (evidence `ccab997`); 63 PASS, 0 FAIL across 63
+contracts. `Beta_Survival(0.82, 2.7, 3.4)` measures 1.8E-16 after #175. The
+2026-11-07 status below is history.
+
 ## Status, 2026-11-07
 
 The grid was re-exported from Excel at `7fb08ae` (Excel VBA Regression run

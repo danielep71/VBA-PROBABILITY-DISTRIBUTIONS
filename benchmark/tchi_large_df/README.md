@@ -49,6 +49,17 @@ normal, with `|t_cdf(x, df) - Phi(x)| ~ C(x)/df`. Consequences:
   scoped follow-up), and shipping an under-precision reference would violate the
   project's self-check-before-ship rule.
 
+  *Note, 2026-12-25.* The sentence on the central band describes the grid of this
+  study. The public Chi-square surfaces now reject df above `PROB_CHI_MAX_DF` =
+  1E8, the end of the measured range. The band 1E6..1E8 has contracts of its own
+  (`envelope_domain` in `../accuracy_contracts.csv`; see
+  [`../envelope_probe/`](../envelope_probe/README.md) and
+  [`../chisq_reference_study/`](../chisq_reference_study/README.md)), and nothing
+  is claimed above 1E8 (`IncompleteGamma.ChiSquareLargeDF` in
+  `../numerical_limitations.csv`). #5 found that the band above 1E8 is not
+  reached rather than unmeasured: the lower-tail series would need more terms
+  than `PROB_GAMMA_MAX_ITER` allows, so the `Try` contract refuses with `#NUM!`.
+
 `generate_tchi_large_df.py` asserts the WH validation and drops any
 non-self-consistent row before writing the grid.
 
@@ -123,7 +134,7 @@ and no limit is introduced without evidence.
 
 The `1E100` acceptance described above no longer holds. The measured envelope
 (`benchmark/envelope_probe`) set `PROB_T_MAX_DF = PROB_CHI_MAX_DF = 1E8` in
-`src/M_STATS_PROBDIST_TFAMILY.bas`, and the public surfaces reject larger df
+`src/modules/M_STATS_PROBDIST_TFAMILY.bas`, and the public surfaces reject larger df
 with `CVErr(xlErrNum)`. Every Student-t row and every Chi-square row above
 df 1E8 in this grid (146 rows) now observes `ERROR`. The rows at or below 1E8
 are the Student-t rows at df 1E5..1E8, including the seam rows.

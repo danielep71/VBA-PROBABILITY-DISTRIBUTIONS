@@ -9,12 +9,15 @@ cannot fix it, and the remediation that would.
 `PROB_LogGammaDelta` now exists, and `PROB_LogBeta` has two regimes: below
 `PROB_LOGBETA_STABLE_RATIO` (0.1) it uses `LogGamma(Small) -
 PROB_LogGammaDelta(Large, Small)`, and above it the defining identity
-(`src/M_STATS_PROBDIST_SPECIALFUNCS.bas`). The one-term asymptotic branch is
+(`src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas`). The one-term asymptotic branch is
 gone. The fix is validated in [`delta_seam_study`](../delta_seam_study/README.md),
 with the contracts `PROB_LogBeta.all.log_abs` (2E-13 absolute) and
 `LogGammaDelta.all.output` (5E-14 relative) in `accuracy_contracts.csv`. The
 expected-limitation test is gone. The observations in this study's grid predate
 the fix: they measure the old three-route implementation, not the current one.
+
+The design as written before the work is kept in
+[`LogGammaDelta_design.md`](LogGammaDelta_design.md).
 
 ## Purpose
 

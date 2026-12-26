@@ -3,7 +3,8 @@
 **Status: #307 closed; continued under #314 (see below).** #307 was closed on 2026-11-11 under the maintainer's
 revised scope ([current disposition](../../docs/research/GAMMA_PERFORMANCE_STATUS.md)).
 No routing rule ships: the frozen A2 = 10,000 rule is rejected (below), and
-the 117-point routing holdout remains unevaluated. The repaired binary64
+the 117-point routing holdout was not evaluated under #307; it was evaluated under
+#314 (below). The repaired binary64
 routines that #312 generated into production were never called by a public
 function and left production after the closure; `b64_route_vba.py`
 still reproduces them byte for byte. Statements in the dated documents below
@@ -67,14 +68,14 @@ limit of 0.2 ms per call. That rule stays rejected; a new one is registered.
 | [`HOLDOUT_ROUTE_RESULT.md`](HOLDOUT_ROUTE_RESULT.md) | The result: accepted. Predictions against the outcome, and the cost per call |
 | `test_holdout_route.py` | Fixtures for the rule, the probe construction and each acceptance rule, on revealed shapes only |
 
-## Phase B checkpoint
+## Phase B checkpoint (under #307, before #314)
 
 The [frozen A2=10000 rule](ROUTING_RULE.md) is rejected by a
 [development seam preflight](PHASE_B_PREFLIGHT.md): four CDF monotonicity
-regressions in the source-derived model. The holdout remains untouched and
-public routing remains unchanged.
+regressions in the source-derived model. The holdout remained untouched and
+public routing remained unchanged.
 
 [Transition development](TRANSITION_DEVELOPMENT.md) records the independent
 error diagnosis, a rejected one-sigma DD band, and the smaller-tail candidate
 that passes 48 triples but fails the wider neighboring-input replay. The
-holdout remains untouched; further fast-kernel arithmetic work is required.
+holdout remained untouched; further fast-kernel arithmetic work was required.

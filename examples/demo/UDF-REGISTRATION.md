@@ -58,7 +58,7 @@ state. The full Explorer workflow also passed. Its tested workbook digest was
 A later edit corrects only a copied return-count comment, with no executable
 change. The module's API coverage test also passes after that edit.
 
-The user-selected workbook was updated separately, preserving every package
+A maintainer-supplied workbook was patched separately, preserving every package
 part except `xl/vbaProject.bin`, all existing module source except one inserted
 startup call, and its existing Explorer initialization. Its source digest is
 `e9008d8fe4b8390659ed6f8655c2c63688774a2dabb0b4322537b3433c5041bb`;
@@ -66,4 +66,4 @@ the delivered digest is
 `b225bfcf5b2b33f5a54094b6ac8f37093626426a868945dca9c181362c4a06c9`.
 That patch has ZIP, extracted-source and unchanged-part checks. The native
 Excel evidence above applies to the repository-built workbook and registration
-module; the separately patched user workbook was not reopened on that host.
+module; the separately patched workbook was not reopened on that host.

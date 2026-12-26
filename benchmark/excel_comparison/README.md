@@ -21,7 +21,8 @@ quoted CSV; the generator asserts no field contains a pipe.
 
 ## Coverage
 
-29 cases across all 15 families. Each family contributes a body point where
+29 cases across 15 of the 17 distribution surfaces (no Geometric case; the normal
+rows use NormalStandard). Each family contributes a body point where
 Excel is expected to match exactly, and where one exists a deep-tail or
 extreme-parameter point.
 

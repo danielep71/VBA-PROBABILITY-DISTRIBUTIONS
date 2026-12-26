@@ -100,6 +100,8 @@ Use only the categories needed by a release.
 ### Changed
 
 - After the publication of v1.0.1 on 2026-12-25 (#591): the project webpage links the v1.0.1 release, its demo workbook and its user manual PDF, states the known layout issue of the demo (#595) and drops the "in preparation" notice (#252); `SECURITY.md` gives the publication date; the acceptance record of the release file, `examples/demo/reference/excel-acceptance-2026-12-25.json` (#262), is linked from the demo README. The changelog section of v1.0.1 keeps the date 2027-01-15 fixed before tagging, since a tagged release is not edited.
+- `release/1.0.2` is the active release branch (#605): Dependabot targets it, and the pull request template, `CONTRIBUTING.md`, `SECURITY.md`, `RELEASING.md` and the label guide name it. `release/1.0.1` was deleted after the publication of v1.0.1.
+- Stale statements in the Markdown documents corrected after v1.0.1 (#606): the demo workbook and Probability Lab documents, the figure notes, old `src/` source paths, the status notes of the numerical studies and a few technical facts (binary allowlist, `Option Private Module`, Python workflows). Dated records keep their earlier statuses as history. In the acceptance record of the v1.0.1 demo workbook, the manual check that typing over an Explorer formula cell is refused is corrected from `PASS` to `NOT_VERIFIED`, since that sheet is not protected (#600).
 
 ## [1.0.1] - 2027-01-15
 

@@ -1,5 +1,8 @@
 # Gamma precision: research applicability and remaining gates
 
+Review date: 2026-11-08 (historical; #24 and #26 were closed before v1.0.0, see
+PR #242). Statements of current state refer to that date.
+
 Related: #24, #26, #241, #242; research catalogue in
 [PR #267](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/pull/267),
 reviewed at `85e799522e7e48da5190b36f1db5025d69bf6c14`.

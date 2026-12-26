@@ -78,11 +78,9 @@ Provenance: original project-authored layout and prose, standard textbook
 formulas, synthetic parameter values. No external artwork or data. API
 inspection baseline: `release/1.0.1` at `817ffb2`.
 
-## Integration and reuse
+## Where it is used
 
-- **README:** link in the worksheet section, after the tail-aware figure.
-- **Wiki:** candidate for the Normal and Lognormal, Student t, Chi-square and F,
-  Continuous and Discrete family pages.
-- **User manual and demo worksheets:** candidate for the v1.0.1 manual update
-  (#264) and the Parameters sheet of the demo workbook (#262); this figure does
-  not itself change either.
+- **README:** in the worksheet section, after the tail-aware figure.
+- **Wiki:** the Normal and Lognormal, Student t, Chi-square and F, Continuous
+  and Discrete family pages.
+- **User manual v1.0.1:** chapter 07.

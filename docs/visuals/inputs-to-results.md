@@ -67,11 +67,10 @@ The PNG is rendered from the SVG at 2400 × 3020 with Cairo and DejaVu Sans;
 byte comparison assumes the same renderer and fonts. `--check` without `--png`
 checks the SVG alone.
 
-## Integration
+## Where it is used
 
 | Destination | Placement |
 | --- | --- |
 | README | Quick start, before "1. Import the production modules". |
-| Wiki | Getting Started, after the opening paragraph; a link from Error Handling and Diagnostics. Delivered as a patch, with links to this note. |
-| User manual (#264) | The getting-started chapter, before the first worksheet example. |
-| Demo workbook (#262) | The Home sheet's "How to use it" table can follow the same six steps. |
+| Wiki | Getting Started and Error Handling and Diagnostics. |
+| User manual v1.0.1 | Chapter 05, Calling from worksheets and VBA. |
