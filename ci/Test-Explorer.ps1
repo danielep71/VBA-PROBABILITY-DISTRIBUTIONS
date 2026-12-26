@@ -235,7 +235,7 @@ try {
     Set-Number $sheet 'D8' 1.5
     if (Rule-Holds 'D8') { throw 'A probability above 1 passes the rule' }
     if ([string]$sheet.Range('D19').Value2 -ne 'Check: Probability of success') { throw "Invalid probability gives: $($sheet.Range('D19').Value2)" }
-    $rule.ClearContents() | Out-Null
+    $rule.Formula2 = ''  # #600: a locked scratch cell of the protected sheet: Excel refuses ClearContents there, not a write.
     Set-Text $sheet 'D6' 'Hypergeometric'
     Set-Number $sheet 'D7' 10.0
     Set-Number $sheet 'D8' 30.0

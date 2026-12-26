@@ -179,7 +179,7 @@ try {
             if (-not (Same-Value $sheet.Range('AQ1').Value2 $value)) {
                 throw "${where}: $key shows $(Shown $value), its formula $text gives $(Shown $sheet.Range('AQ1').Value2)"
             }
-            $sheet.Range('AQ1').ClearContents() | Out-Null
+            $sheet.Range('AQ1').Formula2 = ''  # #600: a locked scratch cell of the protected sheet: Excel refuses ClearContents there, not a write.
         }
         # VaR and ES in the order the definitions give them.
         foreach ($pair in @(@('normal_var', 'normal_es'), @('t_var', 't_es'))) {

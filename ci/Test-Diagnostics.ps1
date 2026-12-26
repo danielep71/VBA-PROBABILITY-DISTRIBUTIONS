@@ -94,7 +94,7 @@ function Evaluate-Again($Sheet, [string]$Text) {
     $Sheet.Range($scratch).Formula2 = $Text
     $excel.Calculate()
     $value = $Sheet.Range($scratch).Value2
-    $Sheet.Range($scratch).ClearContents() | Out-Null
+    $Sheet.Range($scratch).Formula2 = ''  # #600: a locked scratch cell of the protected sheet: Excel refuses ClearContents there, not a write.
     return $value
 }
 function Excel-State() {

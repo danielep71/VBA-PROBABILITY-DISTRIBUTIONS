@@ -210,7 +210,7 @@ try {
             $report.observations += $observation
             $report.points++
         }
-        $sheet.Range("AQ1:AR$($points.Count)").ClearContents() | Out-Null
+        $sheet.Range("AQ1:AR$($points.Count)").Formula2 = ''  # #600: a locked scratch cell of the protected sheet: Excel refuses ClearContents there, not a write.
         # The body of every scenario is graded by the sheet: the first point is a probability of about 0.1 to 1.
         $bodyDigits = Digits $direct[0] ([double]$held[0])
         if ($null -eq $bodyDigits -or $bodyDigits -lt $reportGrade) { throw "${where}: the direct path at the body point has $bodyDigits correct digits" }
