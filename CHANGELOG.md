@@ -103,6 +103,10 @@ Use only the categories needed by a release.
 - `release/1.0.2` is the active release branch (#605): Dependabot targets it, and the pull request template, `CONTRIBUTING.md`, `SECURITY.md`, `RELEASING.md` and the label guide name it. `release/1.0.1` was deleted after the publication of v1.0.1.
 - Stale statements in the Markdown documents corrected after v1.0.1 (#606): the demo workbook and Probability Lab documents, the figure notes, old `src/` source paths, the status notes of the numerical studies and a few technical facts (binary allowlist, `Option Private Module`, Python workflows). Dated records keep their earlier statuses as history. In the acceptance record of the v1.0.1 demo workbook, the manual check that typing over an Explorer formula cell is refused is corrected from `PASS` to `NOT_VERIFIED`, since that sheet is not protected (#600).
 
+### Fixed
+
+- `tools/setup_repository.py` refuses Python below 3.11, the documented and CI-tested minimum; it accepted 3.10 (#220). A test binds every interpreter guard in the repository's Python to that minimum.
+
 ## [1.0.1] - 2027-01-15
 
 A usability release. The public API is unchanged: the same 112 functions with the same arguments. It adds the demo workbook as a release asset, a visual guide, a revised user manual and the Probability Lab, and corrects a few numerical results in their last digits, each with its Excel evidence.

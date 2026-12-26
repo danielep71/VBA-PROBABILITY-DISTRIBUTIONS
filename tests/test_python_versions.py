@@ -4,7 +4,9 @@ Each workflow that sets up Python defines PYTHON_VERSION once, as an exact
 patch release in its top-level env, and every setup-python step reads it (or,
 in the minimum-python job, MINIMUM_PYTHON_VERSION). All workflows agree on the
 version. The minimum Python is the same series in the minimum-python job,
-mypy.ini, ruff.toml and tools/README.md.
+mypy.ini, ruff.toml and tools/README.md, and every interpreter guard in the
+repository's Python (`sys.version_info < (X, Y)`) refuses exactly what is
+below it, with a message naming it.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 EXACT = re.compile(r"\d+\.\d+\.\d+")
 VARIABLES = ("PYTHON_VERSION", "MINIMUM_PYTHON_VERSION")
+GUARD = re.compile(r"sys\.version_info\s*<\s*\((\d+),\s*(\d+)\)")
 ALLOWED = {f"${{{{ env.{name} }}}}" for name in VARIABLES}
 
 
@@ -136,6 +139,26 @@ class RepositoryTest(unittest.TestCase):
         readme = (ROOT / "tools" / "README.md").read_text(encoding="utf-8")
         self.assertIn(f"The minimum Python is **{minimum}**", readme)
         self.assertIn(f"`{env['PYTHON_VERSION'][0]}`", readme)
+
+
+    def test_interpreter_guards_match_the_minimum(self) -> None:
+        static = (WORKFLOWS / "static-checks.yml").read_text(encoding="utf-8")
+        minimum = series(top_level_env(static)["MINIMUM_PYTHON_VERSION"][0])
+        guards = 0
+        for path in sorted(ROOT.glob("**/*.py")):
+            if ".git" in path.parts or path == Path(__file__).resolve():
+                continue
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for number, line in enumerate(lines):
+                match = GUARD.search(line)
+                if not match:
+                    continue
+                guards += 1
+                where = f"{path.relative_to(ROOT)}:{number + 1}"
+                self.assertEqual(f"{match.group(1)}.{match.group(2)}", minimum, where)
+                following = "\n".join(lines[number + 1:number + 3])
+                self.assertIn(f"Python {minimum} or later", following, where)
+        self.assertGreater(guards, 0, "the setup tool's guard was not found")
 
 
 if __name__ == "__main__":
