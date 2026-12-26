@@ -12,10 +12,10 @@ separately and neither transfers to the other.
   `analyze_positive_ratio_subnormal.py <holdout> --claims` on both.
 - **Movement prediction.** `MOVEMENT_MANIFEST.md` predicts the grid movement
   of the planned source change, before that change.
-- **Source scaffolding.** `PROB_PRS_CUTOFF_48BIT`, `PROB_PRS_CUTOFF_40BIT` and
-  the classifier `PROB_ClassifyPositiveRatio` exist in
-  `src/M_STATS_PROBDIST_SPECIALFUNCS.bas`, but no public surface calls them
-  yet; public behaviour is unchanged.
+- **Source.** `PROB_PRS_CUTOFF_48BIT`, `PROB_PRS_CUTOFF_40BIT` and
+  `PROB_ClassifyPositiveRatio` are in
+  `src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas` and are called by the public
+  Gamma and Chi-square surfaces since #13 (see `POST_INTEGRATION_RESULT.md`).
 - **Post-#23 replay.** Run 42421734701 re-exported all four frozen arms from
   `f157e67`, with 955/955 regression assertions passing. The fitting crossovers
   remain 48/40/48/48 bits and all four holdout claims pass; see

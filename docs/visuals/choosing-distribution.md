@@ -101,17 +101,12 @@ the SVG at 2800 × 3320. Byte comparison assumes the same Cairo/font environment
 review renderer-dependent differences before replacing the image. `--check`
 without `--png` validates the SVG and API inventory without CairoSVG.
 
-## Integration handoff
+## Where it is used
 
-- **README:** link below the Distribution Map to this decision guide.
-- **Wiki:** publish as “Choosing a distribution”; add a navigation link after
-  Probability functions. Use immutable reviewed commit URLs for the PNG, SVG and
-  this companion. Include the accessible table, caption and caveats as text.
-- **Initial manual (#263):** delivered with v1.0.0 without this visual.
-- **Manual update (#264):** include the figure and accessible table after the
-  overview, before parameter and worksheet examples; reconcile against that release.
-- **Demo overview (#254):** use these names and observation conventions in the
-  scenario descriptions; model choice and fit remain separate from function demos.
+- **README:** below the Distribution Map.
+- **Wiki:** the “Choosing a distribution” page.
+- **User manual v1.0.1:** chapter 06, after the distribution map.
+
 
 At 170 mm print width, use the figure on a dedicated page and retain the table as
 searchable text. On mobile, use the accessible table or zoom the SVG.

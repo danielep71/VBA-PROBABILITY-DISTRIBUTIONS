@@ -266,9 +266,9 @@ as code.
 `Public PROB_*` routines are shared across the project but stay out of the
 worksheet Function Wizard and out of other projects. The four modules that
 declare the `K_STATS_*` worksheet functions must not have it, because it would
-hide those functions. Today the two internal layers have it and no other module
-does. The test module and the benchmark exporters are neither required nor
-forbidden to have it. A path in `OPTION_PRIVATE_REQUIRED` that is no longer a
+hide those functions. Today the two internal layers have it, as does the workbook
+module `M_STATS_PROBDIST_REGISTER`; the test module, the workbook modules and
+the benchmark exporters are neither required nor forbidden to have it. A path in `OPTION_PRIVATE_REQUIRED` that is no longer a
 tracked component fails the check, so a rename cannot drop the rule silently.
 
 **Compilation environments.** The symbols are Microsoft's compiler constants:
@@ -371,9 +371,10 @@ directly in `assets/` (the README and social-preview images), whose bytes start
 with the signature of that format, so a renamed workbook or archive does not
 pass as an image. Every other binary needs an entry in
 [`.github/binary-allowlist.json`](../.github/binary-allowlist.json), by digest,
-so that any new version of it fails until someone reviews it. The list is empty
-since v1.0.0: the demonstration workbook it held was removed before the
-release.
+so that any new version of it fails until someone reviews it. Since v1.0.1
+the list holds one entry, the macro-free Explorer template
+`src/workbook/PROBDIST_Template.xlsx`; the earlier demonstration workbook was
+removed before v1.0.0.
 
 The digest is the SHA-256 of the blob Git stores. Git applies no line-ending
 conversion to a file declared binary, so it equals the SHA-256 of the
@@ -427,11 +428,13 @@ it once, as `PYTHON_VERSION` in its top-level `env`, and every
 [`release.yml`](../.github/workflows/release.yml),
 [`issue-triage.yml`](../.github/workflows/issue-triage.yml),
 [`link-check.yml`](../.github/workflows/link-check.yml),
-[`daily-traffic.yml`](../.github/workflows/daily-traffic.yml) (its alert job)
+[`daily-traffic.yml`](../.github/workflows/daily-traffic.yml) (its alert job),
+[`demo-explorer.yml`](../.github/workflows/demo-explorer.yml),
+[`demo-shell.yml`](../.github/workflows/demo-shell.yml)
 and the five study workflows (`gamma-cache-study.yml`,
 `gamma-kernel-profile.yml`, `gamma-pair-study.yml`,
 `gamma-recurrence-study.yml` and `gamma-scalar-study.yml`).
-To move to a new patch release, change all eleven together; first confirm that
+To move to a new patch release, change all thirteen together; first confirm that
 [actions/python-versions](https://github.com/actions/python-versions) publishes
 it for `ubuntu-24.04` x64. The Accuracy Gate's reference wheels
 (`benchmark/requirements-ci.txt`) are pure Python, so a patch release does not
@@ -710,7 +713,7 @@ layout; they are not verbatim copies.
 | `.github/workflows/pr-milestones.yml` | Pull-request milestone removal on `pull_request_target`, with this repository's workflow conventions, a job summary of each removal and a warning instead of a failure when a pull-request event gets a read-only token. |
 | `check_binaries.py` | The binary detection of `tools/check_binaries.py` (`text` unset in `.gitattributes`, or a NUL byte) and its allowlist schema. Here it reads the index rather than the working tree, admits only signature-checked images directly in `assets/`, prints the digest to record, and fails on a NUL-containing file that `.gitattributes` treats as text even when allowlisted. |
 | `tests/test_check_binaries.py` | The temporary-repository fixtures of the template's tests, extended to the digest-pinned demo workbook, the image signature, the stale entry and the unstaged allowlist. |
-| `.github/binary-allowlist.json` | The template's schema (`schema_version`, and a `sha256` and `reason` per path), empty since the demonstration workbook was removed before v1.0.0. |
+| `.github/binary-allowlist.json` | The template's schema (`schema_version`, and a `sha256` and `reason` per path), one entry since v1.0.1, the macro-free Explorer template; the earlier demonstration workbook was removed before v1.0.0. |
 | `format_vba.py` | `tools/format_vba.py`: the same five layout rules, kept because they match this repository's dominant layout; tracked modules in place of the template's source directories, a committed baseline with a two-way ratchet for modules bound to Excel evidence, `--no-baseline`, statement keywords excluded from labels, and continued comments left in place. |
 | `tests/test_format_vba.py` | `tests/test_format_vba.py`: its rule, literal and header cases, extended with token-stream, idempotence and drift-undo checks on every tracked module's text and the baseline ratchet in temporary Git repositories. |
 | `check_links.py` | `tools/check_links.py`: offline relative-link and GitHub-slug anchor check, and the `--external` request with warnings for 403, 429 and 5xx. This repository is public, so its own wiki pages (as raw Markdown) and issues are requested; only the pages in `UNCHECKED` are skipped. The parser, container and comment handling, and the reviewed exclusions file are this repository's own. |

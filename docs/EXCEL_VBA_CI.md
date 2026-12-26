@@ -262,7 +262,7 @@ four labels, so only one machine has the `excel` label at a time.
 
 | Runner | Excel | Role |
 | --- | --- | --- |
-| `excel-runner-b` | 16.0 build 20710, 64-bit | Reference from 2026-11-15: a desktop that stays on |
+| `excel-runner-b` | 16.0, 64-bit (the build is recorded in each record) | Reference from 2026-11-15: a desktop that stays on |
 | `excel-runner-a` | 16.0 build 20430, 64-bit | Produced every record up to the integration of 2026-11-15. A spare: its `excel` label was removed on 2026-11-15, and adding it back in the runner's settings returns it to service |
 
 The names in the table are aliases. The repository is public, so no record,

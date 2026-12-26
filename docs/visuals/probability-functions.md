@@ -108,21 +108,12 @@ Normal formulas and synthetic inputs. No external artwork or third-party data
 is embedded. API/source inspection baseline:
 `1ae078d0cbd8e7008d0b2f5fd67767ee328ad6c8` on `release/1.0.0`.
 
-## Integration and reuse
+## Where it is used
 
-- **README:** visual-learning link in Quick start, before the first worksheet example.
-- **Wiki:** use this guide's accessible explanation and worksheet table in a
-  “Probability functions” page, linked from the wiki home/usage page. Embed the
-  PNG via the repository's raw URL at the reviewed delivery commit, and link the
-  SVG and this companion at the same commit. Publish those links only after the
-  delivery PR is merged; a branch preview is not a published release guide.
-- **Demo worksheets:** reproduce B2:B6 with ordinary cell references, six-decimal
-  display formatting and the original stored p. Place the visual in the
-  probability-functions lesson within the Ribbon and vertical-navigation
-  template planned for v1.0.1. The image does not itself deliver a demo workbook
-  or its UI; v1.0.0 ships neither.
-- **User manual:** the initial manual (#263) was delivered with v1.0.0 without
-  this figure. It is a candidate for the release-stage update #264.
+- **README:** in the worksheet section.
+- **Wiki:** the “Probability functions” page.
+- **User manual v1.0.1:** chapter 07.
+- **Demo workbook:** the Probabilities sheet covers the same questions.
 
 At narrow/mobile widths, use the accessible table or zoomable SVG. Suggested
 caption: “The same Standard Normal threshold read as density height, left-tail

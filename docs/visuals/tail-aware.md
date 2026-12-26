@@ -101,12 +101,12 @@ Provenance: original project-authored layout and prose, standard Normal and
 Poisson formulas, synthetic inputs. No external artwork or data. API
 inspection baseline: `release/1.0.1` at `3769aff`.
 
-## Integration and reuse
+## Where it is used
 
-- **README:** link in the worksheet section, after the probability-functions figure.
-- **Accuracy documentation:** link from this note to the contracts and limitations above.
-- **User manual and demo worksheets:** candidate for the v1.0.1 manual update (#264)
-  and the Tails lesson; this figure does not itself change either.
+- **README:** in the worksheet section, after the probability-functions figure.
+- **Wiki:** the Numerical Accuracy and Design page.
+- **User manual v1.0.1:** chapter 07.
+- **Accuracy documentation:** this note links to the contracts and limitations above.
 
 Suggested caption: “Subtracting a rounded cumulative probability from one loses
 the upper tail long before it leaves the Double range; computing the tail

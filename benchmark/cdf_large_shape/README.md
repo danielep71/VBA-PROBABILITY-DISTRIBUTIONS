@@ -83,3 +83,7 @@ validated domain stops. The upper-tail continued fraction is far cheaper (about
 2. Import `M_STATS_PROBDIST_CDFLS.bas`, then run `Export_CdfLargeShape`
 3. `python analyze_cdf_large_shape.py`
 4. Promote the measured points into the main grid and freeze contracts
+
+Step 4 is done: the points are in the main grid, and the `Gamma_*` and `Beta_*`
+`large_shape` and `extreme_shape` contracts in `accuracy_contracts.csv` cite
+them.

@@ -48,7 +48,9 @@ The decimal commas on the page are the regional setting of the Excel runner.
 The workbook is not byte-reproducible, so the image names the file it shows.
 This build is not the file attached to a release: the released workbook carries
 its own SHA-256 and acceptance record ([RELEASING.md](../../RELEASING.md#demo-workbook)).
-If the Comparison sheet does not change before the release, its layout and default case are the same in both.
+The demo builder did not change between this commit and v1.0.1
+(`f32e657`), so the released workbook has the same Comparison layout and default
+case; #595 tracks clipped headers on this sheet.
 
 The workbook was opened read-only and closed without saving; nothing passed
 through the clipboard, so no window, user name, path or other workbook can

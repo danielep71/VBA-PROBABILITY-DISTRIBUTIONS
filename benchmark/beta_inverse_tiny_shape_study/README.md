@@ -1,8 +1,15 @@
 # The Beta inverse at small shapes (#518)
 
-**Status (2026-12-04): studied in Python; the holdout is registered for an Excel export (`xbi_tiny`).**
-`RESULT.md` holds the diagnosis, the variants and what remains to be done in
-Excel.
+**Status (2026-12-05): diagnosis complete.** The holdout was exported (run
+47311634223; `RESULT.md`). The fix:
+[`../beta_inverse_small_shape_fix/`](../beta_inverse_small_shape_fix/README.md) (rejected),
+[`../beta_inverse_pair_polish/`](../beta_inverse_pair_polish/README.md) (rejected on cost),
+[`../beta_inverse_one_step_polish/`](../beta_inverse_one_step_polish/README.md) (accepted).
+#518 is closed.
+
+*Status (2026-12-04): studied in Python; the holdout was registered for an Excel
+export (`xbi_tiny`).* `RESULT.md` holds the diagnosis, the variants and the steps
+that were left in Excel.
 
 | File | Role |
 | --- | --- |

@@ -4,7 +4,7 @@ Establishes whether the `PROB_StirlingError` small-N recurrence is defective,
 and if so how. Two hypotheses were tested; one was rejected and one confirmed.
 
 **Status: adopted.** Candidate B shipped in `17ebb1c` (2026-08-13):
-`PROB_StirlingError` in `src/M_STATS_PROBDIST_SPECIALFUNCS.bas` now takes the
+`PROB_StirlingError` in `src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas` now takes the
 log of the ratio as `PROB_Log1p(n) - Log(n)` and never forms `(N + 1) / N`.
 
 ## Background

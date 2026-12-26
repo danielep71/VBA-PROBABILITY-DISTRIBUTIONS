@@ -95,6 +95,7 @@ is safe to rerun.
 | `generate_loggamma_regimes_holdout.py` | Writes `loggamma_regimes_holdout.csv`; refuses to emit a point present in the fitting set. |
 | `loggamma_regimes_holdout.csv` | Independent holdout, 62 points, disjoint by construction. |
 | `analyze_loggamma_regimes.py` | Argument integrity, accuracy by regime, classified baseline diff, both subfindings, contract recommendation, holdout freeze decision. |
+| [`loggamma_regimes_registry_rows.md`](loggamma_regimes_registry_rows.md) | Draft registry rows, superseded by `accuracy_contracts.csv`; kept as pre-freeze history. |
 
 ## Measured result (real VBA)
 
