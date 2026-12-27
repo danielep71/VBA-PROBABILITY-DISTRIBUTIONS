@@ -18,10 +18,24 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class ProtectionUiNative {
+    public delegate bool ChildProc(IntPtr window, IntPtr data);
+    [DllImport("user32.dll")]
+    public static extern bool EnumChildWindows(IntPtr parent, ChildProc callback, IntPtr data);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)]
-    public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
+    public static extern int GetClassName(IntPtr window, System.Text.StringBuilder name, int size);
     [DllImport("user32.dll")]
     public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    // Every window below this one, at any depth, as "handle:class".
+    public static string[] Descendants(IntPtr parent) {
+        var found = new System.Collections.Generic.List<string>();
+        EnumChildWindows(parent, (window, data) => {
+            var name = new System.Text.StringBuilder(256);
+            GetClassName(window, name, name.Capacity);
+            found.Add(window.ToInt64() + ":" + name);
+            return true;
+        }, IntPtr.Zero);
+        return found.ToArray();
+    }
 }
 '@
 $directory = (Resolve-Path $PackageDirectory).Path
@@ -79,12 +93,21 @@ function Assert-Refused([string]$What, $Cell, [scriptblock]$Action) {
     if ([string]$Cell.Formula2 -ne $before) { throw "$What changed the formula $before to $($Cell.Formula2)" }
 }
 
+# The grid window (class EXCEL7) of the workbook, at any depth below the frame of its window or of Excel.
 function Grid-Handle {
-    $desk = [ProtectionUiNative]::FindWindowEx([IntPtr]$excel.Hwnd, [IntPtr]::Zero, 'XLDESK', $null)
-    if ($desk -eq [IntPtr]::Zero) { throw 'The Excel desk window was not found' }
-    $grid = [ProtectionUiNative]::FindWindowEx($desk, [IntPtr]::Zero, 'EXCEL7', $null)
-    if ($grid -eq [IntPtr]::Zero) { throw 'The Excel grid window was not found' }
-    return $grid
+    $frames = @()
+    try { $frames += [long]$book.Windows.Item(1).Hwnd } catch { }
+    $frames += [long]$excel.Hwnd
+    $classes = @()
+    foreach ($frame in $frames) {
+        foreach ($child in [ProtectionUiNative]::Descendants([IntPtr]$frame)) {
+            $handle, $class = $child.Split(':', 2)
+            if ($class -eq 'EXCEL7') { return [IntPtr][long]$handle }
+            $classes += $class
+        }
+    }
+    $report.window_classes = @($classes | Select-Object -Unique)
+    throw 'The Excel grid window was not found'
 }
 
 # Post a key to the grid window of the owned Excel process: a key press, and with -Character also the
