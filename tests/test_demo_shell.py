@@ -206,6 +206,17 @@ class DemoShellTests(unittest.TestCase):
             self.assertRegex(self.source, r"(?m)^Public Sub %s\(\)" % call)
         self.assertNotIn("\n", module.source.replace("\r\n", ""))
 
+    def test_the_shell_restores_the_protection_at_open(self):
+        # #600: the navigation code protects through M_STATS_PROBDIST_PROTECTION, and the
+        # user-interface-only mode is not saved in the file: the shell embeds the module and
+        # restores the mode at open, as the Explorer workbook does.
+        module = DEMO.workbook_module()
+        self.assertIn("Private Sub Workbook_Open()", module.source)
+        self.assertIn("M_STATS_PROBDIST_PROTECTION.DemoProtectionOpened", module.source)
+        self.assertIn("M_STATS_PROBDIST_PROTECTION.", self.source)
+        builder = (ROOT / "tools/demobuild/build_demo.py").read_text(encoding="utf-8")
+        self.assertIn('"src/workbook/M_STATS_PROBDIST_PROTECTION.bas"', builder)
+
 
 if __name__ == "__main__":
     unittest.main()
