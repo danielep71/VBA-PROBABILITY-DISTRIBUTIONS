@@ -228,6 +228,25 @@ try {
     $explorer.Name = $originalName
     $book.Protect([Type]::Missing, $true)
     if (-not $book.ProtectStructure) { throw 'Workbook structure protection was not restored' }
+    # #600: the saved file reopened in a fresh instance with macros enabled: Workbook_Open restores the
+    # user-interface-only mode on every sheet, and the navigation bar is shown.
+    $book.Close($false)
+    [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)
+    $book = $null
+    $excel.Quit()
+    [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)
+    $excel = New-Object -ComObject Excel.Application
+    $excel.Visible = $false
+    $excel.DisplayAlerts = $false
+    $excel.AutomationSecurity = 1
+    $book = $excel.Workbooks.Open($work, 0, $true)
+    for ($wait = 0; $wait -lt 240; $wait++) { try { if ($excel.Ready) { break } } catch { }; Start-Sleep -Milliseconds 500 }
+    if (-not $book.ProtectStructure) { throw 'The saved workbook structure is not protected in a fresh macro-enabled instance' }
+    foreach ($sheet in $book.Worksheets) {
+        if (-not ($sheet.ProtectContents -and $sheet.ProtectionMode)) { throw "$($sheet.Name) is not protected for the user interface only after a save and a fresh macro-enabled open" }
+        if ($sheet.Columns.Item(1).Hidden) { throw "$($sheet.Name) hides its navigation after a save and a fresh open" }
+    }
+    $report.reopen_macro_enabled = 'PASS'
     $report.scope = 'Embedded VBA, navigation mapping, toggle, isolation, save events, macro-disabled Home hyperlink Follow and renamed-tab targets; physical Ribbon/link clicks remain manual.'
     if ((Get-FileHash $path -Algorithm SHA256).Hash -ne $report.sha256) { throw 'The delivered workbook changed during the save checks' }
     $report.original_unchanged = 'PASS'

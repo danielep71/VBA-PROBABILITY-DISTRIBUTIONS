@@ -20,6 +20,7 @@ on:
       - "ci/Show-ExcelCrash.ps1"
       - "ci/Test-UdfRegistration.ps1"
       - "ci/Test-ExplorerUI.ps1"
+      - "ci/Test-ProtectionUI.ps1"
       - "ci/Test-DemoBarAndPrint.ps1"
       - "ci/Test-HandlerErrors.ps1"
       - "ci/Test-ExplorerStates.ps1"
@@ -154,6 +155,9 @@ jobs:
       - name: Exercise the native Ribbon and reset confirmation dialog
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-ExplorerUI.ps1 -PackageDirectory test-results\demo
+      - name: Refuse edits of the formulas on every thematic sheet, saved and in the native interface (#600)
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-ProtectionUI.ps1 -PackageDirectory test-results\demo
       - name: Follow every navigation bar button and export the printed pages
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File ci\Test-DemoBarAndPrint.ps1 -PackageDirectory test-results\demo

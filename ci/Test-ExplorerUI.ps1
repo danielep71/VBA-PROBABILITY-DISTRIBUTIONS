@@ -249,6 +249,7 @@ try {
             $report.reset_confirm = 'PASS'
         }
         if (-not $excel.EnableEvents) { throw 'Ribbon reset leaked events state' }
+        if (-not ($sheet.ProtectContents -and $sheet.ProtectionMode)) { throw 'Ribbon reset left the Explorer unprotected' }
     }
 
     # Reset inputs on the seven other sheets with inputs, through the native Ribbon button and the real
@@ -303,6 +304,9 @@ try {
         }
         if ($passes[0][$code] -ne $passes[1][$code]) { throw "A second reset on $code changed it again" }
         if (-not $excel.EnableEvents) { throw "Reset on $code leaked events state" }
+        # #600: a reset writes the inputs through the protection policy and leaves the sheet protected for the
+        # user interface only.
+        if (-not ($target.ProtectContents -and $target.ProtectionMode)) { throw "Reset on $code left the sheet unprotected" }
         $resetBySheet[$code] = 'PASS'
     }
     $report.reset_dialog_by_sheet = $resetBySheet
