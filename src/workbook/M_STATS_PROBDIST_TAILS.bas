@@ -147,13 +147,13 @@ Public Sub RefreshTails()
             "log10 of the values, " & CStr(Sheet.Range(SCENARIO_CELL).Value2), _
             "Depth of the tail: -log10 of the probability", "log10 of the value (of the mass, for LogPMF)", False
     End If
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     Exit Sub
 Failed:
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     On Error GoTo 0
     Err.Raise vbObjectError + 282, "RefreshTails", Failure

@@ -352,13 +352,13 @@ Public Sub RefreshDiagnostics()
             CellText(Sheet, SWEEP_FROM_CELL) & " to " & CellText(Sheet, SWEEP_TO_CELL) & "; a gap at each error"
     If Sheet.ChartObjects.Count = 1 Then FormatSweepChart Sheet.ChartObjects(SWEEP_CHART).Chart, Title, _
                                                          ArgumentName(Sheet)
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     Exit Sub
 Failed:
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     On Error GoTo 0
     Err.Raise vbObjectError + 402, "RefreshDiagnostics", Failure

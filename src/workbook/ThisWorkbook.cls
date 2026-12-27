@@ -13,7 +13,7 @@ Attribute VB_Customizable = True
 '==============================================================================
 ' MODULE: ThisWorkbook
 ' PURPOSE: The workbook events of the Explorer workbook. They only call the
-' modules of src/workbook/: the Function Wizard registration and the
+' modules of src/workbook/: the sheet protection for the macros, the Function Wizard registration and the
 ' Explorer's, the Probabilities, the Parameter Effects, the Comparison, the Tails, the Discrete, the Risk and the Diagnostics sheets' refresh when the workbook opens,
 ' their input handling when a cell of their sheet changes, the Ribbon's state when another sheet is
 ' activated, and the navigation bar around a save.
@@ -23,6 +23,8 @@ Attribute VB_Customizable = True
 Option Explicit
 
 Private Sub Workbook_Open()
+    ' First: the protected sheets accept this workbook's macros again (#600).
+    M_STATS_PROBDIST_PROTECTION.DemoProtectionOpened
     M_STATS_PROBDIST_REGISTER.PROB_Register_PublicUDFs
     M_STATS_PROBDIST_EXPLORER.ExplorerOpened
     M_STATS_PROBDIST_PROBABILITIES.ProbabilitiesOpened

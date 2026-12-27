@@ -126,6 +126,12 @@ GROUP_TOP = "NavBarTop"
 GROUP_REST = "NavBar"
 
 THIS_WORKBOOK_EVENTS = """
+Private Sub Workbook_Open()
+    'Protect the sheets again for the user interface only, which the file does not keep (#600).
+        M_STATS_PROBDIST_PROTECTION.DemoProtectionOpened
+
+End Sub
+
 Private Sub Workbook_BeforeSave(ByVal SaveAsUI As Boolean, Cancel As Boolean)
     'Save the navigation bar shown even while it is hidden.
         M_STATS_PROBDIST_DEMO.NavigationBarBeforeSave
@@ -500,7 +506,7 @@ def navigation(current: Sheet, menu: Block) -> tuple[str, str]:
 
 # ----------------------------------------------------------------- package ----
 def workbook_module() -> Module:
-    """ThisWorkbook: the save events that keep the saved file with the bar shown."""
+    """ThisWorkbook: the protection restored at open, and the save events that keep the bar shown."""
     empty = document_module("ThisWorkbook", True)
     events = THIS_WORKBOOK_EVENTS.replace("\r\n", "\n").replace("\n", "\r\n")
     return Module("ThisWorkbook", empty.source + events, DOCUMENT)
@@ -510,7 +516,8 @@ def build() -> tuple[bytes, dict[str, str]]:
     menu = sections()
     sheets = [sheet for _, items in menu for sheet in items]
     commit = git(ROOT, "rev-parse", "HEAD")
-    sources = sorted((ROOT / "src" / "modules").glob("*.bas")) + [ROOT / "src/workbook/M_STATS_PROBDIST_DEMO.bas"]
+    sources = sorted((ROOT / "src" / "modules").glob("*.bas")) + [ROOT / "src/workbook/M_STATS_PROBDIST_DEMO.bas",
+                                                               ROOT / "src/workbook/M_STATS_PROBDIST_PROTECTION.bas"]
     modules = [workbook_module()]
     modules += [document_module(sheet.code, False) for sheet in sheets]
     modules += [Module(path.stem, module_text(path.read_bytes())) for path in sources]

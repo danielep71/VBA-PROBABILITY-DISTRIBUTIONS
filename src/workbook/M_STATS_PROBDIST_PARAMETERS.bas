@@ -161,13 +161,13 @@ Public Sub RefreshParameterEffects()
     Discrete = IsDiscrete(Sheet)
     FormatChart Sheet.ChartObjects(DENSITY_CHART).Chart, Discrete, True
     FormatChart Sheet.ChartObjects(CDF_CHART).Chart, Discrete, False
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     Exit Sub
 Failed:
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     On Error GoTo 0
     Err.Raise vbObjectError + 269, "RefreshParameterEffects", Failure
@@ -244,13 +244,13 @@ Public Sub ApplyParameterEffectsDecimals(ByVal Sheet As Worksheet)
     On Error GoTo Failed
     If CLng(Places) = 0 Then Pattern = "0" Else Pattern = "0." & String$(CLng(Places), "0")
     Sheet.Range(FORMATTED_CELLS).NumberFormat = Pattern
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Exit Sub
 Failed:
     ' Protect the sheet again as it was found, then pass the error to the caller.
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     On Error GoTo 0
     Err.Raise vbObjectError + 264, "ApplyParameterEffectsDecimals", Failure
 End Sub
@@ -295,13 +295,13 @@ Public Sub ApplyParameterEffectsMessages(ByVal Sheet As Worksheet)
             End With
         Next Curve
     End If
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Exit Sub
 Failed:
     ' Protect the sheet again as it was found, then pass the error to the caller.
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     On Error GoTo 0
     Err.Raise vbObjectError + 265, "ApplyParameterEffectsMessages", Failure
 End Sub

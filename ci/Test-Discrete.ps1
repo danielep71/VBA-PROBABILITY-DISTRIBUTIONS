@@ -181,7 +181,7 @@ try {
                 if (-not (Same-Value $sheet.Range('AQ1').Value2 $value)) {
                     throw "${where}: $key shows $(Shown $value), its formula $($match.Value) gives $(Shown $sheet.Range('AQ1').Value2)"
                 }
-                $sheet.Range('AQ1').ClearContents() | Out-Null
+                $sheet.Range('AQ1').Formula2 = ''  # #600: a locked scratch cell of the protected sheet: Excel refuses ClearContents there, not a write.
             }
         }
         $check = [string]$sheet.Range("D$($rows.check)").Value2

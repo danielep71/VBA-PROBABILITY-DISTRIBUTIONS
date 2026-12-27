@@ -62,6 +62,14 @@ try {
     if ($book.Worksheets.Count -ne 10) { throw 'Expected ten worksheets' }
     if ($book.HasVBProject -ne $true) { throw 'VBA project missing' }
     $report.open = 'PASS'
+    # #600: the file itself is protected, read with macros disabled before anything changes it.
+    if (-not $book.ProtectStructure) { throw 'The saved workbook structure is not protected' }
+    foreach ($sheet in $book.Worksheets) {
+        if (-not ($sheet.ProtectContents -and $sheet.ProtectDrawingObjects -and $sheet.ProtectScenarios)) {
+            throw "The saved sheet $($sheet.Name) is not protected as the policy says"
+        }
+    }
+    $report.saved_protection = 'PASS'
     $book.SaveCopyAs($copy)
     $book.Close($false)
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)
@@ -87,6 +95,12 @@ try {
     $book = $excel.Workbooks.Open($work, 0, $false)
     # Excel may still be loading or calculating the sheets after the workbook opens: a COM call is rejected until it is ready.
     for ($wait = 0; $wait -lt 240; $wait++) { try { if ($excel.Ready) { break } } catch { }; Start-Sleep -Milliseconds 500 }
+    # #600: Workbook_Open restored the user-interface-only mode, which the file does not keep.
+    foreach ($sheet in $book.Worksheets) {
+        if (-not $sheet.ProtectContents) { throw "$($sheet.Name) is not protected after a macro-enabled open" }
+        if (-not $sheet.ProtectionMode) { throw "$($sheet.Name) is not protected for the user interface only after Workbook_Open" }
+    }
+    $report.macro_enabled_protection = 'PASS'
     $prefix = "'" + $book.Name + "'!"
     $value = $excel.Run($prefix + 'K_STATS_NormalStandard_Cumulative', 0.0)
     if ([Math]::Abs([double]$value - 0.5) -gt 1e-15) { throw 'Embedded VBA smoke result differs from 0.5' }
@@ -131,7 +145,7 @@ try {
         foreach ($name in @('NavBarTop','NavBar')) {
             if ($sheet.Shapes.Item($name).Visible -ne 0) { throw "Navigation shape still visible: $name" }
         }
-        if (@('shExplorer', 'shProbability', 'shParameters', 'shComparison', 'shTails', 'shDiscrete', 'shRisk', 'shDiagnostics') -notcontains $sheet.CodeName -and -not $sheet.ProtectContents) { throw 'Navigation toggle removed sheet protection' }
+        if (-not ($sheet.ProtectContents -and $sheet.ProtectionMode)) { throw "Navigation toggle removed the protection of $($sheet.Name)" }
     }
     if ($excel.ScreenUpdating -ne $savedScreen -or $book.Saved -ne $savedFlag) { throw 'Navigation toggle leaked state' }
     if ($other.Worksheets.Item(1).Columns.Item(1).Hidden) { throw 'Navigation toggle changed another workbook' }
@@ -192,6 +206,14 @@ try {
         }
     }
     $report.saved_navigation = 'PASS'
+    # #600: a save from a macro-enabled session keeps the protection in the file.
+    if (-not $book.ProtectStructure) { throw 'The workbook structure is not protected after a save' }
+    foreach ($sheet in $book.Worksheets) {
+        if (-not ($sheet.ProtectContents -and $sheet.ProtectDrawingObjects -and $sheet.ProtectScenarios)) {
+            throw "$($sheet.Name) lost its protection in a save"
+        }
+    }
+    $report.protection_after_save = 'PASS'
     $report.save_events = 'PASS'
     $report.macro_disabled_home_links = Test-HomeLinks $book $excel
     # Mutations are confined to the in-memory, read-only copy and never saved.

@@ -188,13 +188,13 @@ Public Sub RefreshProbabilities()
             .Axes(xlCategory).TickMarkSpacing = 25
         End If
     End With
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     Exit Sub
 Failed:
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     On Error GoTo 0
     Err.Raise vbObjectError + 259, "RefreshProbabilities", Failure
@@ -222,13 +222,13 @@ Public Sub ApplyProbabilitiesDecimals(ByVal Sheet As Worksheet)
     Else
         Sheet.Range(X_CELLS).NumberFormat = Pattern
     End If
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Exit Sub
 Failed:
     ' Protect the sheet again as it was found, then pass the error to the caller.
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     On Error GoTo 0
     Err.Raise vbObjectError + 262, "ApplyProbabilitiesDecimals", Failure
 End Sub
@@ -257,13 +257,13 @@ Public Sub ApplyProbabilitiesMessages(ByVal Sheet As Worksheet)
             .ShowError = True
         End With
     Next Slot
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Exit Sub
 Failed:
     ' Protect the sheet again as it was found, then pass the error to the caller.
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     On Error GoTo 0
     Err.Raise vbObjectError + 263, "ApplyProbabilitiesMessages", Failure
 End Sub

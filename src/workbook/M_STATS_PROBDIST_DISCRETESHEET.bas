@@ -160,13 +160,13 @@ Public Sub RefreshDiscrete()
         FormatCumulativeChart Sheet.ChartObjects(CUMULATIVE_CHART).Chart, _
             "F(k) = P(X <= k), " & Model & "; Q(" & CellText(Sheet, LEVEL_CELL) & ") = " & CellText(Sheet, QUANTILE_CELL)
     End If
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     Exit Sub
 Failed:
     Failure = Err.Description
     On Error Resume Next
-    If WasProtected Then Sheet.Protect
+    If WasProtected Then M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet Sheet
     Application.EnableEvents = SavedEvents
     On Error GoTo 0
     Err.Raise vbObjectError + 292, "RefreshDiscrete", Failure
