@@ -37,7 +37,25 @@ public static class ProtectionUiNative {
         return found.ToArray();
     }
 }
+// While Excel is busy or a cell is being edited it rejects automation calls (RPC_E_CALL_REJECTED); this filter
+// retries a rejected call for up to ten seconds instead of failing it at once.
+[ComImport, Guid("00000016-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface IProtectionUiMessageFilter {
+    [PreserveSig] int HandleInComingCall(int callType, IntPtr caller, int tick, IntPtr info);
+    [PreserveSig] int RetryRejectedCall(IntPtr callee, int tick, int rejectType);
+    [PreserveSig] int MessagePending(IntPtr callee, int tick, int pendingType);
+}
+public class ProtectionUiMessageFilter : IProtectionUiMessageFilter {
+    [DllImport("ole32.dll")]
+    private static extern int CoRegisterMessageFilter(IProtectionUiMessageFilter filter, out IProtectionUiMessageFilter old);
+    public static void Register() { IProtectionUiMessageFilter old; CoRegisterMessageFilter(new ProtectionUiMessageFilter(), out old); }
+    public static void Revoke() { IProtectionUiMessageFilter old; CoRegisterMessageFilter(null, out old); }
+    public int HandleInComingCall(int callType, IntPtr caller, int tick, IntPtr info) { return 0; }
+    public int RetryRejectedCall(IntPtr callee, int tick, int rejectType) { return (rejectType == 2 && tick < 10000) ? 250 : -1; }
+    public int MessagePending(IntPtr callee, int tick, int pendingType) { return 2; }
+}
 '@
+[ProtectionUiMessageFilter]::Register()
 $directory = (Resolve-Path $PackageDirectory).Path
 $path = Join-Path $directory 'Probability-Distributions-Demo.xlsm'
 $report = [ordered]@{ status = 'FAIL'; sha256 = (Get-FileHash $path -Algorithm SHA256).Hash }
@@ -45,6 +63,7 @@ $excel = $null
 $book = $null
 $dialogJob = $null
 $window = $null
+$excelProcessId = $null
 
 $plans = @(Get-ChildItem -LiteralPath $directory -Filter '*-plan.json' | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json } |
     Where-Object { $null -ne $_.PSObject.Properties['layout'] -and $null -ne $_.layout.PSObject.Properties['inputs'] })
@@ -299,6 +318,7 @@ try {
         try { $window.SetFocus() } catch { }
 
         # A key typed in an input starts an edit, which Escape cancels: keys reach the grid.
+        $report.step = "$($sheet.Name): a key typed in an input"
         [void]$entry.Select()
         $editing = $false
         foreach ($method in @('key', 'key and character')) {
@@ -315,6 +335,7 @@ try {
 
         # A key typed on a formula, and Delete pressed on it: Excel's protected-sheet message, no edit.
         foreach ($attempt in @(@('typed', 0x31, 0x31), @('delete', 0x2E, 0))) {
+            $report.step = "$($sheet.Name): $($attempt[0]) on $($cell.Address(0, 0))"
             [void]$cell.Select()
             $dialogJob = Start-ProtectedWorker
             Start-Sleep -Milliseconds 300
@@ -326,6 +347,7 @@ try {
         }
 
         # The Ribbon's Paste over a formula: a disabled command or the protected-sheet message.
+        $report.step = "$($sheet.Name): Paste over $($cell.Address(0, 0))"
         [void]$entry.Copy()
         [void]$cell.Select()
         Select-Tab 'Home'
@@ -355,6 +377,7 @@ try {
     $report.native_refusals = $native
 
     # 3. The Probabilities grid grows and shrinks under protection, and its chart follows.
+    $report.step = 'Probabilities: the grid grows and shrinks'
     $sheet = $book.Worksheets.Item('Probabilities')
     $sheet.Activate()
     $excel.EnableEvents = $true
@@ -386,10 +409,27 @@ try {
     $report.position = $_.InvocationInfo.PositionMessage
     throw
 } finally {
-    if ($null -ne $dialogJob) { Stop-Job $dialogJob; Remove-Job $dialogJob }
-    if ($null -ne $excel) { try { $excel.DisplayAlerts = $false } catch { } }
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    # The report first: closing an Excel left editing a cell or showing a message can itself fail.
     $report | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 (Join-Path $directory 'protection-ui-report.json')
     $report | ConvertTo-Json -Depth 6 | Write-Output
+    if ($null -ne $dialogJob) { Stop-Job $dialogJob; Remove-Job $dialogJob }
+    $ownedId = $excelProcessId
+    if ($null -ne $excel) { try { $excel.DisplayAlerts = $false } catch { } }
+    if ($null -ne $book) {
+        try { $book.Close($false) } catch {
+            try { Send-GridKey 0x1B; Start-Sleep -Milliseconds 500; $book.Close($false) } catch { Write-Warning "The workbook did not close: $($_.Exception.Message)" }
+        }
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)
+    }
+    if ($null -ne $excel) {
+        try { $excel.Quit() } catch { Write-Warning "Excel did not quit: $($_.Exception.Message)" }
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)
+    }
+    # The Excel process this script started, if it is still running, is never left behind on the runner.
+    if ($null -ne $ownedId) {
+        Start-Sleep -Seconds 3
+        $left = Get-Process -Id $ownedId -ErrorAction SilentlyContinue
+        if ($null -ne $left) { Write-Warning "Stopping the owned Excel process $ownedId"; Stop-Process -Id $ownedId -Force }
+    }
+    [ProtectionUiMessageFilter]::Revoke()
 }
