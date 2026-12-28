@@ -187,7 +187,13 @@ record, [reference/excel-acceptance-2026-12-25.json](reference/excel-acceptance-
 the same reports, delivery check and manual checks on the workbook with SHA-256
 `E6FF15AC…3C5E`, recorded as PASS, with one known layout issue (#595). One manual
 item, typing over a formula cell of the Explorer sheet, is now marked
-`NOT_VERIFIED`: that sheet is not protected (#600). The documentation screenshots are described in
+`NOT_VERIFIED`: that sheet is not protected (#600). The sheet protection of #600
+has its own record, of 2026-12-28, on the release candidate of v1.0.2,
+[reference/excel-acceptance-2026-12-28.json](reference/excel-acceptance-2026-12-28.json):
+the runner reports with the native protection test, the delivery check and
+twenty manual checks, one protection result for each thematic sheet, all PASS
+on the workbook with SHA-256 `FECAF560…39E9`, in 64-bit Excel 16.0 only.
+The documentation screenshots are described in
 [Documentation screenshots](#documentation-screenshots).
 
 ## Visual review

@@ -1,0 +1,350 @@
+{
+  "recorded_date": "2026-12-28",
+  "issue": 600,
+  "source_commit": "f3b5d655ac11c2e6ae16c8b7d0e26eb745e90bc4",
+  "source_note": "The head of release/1.0.2 after the merge of pull request #614, the last of the three pull requests of #600; the workflow was dispatched on that branch. Release candidate of v1.0.2, not a released file.",
+  "workflow_run": "https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/actions/runs/52327538692",
+  "evidence_artifact": "explorer-workbook-and-evidence (18072493726)",
+  "workbook": "Probability-Distributions-Demo.xlsm",
+  "workbook_sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+  "workbook_size_bytes": 1548683,
+  "scope": "Acceptance of the sheet protection of #600 on the whole demo workbook (Home, the eight thematic sheets and README): the automated desktop checks of the self-hosted Excel runner, including the native user-interface protection test, the delivery check of the uploaded file, and the manual check of a person at desktop Excel with one protection result for each thematic sheet, all on the same workbook. Demo evidence is educational and integration evidence, not numerical certification of the library.",
+  "automated": {
+    "runner": "Self-hosted Excel runner, Excel 16.0 build 20817, x64",
+    "reports": [
+      {
+        "report": "bar-and-print-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "bar_current_mark",
+          "bar_not_printed",
+          "print_area_from_column_b"
+        ]
+      },
+      {
+        "report": "comparison-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "detail",
+          "python",
+          "reset",
+          "structure",
+          "thresholds"
+        ]
+      },
+      {
+        "report": "diagnostics-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "case_insensitive",
+          "cases_check",
+          "error_value",
+          "invalid",
+          "reset",
+          "structure",
+          "sweep",
+          "trials_check"
+        ]
+      },
+      {
+        "report": "discrete-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "cases_check",
+          "invalid",
+          "reset",
+          "structure"
+        ]
+      },
+      {
+        "report": "excel-open-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "embedded_vba",
+          "hide_and_isolation",
+          "home_and_readme",
+          "macro_enabled_protection",
+          "navigation_targets",
+          "open",
+          "original_unchanged",
+          "protection_after_save",
+          "reopen_macro_enabled",
+          "roundtrip",
+          "save_events",
+          "save_helpers",
+          "saved_navigation",
+          "saved_protection",
+          "session_state_after_save"
+        ]
+      },
+      {
+        "report": "explorer-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "decimals",
+          "edits_move_grid_and_charts",
+          "invalid_input",
+          "reset_isolation",
+          "structure"
+        ]
+      },
+      {
+        "report": "explorer-states-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "every_family_through_events",
+          "macros_off_is_stated",
+          "stale_file_recovers_at_open"
+        ]
+      },
+      {
+        "report": "explorer-ui-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "goto_missing_sheet",
+          "goto_renamed_tab",
+          "reset_cancel",
+          "reset_confirm",
+          "ribbon_home",
+          "ribbon_navigation_toggle",
+          "ribbon_recalculate"
+        ]
+      },
+      {
+        "report": "handler-errors-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "error_in_chart",
+          "error_in_decimals",
+          "error_in_formatting",
+          "error_in_messages",
+          "error_in_validation"
+        ]
+      },
+      {
+        "report": "parameters-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "charts",
+          "invalid",
+          "paste",
+          "reset",
+          "small_population",
+          "structure",
+          "vary"
+        ]
+      },
+      {
+        "report": "probabilities-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "charts",
+          "invalid",
+          "paste",
+          "reset",
+          "structure",
+          "verdict_outcomes"
+        ]
+      },
+      {
+        "report": "protection-ui-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "spill_under_protection"
+        ]
+      },
+      {
+        "report": "risk-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "cases_check",
+          "invalid",
+          "reset",
+          "structure",
+          "zero_var"
+        ]
+      },
+      {
+        "report": "tails-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "cancellation",
+          "ladder",
+          "reset",
+          "structure",
+          "thresholds"
+        ]
+      },
+      {
+        "report": "udf-registration-report.json",
+        "status": "PASS",
+        "sha256": "FECAF5601CA0D9278F003623DB9D5A52BBE33A27B72ACF668221D47A5FB439E9",
+        "passed": [
+          "automatic_open",
+          "repeat_register_clear",
+          "saved_and_application_state",
+          "signature_metadata"
+        ]
+      }
+    ],
+    "protection_ui_note": "protection-ui-report.json: with macros disabled the saved protection refuses COM writes to formula cells on every sheet; with macros enabled a typed key and Delete posted to the grid window and the Ribbon Paste invoked through UI Automation are refused with the protected-sheet message on all eight thematic sheets, the formula unchanged; the dynamic arrays grow and shrink under protection. No global keyboard or mouse input.",
+    "delivery_check": {
+      "artifact": "delivery-check",
+      "status": "PASS",
+      "failures": [],
+      "protection": {
+        "sheets": 10,
+        "unlocked_cells": {
+          "Home": 0,
+          "Explorer": 11,
+          "Probabilities": 9,
+          "Parameters": 11,
+          "Comparison": 4,
+          "Tails": 3,
+          "Discrete": 7,
+          "Risk": 10,
+          "Diagnostics": 7,
+          "README": 0
+        }
+      },
+      "checks": "every report PASS and naming the uploaded file, one Excel build, the delivered file unchanged by the save checks, no external link, data connection, absolute folder, machine path, author or last editor in the package"
+    }
+  },
+  "manual": {
+    "excel_version": "16.0.20625.20254",
+    "excel_platform": "x64",
+    "os": "Microsoft Windows 11 Enterprise 10.0.26200",
+    "tool": "tools/demobuild/Record-DesktopAcceptance.ps1 -RunId 52327538692",
+    "workflow_run_verified": true,
+    "checks": [
+      {
+        "id": "open",
+        "check": "The workbook opened without a repair message and with macros enabled.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_goto",
+        "check": "Ribbon: Home and every Go to entry, clicked, show the right sheet.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_recalculate",
+        "check": "Ribbon: Recalculate, clicked, recalculates with no error.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_navigation_bar",
+        "check": "Ribbon: Navigation bar, clicked twice, hides then shows column A and the bar.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_reset",
+        "check": "Ribbon: Reset inputs on Probabilities: Cancel changes nothing, OK restores the inputs.",
+        "result": "PASS"
+      },
+      {
+        "id": "bar_clicks",
+        "check": "Bar: a few buttons on two or three sheets go to the right sheet, the current one marked.",
+        "result": "PASS"
+      },
+      {
+        "id": "home_links",
+        "check": "Home: every link of the table, clicked, goes to its sheet.",
+        "result": "PASS"
+      },
+      {
+        "id": "visual",
+        "check": "Every sheet at 100% zoom: no clipped text, no #NAME?/#VALUE!, no empty chart.",
+        "result": "PASS"
+      },
+      {
+        "id": "ribbon_single",
+        "check": "Ribbon: exactly one demo tab, no duplicated group or button; Alt shows its keytip.",
+        "result": "PASS"
+      },
+      {
+        "id": "isolation_click",
+        "check": "Ctrl+N for a blank workbook, back to the demo, Ribbon Go to Explorer: the demo shows Explorer, the blank one is untouched. Close the blank one without saving.",
+        "result": "PASS"
+      },
+      {
+        "id": "protection_explorer",
+        "check": "Explorer: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "protection_probabilities",
+        "check": "Probabilities: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "protection_parameters",
+        "check": "Parameters: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "protection_comparison",
+        "check": "Comparison: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "protection_tails",
+        "check": "Tails: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "protection_discrete",
+        "check": "Discrete: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "protection_risk",
+        "check": "Risk: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "protection_diagnostics",
+        "check": "Diagnostics: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).",
+        "result": "PASS"
+      },
+      {
+        "id": "python_fallback",
+        "check": "Comparison: the Python column shows its stored values and no error, with no Python running.",
+        "result": "PASS"
+      },
+      {
+        "id": "template_look",
+        "check": "Beside the template workbook: same bands, fonts, colours, table style and frozen panes on every sheet (S if the template is not at hand).",
+        "result": "PASS"
+      }
+    ],
+    "workbook_unchanged_after_close": true,
+    "status": "PASS"
+  },
+  "status": "PASS",
+  "environments_tested": [
+    "Excel 16.0 build 20817, x64 (automated)",
+    "Excel 16.0.20625.20254, x64 (manual)"
+  ],
+  "known_issues": [
+    "The layout issue of the v1.0.1 record (#595, clipped table headers on Discrete and Comparison) is still open and is not judged by this record; the person at desktop Excel answered PASS to the visual and template checks."
+  ],
+  "remaining": [
+    "Only 64-bit Excel 16.0 was tested, in the two builds above; no inference of 32-bit, other versions or other locales.",
+    "The headless Workbook.Save COM path stays a documented limit of that automation path (see excel-acceptance-2026-11-17.json)."
+  ]
+}
