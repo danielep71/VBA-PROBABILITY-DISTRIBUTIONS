@@ -83,7 +83,7 @@ function Complete-DialogWorker($Job) {
         $report.dialog_worker_errors = @($Job.ChildJobs[0].Error | ForEach-Object { $_.Exception.Message })
         throw 'The dialog worker failed or timed out'
     }
-    $text = Receive-Job $Job -ErrorAction Stop
+    $text = [string](Receive-Job $Job -ErrorAction Stop)
     Remove-Job $Job
     return $text
 }
@@ -148,8 +148,10 @@ try {
     $excel.EnableEvents = $true
     $before = Read-State
     $book.Unprotect()
+    # The chart of a protected sheet cannot be changed: it is unprotected for the change and protected again
+    # with the workbook's own policy before the handler runs.
     $injections = @(
-        @('error_in_chart', { $sheet.ChartObjects(1).Chart.HasTitle = $false }, 'D6', 'Gamma'),
+        @('error_in_chart', { $sheet.Unprotect(); $sheet.ChartObjects(1).Chart.HasTitle = $false; [void]$excel.Run('M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet', $sheet) }, 'D6', 'Gamma'),
         @('error_in_validation', { $book.Names.Item('ExplorerPrompts').Delete() }, 'D6', 'Poisson'),
         @('error_in_formatting', { $book.Names.Item('ExplorerKind').Delete() }, 'D14', 4.0)
     )
