@@ -392,7 +392,8 @@ try {
             }
         }
         Wait-Ready
-        $excel.CutCopyMode = 0
+        # Late bound: the typed property accepts only xlCopy or xlCut, not False, which ends the copy mode.
+        [void][System.__ComObject].InvokeMember('CutCopyMode', [Reflection.BindingFlags]::SetProperty, $null, $excel, @($false))
         if ([string]$cell.Formula2 -ne $formulaBefore) { throw "$($sheet.Name): Paste changed the formula of $($cell.Address(0, 0))" }
         if ([string]$entry.Formula2 -ne $entryBefore) { throw "$($sheet.Name): the refusals changed the input" }
 
