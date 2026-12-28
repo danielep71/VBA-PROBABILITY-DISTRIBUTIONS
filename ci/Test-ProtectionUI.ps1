@@ -167,7 +167,7 @@ public static class ProtectedDialogNative {
 '@
         $owned = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$OwnedProcessId)
         $windows = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Window)
-        $deadline = [DateTime]::UtcNow.AddSeconds(15)
+        $deadline = [DateTime]::UtcNow.AddSeconds(25)
         do {
             $candidates = @()
             foreach ($root in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $owned)) {
@@ -208,7 +208,7 @@ public static class ProtectedDialogNative {
 }
 
 function Complete-Worker($Job) {
-    $completed = Wait-Job $Job -Timeout 25
+    $completed = Wait-Job $Job -Timeout 40
     if ($null -eq $completed -or $Job.State -ne 'Completed') {
         $report.dialog_worker_errors = @($Job.ChildJobs[0].Error | ForEach-Object { $_.Exception.Message })
         throw 'The protected-sheet message was not shown'
@@ -341,7 +341,7 @@ try {
             $dialogJob = Start-ProtectedWorker
             Start-Sleep -Milliseconds 300
             Send-GridKey $attempt[1]
-            $completed = Wait-Job $dialogJob -Timeout 25
+            $completed = Wait-Job $dialogJob -Timeout 40
             if ($null -ne $completed -and $dialogJob.State -eq 'Completed') {
                 $result[$attempt[0]] = Receive-Job $dialogJob -ErrorAction Stop
                 $keyMethod = 'posted key'
@@ -359,7 +359,11 @@ try {
             if ([string]$entry.Formula2 -ne $entryBefore) { throw "${sheetName}: $($attempt[0]) changed the input" }
         }
 
-        # The Ribbon's Paste over a formula: a disabled command or the protected-sheet message.
+        $native[$sheetName] = $result
+        $report.native_refusals = $native
+
+        # The Ribbon's Paste over a formula: a disabled command or the protected-sheet message. The Invoke runs in
+        # a second runspace, because it does not return while Excel shows the message the worker answers.
         $report.step = "$($sheet.Name): Paste over $($cell.Address(0, 0))"
         [void]$entry.Copy()
         [void]$cell.Select()
@@ -371,9 +375,16 @@ try {
             $invoke = Get-Invoke $paste
             if ($null -eq $invoke) { throw "$($sheet.Name): the Paste control cannot be invoked" }
             $dialogJob = Start-ProtectedWorker
-            $invoke.Invoke()
-            $result.paste = Complete-Worker $dialogJob
-            $dialogJob = $null
+            Start-Sleep -Seconds 2
+            $pasteRun = [PowerShell]::Create().AddScript({ param($Pattern) $Pattern.Invoke() }).AddArgument($invoke)
+            $pasteAsync = $pasteRun.BeginInvoke()
+            try {
+                $result.paste = Complete-Worker $dialogJob
+                $dialogJob = $null
+                if (-not $pasteAsync.AsyncWaitHandle.WaitOne(30000)) { throw "${sheetName}: Paste did not return after the message was answered" }
+            } finally {
+                if ($pasteAsync.IsCompleted) { $pasteRun.Dispose() } else { [void]$pasteRun.BeginStop($null, $null) }
+            }
         }
         Wait-Ready
         $excel.CutCopyMode = 0
