@@ -287,7 +287,16 @@ class DesktopPassTests(unittest.TestCase):
         ids = re.findall(r"@\{id = '([a-z_]+)'", DESKTOP.read_text(encoding="utf-8"))
         self.assertEqual(ids, ["open", "ribbon_goto", "ribbon_recalculate", "ribbon_navigation_bar",
                                "ribbon_reset", "bar_clicks", "home_links", "visual", "ribbon_single",
-                               "isolation_click", "protection", "python_fallback", "template_look"])
+                               "isolation_click", "protection_explorer", "protection_probabilities",
+                               "protection_parameters", "protection_comparison", "protection_tails",
+                               "protection_discrete", "protection_risk", "protection_diagnostics",
+                               "python_fallback", "template_look"])
+
+    def test_the_desktop_record_names_its_environment(self):
+        text = DESKTOP.read_text(encoding="utf-8")
+        for field in ("recorded_date", "workflow_run", "source_commit", "workbook_sha256",
+                      "excel_version", "excel_platform", "os", "artifact"):
+            self.assertIn(f"    {field} = ", text)
 
     def test_a_check_not_done_is_never_a_pass(self):
         text = DESKTOP.read_text(encoding="utf-8")
