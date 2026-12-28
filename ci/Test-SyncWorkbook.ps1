@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$OutputDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 # tools/Sync-PROBDIST-VBA.ps1 on desktop Excel: build a production workbook from
 # src/workbook/PROBDIST_Template.xlsx, open it with macros enabled and check
 # that it holds every component, that Workbook_Open registered the functions
@@ -37,6 +38,7 @@ function Test-Workbook([string]$Mode) {
     $book = $null
     try {
         $excel = New-Object -ComObject Excel.Application
+        $excelProcessId = Get-OwnedExcelProcessId $excel
         $excel.Visible = $true
         $excel.DisplayAlerts = $false
         $excel.AutomationSecurity = 1
@@ -65,8 +67,7 @@ function Test-Workbook([string]$Mode) {
         if (-not ($density -is [double]) -or [Math]::Abs($density - $expectedDensity) -gt 1e-12) { throw "The Explorer shows $density for the Normal density, Excel $expectedDensity" }
         return [ordered]@{ mode = $Mode; modules = $present.Count; registered = $registered; normal_density = $density }
     } finally {
-        if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-        if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+        Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-SyncWorkbook'
         [GC]::Collect()
         [GC]::WaitForPendingFinalizers()
     }
@@ -108,6 +109,7 @@ function Test-SourceDir {
     $book = $null
     try {
         $excel = New-Object -ComObject Excel.Application
+        $excelProcessId = Get-OwnedExcelProcessId $excel
         $excel.Visible = $true
         $excel.DisplayAlerts = $false
         $excel.AutomationSecurity = 1
@@ -124,8 +126,7 @@ function Test-SourceDir {
         if ($probe -ne 42) { throw "The new module returned $probe, expected 42" }
         return [ordered]@{ modules = $present.Count; replaced = 'M_STATS_PROBDIST_DISCRETE'; added = 'M_STATS_PROBDIST_SRCDIRPROBE'; probe = $probe }
     } finally {
-        if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-        if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+        Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-SyncWorkbook'
         [GC]::Collect()
         [GC]::WaitForPendingFinalizers()
     }

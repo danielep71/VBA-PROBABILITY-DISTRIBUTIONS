@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 # The Tails sheet (Extreme Tails and Numerical Limits) against its scenarios
 # (examples/demo/tails-cases.json: 13 scenarios, 219 points, mpmath references). For every scenario,
 # chosen through D6 with events on: the ladder the sheet spills (points, references, depth), the library's
@@ -97,6 +98,7 @@ function Same-Value($Actual, $Expected) {
 }
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 1
@@ -290,6 +292,5 @@ try {
     $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $directory 'tails-report.json')
     ([ordered]@{ status = $report.status; scenarios = $report.scenarios; points = $report.points; notes = $report.notes; error = $report.error;
                  excel_build = $report.excel_build }) | ConvertTo-Json -Depth 3 | Write-Output
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-Tails'
 }

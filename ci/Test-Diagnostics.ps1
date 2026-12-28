@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 # The Diagnostics sheet (errors and diagnostics) against its cases (examples/demo/diagnostics-cases.json: the
 # outcome the documentation gives each call, and mpmath references for the numbers). The case table: every
 # call returns its documented outcome (a number within 1E-12 relative, or the documented error), its check
@@ -103,6 +104,7 @@ function Excel-State() {
 }
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 1
@@ -352,6 +354,5 @@ try {
     ([ordered]@{ status = $report.status; cases = $report.cases; trials = $report.trials;
                  largest_relative_error = $report.largest_relative_error; notes = $report.notes; error = $report.error;
                  excel_build = $report.excel_build }) | ConvertTo-Json -Depth 3 | Write-Output
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-Diagnostics'
 }

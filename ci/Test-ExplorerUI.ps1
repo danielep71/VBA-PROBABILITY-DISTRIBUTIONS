@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
@@ -144,6 +145,7 @@ function Read-Inputs($Sheet) {
 
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 1
@@ -347,8 +349,7 @@ try {
     throw
 } finally {
     if ($null -ne $dialogJob) { Stop-Job $dialogJob; Remove-Job $dialogJob }
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-ExplorerUI'
     $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $directory 'explorer-ui-report.json')
     $report | ConvertTo-Json -Depth 5 | Write-Output
 }

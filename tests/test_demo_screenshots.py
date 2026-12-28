@@ -105,7 +105,10 @@ class WorkflowTests(unittest.TestCase):
     def test_the_export_never_saves_and_writes_no_document_properties(self):
         script = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("Workbooks.Open($path, 0, $true)", script)
-        self.assertIn("$book.Close($false)", script)
+        # Closed without saving, through the helper that ends the owned Excel (#604).
+        self.assertIn("Close-OwnedExcel -Excel $excel -Book $book", script)
+        helper = (ROOT / "ci" / "OwnedExcel.ps1").read_text(encoding="utf-8")
+        self.assertIn("$Book.Close($false)", helper)
         self.assertNotIn(".Save(", script)
         self.assertNotIn("CopyPicture", script)
         self.assertIn("ExportAsFixedFormat(0, $file, 0, $false, $true)", script)

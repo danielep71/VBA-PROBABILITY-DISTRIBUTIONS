@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory=$true)][string]$PackageDirectory,
     [Parameter(Mandatory=$true)][string]$OutputDirectory
 )
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 # Export every sheet of the completed demo workbook as a PDF of its printed
 # page, for the documentation screenshots (#535). The workbook is opened
 # read-only and every change below (page setup, printable navigation shapes,
@@ -27,6 +28,7 @@ function Get-Slug([string]$Name) {
 }
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
     # Macros enabled, as the functional checks open it: the sheets keep the
@@ -92,9 +94,6 @@ try {
     $manifest.error = $_.Exception.Message
     throw
 } finally {
-    if ($book) { try { $book.Close($false) } catch { }; [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($excel) { try { $excel.Quit() } catch { }; [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
-    [GC]::Collect()
-    [GC]::WaitForPendingFinalizers()
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Export-DemoScreenshots'
     $manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $output 'export-manifest.json') -Encoding UTF8
 }

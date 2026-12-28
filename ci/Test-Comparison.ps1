@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 # The Comparison sheet (Excel vs VBA vs Python) against its cases
 # (examples/demo/comparison-cases.json: the benchmark/excel_comparison study, with mpmath
 # references at 50 digits and stored SciPy values). For every case: the live Excel and library
@@ -78,6 +79,7 @@ function Shown($Value) {
 }
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 1
@@ -266,6 +268,5 @@ try {
 } finally {
     $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $directory 'comparison-report.json')
     $report | ConvertTo-Json -Depth 5 | Write-Output
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-Comparison'
 }

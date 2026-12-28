@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot '..\..\ci\OwnedExcel.ps1')
 # Applies explorer-plan.json to the Explorer sheet of the package in desktop
 # Excel: the family table, the workbook names, the spilled formulas, the
 # validation and conditional formats, and the two charts. Nothing here draws a
@@ -95,6 +96,7 @@ function Step([string]$Text) {
 
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.EnableEvents = $false
@@ -266,6 +268,5 @@ try {
     Write-Output $_.ScriptStackTrace
     throw
 } finally {
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Evolve-Explorer'
 }

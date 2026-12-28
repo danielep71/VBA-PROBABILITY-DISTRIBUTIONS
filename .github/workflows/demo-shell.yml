@@ -11,6 +11,7 @@ on:
       - "VERSION"
       - "tests/test_demo_shell.py"
       - "ci/Test-DemoPackage.ps1"
+      - "ci/OwnedExcel.ps1"
       - ".github/workflows/demo-shell.yml"
   workflow_dispatch:
 

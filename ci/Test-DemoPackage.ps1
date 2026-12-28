@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory=$true)][string]$PackageDirectory,
     [ValidateSet('Com', 'NativeUI')][string]$SaveMode = 'NativeUI'
 )
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 $ErrorActionPreference = 'Stop'
 $directory = (Resolve-Path $PackageDirectory).Path
 $path = Join-Path $directory 'Probability-Distributions-Demo.xlsm'
@@ -35,6 +36,7 @@ function Test-HomeLinks($Workbook, $Application) {
 }
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 3
@@ -84,9 +86,9 @@ try {
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)
     $book = $null
     # Do not reuse a VBA project first loaded with macros forcibly disabled.
-    $excel.Quit()
-    [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)
+    Close-OwnedExcel -Excel $excel -ProcessId $excelProcessId -Script 'Test-DemoPackage'
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
     # Macro execution is confined to this owned Excel process; Trust Center is unchanged.
@@ -190,9 +192,9 @@ try {
     $other.Close($false)
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($other)
     $other = $null
-    $excel.Quit()
-    [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)
+    Close-OwnedExcel -Excel $excel -ProcessId $excelProcessId -Script 'Test-DemoPackage'
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 3
@@ -233,9 +235,9 @@ try {
     $book.Close($false)
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)
     $book = $null
-    $excel.Quit()
-    [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)
+    Close-OwnedExcel -Excel $excel -ProcessId $excelProcessId -Script 'Test-DemoPackage'
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 1
@@ -255,18 +257,11 @@ try {
     $report.error = $_.Exception.Message
     throw
 } finally {
-    if ($null -ne $book) {
-        $book.Close($false)
-        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)
-    }
     if ($null -ne $other) {
-        $other.Close($false)
-        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($other)
+        try { $other.Close($false) } catch { }
+        try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($other) } catch { }
     }
-    if ($null -ne $excel) {
-        $excel.Quit()
-        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)
-    }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-DemoPackage'
     $report | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $directory 'excel-open-report.json')
     $report | ConvertTo-Json | Write-Output
 }

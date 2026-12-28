@@ -26,6 +26,7 @@ on:
       - "ci/Test-ExplorerStates.ps1"
       - "ci/Test-DemoPackage.ps1"
       - "ci/Watch-ExcelProcesses.ps1"
+      - "ci/OwnedExcel.ps1"
       - "ci/Export-DemoScreenshots.ps1"
       - "tests/test_demo_explorer.py"
       - ".github/workflows/demo-explorer.yml"
