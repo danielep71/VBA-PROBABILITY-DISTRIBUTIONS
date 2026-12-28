@@ -51,7 +51,9 @@ public class ProtectionUiMessageFilter : IProtectionUiMessageFilter {
     public static void Register() { IProtectionUiMessageFilter old; CoRegisterMessageFilter(new ProtectionUiMessageFilter(), out old); }
     public static void Revoke() { IProtectionUiMessageFilter old; CoRegisterMessageFilter(null, out old); }
     public int HandleInComingCall(int callType, IntPtr caller, int tick, IntPtr info) { return 0; }
-    public int RetryRejectedCall(IntPtr callee, int tick, int rejectType) { return (rejectType == 2 && tick < 10000) ? 250 : -1; }
+    // Milliseconds a rejected call is retried; zero lets a probe see the rejection at once.
+    public static int RetryFor = 10000;
+    public int RetryRejectedCall(IntPtr callee, int tick, int rejectType) { return (rejectType == 2 && tick < RetryFor) ? 250 : -1; }
     public int MessagePending(IntPtr callee, int tick, int pendingType) { return 2; }
 }
 '@
@@ -74,9 +76,15 @@ function Wait-Ready {
     throw 'Excel did not become ready'
 }
 
-# Excel rejects automation calls while a cell is being edited, and reports Ready = False.
+# Excel rejects automation calls while a cell is being edited; Ready alone does not always report it, so a
+# probe read of the active cell, not retried, decides.
 function Test-EditMode {
-    try { return (-not $excel.Ready) } catch { return $true }
+    [ProtectionUiMessageFilter]::RetryFor = 0
+    try {
+        if (-not $excel.Ready) { return $true }
+        $null = $excel.ActiveCell.Formula2
+        return $false
+    } catch { return $true } finally { [ProtectionUiMessageFilter]::RetryFor = 10000 }
 }
 
 # The first locked formula cell of a sheet, and the anchor of a spilled range if there is one. SpecialCells is not
@@ -312,6 +320,7 @@ try {
         if (-not ($sheet.ProtectContents -and $sheet.ProtectionMode)) { throw "$($sheet.Name) is not protected for the user interface only" }
         $entry = $sheet.Range([string]$plan.layout.inputs).Cells.Item(1, 1)
         $entryBefore = [string]$entry.Formula2
+        $entryAddress = $entry.Address(0, 0)
         $cell = (Find-Formulas $sheet).cell
         $formulaBefore = [string]$cell.Formula2
         $charts = [int]$sheet.ChartObjects().Count
@@ -327,7 +336,7 @@ try {
             for ($wait = 0; $wait -lt 12; $wait++) { if (Test-EditMode) { $editing = $true; break }; Start-Sleep -Milliseconds 250 }
             if ($editing) { $keyMethod = $method; break }
         }
-        if (-not $editing) { throw "$($sheet.Name): a key typed in the input $($entry.Address(0, 0)) did not start an edit" }
+        if (-not $editing) { throw "$($sheet.Name): a key typed in the input $entryAddress did not start an edit" }
         Send-GridKey 0x1B
         Wait-NotEditing "$($sheet.Name): Escape"
         if ([string]$entry.Formula2 -ne $entryBefore) { throw "$($sheet.Name): a cancelled edit changed the input" }
