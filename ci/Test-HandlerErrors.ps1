@@ -153,12 +153,14 @@ try {
     $injections = @(
         @('error_in_chart', { $sheet.Unprotect(); $sheet.ChartObjects(1).Chart.HasTitle = $false; [void]$excel.Run('M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet', $sheet) }, 'D6', 'Gamma'),
         @('error_in_validation', { $book.Names.Item('ExplorerPrompts').Delete() }, 'D6', 'Poisson'),
-        @('error_in_formatting', { $book.Names.Item('ExplorerKind').Delete() }, 'D14', 4.0)
+        @('error_in_formatting', { $book.Names.Item('ExplorerKind').Delete() }, 'D14', '4')
     )
     foreach ($injection in $injections) {
         & $injection[1]
         $dialogJob = Start-DialogWorker 'Probabilities and Quantiles' 'The Probabilities sheet could not follow that change:'
-        $sheet.Range($injection[2]).Value2 = $injection[3]
+        # Entered as text, as a user types it: one call site of Value2 with a string and then a number fails in
+        # PowerShell's COM binder.
+        $sheet.Range($injection[2]).Formula2 = [string]$injection[3]
         $report[$injection[0] + '_message'] = Complete-DialogWorker $dialogJob
         $dialogJob = $null
         if ((Read-State) -ne $before) { throw "The state changed after $($injection[0]): $(Read-State), was $before" }
