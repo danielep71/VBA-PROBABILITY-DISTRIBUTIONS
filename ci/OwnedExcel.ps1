@@ -14,7 +14,9 @@
 # block used to skip Quit() altogether. Close-OwnedExcel closes the workbook and quits Excel each in its
 # own try, releases the two references, collects the runtime's remaining wrappers, and waits for the
 # owned process to end. If it is still running after WaitSeconds, it says so in the log, with the
-# script's name, and stops that process by id. An Excel the script did not start is never touched.
+# script's name, and stops that process by id; only a process that survives the stop raises a warning.
+# An Excel the script did not start is never touched. Messages go to the host, never to the pipeline,
+# so a function that closes Excel does not return them.
 if (-not ('OwnedExcelNative' -as [type])) {
     Add-Type @'
 using System;
@@ -33,14 +35,14 @@ function Get-OwnedExcelProcessId($Excel) {
 }
 
 function Close-OwnedExcel {
-    param($Excel, $Book, $ProcessId, [string]$Script = 'script', [int]$WaitSeconds = 10)
+    param($Excel, $Book, $ProcessId, [string]$Script = 'script', [int]$WaitSeconds = 5)
     if ($null -ne $Excel) { try { $Excel.DisplayAlerts = $false } catch { } }
     if ($null -ne $Book) {
-        try { $Book.Close($false) } catch { Write-Output "${Script}: the workbook did not close: $($_.Exception.Message)" }
+        try { $Book.Close($false) } catch { Write-Host "${Script}: the workbook did not close: $($_.Exception.Message)" }
         try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($Book) } catch { }
     }
     if ($null -ne $Excel) {
-        try { $Excel.Quit() } catch { Write-Output "${Script}: Excel did not quit: $($_.Exception.Message)" }
+        try { $Excel.Quit() } catch { Write-Host "${Script}: Excel did not quit: $($_.Exception.Message)" }
         try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($Excel) } catch { }
     }
     [GC]::Collect()
@@ -50,7 +52,7 @@ function Close-OwnedExcel {
     $watch = [Diagnostics.Stopwatch]::StartNew()
     while ($watch.Elapsed.TotalSeconds -lt $WaitSeconds) {
         if ($null -eq (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) {
-            Write-Output ("${Script}: the owned Excel process $ProcessId ended {0:N1} s after Quit." -f $watch.Elapsed.TotalSeconds)
+            Write-Host ("${Script}: the owned Excel process $ProcessId ended {0:N1} s after Quit." -f $watch.Elapsed.TotalSeconds)
             return
         }
         Start-Sleep -Milliseconds 250
@@ -59,6 +61,10 @@ function Close-OwnedExcel {
     if ($null -eq $left) { return }
     $window = 'no window'
     try { if ($left.MainWindowHandle -ne [IntPtr]::Zero) { $window = 'window "' + $left.MainWindowTitle + '"' } } catch { }
-    Write-Output "::warning::${Script}: the owned Excel process $ProcessId ($window) was still running $WaitSeconds s after Quit; stopping it."
+    Write-Host "${Script}: the owned Excel process $ProcessId ($window) was still running $WaitSeconds s after Quit; stopping it."
     Stop-Process -Id $ProcessId -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 1
+    if ($null -ne (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) {
+        Write-Host "::warning::${Script}: the owned Excel process $ProcessId could not be stopped."
+    }
 }

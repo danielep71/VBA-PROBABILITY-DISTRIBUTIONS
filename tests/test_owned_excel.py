@@ -30,7 +30,9 @@ class OwnedExcelTests(unittest.TestCase):
         # The workbook close and the quit each sit in their own try, so a failing Close cannot skip Quit.
         self.assertIn("try { $Book.Close($false) } catch", text)
         self.assertIn("try { $Excel.Quit() } catch", text)
-        self.assertIn("::warning::", text)
+        self.assertIn("could not be stopped", text)
+        # Messages go to the host: a function that closes Excel must not return them.
+        self.assertNotIn("Write-Output", text)
 
     def test_each_demo_script_uses_the_helper(self):
         scripts = list(demo_scripts())
