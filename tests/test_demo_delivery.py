@@ -15,6 +15,9 @@ import check_delivery  # noqa: E402
 
 WORKFLOW = ROOT / ".github" / "workflows" / "demo-explorer.yml"
 PACKAGE_TEST = ROOT / "ci" / "Test-DemoPackage.ps1"
+PROTECTION_UI = ROOT / "ci/Test-ProtectionUI.ps1"
+HANDLER_ERRORS = ROOT / "ci/Test-HandlerErrors.ps1"
+EXPLORER_UI = ROOT / "ci/Test-ExplorerUI.ps1"
 EVOLVE_HOME = ROOT / "tools" / "demobuild" / "Evolve-Home.ps1"
 CLEAR = ROOT / "tools" / "demobuild" / "Clear-PackageMetadata.ps1"
 DESKTOP = ROOT / "tools" / "demobuild" / "Record-DesktopAcceptance.ps1"
@@ -201,6 +204,43 @@ class WiringTests(unittest.TestCase):
         for field in ("saved_protection", "macro_enabled_protection", "protection_after_save"):
             self.assertIn(f"$report.{field} = 'PASS'", text)
         self.assertIn("$sheet.ProtectionMode", text)
+
+    def test_the_package_test_reopens_the_saved_file_with_macros(self):
+        text = PACKAGE_TEST.read_text(encoding="utf-8")
+        self.assertIn("$report.reopen_macro_enabled = 'PASS'", text)
+        self.assertLess(text.index("$report.protection_after_save"), text.index("$report.reopen_macro_enabled"))
+
+    def test_the_refusal_test_covers_every_thematic_sheet(self):
+        # #600 part 2: the saved protection with macros disabled, then the native interface with macros on.
+        text = PROTECTION_UI.read_text(encoding="utf-8")
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("ci\\Test-ProtectionUI.ps1 -PackageDirectory test-results\\demo", workflow)
+        self.assertIn('"ci/Test-ProtectionUI.ps1"', workflow)
+        self.assertGreater(workflow.index("ci\\Test-ProtectionUI.ps1"), workflow.index("tools\\demobuild\\Protect-Package.ps1"))
+        self.assertIn("if ($plans.Count -ne 8)", text)
+        self.assertIn("$excel.AutomationSecurity = 3", text)
+        self.assertIn("$excel.AutomationSecurity = 1", text)
+        for action in ("$cell.Value2 = 0.0", "$cell.Formula2 = '=1'", "$cell.ClearContents()", "$cell.Delete(-4162)",
+                       "$entry.Copy($cell)", "$entry.Copy($child)"):
+            self.assertIn(action, text)
+        for field in ("saved_protection_refusals", "native_refusals", "spill_under_protection"):
+            self.assertIn(f"$report.{field}", text)
+        # Keys go to the owned grid window only, and the test changes no protection.
+        self.assertIn("'EXCEL7'", text)
+        for banned in ("SendKeys", "SendInput", "keybd_event", "Unprotect", ".Locked = $false", "Workbooks.Open($path, 0, $false)"):
+            self.assertNotIn(banned, text)
+
+    def test_the_handler_error_test_injects_validation_chart_and_formatting_failures(self):
+        text = HANDLER_ERRORS.read_text(encoding="utf-8")
+        for name in ("error_in_chart", "error_in_validation", "error_in_formatting"):
+            self.assertIn(f"@('{name}'", text)
+        self.assertIn("was left unprotected after", text)
+        self.assertIn("$sheet.ProtectionMode", text)
+
+    def test_every_reset_leaves_its_sheet_protected(self):
+        text = EXPLORER_UI.read_text(encoding="utf-8")
+        self.assertIn("$target.ProtectContents -and $target.ProtectionMode", text)
+        self.assertIn("$sheet.ProtectContents -and $sheet.ProtectionMode", text)
 
     def test_workflow_runs_the_check_on_the_uploaded_evidence(self):
         text = WORKFLOW.read_text(encoding="utf-8")

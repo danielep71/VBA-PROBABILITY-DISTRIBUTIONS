@@ -7,6 +7,13 @@ param([Parameter(Mandatory=$true)][string]$PackageDirectory)
 #      deleted: the error comes after the handler has saved the events state;
 #   2. the number of decimals is changed once the family table's name is
 #      deleted: the error comes before the old handler saved the events state.
+# Then, in a fresh read-only copy, three errors in the Probabilities handler,
+# each after its routine has unprotected the sheet (#600):
+#   3. a chart failure: a new family once the chart has lost its title;
+#   4. a validation failure: a new family once the parameter prompts are gone;
+#   5. a formatting failure: new decimals once the family kinds are gone.
+# After each, every sheet is still protected, the Probabilities sheet for the
+# user interface only.
 # No password is used: Unprotect without one would prompt for it.
 # Each time the handler must show one message (answered here through Windows UI
 # Automation, in the owned Excel process only), leave events, screen updating
@@ -76,7 +83,7 @@ function Complete-DialogWorker($Job) {
         $report.dialog_worker_errors = @($Job.ChildJobs[0].Error | ForEach-Object { $_.Exception.Message })
         throw 'The dialog worker failed or timed out'
     }
-    $text = Receive-Job $Job -ErrorAction Stop
+    $text = [string](Receive-Job $Job -ErrorAction Stop)
     Remove-Job $Job
     return $text
 }
@@ -130,8 +137,42 @@ try {
     if (-not $sheet.ProtectContents) { throw 'The sheet was left unprotected after an error in the decimals' }
     $report.error_in_decimals = 'PASS'
 
+    # 3 to 5. The Probabilities handler, in a fresh read-only copy of the delivered file.
+    $book.Close($false)
+    [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)
+    $book = $excel.Workbooks.Open($path, 0, $true)
+    for ($wait = 0; $wait -lt 240; $wait++) { try { if ($excel.Ready) { break } } catch { }; Start-Sleep -Milliseconds 500 }
+    $sheet = $book.Worksheets.Item('Probabilities')
+    $book.Activate()
+    $sheet.Activate()
+    $excel.EnableEvents = $true
+    $before = Read-State
+    $book.Unprotect()
+    # The chart of a protected sheet cannot be changed: it is unprotected for the change and protected again
+    # with the workbook's own policy before the handler runs.
+    $injections = @(
+        @('error_in_chart', { $sheet.Unprotect(); $sheet.ChartObjects(1).Chart.HasTitle = $false; [void]$excel.Run('M_STATS_PROBDIST_PROTECTION.ProtectDemoSheet', $sheet) }, 'D6', 'Gamma'),
+        @('error_in_validation', { $book.Names.Item('ExplorerPrompts').Delete() }, 'D6', 'Poisson'),
+        @('error_in_formatting', { $book.Names.Item('ExplorerKind').Delete() }, 'D14', '4')
+    )
+    foreach ($injection in $injections) {
+        & $injection[1]
+        $dialogJob = Start-DialogWorker 'Probabilities and Quantiles' 'The Probabilities sheet could not follow that change:'
+        # Entered as text, as a user types it: one call site of Value2 with a string and then a number fails in
+        # PowerShell's COM binder.
+        $sheet.Range($injection[2]).Formula2 = [string]$injection[3]
+        $report[$injection[0] + '_message'] = Complete-DialogWorker $dialogJob
+        $dialogJob = $null
+        if ((Read-State) -ne $before) { throw "The state changed after $($injection[0]): $(Read-State), was $before" }
+        foreach ($item in $book.Worksheets) {
+            if (-not $item.ProtectContents) { throw "$($item.Name) was left unprotected after $($injection[0])" }
+        }
+        if (-not $sheet.ProtectionMode) { throw "Probabilities lost the user-interface-only mode after $($injection[0])" }
+        $report[$injection[0]] = 'PASS'
+    }
+
     $report.state = $before
-    $report.scope = 'Errors induced in the Explorer input handler, with a second workbook open, in a read-only copy never saved; message boxes answered through Windows UI Automation in the owned Excel process.'
+    $report.scope = 'Errors induced in the Explorer and Probabilities input handlers (validation, chart, formatting), with a second workbook open, in a read-only copy never saved; message boxes answered through Windows UI Automation in the owned Excel process.'
     $report.status = 'PASS'
 } catch {
     $report.error = $_.Exception.Message
