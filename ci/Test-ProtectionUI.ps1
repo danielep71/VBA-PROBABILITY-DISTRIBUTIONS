@@ -4,10 +4,10 @@ param([Parameter(Mandatory=$true)][string]$PackageDirectory)
 #   1. Macros disabled, in a fresh Excel instance: the file's own protection, without the user-interface-only mode
 #      that only Workbook_Open adds, so an automation write is judged as a user's. An input accepts a value;
 #      writing, clearing, deleting and pasting over a formula are refused; the formula is unchanged.
-#   2. Macros enabled, through the native interface of the owned Excel window: a key typed in an input starts an
-#      edit (the control that keys reach Excel), a key typed or Delete pressed on a formula, and the Ribbon's Paste
-#      over it, are refused with Excel's protected-sheet message or a disabled command; the formula is unchanged,
-#      the sheet recalculates and stays protected for the user interface only.
+#   2. Macros enabled, through the native interface of the owned Excel window: a key typed or Delete pressed on a
+#      formula, and the Ribbon's Paste over it, are refused with Excel's protected-sheet message or a disabled
+#      command; the formula and the input are unchanged, the sheet recalculates and stays protected for the user
+#      interface only. If posted keys do not reach the grid, the key refusals are recorded as not run.
 #   3. The Probabilities grid grows and shrinks under protection, with its chart.
 # Keys are posted to the grid window of the owned Excel process and dialogs are answered through Windows UI
 # Automation in that process; nothing is sent to the foreground desktop.
@@ -326,47 +326,37 @@ try {
         $charts = [int]$sheet.ChartObjects().Count
         try { $window.SetFocus() } catch { }
 
-        # A key typed in an input starts an edit, which Escape cancels: keys reach the grid.
-        $report.step = "$($sheet.Name): a key typed in an input"
-        # Keys posted to a window that is not in the foreground do not always reach Excel's grid; when the
-        # control shows they do not, the typed-key and Delete refusals are left to the desktop acceptance and
-        # recorded as not run, and the Ribbon's Paste below still runs.
+        # A key typed on a formula, and Delete pressed on it, posted to the grid window: Excel's protected-sheet
+        # message, answered by the worker, shows both that the key reached Excel and that it was refused. Excel
+        # ends a cell edit to serve an automation call, so an input is not used as a control: it would be changed.
+        # When no message is observed on the first sheet, keys posted to a window that is not in the foreground
+        # do not reach the grid on this runner; the typed-key and Delete refusals are then recorded as not run,
+        # left to the desktop acceptance, and the Ribbon's Paste below still runs on every sheet.
         $sheetName = [string]$sheet.Name
-        [void]$entry.Select()
-        $editing = $false
-        foreach ($method in @('key', 'key and character')) {
-            if ($null -ne $keyMethod -and $method -ne $keyMethod) { continue }
-            if ($method -eq 'key') { Send-GridKey 0x31 } else { Send-GridKey 0x31 0x31 }
-            for ($wait = 0; $wait -lt 12; $wait++) { if (Test-EditMode) { $editing = $true; break }; Start-Sleep -Milliseconds 250 }
-            if ($editing) { $keyMethod = $method; break }
-        }
         $result = [ordered]@{}
-        if ($editing) {
-            Send-GridKey 0x1B
-            Wait-NotEditing "${sheetName}: Escape"
-            if ([string]$entry.Formula2 -ne $entryBefore) { throw "${sheetName}: a cancelled edit changed the input" }
-            $result.input_edit = 'PASS'
-        } else {
-            if ($null -eq $keyMethod) { $keyMethod = 'none' }
-            Wait-NotEditing "${sheetName}: keys posted to $entryAddress"
-            if ([string]$entry.Formula2 -ne $entryBefore) { throw "${sheetName}: keys posted to the input changed it" }
-            $result.input_edit = 'keys did not reach the grid'
-            $result.typed = 'not run'
-            $result.delete = 'not run'
-        }
-
-        # A key typed on a formula, and Delete pressed on it: Excel's protected-sheet message, no edit.
-        foreach ($attempt in @(@('typed', 0x31, 0x31), @('delete', 0x2E, 0))) {
-            if (-not $editing) { break }
-            $report.step = "$($sheet.Name): $($attempt[0]) on $($cell.Address(0, 0))"
+        foreach ($attempt in @(@('typed', 0x31), @('delete', 0x2E))) {
+            if ($keyMethod -eq 'none') { $result[$attempt[0]] = 'not run'; continue }
+            $report.step = "${sheetName}: $($attempt[0]) on $($cell.Address(0, 0))"
             [void]$cell.Select()
             $dialogJob = Start-ProtectedWorker
             Start-Sleep -Milliseconds 300
-            if ($attempt[0] -eq 'typed' -and $keyMethod -eq 'key and character') { Send-GridKey $attempt[1] $attempt[2] } else { Send-GridKey $attempt[1] }
-            $result[$attempt[0]] = Complete-Worker $dialogJob
+            Send-GridKey $attempt[1]
+            $completed = Wait-Job $dialogJob -Timeout 25
+            if ($null -ne $completed -and $dialogJob.State -eq 'Completed') {
+                $result[$attempt[0]] = Receive-Job $dialogJob -ErrorAction Stop
+                $keyMethod = 'posted key'
+            } else {
+                $report.dialog_worker_errors = @($dialogJob.ChildJobs[0].Error | ForEach-Object { $_.Exception.Message })
+                if ($null -ne $keyMethod) { throw "${sheetName}: $($attempt[0]) on $($cell.Address(0, 0)) showed no protected-sheet message" }
+                $keyMethod = 'none'
+                $result[$attempt[0]] = 'not run'
+            }
+            Stop-Job $dialogJob -ErrorAction SilentlyContinue
+            Remove-Job $dialogJob -Force
             $dialogJob = $null
-            Wait-NotEditing "$($sheet.Name): $($attempt[0]) on $($cell.Address(0, 0))"
-            if ([string]$cell.Formula2 -ne $formulaBefore) { throw "$($sheet.Name): $($attempt[0]) changed the formula of $($cell.Address(0, 0))" }
+            Wait-NotEditing "${sheetName}: $($attempt[0]) on $($cell.Address(0, 0))"
+            if ([string]$cell.Formula2 -ne $formulaBefore) { throw "${sheetName}: $($attempt[0]) changed the formula of $($cell.Address(0, 0))" }
+            if ([string]$entry.Formula2 -ne $entryBefore) { throw "${sheetName}: $($attempt[0]) changed the input" }
         }
 
         # The Ribbon's Paste over a formula: a disabled command or the protected-sheet message.
