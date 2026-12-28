@@ -328,6 +328,10 @@ try {
 
         # A key typed in an input starts an edit, which Escape cancels: keys reach the grid.
         $report.step = "$($sheet.Name): a key typed in an input"
+        # Keys posted to a window that is not in the foreground do not always reach Excel's grid; when the
+        # control shows they do not, the typed-key and Delete refusals are left to the desktop acceptance and
+        # recorded as not run, and the Ribbon's Paste below still runs.
+        $sheetName = [string]$sheet.Name
         [void]$entry.Select()
         $editing = $false
         foreach ($method in @('key', 'key and character')) {
@@ -336,14 +340,24 @@ try {
             for ($wait = 0; $wait -lt 12; $wait++) { if (Test-EditMode) { $editing = $true; break }; Start-Sleep -Milliseconds 250 }
             if ($editing) { $keyMethod = $method; break }
         }
-        if (-not $editing) { throw "$($sheet.Name): a key typed in the input $entryAddress did not start an edit" }
-        Send-GridKey 0x1B
-        Wait-NotEditing "$($sheet.Name): Escape"
-        if ([string]$entry.Formula2 -ne $entryBefore) { throw "$($sheet.Name): a cancelled edit changed the input" }
-        $result = [ordered]@{ input_edit = 'PASS' }
+        $result = [ordered]@{}
+        if ($editing) {
+            Send-GridKey 0x1B
+            Wait-NotEditing "${sheetName}: Escape"
+            if ([string]$entry.Formula2 -ne $entryBefore) { throw "${sheetName}: a cancelled edit changed the input" }
+            $result.input_edit = 'PASS'
+        } else {
+            if ($null -eq $keyMethod) { $keyMethod = 'none' }
+            Wait-NotEditing "${sheetName}: keys posted to $entryAddress"
+            if ([string]$entry.Formula2 -ne $entryBefore) { throw "${sheetName}: keys posted to the input changed it" }
+            $result.input_edit = 'keys did not reach the grid'
+            $result.typed = 'not run'
+            $result.delete = 'not run'
+        }
 
         # A key typed on a formula, and Delete pressed on it: Excel's protected-sheet message, no edit.
         foreach ($attempt in @(@('typed', 0x31, 0x31), @('delete', 0x2E, 0))) {
+            if (-not $editing) { break }
             $report.step = "$($sheet.Name): $($attempt[0]) on $($cell.Address(0, 0))"
             [void]$cell.Select()
             $dialogJob = Start-ProtectedWorker
@@ -383,6 +397,7 @@ try {
         $native[[string]$plan.sheet] = $result
     }
     $report.key_method = $keyMethod
+    if ($keyMethod -eq 'none') { $report.key_refusals = 'not run: keys posted to the grid did not reach Excel; left to the desktop acceptance' }
     $report.native_refusals = $native
 
     # 3. The Probabilities grid grows and shrinks under protection, and its chart follows.
