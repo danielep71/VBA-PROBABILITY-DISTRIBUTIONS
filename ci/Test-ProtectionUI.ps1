@@ -203,17 +203,19 @@ public static class ProtectedDialogNative {
             }
             Start-Sleep -Milliseconds 100
         } while ([DateTime]::UtcNow -lt $deadline)
-        throw 'No protected-sheet message was observed'
+        $seen = @($candidates | ForEach-Object { "$($_.Current.ClassName)|$($_.Current.Name)" } | Select-Object -Unique -First 20)
+        throw "No protected-sheet message was observed; windows of the owned process: $($seen -join '; ')"
     }
 }
 
 function Complete-Worker($Job) {
     $completed = Wait-Job $Job -Timeout 40
     if ($null -eq $completed -or $Job.State -ne 'Completed') {
-        $report.dialog_worker_errors = @($Job.ChildJobs[0].Error | ForEach-Object { $_.Exception.Message })
+        $report.dialog_worker_errors = @($Job.ChildJobs[0].Error | ForEach-Object { $_.Exception.Message }) +
+            @($Job.ChildJobs[0].JobStateInfo.Reason | Where-Object { $null -ne $_ } | ForEach-Object { $_.Message })
         throw 'The protected-sheet message was not shown'
     }
-    $text = Receive-Job $Job -ErrorAction Stop
+    $text = [string](Receive-Job $Job -ErrorAction Stop)
     Remove-Job $Job
     return $text
 }
@@ -250,14 +252,17 @@ function Select-Tab([string]$Name) {
     Start-Sleep -Milliseconds 300
 }
 
-# The element of a control that runs its command: the control itself, or the button part of a split button.
+# The element of a control that runs its command: of a split button, its first button part (the command, not the
+# arrow that opens the menu of paste options); otherwise the control itself.
 function Get-Invoke($Control) {
     $invoke = $null
-    if ($Control.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) { return $invoke }
     $button = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Button)
-    foreach ($part in $Control.FindAll([Windows.Automation.TreeScope]::Children, $button)) {
+    $parts = @($Control.FindAll([Windows.Automation.TreeScope]::Children, $button))
+    $report.paste_control = "$($Control.Current.ControlType.ProgrammaticName); parts: $(@($parts | ForEach-Object { $_.Current.Name }) -join ', ')"
+    foreach ($part in $parts) {
         if ($part.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) { return $invoke }
     }
+    if ($Control.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) { return $invoke }
     return $null
 }
 
@@ -343,7 +348,7 @@ try {
             Send-GridKey $attempt[1]
             $completed = Wait-Job $dialogJob -Timeout 40
             if ($null -ne $completed -and $dialogJob.State -eq 'Completed') {
-                $result[$attempt[0]] = Receive-Job $dialogJob -ErrorAction Stop
+                $result[$attempt[0]] = [string](Receive-Job $dialogJob -ErrorAction Stop)
                 $keyMethod = 'posted key'
             } else {
                 $report.dialog_worker_errors = @($dialogJob.ChildJobs[0].Error | ForEach-Object { $_.Exception.Message })
