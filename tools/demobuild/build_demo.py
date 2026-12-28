@@ -345,9 +345,11 @@ def readme_rows(sheet: Sheet, commit: str) -> list[Row]:
                           "accuracy comparisons. Blue: applications."),
         ("Navigation", "Go to, the bar on the left and the links on Home open a sheet by its name. The bar "
                        "and the links work with macros disabled."),
-        ("Protection", "The sheets are protected without a password, against accidental edits, and the "
-                       "workbook structure is locked so that the links keep working. This is an editing "
-                       "aid, not a security boundary."),
+        ("Protection", "The sheets are protected without a password, against accidental edits: only the "
+                       "input cells can be edited, and the formulas stay visible. The workbook's macros "
+                       "update their own cells, such as the inputs of Reset; nothing needs the sheets "
+                       "unprotected. The workbook structure is locked so that the links keep working. "
+                       "This is an editing aid, not a security boundary."),
     ])
     rows += spacer() + heading("Build")
     rows += table([

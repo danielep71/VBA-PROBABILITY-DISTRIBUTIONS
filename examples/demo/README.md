@@ -120,7 +120,11 @@ entry point rather than restoring uncertified embedded code.
   an editing aid, not a security boundary. In the shell every sheet is protected
   and all cells are locked. From v1.0.2 every sheet of the demo workbook is
   protected, and only the inputs of the sheet plans are unlocked (#600); the
-  v1.0.1 workbook protects only Home and README.
+  v1.0.1 workbook protects only Home and README. The protection is saved in the
+  file, so it holds with macros disabled. With macros enabled, `Workbook_Open`
+  protects the sheets again for the user interface only, which Excel does not
+  save: the workbook's own macros keep their cells current, and typing over,
+  deleting or pasting over a formula shows Excel's protected-sheet message.
 - The links of the bar and of Home target defined names (`nav_<CodeName>`), so
   they work with macros disabled.
 
@@ -148,6 +152,14 @@ Ribbon controls, the Explorer reset dialog, the renamed tab and the message for
 a missing sheet. `ci/Test-DemoBarAndPrint.ps1` and the `print-pages` job cover
 the reset dialog of every other sheet, every navigation-bar button, the print
 areas and every sheet as Excel prints it, with the bar not printed.
+`ci/Test-ProtectionUI.ps1` checks the protection of the eight thematic sheets
+as a user meets it (#600): with macros disabled, writing, clearing, deleting
+and pasting over a formula or a spilled result are refused; with macros
+enabled, a key typed or Delete pressed on a formula, and the Ribbon's Paste
+over it, are refused with Excel's protected-sheet message, without global
+keyboard or mouse input; the Probabilities grid grows and shrinks under
+protection. `ci/Test-HandlerErrors.ps1` checks that an error in an input
+handler leaves every sheet protected.
 
 One check still needs a person at desktop Excel, because automation follows the
 same targets without moving the mouse: a look at every sheet and physical
@@ -158,7 +170,7 @@ fetches the workbook of an Explorer run, checks its digest, opens it, reads
 the Excel version and bitness, asks one question per check, confirms that the
 file was not saved and writes the answers as JSON. Besides the clicks and the
 look at every sheet, it asks for a single demo tab, a Ribbon click with a
-second workbook open, the protected and editable cells, the stored Python
+second workbook open, the protected and editable cells of each thematic sheet, the stored Python
 column and a side-by-side look with the template. A check not done is
 recorded as `SKIPPED` with its reason and the status reads `PASS_WITH_SKIPS`,
 never `PASS`. The acceptance of

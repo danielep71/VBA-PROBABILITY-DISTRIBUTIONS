@@ -93,7 +93,12 @@ try {
 } catch {
     if ($process.Path -like '*Program Files (x86)*') { $platform = 'x86' } elseif ($process.Path) { $platform = 'x64' }
 }
-Write-Host "Excel $excelVersion, $platform"
+$os = $null
+try {
+    $osInfo = Get-CimInstance Win32_OperatingSystem
+    $os = "$($osInfo.Caption) $($osInfo.Version)"
+} catch { $os = [Environment]::OSVersion.VersionString }
+Write-Host "Excel $excelVersion, $platform; $os"
 
 # One question per check; a KO asks for one line of what was seen.
 $checks = @(
@@ -107,7 +112,14 @@ $checks = @(
     @{id = 'visual'; text = 'Every sheet at 100% zoom: no clipped text, no #NAME?/#VALUE!, no empty chart.'},
     @{id = 'ribbon_single'; text = 'Ribbon: exactly one demo tab, no duplicated group or button; Alt shows its keytip.'},
     @{id = 'isolation_click'; text = 'Ctrl+N for a blank workbook, back to the demo, Ribbon Go to Explorer: the demo shows Explorer, the blank one is untouched. Close the blank one without saving.'},
-    @{id = 'protection'; text = 'Explorer: typing over a formula cell is refused; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'protection_explorer'; text = 'Explorer: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'protection_probabilities'; text = 'Probabilities: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'protection_parameters'; text = 'Parameters: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'protection_comparison'; text = 'Comparison: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'protection_tails'; text = 'Tails: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'protection_discrete'; text = 'Discrete: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'protection_risk'; text = 'Risk: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).'},
+    @{id = 'protection_diagnostics'; text = 'Diagnostics: typing over a formula cell, Delete on it and Paste over it are refused with the protected-sheet message, the formula is unchanged; an input cell accepts a value (then Ctrl+Z).'},
     @{id = 'python_fallback'; text = 'Comparison: the Python column shows its stored values and no error, with no Python running.'},
     @{id = 'template_look'; text = 'Beside the template workbook: same bands, fonts, colours, table style and frozen panes on every sheet (S if the template is not at hand).'}
 )
@@ -147,7 +159,9 @@ $record = [ordered]@{
     workbook_sha256 = $hash
     excel_version = $excelVersion
     excel_platform = $platform
-    scope = 'Physical mouse clicks on the Ribbon, the navigation bar and the Home links, a second workbook, the protected and editable cells, the Python column, and a look at every sheet beside the template, by a person at desktop Excel.'
+    os = $os
+    artifact = $artifact
+    scope = 'Physical mouse clicks on the Ribbon, the navigation bar and the Home links, a second workbook, the protected and editable cells of each thematic sheet, the Python column, and a look at every sheet beside the template, by a person at desktop Excel.'
     checks = $results
     workbook_unchanged_after_close = $unchanged
     status = $status
