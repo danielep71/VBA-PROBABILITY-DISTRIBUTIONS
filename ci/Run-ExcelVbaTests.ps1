@@ -18,6 +18,7 @@ param(
     [Parameter(Mandatory = $false)]
     [switch]$Fast
 )
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 
 Set-StrictMode -Version Latest
 
@@ -26,6 +27,7 @@ if ($Fast) { $RunStudies = $false }
 $ErrorActionPreference = "Stop"
 
 $excel = $null
+$excelProcessId = $null
 $workbook = $null
 $vbProject = $null
 $testComponent = $null
@@ -226,6 +228,7 @@ try {
     $sourceInventory = @($sourceInventory | Sort-Object { $_.path })
 
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $runReachedExcel = $true
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
@@ -663,6 +666,9 @@ finally {
     catch {
         $cleanupErrors.Add("COM finalization: $($_.Exception.Message)")
     }
+
+    # The process can outlive Quit and the releases above (#604): wait for the owned one, and stop it by id.
+    Close-OwnedExcel -ProcessId $excelProcessId -Script 'Run-ExcelVbaTests'
 
     if ($cleanupErrors.Count -eq 0) {
         $stages.cleanup.status = "PASS"

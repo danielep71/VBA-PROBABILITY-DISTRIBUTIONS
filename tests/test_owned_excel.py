@@ -8,13 +8,15 @@ HELPER = ROOT / "ci" / "OwnedExcel.ps1"
 # Scripts that keep their own process handling: a watchdog and per-process stop of their own.
 OWN_HANDLING = {"Test-ProtectionUI.ps1", "Test-ExplorerStates.ps1"}
 # Excel scripts outside the demo jobs (#604 covers the Distribution Explorer and demo-shell jobs).
-OUT_OF_SCOPE = {"Export-ExcelGrids.ps1", "Run-ExcelVbaTests.ps1"}
+OUT_OF_SCOPE = {"Export-ExcelGrids.ps1"}
+# The VBA regression harness keeps its own close and release, then waits for the owned process (#604).
+HARNESS = ROOT / "ci" / "Run-ExcelVbaTests.ps1"
 START = "New-Object -ComObject Excel.Application"
 
 
 def demo_scripts():
     for path in sorted((ROOT / "ci").glob("*.ps1")) + sorted((ROOT / "tools" / "demobuild").glob("*.ps1")):
-        if path.name in OWN_HANDLING | OUT_OF_SCOPE or path == HELPER:
+        if path.name in OWN_HANDLING | OUT_OF_SCOPE or path in (HELPER, HARNESS):
             continue
         if START in path.read_text(encoding="utf-8"):
             yield path
@@ -47,6 +49,12 @@ class OwnedExcelTests(unittest.TestCase):
                 self.assertIn(f"-Script '{path.stem}'", text)
                 # No bare Quit left behind: every quit goes through the helper.
                 self.assertIsNone(re.search(r"\$excel\.Quit\(\)", text))
+
+    def test_the_regression_harness_waits_for_its_owned_excel(self):
+        text = HARNESS.read_text(encoding="utf-8")
+        self.assertIn("$excelProcessId = Get-OwnedExcelProcessId $excel", text)
+        self.assertIn("Close-OwnedExcel -ProcessId $excelProcessId -Script 'Run-ExcelVbaTests'", text)
+        self.assertLess(text.index("$excel.Quit()"), text.index("Close-OwnedExcel -ProcessId"))
 
     def test_helper_is_in_the_workflow_paths(self):
         for name in ("demo-explorer.yml", "demo-shell.yml"):
