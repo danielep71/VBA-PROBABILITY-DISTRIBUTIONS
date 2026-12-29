@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot '..\..\ci\OwnedExcel.ps1')
 # The last build step of the demo workbook (#600), after every sheet, chart and
 # print area: applies the one protection policy to every sheet and saves it in
 # the file, so that the workbook is protected also with macros disabled.
@@ -33,6 +34,7 @@ if ($inputs.Count -ne 8) { throw "Expected the input ranges of eight sheet plans
 $report = [ordered]@{ status = 'FAIL'; policy = 'contents, drawing objects and scenarios; no password; every cell selectable; structure locked'; sheets = [ordered]@{} }
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.EnableEvents = $false
@@ -79,7 +81,6 @@ try {
     Write-Output $_.InvocationInfo.PositionMessage
     throw
 } finally {
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Protect-Package'
     $report | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 (Join-Path $directory 'protection-report.json')
 }

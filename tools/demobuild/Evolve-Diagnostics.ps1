@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot '..\..\ci\OwnedExcel.ps1')
 # Applies diagnostics-plan.json to the Diagnostics sheet (errors and
 # diagnostics) of the package in desktop Excel, after the sheets before it:
 # the sheet takes the formats and widths of the Explorer (the same roles:
@@ -125,6 +126,7 @@ function Set-Value($Range, $Value) {
 
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.EnableEvents = $false
@@ -360,6 +362,5 @@ try {
     Write-Output $_.ScriptStackTrace
     throw
 } finally {
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Evolve-Diagnostics'
 }

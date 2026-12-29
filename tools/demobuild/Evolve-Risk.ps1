@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot '..\..\ci\OwnedExcel.ps1')
 # Applies risk-plan.json to the Risk sheet (value at risk, expected
 # shortfall, tails and default counts) of the package in desktop Excel, after
 # the sheets before it: the sheet takes the formats and widths of the Explorer
@@ -120,6 +121,7 @@ function Copy-Format($Source, $Target) {
 
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.EnableEvents = $false
@@ -329,6 +331,5 @@ try {
     Write-Output $_.ScriptStackTrace
     throw
 } finally {
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Evolve-Risk'
 }

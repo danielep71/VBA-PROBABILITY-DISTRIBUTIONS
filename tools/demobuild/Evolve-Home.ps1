@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot '..\..\ci\OwnedExcel.ps1')
 # Applies home-plan.json to the Home and README sheets of the package in desktop
 # Excel, after the other sheets: the subtitle in C3, then from row 5 a heading
 # and a table per entry of the plan, in the template's own table styles. The
@@ -59,6 +60,7 @@ function Fill([string]$Text) {
 
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.EnableEvents = $false
@@ -263,6 +265,5 @@ try {
     Write-Output $_.ScriptStackTrace
     throw
 } finally {
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Evolve-Home'
 }

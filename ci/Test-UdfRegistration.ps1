@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 $ErrorActionPreference = 'Stop'
 $directory = (Resolve-Path $PackageDirectory).Path
 $path = Join-Path $directory 'Probability-Distributions-Demo.xlsm'
@@ -8,6 +9,7 @@ $book = $null
 $other = $null
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 1
@@ -64,8 +66,7 @@ try {
     throw
 } finally {
     if ($null -ne $other) { $other.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($other) }
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-UdfRegistration'
     $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $directory 'udf-registration-report.json')
     $report | ConvertTo-Json -Depth 5 | Write-Output
 }

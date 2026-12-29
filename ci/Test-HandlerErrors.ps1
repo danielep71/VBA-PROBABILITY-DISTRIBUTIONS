@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 # A demo handler that fails leaves Excel as it found it (#482). With a second
 # workbook open, two errors are induced in the Explorer's input handler, in a
 # copy opened read-only that is never saved, each after a routine has
@@ -96,6 +97,7 @@ function Read-State {
 
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 1
@@ -180,9 +182,8 @@ try {
     throw
 } finally {
     if ($null -ne $dialogJob) { Stop-Job $dialogJob; Remove-Job $dialogJob }
-    if ($null -ne $other) { $other.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($other) }
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    if ($null -ne $other) { try { $other.Close($false) } catch { }; [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($other) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-HandlerErrors'
     $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $directory 'handler-errors-report.json')
     $report | ConvertTo-Json -Depth 5 | Write-Output
 }

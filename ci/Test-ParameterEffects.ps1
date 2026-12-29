@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 # The Parameter Effects sheet against independent references
 # (examples/demo/parameter-effects-references.json, made with mpmath): every case sets the
 # family, the parameter to vary and its four values through the sheet's own cells, with events
@@ -63,6 +64,7 @@ function Spill-Rows($Sheet, [string]$Address) {
 }
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $true
     $excel.DisplayAlerts = $false
     $excel.AutomationSecurity = 1
@@ -256,6 +258,5 @@ try {
 } finally {
     $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $directory 'parameters-report.json')
     $report | ConvertTo-Json -Depth 5 | Write-Output
-    if ($null -ne $book) { $book.Close($false); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($null -ne $excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-ParameterEffects'
 }

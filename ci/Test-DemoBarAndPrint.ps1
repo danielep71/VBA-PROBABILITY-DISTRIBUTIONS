@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$PackageDirectory)
+. (Join-Path $PSScriptRoot 'OwnedExcel.ps1')
 # Desktop acceptance of the demo workbook (#253), the two parts that need no
 # Ribbon: every button of the vertical navigation bar on every sheet, and the
 # printed page of every sheet with the workbook's own page setup.
@@ -42,6 +43,7 @@ function Get-Slug([string]$Name) {
 
 try {
     $excel = New-Object -ComObject Excel.Application
+    $excelProcessId = Get-OwnedExcelProcessId $excel
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
     # Macros enabled, as a user opens it, so the printed sheets show computed values.
@@ -150,10 +152,7 @@ try {
     $report.position = $_.InvocationInfo.PositionMessage
     throw
 } finally {
-    if ($book) { try { $book.Close($false) } catch { }; [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book) }
-    if ($excel) { try { $excel.Quit() } catch { }; [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
-    [GC]::Collect()
-    [GC]::WaitForPendingFinalizers()
+    Close-OwnedExcel -Excel $excel -Book $book -ProcessId $excelProcessId -Script 'Test-DemoBarAndPrint'
     $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $directory 'bar-and-print-report.json')
     $report | ConvertTo-Json -Depth 5 | Write-Output
 }
