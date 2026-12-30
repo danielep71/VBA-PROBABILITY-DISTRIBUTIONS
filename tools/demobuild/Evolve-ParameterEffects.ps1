@@ -166,7 +166,7 @@ try {
     # the table starts at row 21, so those cells are left plain.
     $sheet.Range('F19:I20').ClearFormats()
     $sheet.Range("C${headerRow}:I$headerRow").WrapText = $true
-    $sheet.Rows.Item($headerRow).RowHeight = 30
+    $sheet.Rows.Item($headerRow).RowHeight = 36
     $effect = $sheet.Range($at.effect)
     $effect.Merge()
     $effect.WrapText = $true

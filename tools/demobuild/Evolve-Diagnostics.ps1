@@ -208,7 +208,7 @@ try {
     $choice.Font.Size = 8
     $choice.WrapText = $true
     $sheet.Rows.Item($choice.Row).RowHeight = 24
-    $sheet.Rows.Item($header).RowHeight = 30
+    $sheet.Rows.Item($header).RowHeight = 36
     $sheet.Range("C${header}:O$header").WrapText = $true
     $table = $sheet.Range("C${first}:O$last")
     $table.Font.Size = 9
