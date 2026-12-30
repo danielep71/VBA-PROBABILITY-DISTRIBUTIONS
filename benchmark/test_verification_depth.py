@@ -61,3 +61,15 @@ unwired["controls"][0]["proof_command"] += " --unwired-negative-mode"
 result, output = validate(unwired)
 assert result == 1 and "is not wired" in output
 print("PASS: verification-depth missing-control, retired-state and unwired-argument mutations")
+
+# Every control of the inventory is mandatory: removing any one of them, here the two added after the
+# minimum v1.0.0 set was fixed (#159, #349), is rejected by name (#219).
+for cid in ("survival-reference-basis", "generator-grid-agreement"):
+    without = copy.deepcopy(original)
+    entry = next(c for c in without["controls"] if c["id"] == cid)
+    without["controls"].remove(entry)
+    commands = V._shim_commands(original_shim) - {V._command_tuple(entry["proof_command"])}
+    result, output = validate(without, "commands = " + repr(tuple(sorted(commands))))
+    assert result == 1 and f"required release-blocking control missing from inventory: {cid}" in output, (
+        cid, output)
+print("PASS: verification-depth survival-reference-basis and generator-grid-agreement are required")
