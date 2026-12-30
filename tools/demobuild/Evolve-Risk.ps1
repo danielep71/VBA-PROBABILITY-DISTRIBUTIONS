@@ -203,7 +203,7 @@ try {
         $sheet.Rows.Item([int]$rows.($pair[0])).RowHeight = [double]$pair[1]
     }
     $sheet.Rows.Item($assumptions + 1).RowHeight = 52
-    $sheet.Rows.Item($header).RowHeight = 30
+    $sheet.Rows.Item($header).RowHeight = 36
     $sheet.Range("C${header}:I$header").WrapText = $true
     $table = $sheet.Range("C${first}:I$last")
     $table.Font.Size = 9

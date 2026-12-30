@@ -188,7 +188,7 @@ try {
     $sheet.Rows.Item("1:$last").RowHeight = 20.1
     foreach ($row in 1..20) { $sheet.Rows.Item($row).RowHeight = $explorer.Rows.Item($row).RowHeight }
     $sheet.Rows.Item(35).RowHeight = 36
-    $sheet.Rows.Item($header).RowHeight = 30
+    $sheet.Rows.Item($header).RowHeight = 36
     $sheet.Range("C${header}:O$header").WrapText = $true
     $table = $sheet.Range("C${first}:O$last")
     $table.Font.Size = 9

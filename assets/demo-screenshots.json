@@ -1,8 +1,8 @@
 {
   "source": "demo-screenshots artifact of the Distribution Explorer workflow",
-  "run": 47889189119,
-  "commit": "75035ca47ee1a2858b45b80f1133bfe645699c00",
-  "workbook_sha256": "78E25D1D3C7760FCBE2B209BBB13653BFC382804C634182869E19A608756FBD6",
+  "run": 52793260266,
+  "commit": "e87b97325d0644b37f28b7ee0b4d20cb4c688ba1",
+  "workbook_sha256": "D6F87D273CDD7813954B57F33F6206D5E26A03C6FE9C00D1FC76C2555C5AD6B6",
   "excel_version": "16.0",
   "excel_build": 20729,
   "dpi": 150,
@@ -13,8 +13,8 @@
       "file": "demo-home.png",
       "width": 1754,
       "height": 1241,
-      "bytes": 166973,
-      "sha256": "db84b480e2389d76ef94babd398299f57fd3dc0cb3cbd99aa35a70e4a1d3a04e"
+      "bytes": 167476,
+      "sha256": "447aeb99963a0e81dedba9e3c15a3c33b58f9a8589d0f3addf5a4303d3b56e9e"
     },
     {
       "sheet": "Explorer",
@@ -37,16 +37,16 @@
       "file": "demo-parameters.png",
       "width": 1754,
       "height": 1241,
-      "bytes": 206062,
-      "sha256": "4d4cc911166dfde1ec56153866ed5cc5a6f72197291fca98773e1b37c88e0358"
+      "bytes": 205951,
+      "sha256": "17f2d5e6491866d8a67dd308f9914de64148b102656a6834efc63d9c9b677721"
     },
     {
       "sheet": "Comparison",
       "file": "demo-comparison.png",
       "width": 1754,
       "height": 1241,
-      "bytes": 271265,
-      "sha256": "e7c33599b2adf064aec5a367e6670186d6ba87eb711a6cf0a795ffbc4f879502"
+      "bytes": 264792,
+      "sha256": "e73e5c91184b62afd9a2310fb7c1ca0049ca16db42cc153ebf922e80b673ebe4"
     },
     {
       "sheet": "Tails",
@@ -61,8 +61,8 @@
       "file": "demo-discrete.png",
       "width": 1754,
       "height": 1241,
-      "bytes": 268610,
-      "sha256": "8fd05afde1f2402a27c0c33df8126c78af9079c44f40b2f09cd1a048c86f165f"
+      "bytes": 267666,
+      "sha256": "da0c4aa50bd96290669d7b149d1bf345c40ddcbb4cc69309d358dadb7b5cc138"
     },
     {
       "sheet": "Risk",

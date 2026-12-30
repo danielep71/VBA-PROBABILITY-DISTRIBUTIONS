@@ -9,16 +9,16 @@ default inputs and the values desktop Excel computed with macros enabled.
 on one run; they certify no function. The accuracy evidence of the library is
 described in [EXCEL_CERTIFICATION.md](../EXCEL_CERTIFICATION.md).
 
-**Note, 2026-12-25.** These images predate the released v1.0.1 workbook;
-regenerate them from the release build after #595 (clipped headers on Discrete
-and Comparison).
+**Note, 2026-12-30.** These images come from the build of the #595 correction
+(table headers of Discrete, Comparison and Risk shown in full). The Home sheet
+still reads version 1.0.1; regenerate them from the v1.0.2 release build.
 
 ## Where the images come from
 
 | Item | Value |
 | --- | --- |
-| Workflow run | Distribution Explorer, run 47889189119, `screenshots` input set |
-| Workbook source commit | `75035ca` |
+| Workflow run | Distribution Explorer, run 52793260266, `screenshots` input set |
+| Workbook source commit | `e87b973` |
 | Excel | 16.0 build 20729, 64-bit |
 | Rendering | each sheet exported as a PDF by Excel, rendered to PNG at 150 dpi by poppler |
 | Record | [`assets/demo-screenshots.json`](../../assets/demo-screenshots.json): size and SHA-256 of each file |

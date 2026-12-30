@@ -364,7 +364,7 @@ def plan() -> dict[str, Any]:
                                     "F(Q) is above q unless q falls exactly on a step."},
         {"address": "F14", "value": "Educational demo, not an accuracy certification. The library's guarantees are in docs/."},
         {"address": "F16", "value": "Needs macros and Excel 365 or 2024. If Macros says DISABLED, unblock the file and reopen."},
-        {"address": f"C{HEADER_ROW - 1}", "value": "Every count of the window around the mean"},
+        {"address": f"C{HEADER_ROW - 1}", "value": "Every count around the mean"},
         {"address": f"{TABLE['k']}{HEADER_ROW}", "value": "Count k"},
         {"address": f"{TABLE['mass']}{HEADER_ROW}", "value": "P(X = k)"},
         {"address": f"{TABLE['at_most']}{HEADER_ROW}", "value": "At most k: P(X <= k)"},
