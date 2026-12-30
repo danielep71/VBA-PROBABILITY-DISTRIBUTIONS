@@ -141,7 +141,7 @@ def main() -> int:
                     "is not wired into test_evidence_tools.py"
                 )
 
-    # These are the minimum v1.0.0 controls. Removing one from the JSON must be
+    # Every control of the inventory is required. Removing one from the JSON must be
     # an explicit policy change, not an accidental edit that makes the matrix green.
     required = {
         "contract-evaluator", "main-grid-coverage", "root-readme-integrity",
@@ -155,6 +155,8 @@ def main() -> int:
         "committed-whitespace", "vba-procedure-jumps", "release-semantics",
         "ci-test-coverage", "df-cap-mirror", "older-holdout-summary-currency",
         "accuracy-tiers", "carried-certification",
+        # Added after the minimum v1.0.0 set was fixed, required since #219.
+        "survival-reference-basis", "generator-grid-agreement",
     }
     for cid in sorted(required - seen):
         failures.append(f"required release-blocking control missing from inventory: {cid}")
