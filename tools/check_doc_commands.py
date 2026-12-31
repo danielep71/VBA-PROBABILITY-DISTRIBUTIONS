@@ -359,7 +359,11 @@ def is_option(token: str) -> bool:
 def skip_values(option: Option, tokens: Sequence[str], index: int) -> int:
     """The index after the values that follow an option."""
     if isinstance(option.takes, int):
-        return min(index + option.takes, len(tokens))
+        # A missing value is not taken from the next option: that option is still checked.
+        end = index
+        while end < min(index + option.takes, len(tokens)) and not is_option(tokens[end]):
+            end += 1
+        return end
     if option.takes == "...":
         return len(tokens)
     end = index
@@ -433,10 +437,19 @@ def check_arguments(parser: Parser | None, tokens: Sequence[str]) -> list[str]:
 # ---------------------------------------------------------------------------
 # Finding commands in Markdown.
 
+CD_LINE = re.compile(r"\s*cd\s+(\S+)\s*$")
+
+
 def fenced_lines(lines: list[str], start: int, end: int) -> Iterator[tuple[int, str]]:
-    """Lines start..end-1 of a shell block, each continued line joined to the next."""
+    """Lines start..end-1 of a shell block, each continued line joined to the next.
+
+    A ``cd DIR`` line holds for the lines after it in the same block: they are
+    yielded as ``cd DIR && ...``, so a script they cite is read from DIR. ``cd -``,
+    ``cd`` to a placeholder or to an absolute path clears the folder.
+    """
     held: list[str] = []
     first = start
+    folder: str | None = None
     for number in range(start, end):
         line = lines[number].rstrip()
         if not held:
@@ -444,10 +457,21 @@ def fenced_lines(lines: list[str], start: int, end: int) -> Iterator[tuple[int, 
         if line.endswith(CONTINUATIONS) and (len(line) < 2 or line[-2].isspace()):
             held.append(line[:-1])
             continue
-        yield first + 1, " ".join([*held, line])
+        joined = " ".join([*held, line])
         held = []
+        moved = CD_LINE.match(joined)
+        if moved:
+            target = moved.group(1).replace("\\", "/").strip("\"'")
+            if target == "-" or PLACEHOLDER.search(target) or target.startswith(("/", "~")) \
+                    or re.match(r"[A-Za-z]:", target):
+                folder = None
+            else:
+                folder = posixpath.normpath(posixpath.join(folder or "", target))
+            continue
+        yield first + 1, f"cd {folder} && {joined}" if folder else joined
     if held:
-        yield first + 1, " ".join(held)
+        joined = " ".join(held)
+        yield first + 1, f"cd {folder} && {joined}" if folder else joined
 
 
 def code_spans(paragraph: list[tuple[int, str]]) -> Iterator[tuple[int, str]]:

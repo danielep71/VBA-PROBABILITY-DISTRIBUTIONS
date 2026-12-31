@@ -353,6 +353,34 @@ class RepositoryRulesTests(unittest.TestCase):
         self.assertEqual(run_check(files), [
             "GUIDE.md:1: `python tools/gate.py --root . --self-test --nope`: unknown option --nope"])
 
+    def test_option_missing_its_value_does_not_hide_the_next_option(self) -> None:
+        # Codex review on #622: `--commit --rooot` used to take --rooot as the value.
+        files = {"GUIDE.md": "`python tools/run.py out --commit --rooot`\n", "tools/run.py": TOOL}
+        self.assertEqual(run_check(files), [
+            "GUIDE.md:1: `python tools/run.py out --commit --rooot`: unknown option --rooot"])
+
+    def test_cd_on_its_own_line_holds_for_the_block(self) -> None:
+        # Codex review on #622: a `cd` line before the command, in the same shell block.
+        files = {"GUIDE.md": textwrap.dedent("""\
+                     ```sh
+                     cd study
+                     python run.py out --commit a --check
+                     cd checks
+                     python run.py out --commit a --nope
+                     cd -
+                     python run.py out --commit a
+                     ```
+
+                     ```sh
+                     python run.py out --commit a
+                     ```
+                     """),
+                 "study/run.py": TOOL, "study/checks/run.py": TOOL}
+        self.assertEqual(run_check(files), [
+            "GUIDE.md:5: `python study/checks/run.py out --commit a --nope`: unknown option --nope",
+            "GUIDE.md:7: `python run.py out --commit a`: run.py is not a tracked file",
+            "GUIDE.md:11: `python run.py out --commit a`: run.py is not a tracked file"])
+
     def test_exclusions(self) -> None:
         exclusions = {"exclusions": [
             {"script": "tools/plain.py", "reason": "reads sys.argv by hand"},
