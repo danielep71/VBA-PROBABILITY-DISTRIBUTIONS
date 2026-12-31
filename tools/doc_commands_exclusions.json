@@ -1,0 +1,19 @@
+{
+  "description": "Commands cited in Markdown that tools/check_doc_commands.py does not check, each with its reason (#293). An entry with script skips the options of every command that runs that script; an entry with document and cited skips one cited script in one document.",
+  "exclusions": [
+    {
+      "script": "benchmark/refresh_evidence.py",
+      "reason": "Reads its options from sys.argv against the fixed set --check, --bind-exported-main, --bind-exported-holdout and rejects any other; it builds no argparse parser to read."
+    },
+    {
+      "document": "docs/user-manual/v1.0.0/08-worked-examples.md",
+      "cited": "example_values.py",
+      "reason": "Released manual source (#599): the text says to run it in the checks folder, so the path is checks/example_values.py; the released text is not rewritten."
+    },
+    {
+      "document": "docs/user-manual/v1.0.1/08-worked-examples.md",
+      "cited": "example_values.py",
+      "reason": "Released manual source: the text says to run it in the checks folder, so the path is checks/example_values.py; the released text is not rewritten."
+    }
+  ]
+}

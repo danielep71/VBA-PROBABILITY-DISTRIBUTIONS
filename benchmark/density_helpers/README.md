@@ -32,4 +32,4 @@ changing any of these functions:
 2. Run `Export_DensityHelpers`; select `../probability_accuracy_grid.csv`.
    It fills only rows tagged `evidence_set = density_helpers` and leaves every
    other observation untouched.
-3. Re-run `python compute_errors.py` from `benchmark/` to re-gate.
+3. Re-run `cd benchmark && python compute_errors.py` from the repository root to re-gate.

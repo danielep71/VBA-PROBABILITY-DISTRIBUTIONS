@@ -289,7 +289,8 @@ class CheckListTest(unittest.TestCase):
             "release-semantics-self-test", "release-semantics",
             "closing-keywords-self-test", "closing-keywords", "binaries",
             "machine-names-self-test", "machine-names",
-            "release-bundle-self-test", "markdown-links", "restated-counts", "python-tests", "ruff", "mypy",
+            "release-bundle-self-test", "markdown-links", "doc-commands", "restated-counts", "python-tests",
+        "ruff", "mypy",
             "actionlint", "actionlint-probe"])
         for check in checks.values():
             script = next((part for part in check.command if part.endswith(".py")), None)

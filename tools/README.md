@@ -27,6 +27,7 @@ registered in [`benchmark/verification_depth.json`](../benchmark/verification_de
 | `vba_lexer.py` | Shared comment, string, continuation and statement lexing for the VBA source checks other than `check_vba_jumps.py` |
 | `probe_actionlint.py` | Proves that an actionlint command passes a valid workflow and rejects an invalid one |
 | `check_links.py` | Relative links and anchors in every tracked Markdown file (offline); external links with `--external` ([Markdown links](#markdown-links)) |
+| `check_doc_commands.py` | Every Python command cited in a tracked Markdown file runs a tracked script, and every option it cites is one the script's argparse parser defines, read from the source without running it (#293); exceptions, each with a reason, are in [`doc_commands_exclusions.json`](doc_commands_exclusions.json); tested by `tests/test_check_doc_commands.py` |
 | `check_restated_counts.py` | Fails when `docs/*.md` restates a count held by a record, or when the evidence-rules tables of `CONTRIBUTING.md` and `docs/EXCEL_CERTIFICATION.md` differ (#328); tested by `tests/test_check_restated_counts.py` |
 | `traffic_alert.py` | Decides whether the daily traffic snapshot needs an alert issue and writes one that passes Issue triage; run by the alert job of `daily-traffic.yml` ([Traffic alerts](#traffic-alerts)) |
 | `link_check_exclusions.json` | Reviewed exclusions of `check_links.py`, each with its reason ([False reports](#false-reports)) |
@@ -66,6 +67,7 @@ It works on the repository that contains it, from any directory. It runs:
 | `machine-names-self-test`, `machine-names` | `check_machine_names.py` on made-up names, then on every tracked file |
 | `release-bundle-self-test` | `.github/scripts/build_release_bundle.py --self-test` |
 | `markdown-links` | `check_links.py`: relative links and anchors in every tracked Markdown file |
+| `doc-commands` | `check_doc_commands.py`: the commands cited in every tracked Markdown file |
 | `restated-counts` | `check_restated_counts.py`: no record-held count copied into `docs/*.md` |
 | `python-tests` | `python -m unittest discover -s tests`: every Python test under `tests/` |
 | `ruff` | `python -m ruff check .`, restricted by [`ruff.toml`](../ruff.toml) to syntax errors and pyflakes rules |
@@ -687,6 +689,8 @@ copies stay identical to a published template revision.
 | `check_release_semantics.py` | `94ee669082474da390d685f706c124fff53b9b67d6880cea67e8b92dcf602381` |
 
 **Local divergence (#293).** `check_release_semantics.py` is no longer identical to the template: it also reports a release section above `## [Unreleased]` and a malformed release heading (one the parser used to skip), each proved by its own `--self-test` fixture. Its SHA-256 here is `4cc1f6cb958ac08c72a35ba29de5e6ab5957dff456f8914634394bf21c2856b0`. Porting the two rules to the template, then re-importing the file verbatim, is follow-up work.
+
+`check_doc_commands.py` is adapted, not imported verbatim, from the same template's `tools/check_doc_commands.py` at commit `d579a15` (MPL-2.0, same author): its docstring lists what changed for this repository.
 
 `check_release_semantics.py` reads a single field, `repository`, from
 [`.github/repository-profile.json`](../.github/repository-profile.json); it uses it
