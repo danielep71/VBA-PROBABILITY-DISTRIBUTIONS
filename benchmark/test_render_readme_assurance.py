@@ -22,6 +22,7 @@ import sys
 import tempfile
 
 import render_readme_assurance as R
+from _debt_fixture import register_open_rows
 
 fails = []
 REAL_ROOT = R.ROOT
@@ -48,6 +49,7 @@ def fixture():
     study = os.path.join(root, ".github", "excel-study-policy.json")
     if os.path.exists(study):
         os.remove(study)
+    register_open_rows(root)
     # The snapshot's badges carry the wording and colours of its day (#402).
     # Re-render that one region, so the controls below compare the snapshot's
     # table and evidence state, which are unchanged, with the present renderer.
@@ -56,6 +58,8 @@ def fixture():
         text = f.read()
     begin, end = R._markers("assurance badges")
     badges = R.render_badges(R.build_model(root))
+    # Its coverage line names the mode #193 replaced.
+    text = text.replace("`transition` mode", "`registered debt` mode")
     text = text[:text.index(begin)] + begin + "\n" + badges + "\n" + text[text.index(end):]
     with open(readme, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
@@ -209,8 +213,15 @@ def retarget_candidate(root, candidate):
 
 expect_failure("nonexistent candidate with matching workflow SHA",
                lambda r: retarget_candidate(r, "0" * 40), "excel_regression_record.json")
+# The snapshot's debt needs the history too and would fail first, so this control
+# honours it unread; the control after it lets the registry refuse.
+honoured = R.accepted
+R.accepted = lambda root, kind: (json.loads(read(root, R.DEBT_REL))["entries"], [])
 expect_failure("missing candidate history",
                lambda r: shutil.rmtree(path(r, ".git")), "excel_regression_record.json")
+R.accepted = honoured
+expect_failure("missing history of the debt registry",
+               lambda r: shutil.rmtree(path(r, ".git")), "release context")
 expect_failure("source digest inconsistent with candidate",
                lambda r: edit_json(r, R.EXCEL_RECORD,
                                    lambda d: d["sources"][0].update(sha256="sha256:" + "0" * 64)),
@@ -288,6 +299,11 @@ expect_failure("Excel counters inconsistent",
                                    lambda d: d["harness"].update(passed=908)), "inconsistent")
 expect_failure("unknown contract status",
                lambda r: edit(r, R.CONTRACTS, ",active,", ",retired,"), "unknown status")
+expect_failure("main-grid gap without registered debt",
+               lambda r: edit(r, R.GRID, ",all,main grid", ",unclaimed,main grid"),
+               "main-grid coverage fails")
+expect_failure("missing debt registry", lambda r: os.remove(path(r, R.DEBT_REL)),
+               "evidence_debt.json cannot be read")
 expect_failure("public API line malformed",
                lambda r: edit(r, R.PUBLIC_API, "\tFunction\tK_STATS_", "\tFunction\tX_"),
                "not a K_STATS_ declaration")

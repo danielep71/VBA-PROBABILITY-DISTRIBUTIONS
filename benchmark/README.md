@@ -58,7 +58,7 @@ is described, and the registers and records have their own sections.
 | `accuracy_summary.md` | The generated verdict table. |
 | `_ibeta.py` | Continued-fraction incomplete beta / F reference helper, including the direct upper tails `ibeta_upper` and `f_sf`. Single-sourced: this is the only copy, and the study scripts import it from here. |
 | `check_survival_references.py`, `_survival_oracle.py` | Fail-closed audit of every committed survival reference against a direct upper-tail recomputation at its binary64 argument (#159). See [Survival reference basis](#survival-reference-basis). |
-| `survival_reference_debt.json` | The survival references known to miss the 25-digit floor that a binding prevents re-referencing yet, each with its blocker. |
+| `evidence_debt.json`, `_evidence_debt.py`, `check_evidence_debt.py` | The registry of evidence debt, coverage gaps and survival references below the floor, with its rules and its check (#193). Empty now. See [COVERAGE.md](COVERAGE.md#evidence-debt). |
 | `rebase_survival_debt.py` | Re-bases the registered survival references from the source that owns each row, once their bindings can be rebuilt (#159, #81). |
 | `_study_merge.py`, `study_reference_rebase.csv` | Reference-only merge of a regenerated study grid into the committed grid, keeping every observation, and the record of every reference it changed (old and new value). |
 | `environment.txt` | Python and dependency versions, reference precision, date. |
@@ -444,11 +444,12 @@ study grid that carries one (#159):
 - A CSV under `benchmark/` that carries survival rows but is not listed in the
   checker fails the check, so a new grid cannot escape it.
 - Rows that miss the floor but cannot be re-referenced yet are registered in
-  `survival_reference_debt.json`, one exact cell per entry, with the blocker
-  that prevents the change. A registered cell that is fixed or removed makes its
-  entry stale, and the check fails until the entry is deleted.
+  `evidence_debt.json`, one exact cell per row, with the reason that prevents the
+  change and the release it expires with. A registered cell that is fixed or
+  removed is stale, and the check fails until it is deleted from the registry.
+  The rules are in [COVERAGE.md](COVERAGE.md#evidence-debt) (#193).
 
-The registry is empty since the #81 wave (2026-11-06). It held 73 references:
+No reference is registered since the #81 wave (2026-11-06). Before it, 73 were:
 49 in the main grid, 15 in the holdout, and 9 that the #72 normal-tail record
 reads (7 in `holdout_older`, 2 in `survival_boundary`).
 `rebase_survival_debt.py` re-based all 73 from the source that owns each row:

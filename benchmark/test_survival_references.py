@@ -19,7 +19,6 @@ cross-checks that keep its oracle honest:
 """
 import contextlib
 import io
-import json
 import os
 import tempfile
 
@@ -48,7 +47,7 @@ def grid_text(rows):
     return "\n".join(lines) + "\n"
 
 
-def run(files, grids, debt=None, patch=None):
+def run(files, grids, entries=(), patch=None):
     """Run the audit over a temporary tree. Returns (exit code, output)."""
     with tempfile.TemporaryDirectory() as root:
         for rel, text in files.items():
@@ -56,17 +55,13 @@ def run(files, grids, debt=None, patch=None):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8", newline="") as fh:
                 fh.write(text)
-        if debt is not None:
-            with open(os.path.join(root, "debt.json"), "w", encoding="utf-8") as fh:
-                json.dump(debt, fh)
         buf = io.StringIO()
         saved = O.evaluate
         if patch is not None:
             O.evaluate = patch
         try:
             with contextlib.redirect_stdout(buf):
-                code = C.run(root=root, grids=grids, debt_path=os.path.join(root, "debt.json"),
-                             jobs=1, out=print)
+                code = C.run(root=root, grids=grids, entries=entries, jobs=1, out=print)
         finally:
             O.evaluate = saved
         return code, buf.getvalue()
@@ -113,35 +108,31 @@ code, _ = run({"g.csv": grid_text([("NormalStandard_Survival", ["1.96"],
                                     s(v * (1 + mp.mpf("3e-24"))))])}, ["g.csv"])
 check(code == 1, "a reference 3E-24 away fails")
 
-# 4. registered debt
-blockers = {"fixture-binding": "a binding that only a fresh export may rebind"}
-entry = {"grid": "g.csv", "function": "NormalStandard_Survival", "arguments": ["1.96"],
-         "reference": at_token, "blocker": "fixture-binding"}
-debt = {"schema_version": 1, "blockers": blockers, "entries": [entry]}
+# 4. registered debt, as _evidence_debt.accepted returns it (its rules: test_evidence_debt.py)
+def entry(reference):
+    return {"id": "DEBT-1", "grid": "g.csv",
+            "rows": [{"function": "NormalStandard_Survival", "arguments": ["1.96"],
+                      "reference": reference}]}
+
+
 code, text = run({"g.csv": grid_text([("NormalStandard_Survival", ["1.96"], at_token)])},
-                 ["g.csv"], debt)
-check(code == 0 and "1 are registered debt" in text, "a registered failing cell passes as debt")
+                 ["g.csv"], [entry(at_token)])
+check(code == 0 and "1 are registered debt (1 DEBT-1)" in text,
+      "a registered failing cell passes as debt")
 code, text = run({"g.csv": grid_text([("NormalStandard_Survival", ["1.96"], at_double)])},
-                 ["g.csv"], debt)
+                 ["g.csv"], [entry(at_token)])
 check(code == 1 and "stale debt entry" in text,
       "debt left behind after the cell was re-referenced fails")
-passing = {"schema_version": 1, "blockers": blockers,
-           "entries": [dict(entry, reference=at_double)]}
 code, text = run({"g.csv": grid_text([("NormalStandard_Survival", ["1.96"], at_double)])},
-                 ["g.csv"], passing)
+                 ["g.csv"], [entry(at_double)])
 check(code == 1 and "now meets the floor" in text, "debt for a cell that meets the floor fails")
 code, text = run({"g.csv": grid_text([("NormalStandard_Survival", ["2.5"], s(Q(mp.mpf(2.5))))])},
-                 ["g.csv"], debt)
+                 ["g.csv"], [entry(at_token)])
 check(code == 1 and "stale debt entry" in text, "debt for a removed row fails")
-other = dict(entry, reference=s(Q(mp.mpf("1.9600000000000001"))))
 code, text = run({"g.csv": grid_text([("NormalStandard_Survival", ["1.96"], at_token)])},
-                 ["g.csv"], {"schema_version": 1, "blockers": blockers, "entries": [other]})
+                 ["g.csv"], [entry(s(Q(mp.mpf("1.9600000000000001"))))])
 check(code == 1 and "below the 25-digit floor" in text,
       "debt covers one exact reference text, not the row")
-code, text = run({"g.csv": grid_text([("NormalStandard_Survival", ["1.96"], at_token)])},
-                 ["g.csv"], {"schema_version": 1, "blockers": {},
-                             "entries": [entry]})
-check(code == 1 and "undefined blocker" in text, "a debt entry needs a defined blocker")
 
 # 5. structural failures
 code, text = run({"g.csv": grid_text([("Foo_Survival", ["1"], "0.5")])}, ["g.csv"])

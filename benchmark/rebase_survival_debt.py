@@ -1,11 +1,11 @@
 """
-Re-base the survival references registered as debt in survival_reference_debt.json
-(#159), once the bindings that blocked them are rebuilt (#81).
+Re-base the survival references registered as debt in evidence_debt.json (#159,
+#193), once the bindings that blocked them are rebuilt (#81).
 
 It ran in the #81 wave. The registry is empty since, so a run reports nothing
 to re-base; the tool is kept for a later debt entry.
 
-Every debt entry names one cell: the grid, the function, the argument tokens and
+Every row of a survival_reference entry names one cell: the grid, the function, the argument tokens and
 the committed reference text. For each one this tool takes the new reference
 from the source that owns the row, never from the audit's own oracle:
 
@@ -41,18 +41,19 @@ import argparse
 import csv
 import importlib.util
 import io
-import json
 import os
 import sys
+from pathlib import Path
 
 import mpmath as mp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import _evidence_debt  # noqa: E402
 import _survival_oracle as oracle  # noqa: E402
 from _study_merge import RECORD, RECORD_FIELDS  # noqa: E402
 
-DEBT = os.path.join(HERE, "survival_reference_debt.json")
+ROOT = Path(HERE).parent
 MAIN = "probability_accuracy_grid.csv"
 COPIES = ("beta_f_unbalanced/beta_f_unbalanced_grid.csv", "cdf_large_shape/cdf_large_shape_grid.csv")
 
@@ -165,7 +166,7 @@ def plan(entries):
                 change = abs(mp.mpf(new) - mp.mpf(e["reference"])) / abs(mp.mpf(new))
             changes.append({"grid": grid, "row": index + 2, "function": e["function"],
                             "arguments": e["arguments"], "regime": row.get("regime", ""),
-                            "old": e["reference"], "new": new, "source": name,
+                            "old": e["reference"], "new": new, "source": name, "issue": e["issue"],
                             "relative_change": float(change)})
     if problems:
         raise RebaseError("refusing; nothing written:\n  - " + "\n  - ".join(problems))
@@ -207,18 +208,18 @@ def apply(changes):
             writer.writerow({"grid": c["grid"], "row": c["row"], "function": c["function"],
                              "arguments": "|".join(c["arguments"]), "regime": c["regime"],
                              "old_reference": c["old"], "new_reference": c["new"],
-                             "relative_change": f"{c['relative_change']:.3e}", "issue": "#159"})
+                             "relative_change": f"{c['relative_change']:.3e}", "issue": f"#{c['issue']}"})
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true", help="patch the grids, record, clear the debt")
     a = ap.parse_args(argv)
-    with open(DEBT, encoding="utf-8") as f:
-        debt = json.load(f)
     try:
-        changes = plan(debt["entries"])
-    except (RebaseError, oracle.OracleError) as exc:
+        entries = _evidence_debt.load(ROOT)
+        changes = plan([dict(row, grid=e["grid"], issue=e["issue"]) for e in entries
+                        if e["kind"] == "survival_reference" for row in e["rows"]])
+    except (RebaseError, _evidence_debt.DebtError, oracle.OracleError) as exc:
         print(f"REFUSED: {exc}")
         return 1
     for c in changes:
@@ -229,12 +230,9 @@ def main(argv=None):
         print("report only; re-run with --write")
         return 0
     apply(changes)
-    debt["entries"] = []
-    with open(DEBT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(debt, f, indent=2)
-        f.write("\n")
+    _evidence_debt.dump(ROOT, [e for e in entries if e["kind"] != "survival_reference"])
     print(f"wrote the grids, appended {len(changes)} line(s) to {os.path.basename(RECORD)}, "
-          f"and cleared {os.path.basename(DEBT)}")
+          f"and cleared {_evidence_debt.DEBT_REL}")
     return 0
 
 

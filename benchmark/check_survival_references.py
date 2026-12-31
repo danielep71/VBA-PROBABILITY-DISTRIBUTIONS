@@ -16,11 +16,12 @@ fails when:
     grid cannot escape the check by not being listed;
   * a listed grid is missing or no longer carries a survival row.
 
-survival_reference_debt.json registers the rows this audit knows to be below
-the floor but that cannot be re-referenced yet, each with the blocker that
-prevents it (for example a hash-bound manifest that only a fresh Excel export
-may rebind). An entry names the grid, function, argument tokens and the exact
-committed reference text, so it covers that one cell and nothing else.
+evidence_debt.json (#193) registers the rows this audit knows to be below the
+floor but that cannot be re-referenced yet, with the reason that prevents it (for
+example a hash-bound manifest that only a fresh Excel export may rebind). A row
+names the grid, function, argument tokens and the exact committed reference text,
+so it covers that one cell and nothing else. _evidence_debt.py decides whether an
+entry can be honoured: an expired, extended or widened one covers nothing.
 
 Every row is evaluated: there is no sampling. A full run takes about 100 CPU
 seconds with mpmath 1.3.0 and runs in parallel (--jobs, default: every CPU).
@@ -32,18 +33,19 @@ seconds with mpmath 1.3.0 and runs in parallel (--jobs, default: every CPU).
 import argparse
 import csv
 import io
-import json
 import os
 import sys
+from collections import Counter
 from multiprocessing import Pool
+from pathlib import Path
 
 import mpmath as mp
 from mpmath.libmp import NoConvergence
 
 import _survival_oracle as oracle
+from _evidence_debt import accepted
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEBT = "survival_reference_debt.json"
 
 # Every grid that carries a survival reference, relative to benchmark/.
 GRIDS = (
@@ -60,10 +62,6 @@ GRIDS = (
     "excel_comparison/excel_comparison_grid.csv",
     "gamma_lower_q/gamma_lower_q_grid.csv",
 )
-
-
-class AuditError(RuntimeError):
-    pass
 
 
 def _read_text(path):
@@ -128,24 +126,10 @@ def _evaluate(item):
         return item, "oracle", None, None, f"{type(exc).__name__}: {exc}"
 
 
-def load_debt(path):
-    if not os.path.exists(path):
-        return {}, {}
-    with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
-    if data.get("schema_version") != 1:
-        raise AuditError(f"{os.path.basename(path)}: schema_version must be 1")
-    blockers = data.get("blockers") or {}
-    entries = {}
-    for e in data.get("entries") or []:
-        key = (e["grid"], e["function"], tuple(e["arguments"]), e["reference"])
-        if key in entries:
-            raise AuditError(f"duplicate debt entry: {key}")
-        if e.get("blocker") not in blockers:
-            raise AuditError(f"debt entry {key} names an undefined blocker "
-                             f"{e.get('blocker')!r}")
-        entries[key] = e
-    return entries, blockers
+def debt_cells(entries):
+    """{(grid, function, arguments, reference): entry id} of the accepted debt."""
+    return {(e["grid"], row["function"], tuple(row["arguments"]), row["reference"]): e["id"]
+            for e in entries for row in e["rows"]}
 
 
 def _debt_key(item):
@@ -154,16 +138,12 @@ def _debt_key(item):
     return (grid, fn, tuple(args), ref)
 
 
-def run(root=HERE, grids=GRIDS, debt_path=None, jobs=None, verbose=False, out=print):
-    """Audit the grids under root. Returns the process exit code."""
-    problems = []
-    debt_path = debt_path or os.path.join(root, DEBT)
-    try:
-        debt, blockers = load_debt(debt_path)
-    except (AuditError, KeyError, ValueError) as exc:
-        out(f"FAIL: survival reference debt unreadable: {exc}")
-        return 1
+def run(root=HERE, grids=GRIDS, entries=(), jobs=None, verbose=False, out=print):
+    """Audit the grids under root. Returns the process exit code.
 
+    entries is the debt the registry rules accepted."""
+    problems = []
+    debt = debt_cells(entries)
     unlisted = sorted(set(discover(root)) - set(grids))
     for rel in unlisted:
         problems.append(f"{rel}: carries survival references but is not in GRIDS")
@@ -212,7 +192,7 @@ def run(root=HERE, grids=GRIDS, debt_path=None, jobs=None, verbose=False, out=pr
                 stats["debt"] += 1
                 if verbose:
                     out(f"  debt  {grid}:{line} {fn} {mp.nstr(digits, 4)} digits "
-                        f"[{debt[key]['blocker']}]")
+                        f"[{debt[key]}]")
                 continue
             problems.append(f"{grid}:{line}: {fn}({','.join(t for t in toks if t)}) "
                             f"reference {ref} agrees with the direct value "
@@ -246,11 +226,8 @@ def run(root=HERE, grids=GRIDS, debt_path=None, jobs=None, verbose=False, out=pr
         for p in problems:
             out("  - " + p)
         return 1
-    by_blocker = {}
-    for key in used:
-        b = debt[key]["blocker"]
-        by_blocker[b] = by_blocker.get(b, 0) + 1
-    detail = ", ".join(f"{n} {b}" for b, n in sorted(by_blocker.items()))
+    by_entry = Counter(debt[key] for key in used)
+    detail = ", ".join(f"{n} {name}" for name, n in sorted(by_entry.items()))
     out(f"PASS: {total} survival references in {len(per_grid)} grids recomputed at "
         f"their binary64 arguments; {total - owed} meet the 25-digit floor, "
         f"{owed} are registered debt ({detail or 'none'})")
@@ -264,7 +241,13 @@ def main(argv=None):
                     help="worker processes (default: every CPU; 1 runs serially)")
     ap.add_argument("--verbose", action="store_true", help="print one line per row")
     a = ap.parse_args(argv)
-    return run(jobs=a.jobs, verbose=a.verbose)
+    entries, problems = accepted(Path(HERE).parent, "survival_reference")
+    if problems:
+        print("FAIL: the evidence-debt registry covers nothing:")
+        for problem in problems:
+            print("  - " + problem)
+        return 1
+    return run(entries=entries, jobs=a.jobs, verbose=a.verbose)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Fixtures for the strict and transitional main-grid coverage checker."""
+"""Fixtures for the main-grid coverage checker and the debt it honours."""
 import copy
 
 import check_grid_coverage as C
@@ -25,21 +25,9 @@ def contract(function="F_InverseCumulative", regime="envelope_domain"):
             "function": function, "regime": regime, "status": "active"}
 
 
-def fingerprint_for(result):
-    return {
-        "schema_version": C.FINGERPRINT_SCHEMA,
-        "identity_schema": C.IDENTITY_SCHEMA,
-        "owner": "danielep71",
-        "issue": 22,
-        "milestone_expiry": "v1.0.0",
-        "source_identity": {
-            "commit_sha": "b" * 40,
-            "production_modules": {"src/modules/a.bas": "sha256:" + "a" * 64},
-            "grid_sha256": "sha256:" + "b" * 64,
-        },
-        "initial_audit_baseline_count": result["missing_rows"],
-        "rows": copy.deepcopy(result["missing_identity_objects"]),
-    }
+def debt_for(result):
+    """An entry as _evidence_debt.accepted returns it (its rules: test_evidence_debt.py)."""
+    return [{"id": "DEBT-1", "rows": copy.deepcopy(result["missing_identity_objects"])}]
 
 
 # 1. clean strict grid: every main row is claimed; non-main study rows are ignored
@@ -72,47 +60,40 @@ bad = C.evaluate_coverage([row()], [], [bad_status])
 check(any("unknown status" in x for x in C.validate_strict(bad)),
       "unknown exemption status fails")
 
-# 5. exact frozen transition baseline is accepted only as visible known debt
+# 5. registered debt passes, and is still counted and named as missing
 baseline = C.evaluate_coverage([row()], [], [])
-frozen = fingerprint_for(baseline)
-check(C.validate_transition(frozen, baseline) == [],
-      "exact transition baseline is fenced")
+debt = debt_for(baseline)
+check(C.validate(baseline, debt, []) == [], "a registered gap is accepted")
+check("KNOWN COVERAGE DEBT" in C.summary_markdown(baseline, [])
+      and "COMPLETE" not in C.summary_markdown(baseline, []),
+      "a registered gap is reported as debt, not as complete")
+check(any("no contract or exemption" in x for x in C.validate(baseline, [], [])),
+      "an unregistered gap fails")
 
-# 6. a new row outside the fingerprint fails
-new_row = row(arg1="0.8")
-grown = C.evaluate_coverage([row(), new_row], [], [])
-check(any("new or changed" in x for x in C.validate_transition(frozen, grown)),
-      "new unclaimed row fails transition")
+# 6. the registry rules come first: a refused registry covers nothing
+refused = C.validate(baseline, [], ["debt DEBT-1 expired"])
+check("debt DEBT-1 expired" in refused and len(refused) == 2,
+      "refused debt fails with its reason and with the gap it no longer covers")
 
-# 7. changed arguments fail as a new identity and a removed baseline identity
-changed_arg = C.evaluate_coverage([row(arg2="1000001")], [], [])
-arg_errors = C.validate_transition(frozen, changed_arg)
-check(any("new or changed" in x for x in arg_errors), "changed arguments fail transition")
+# 7. debt covers its exact rows: new, changed-argument and changed-regime rows fail
+for label, rows in {
+    "new row": [row(), row(arg1="0.8")],
+    "changed argument": [row(arg2="1000001")],
+    "changed regime": [row(regime="all")],
+}.items():
+    grown = C.evaluate_coverage(rows, [], [])
+    check(any("registered debt" in x for x in C.validate(grown, debt, [])),
+          f"{label} is outside the debt")
 
-# 8. changed regime fails as a new identity
-changed_regime = C.evaluate_coverage([row(regime="all")], [], [])
-check(any("new or changed" in x for x in C.validate_transition(frozen, changed_regime)),
-      "changed regime fails transition")
+# 8. a registered row that is settled or deleted makes its entry stale
+for label, now in {
+    "claimed row": C.evaluate_coverage([row()], [contract()], []),
+    "deleted row": C.evaluate_coverage([], [], []),
+}.items():
+    check(any("no longer a gap" in x for x in C.validate(now, debt, [])),
+          f"{label} leaves a stale entry")
 
-# 9. a resolved row is allowed only when the same identity remains and gains a contract
-resolved = C.evaluate_coverage([row()], [contract()], [])
-check(C.validate_transition(frozen, resolved) == [],
-      "resolved fingerprint row is allowed")
-
-# 10. deleting a debt row is not accepted as resolution
-deleted = C.evaluate_coverage([], [], [])
-check(any("were removed" in x for x in C.validate_transition(frozen, deleted)),
-      "deleted debt row fails transition")
-
-# 11. corrupted fingerprint metadata and row identity fail closed
-corrupt = copy.deepcopy(frozen); corrupt["initial_audit_baseline_count"] = 999
-check(any("initial count" in x for x in C.validate_transition(corrupt, baseline)),
-      "corrupted fingerprint count fails")
-corrupt_row = copy.deepcopy(frozen); corrupt_row["rows"][0]["arg1_bits"] = "not-bits"
-check(any("invalid binary64" in x for x in C.validate_transition(corrupt_row, baseline)),
-      "corrupted fingerprint identity fails")
-
-# 12. rows the shared identity (#90) cannot place fail closed, never as a
+# 9. rows the shared identity (#90) cannot place fail closed, never as a
 # private identity: non-finite or unparsable arguments, a blank regime (no
 # longer read as 'all') and key fields with surrounding whitespace
 refusals = {
@@ -144,6 +125,6 @@ if fails:
     for failure in fails:
         print("  - " + failure)
     raise SystemExit(1)
-print("PASS: main-grid coverage checker (strict, exemption, baseline, new/change, "
-      "resolved/deleted, corrupted fingerprint, non-main row, shared-identity "
+print("PASS: main-grid coverage checker (strict, exemption, registered debt, "
+      "new/changed/settled/deleted rows, non-main row, shared-identity "
       "refusals and signed zeros)")

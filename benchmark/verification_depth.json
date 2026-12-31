@@ -11,9 +11,16 @@
     },
     {
       "id": "main-grid-coverage",
-      "live_command": "check_grid_coverage.py --mode auto --check-summary",
+      "live_command": "check_grid_coverage.py --check-summary",
       "proof_command": "test_grid_coverage.py",
-      "negative_claim": "missing/new/changed/deleted rows and corrupted fingerprints are rejected",
+      "negative_claim": "missing, new and changed rows outside the registered debt, and a registered row that is settled or deleted, are rejected",
+      "current_state": "green"
+    },
+    {
+      "id": "evidence-debt",
+      "live_command": "check_evidence_debt.py",
+      "proof_command": "test_evidence_debt.py",
+      "negative_claim": "malformed, unknown, duplicate, ownerless, expired or release-shipped debt, an expiry extended by editing, renaming, retiring or re-adding an entry, an entry that gains rows, debt of a new function, a row of the registries before #193, and a missing, shallow or contradictory release context are rejected",
       "current_state": "green"
     },
     {
@@ -167,8 +174,8 @@
       "id": "survival-reference-basis",
       "live_command": "check_survival_references.py",
       "proof_command": "test_survival_references.py",
-      "negative_claim": "a survival reference taken at the decimal token instead of the binary64 argument, one formed as 1 - CDF at 53 bits, one below the 25-digit floor, stale or orphaned debt, an undefined blocker, an unknown survival function, an unlisted or empty grid and an uncertified oracle are rejected",
-      "current_state": "green_with_registered_transition_debt"
+      "negative_claim": "a survival reference taken at the decimal token instead of the binary64 argument, one formed as 1 - CDF at 53 bits, one below the 25-digit floor, stale or orphaned debt, an unknown survival function, an unlisted or empty grid and an uncertified oracle are rejected",
+      "current_state": "green"
     },
     {
       "id": "accuracy-tiers",

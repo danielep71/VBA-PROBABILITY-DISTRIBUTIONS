@@ -33,10 +33,12 @@ import re
 import sys
 from collections import Counter
 from datetime import date
+from pathlib import Path
 
 from _manifest import normalized_hash, verify_holdout_binding, verify_source_binding
 from vba_code_identity import CarryRefused, carried as prove_carried
-from check_grid_coverage import _load_json, evaluate_paths, validate_strict, validate_transition
+from _evidence_debt import DEBT_REL, accepted
+from check_grid_coverage import coverage_mode, evaluate_paths, validate
 from excel_certification import (CertificationError, _source_map, _timestamp,
                                  canonical_grid_bytes, row_count_bytes, sha256_bytes,
                                  validate_record)
@@ -55,7 +57,6 @@ GRID = "benchmark/probability_accuracy_grid.csv"
 MAIN_MANIFEST = "benchmark/observation_manifest.json"
 SUMMARY = "benchmark/accuracy_summary.md"
 EXEMPTIONS = "benchmark/accuracy_row_exemptions.json"
-FINGERPRINT = "benchmark/coverage_debt_v1_0_0.json"
 HOLDOUT_GRID = "benchmark/holdout/holdout_grid.csv"
 HOLDOUT_MANIFEST = "benchmark/holdout/holdout_manifest.json"
 HOLDOUT_SUMMARY = "benchmark/holdout/holdout_summary.md"
@@ -63,10 +64,8 @@ READINESS = "benchmark/release_readiness.json"
 
 # Paths every render reads, for documentation and for test fixtures. The .bas
 # sources are read too, through the manifest bindings and the Excel record.
-# FINGERPRINT is not among them: #22 deleted the transition fingerprint, and
-# coverage_facts reads it only if a file is there.
 INPUTS = (README, PUBLIC_API, POLICY, EXCEL_RECORD, CONTRACTS, GRID, MAIN_MANIFEST,
-          SUMMARY, EXEMPTIONS, HOLDOUT_GRID, HOLDOUT_MANIFEST,
+          SUMMARY, EXEMPTIONS, DEBT_REL, HOLDOUT_GRID, HOLDOUT_MANIFEST,
           HOLDOUT_SUMMARY, READINESS)
 
 GENERATOR = "benchmark/render_readme_assurance.py"
@@ -270,17 +269,10 @@ def coverage_facts(root):
     result = evaluate_paths(_path(root, GRID), _path(root, CONTRACTS), _path(root, EXEMPTIONS))
     if result["errors"]:
         raise AssuranceError("main-grid coverage is invalid: " + result["errors"][0])
-    if os.path.exists(_path(root, FINGERPRINT)):
-        mode = "transition"
-        fingerprint, errors = _load_json(_path(root, FINGERPRINT), "coverage-debt fingerprint")
-        if not errors:
-            errors = validate_transition(fingerprint, result)
-    else:
-        mode = "strict"
-        errors = validate_strict(result)
+    errors = validate(result, *accepted(Path(root), "coverage"))
     if errors:
-        raise AssuranceError(f"main-grid coverage fails its {mode} guard: {errors[0]}")
-    return {"mode": mode, "total": result["total_rows"], "main": result["main_rows"],
+        raise AssuranceError(f"main-grid coverage fails: {errors[0]}")
+    return {"mode": coverage_mode(result), "total": result["total_rows"], "main": result["main_rows"],
             "claimed": result["claimed_rows"], "exempt": result["exempt_rows"],
             "missing": result["missing_rows"]}
 

@@ -1,10 +1,9 @@
 """The committed main grid is fully claimed, and stays so only with its contracts (#22).
 
-The coverage check runs in strict mode since the transition fingerprint was
-deleted. These tests read the committed grid and registry: every main-grid
-row has a disposition, no fingerprint is left, and removing any one of the
-contracts that closed #22 leaves rows without a disposition, which strict
-mode refuses.
+These tests read the committed grid and registry: every main-grid row has a
+disposition, the debt file of the v1.0.0 transition is gone, and removing any one
+of the contracts that closed #22 leaves rows without a disposition, which the
+coverage check refuses.
 """
 from __future__ import annotations
 
