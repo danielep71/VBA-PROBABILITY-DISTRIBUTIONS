@@ -149,6 +149,11 @@ Move relevant entries from **Unreleased** into a dated `[MAJOR.MINOR.PATCH] - YY
   release semantics, tracked binaries, Markdown links, the Python tests, Ruff,
   mypy and actionlint. The same checks run locally with
   `python3 tools/run_static_checks.py --strict`.
+- Review the public API: `python benchmark/check_public_api.py` prints the last
+  release tag and the number of functions added since. Compare the additions in
+  [`docs/public_api_promotions.json`](docs/public_api_promotions.json) with the
+  changelog; an addition needs a MINOR version. The procedure is in
+  [`docs/PUBLIC_API.md`](docs/PUBLIC_API.md#intentional-api-changes).
 - Scan for credentials or generated noise.
 - Confirm accuracy manifests, grids, tolerances, and provenance files are internally consistent.
 - Complete the [distribution review](docs/repo_governance/DISTRIBUTION.md) in
