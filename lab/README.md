@@ -1,6 +1,6 @@
 # Probability Lab — development preview
 
-Issue [#520](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520), (v1.0.2). A development preview of the Lab is published on GitHub Pages and included in the v1.0.1 source; its completion is scheduled for v1.0.2.
+Issue [#520](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/520) (v1.2.0). A development preview of the Lab is published on GitHub Pages and included in the v1.0.1 source; its completion is scheduled for v1.2.0.
 
 ## Run locally
 
