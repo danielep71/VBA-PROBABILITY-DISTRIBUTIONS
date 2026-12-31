@@ -140,7 +140,7 @@ class Checker:
 
     def no_round_trip(self, inverse, forward, args):
         x = self.value(inverse, args)
-        if x is None or not math.isfinite(x) or abs(x) < MIN_NORMAL:
+        if x is None or not math.isfinite(x):
             return None                                     # out_of_range reports what is not finite
         try:
             back = M.model_of(forward)(x, *args[1:])
@@ -149,11 +149,14 @@ class Checker:
             return None
         p = args[0]
         self.counts["round trips"] += 1
-        # what a quantile error of the guarantee moves the probability by
+        # What a quantile error of the guarantee moves the probability by. Below the
+        # smallest normal Double the quantile has no relative precision, and zero is
+        # right only where the true quantile is that small: the error is absolute.
         g = self.contracts.guarantee(inverse, self.route.regime(inverse, args))
         with mp.workdps(30):
+            step = mp.mpf(g) * abs(x) if abs(x) >= MIN_NORMAL else mp.mpf(MIN_NORMAL)
             at = self.route.reference(forward, (x,) + args[1:])
-            moved = abs(self.route.reference(forward, (mp.mpf(x) * (1 + mp.mpf(g)),) + args[1:]) - at)
+            moved = abs(self.route.reference(forward, (mp.mpf(x) + step,) + args[1:]) - at)
         g_forward = self.contracts.guarantee(forward, M.route_of(forward).regime(forward, (x,) + args[1:]))
         allowed = 1.01 * float(moved) + g_forward * p
         off = abs(back - p)

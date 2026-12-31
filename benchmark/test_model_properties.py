@@ -101,6 +101,21 @@ for prop, route, functions, references in (BROKEN[6], BROKEN[8], BROKEN[10]):
     others = {f.check for f in found} - {prop} - ({"complement"} if prop == "reference" else set())
     check(not others, f"{prop}: the fixture of {route} also fails {sorted(others)}")
 
+# A quantile of zero is right only where the true quantile underflows. Constant, so
+# neither the range nor the monotone property can see it.
+for route, name in (("normal_inverse", "NormalStandard_InverseCumulative"),
+                    ("normal_inverse", "NormalStandard_InverseSurvival"),
+                    ("lognormal_inverse", "Lognormal_InverseCumulative"),
+                    ("gamma_inverse_log", "Gamma_InverseCumulative")):
+    for tiny in (0.0, 5e-324):
+        _, found, _ = run(route, {name: lambda *a, v=tiny: v}, limit=10 ** 6)
+        check({f.check for f in found} == {"round trip"} and all(f.function == name for f in found),
+              f"{name} may return {tiny} everywhere")
+checker = P.Checker(M.by_name("gamma_inverse_log"), CONTRACTS)
+check(checker.value("Gamma_InverseCumulative", (1e-300, 0.5, 1.0)) == 0.0
+      and checker.no_round_trip("Gamma_InverseCumulative", "Gamma_Cumulative", (1e-300, 0.5, 1.0)) is None,
+      "a quantile that underflows is not accepted as zero")
+
 zero = {"Normal_Survival": lambda *a: 0.0 if a[0] > a[1] else M.model_of("Normal_Survival")(*a)}
 _, silent, _ = run("normal_location_scale", zero, references=25, limit=10 ** 6)
 check(any(f.detail.startswith("silent wrong") for f in silent), "an exact 0 for a real tail is not reported as silent wrong")
