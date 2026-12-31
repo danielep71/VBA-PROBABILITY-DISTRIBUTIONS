@@ -277,6 +277,14 @@ The check regenerates the canonical surface from source and compares it with
 `docs/PUBLIC_API.txt`. It fails on an added, removed, renamed, moved, or
 signature-changed `K_STATS_*` declaration.
 
+It then compares both with the **last release**: `docs/PUBLIC_API.txt` as the
+highest `vMAJOR.MINOR.PATCH` tag before `HEAD` holds it. The checker finds that
+tag in Git and GitHub protects it, so a pull request that changes the source and
+regenerates the manifest cannot choose or edit what it is compared with. Since
+that release a declaration can only be added; a removed, renamed, moved or
+changed one fails. The command needs the release tags (`git fetch --tags`) and
+fails without them.
+
 Negative controls are in:
 
 ```bash
@@ -284,8 +292,10 @@ python benchmark/test_public_api.py
 ```
 
 Those fixtures prove that name, parameter type/order, `ByVal`/`ByRef`,
-`Optional`/default, return type, additive API, and module movement are detected,
-while function-body edits, harmless formatting, `PROB_*` project helpers, and
+`Optional`/default, return type, additive API, and module movement are detected
+and that a regenerated manifest hides none of them. They also prove that an
+addition fails without its evidence or its record and passes with both, while
+function-body edits, harmless formatting, `PROB_*` project helpers, and
 benchmark exporters do not create product-API drift.
 
 Both commands are included in `benchmark/test_evidence_tools.py`, so the hosted
@@ -293,26 +303,44 @@ portable evidence gate exercises the checker and its controls together.
 
 ## Intentional API changes
 
-Do not edit the manifest merely to make a failing check green. For an
-intentional API change:
+Do not edit the manifest by hand to make a failing check green. Within a major
+version only an addition can be promoted, and only with this procedure, in one
+pull request:
 
-1. document the user-facing compatibility decision and owning issue;
-2. update the production declaration and its regression/documentation coverage;
-3. review the semantic-version impact;
-4. regenerate the baseline with:
+1. open the issue that owns the addition, and review the semantic-version
+   impact: a new function needs a MINOR release;
+2. add the declaration with its regression tests and documentation;
+3. give every new function its evidence, exported from the final source: an
+   active contract in `benchmark/accuracy_contracts.csv`, observed main-grid
+   rows in `benchmark/probability_accuracy_grid.csv`, and observed rows in
+   `benchmark/holdout/holdout_grid.csv` whose arguments the main grid does not
+   use;
+4. promote it, naming the owning issue:
 
    ```bash
-   python benchmark/check_public_api.py --write
+   python benchmark/check_public_api.py --write --issue 194
    ```
 
-5. review the `docs/PUBLIC_API.txt` diff declaration by declaration; and
-6. commit the source, tests, documentation, changelog, and reviewed baseline in
-   the same change set.
+   The command prints the baseline tag and commit and one `+` line for each
+   addition. If a rule fails it says which one and writes nothing;
+5. review the diff of `docs/PUBLIC_API.txt` declaration by declaration, and of
+   `docs/public_api_promotions.json`, which records the baseline tag and commit,
+   the hash of every production module, and each addition with its issue; and
+6. commit the source, tests, evidence, documentation, changelog, manifest and
+   record together.
 
-Since v1.0.0, removing or incompatibly changing a supported
-signature is a breaking change. Adding a new supported worksheet function is an
-API addition and must also be explicit rather than slipping through an internal
-numerical change.
+If a production module changes after the promotion, export the evidence again
+and rerun the command; it keeps the recorded issues, so `--issue` is not needed.
+Until a release holds an addition it can still change or be removed, by the same
+command. Once released it is frozen like every other declaration, and its record
+cannot be edited.
+
+An incompatible change has no switch. It is a breaking change that needs a MAJOR
+release and a deliberate, reviewed change of these rules.
+
+The evidence rule applies to additions only. It asks for one observed row of
+each kind as a minimum; which rows are enough is the contract's and the
+reviewer's decision.
 
 ## Non-goals
 
@@ -320,3 +348,6 @@ This gate does not establish numerical correctness, supported-domain accuracy,
 or Excel-runtime behavior. Those remain owned by the regression harness,
 accuracy contracts, source/grid provenance, and independent holdout evidence.
 The API gate protects interface compatibility only.
+
+A pull request can also edit the checker itself. No script can prevent that: the
+review of the exact final head and the maintainer's merge decision do.

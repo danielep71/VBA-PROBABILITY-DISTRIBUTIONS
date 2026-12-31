@@ -14,6 +14,12 @@ numerical kernels without exposing them in Excel's Function Wizard.
 The manifest is readable text, not a digest, so an intentional API change shows
 exactly which declaration changed. Formatting and procedure-body edits do not
 change the normalized declaration.
+
+The manifest must match the source, and both must be compatible with the last
+release: since its tag a declaration can only be added, with its evidence and
+a promotion record (#192; _api_promotion.py holds the rules). --write applies
+the same rules before it writes anything, so regenerating the manifest cannot
+accept a removed or changed declaration.
 """
 from __future__ import annotations
 
@@ -23,6 +29,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _api_promotion as promotion  # noqa: E402
 from _tracked_modules import TrackedFilesError, production_modules  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,13 +172,68 @@ def compare(expected: str, actual: str) -> list[str]:
     return findings
 
 
+def write_baseline(root: Path, manifest: Path, actual: str, issue: int | None) -> int:
+    """Promote the additions since the last release, or refuse and write nothing."""
+    baseline = promotion.Baseline(root)
+    current = promotion.rows_by_name(actual, "current source")
+    added = promotion.additions(baseline, current)
+    record = promotion.load_record(root)
+    released = len(baseline.promotions)
+    findings = promotion.incompatible(baseline, current)
+    if record[:released] != baseline.promotions:
+        findings.append(f"{promotion.RECORD_REL}: the promotions released in {baseline.tag} "
+                        "were edited or removed")
+    findings += promotion.missing_evidence(root, added)
+    issues = promotion.recorded_issues(promotion.current_entry(record, baseline))
+    for row in added:
+        name = row.split("\t")[2]
+        if name not in issues:
+            if issue is None:
+                findings.append(f"{name}: new addition; name its owning issue with --issue N")
+            else:
+                issues[name] = issue
+    print(f"baseline: {baseline.tag} ({baseline.commit}), {len(baseline.rows)} declaration(s)")
+    for row in added:
+        print("  + " + row)
+    if findings:
+        print("FAIL: public VBA API promotion refused; nothing written")
+        for finding in findings:
+            print("  - " + finding)
+        return 1
+    entries = list(baseline.promotions)
+    if added:
+        entries.append(promotion.build_entry(root, baseline, added, issues))
+    manifest.write_text(actual, encoding="utf-8", newline="\n")
+    (root / promotion.RECORD_REL).write_text(
+        promotion.render_record(entries), encoding="utf-8", newline="\n")
+    print(f"wrote {manifest}: {len(current)} public declaration(s), "
+          f"{len(added)} added since {baseline.tag}")
+    return 0
+
+
+def release_findings(root: Path, actual: str) -> tuple[list[str], str]:
+    """Findings against the last release, and a summary for the PASS line."""
+    baseline = promotion.Baseline(root)
+    current = promotion.rows_by_name(actual, "current source")
+    added = promotion.additions(baseline, current)
+    findings = promotion.incompatible(baseline, current)
+    findings += promotion.record_findings(root, baseline, promotion.load_record(root), added)
+    findings += promotion.missing_evidence(root, added)
+    return findings, f"{len(added)} added since {baseline.tag}"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--manifest", type=Path, default=None)
-    parser.add_argument("--write", action="store_true", help="write the canonical manifest from current source")
+    parser.add_argument("--write", action="store_true",
+                        help="promote the additions since the last release and write the manifest")
+    parser.add_argument("--issue", type=int, default=None,
+                        help="with --write: the issue that owns the new additions")
     parser.add_argument("--print", action="store_true", dest="print_manifest", help="print the canonical manifest")
     args = parser.parse_args(argv)
+    if args.issue is not None and (args.issue < 1 or not args.write):
+        parser.error("--issue takes a positive issue number and needs --write")
     root = args.root.resolve()
     manifest = args.manifest or (root / "docs" / "PUBLIC_API.txt")
     try:
@@ -180,10 +242,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.print_manifest:
             print(actual, end="")
         if args.write:
-            manifest.parent.mkdir(parents=True, exist_ok=True)
-            manifest.write_text(actual, encoding="utf-8", newline="\n")
-            print(f"wrote {manifest}: {len(entries)} public declaration(s)")
-            return 0
+            return write_baseline(root, manifest, actual, args.issue)
         if not manifest.is_file():
             print("FAIL: public VBA API manifest is missing")
             print(f"  expected: {manifest}")
@@ -193,16 +252,18 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         expected = manifest.read_text(encoding="utf-8-sig")
         findings = compare(expected, actual)
+        against_release, summary = release_findings(root, actual)
+        findings += against_release
         if findings:
             print("FAIL: public VBA API drift")
             for finding in findings:
                 print("  - " + finding)
             return 1
-    except (OSError, UnicodeError, ApiError) as exc:
+    except (OSError, UnicodeError, ApiError, promotion.PromotionError, TrackedFilesError) as exc:
         print("FAIL: public VBA API check")
         print("  - " + str(exc))
         return 1
-    print(f"PASS: public VBA API ({len(entries)} K_STATS_* declaration(s))")
+    print(f"PASS: public VBA API ({len(entries)} K_STATS_* declaration(s), {summary})")
     return 0
 
 

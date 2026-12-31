@@ -48,7 +48,7 @@
       "id": "public-api-drift",
       "live_command": "check_public_api.py",
       "proof_command": "test_public_api.py",
-      "negative_claim": "rename, type/order, ByVal/ByRef, Optional/default, return type, additive API and module movement fail",
+      "negative_claim": "rename, type/order, ByVal/ByRef, Optional/default, return type, additive API and module movement fail; since the last release tag a removed or changed declaration fails also with a regenerated manifest, and an addition fails without evidence or a promotion record",
       "current_state": "green"
     },
     {
