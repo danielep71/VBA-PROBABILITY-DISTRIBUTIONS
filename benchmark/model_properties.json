@@ -123,7 +123,7 @@
       }
     },
     {
-      "issue": 332,
+      "issue": 629,
       "check": "round trip",
       "functions": [
         "NormalStandard_InverseCumulative",
@@ -167,7 +167,7 @@
       }
     },
     {
-      "issue": 332,
+      "issue": 629,
       "check": "round trip",
       "functions": [
         "NormalStandard_InverseCumulative",
