@@ -24,6 +24,13 @@
       "current_state": "green"
     },
     {
+      "id": "model-properties",
+      "live_command": "check_model_properties.py",
+      "proof_command": "test_model_properties.py",
+      "negative_claim": "a port broken in range, monotonicity, P + Q, round trip or against its reference, a step at a seam between two algorithms, a port away from the Excel observations, behind the VBA source or silent on more than a fifth of the values, an open finding that covers more than its domain or no longer fails, and a missing or thinned route are rejected",
+      "current_state": "green"
+    },
+    {
       "id": "root-readme-integrity",
       "live_command": "check_root_readme.py",
       "proof_command": "test_root_readme.py",

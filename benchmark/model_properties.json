@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "seed": 332,
+  "routes": {
+    "normal": {
+      "source_sha256": "e44750f0c48a0ed6f19896ae659cdd99b466694d5fa1835e14642503aea27df1",
+      "observations": 12,
+      "cases": 400,
+      "references": 400
+    },
+    "normal_location_scale": {
+      "source_sha256": "974fe4ec898130484a95cc16dd96fd31979580dfd9f2a02ce1685044dedf815a",
+      "observations": 6,
+      "cases": 400,
+      "references": 400
+    },
+    "lognormal": {
+      "source_sha256": "07324bb3d6992b842663967d581903708ffa1b7d3bf38148e85af2f61a8a10f1",
+      "observations": 6,
+      "cases": 400,
+      "references": 400
+    },
+    "normal_inverse": {
+      "source_sha256": "79257733721c2f9a9d3446fbdeef6f01d3f6ed5fe1ea97f586d74ad966838fad",
+      "observations": 26,
+      "cases": 150,
+      "references": 0
+    },
+    "normal_location_scale_inverse": {
+      "source_sha256": "8bdab57f660cf56b0c12055d63f7ff81dce1312ade55f4601ce44117a6b682b9",
+      "observations": 20,
+      "cases": 150,
+      "references": 0
+    },
+    "lognormal_inverse": {
+      "source_sha256": "b98d1d47fded7ca8d71b39ace3c72481c979ffb00b5d7d39ebe3cd8b85e8762c",
+      "observations": 20,
+      "cases": 150,
+      "references": 0
+    },
+    "beta": {
+      "source_sha256": "df24fcea0776c48a073dc49c746d8fbd029083118adda8fb0a0c98baed09be38",
+      "observations": 80,
+      "cases": 200,
+      "references": 200
+    },
+    "f": {
+      "source_sha256": "05d3ac93ee40879986284dee3ef1c7dd90758a24e9ddefd2fca123cbabb2ba76",
+      "observations": 44,
+      "cases": 140,
+      "references": 140
+    },
+    "student_t": {
+      "source_sha256": "4e668822276514184436560aab711b4e382021dd6a7984ad91c8cff4096f6a7c",
+      "observations": 68,
+      "cases": 240,
+      "references": 240
+    },
+    "gamma": {
+      "source_sha256": "149df064d867ed50508df508895610d6120fb272fbf9c7df9804203dc00b0243",
+      "observations": 67,
+      "cases": 120,
+      "references": 120
+    },
+    "chi_square": {
+      "source_sha256": "405517be31c35b7e88e5ad1cb6c418dd47bcc0d2c1092a300230174a92365ffb",
+      "observations": 112,
+      "cases": 100,
+      "references": 100
+    },
+    "gamma_inverse_log": {
+      "source_sha256": "9707c2ebed99990db1b82181d329095ac62f2cdd7e97f9232c5760cb02a03c00",
+      "observations": 8,
+      "cases": 120,
+      "references": 0
+    }
+  },
+  "open_findings": [
+    {
+      "issue": 626,
+      "check": "reference",
+      "functions": [
+        "Beta_Cumulative",
+        "Beta_Survival"
+      ],
+      "regimes": [
+        "balanced"
+      ],
+      "domain": {
+        "parameter_sum": [
+          20000,
+          100000
+        ]
+      },
+      "limit": {
+        "relative": 3e-13
+      },
+      "points": {
+        "Beta_Cumulative": [
+          [
+            0.16230268996005714,
+            12834.544768291387,
+            66254.12196425539
+          ],
+          [
+            0.8727732189982099,
+            78907.67581707962,
+            11208.044405353097
+          ]
+        ],
+        "Beta_Survival": [
+          [
+            0.16230268996005714,
+            12834.544768291387,
+            66254.12196425539
+          ],
+          [
+            0.3820448870966016,
+            33838.79689125944,
+            55819.978481740545
+          ]
+        ]
+      }
+    },
+    {
+      "issue": 629,
+      "check": "round trip",
+      "functions": [
+        "NormalStandard_InverseCumulative",
+        "NormalStandard_InverseSurvival"
+      ],
+      "regimes": [
+        "all"
+      ],
+      "domain": {
+        "distance_to_half": [
+          0.0,
+          0.001
+        ]
+      },
+      "limit": {
+        "absolute": 1e-15
+      },
+      "points": {
+        "NormalStandard_InverseCumulative": [
+          [
+            0.49999999999999983
+          ],
+          [
+            0.5000000100679299
+          ],
+          [
+            0.5001073085275048
+          ]
+        ],
+        "NormalStandard_InverseSurvival": [
+          [
+            0.49999999999999983
+          ],
+          [
+            0.5000000100679299
+          ],
+          [
+            0.5001073085275048
+          ]
+        ]
+      }
+    },
+    {
+      "issue": 629,
+      "check": "round trip",
+      "functions": [
+        "NormalStandard_InverseCumulative",
+        "NormalStandard_InverseSurvival"
+      ],
+      "regimes": [
+        "",
+        "split_boundary",
+        "deep_tail"
+      ],
+      "domain": {
+        "distance_to_one": [
+          0.0,
+          1e-05
+        ]
+      },
+      "limit": {
+        "relative": 2e-09
+      },
+      "points": {
+        "NormalStandard_InverseCumulative": [
+          [
+            0.99999999999999
+          ],
+          [
+            0.9999999999
+          ],
+          [
+            0.9999989997832016
+          ]
+        ],
+        "NormalStandard_InverseSurvival": [
+          [
+            0.99999999999999
+          ],
+          [
+            0.9999999999
+          ],
+          [
+            0.9999989997832016
+          ]
+        ]
+      }
+    }
+  ]
+}

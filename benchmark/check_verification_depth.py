@@ -156,7 +156,7 @@ def main() -> int:
         "accuracy-tiers", "carried-certification",
         # Added after the minimum v1.0.0 set was fixed, required since #219.
         "survival-reference-basis", "generator-grid-agreement",
-        "evidence-debt",
+        "evidence-debt", "model-properties",
     }
     for cid in sorted(required - seen):
         failures.append(f"required release-blocking control missing from inventory: {cid}")
