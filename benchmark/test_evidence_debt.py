@@ -241,6 +241,31 @@ def released(repo: Repo) -> None:
 
 case("the release was tagged with the debt", "expired with v1.0.2", released)
 
+
+def shipped(repo: Repo, *after: dict[str, Any]) -> None:
+    repo.version("1.0.2")
+    repo.write([repo.entry(expiry="v1.1.0")])
+    commit(repo.root, "release with debt")
+    git(repo.root, "tag", "v1.0.2")
+    if after:
+        commit(repo.root, "development")
+        repo.write([repo.entry(**change) for change in after])
+
+
+def registered_after_release(repo: Repo) -> None:
+    repo.version("1.0.2")
+    commit(repo.root, "release without debt")
+    git(repo.root, "tag", "v1.0.2")
+    repo.write([repo.entry(expiry="v1.1.0")])
+
+
+case("tagged with debt that expires later", "shipped with v1.0.2", shipped)
+case("debt that shipped, in the next development", "shipped with v1.0.2",
+     lambda repo: shipped(repo, {"expiry": "v1.1.0"}))
+case("debt that shipped, under another name", "shipped with v1.0.2",
+     lambda repo: shipped(repo, {"id": "DEBT-2", "expiry": "v1.0.3"}))
+case("debt registered after the release", None, registered_after_release)
+
 # 4. The history: an expiry never moves later and an entry never grows.
 LATER = {"expiry": "v1.1.0"}
 case("edited expiry", "extends the expiry", history([{}], [LATER]))

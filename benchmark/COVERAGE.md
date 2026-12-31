@@ -51,7 +51,8 @@ honours no entry at all:
   one: the next patch, minor or major. It fails as soon as `VERSION` or a tag
   reaches that release.
 - **No release ships debt.** While a release is prepared, every entry fails,
-  whatever its expiry.
+  whatever its expiry. A row that a release was tagged with all the same keeps
+  failing after the tag, until it is settled.
 - **No extension.** Every committed version of the registry is read. A row keeps
   the earliest expiry it was ever given, so editing it, renaming the entry, or
   retiring and adding it again changes nothing.

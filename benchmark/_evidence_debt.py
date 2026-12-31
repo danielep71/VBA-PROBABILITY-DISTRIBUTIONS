@@ -14,7 +14,8 @@ A pull request can edit the registry, so the registry is never read alone:
     ancestor of HEAD, and a release is being prepared while VERSION is above it.
     A missing tag, a shallow clone or a VERSION below the tag is a failure;
   * an entry expires with a release that can directly follow the last one, and
-    no release ships evidence debt: while one is prepared every entry fails;
+    no release ships evidence debt: while one is prepared every entry fails, and
+    a row the last release was tagged with keeps failing until it is settled;
   * the history of the registry up to HEAD is read. A row keeps the earliest
     expiry it was ever given, under any entry, and an entry can only lose rows;
   * a function the last release does not hold cannot have debt.
@@ -282,6 +283,18 @@ def _released_functions(root: Path, tag: str) -> set[str]:
     return names | {line.split(",", 1)[0].casefold() for line in grid.splitlines()[1:]}
 
 
+def _shipped_rows(root: Path, tag: str) -> set[tuple[str, ...]]:
+    """The debt the release was tagged with, although none should have been."""
+    try:
+        if not _git(root, "ls-tree", "--name-only", tag, "--", DEBT_REL).strip():
+            return set()
+        text = _git(root, "show", f"{tag}:{DEBT_REL}")
+    except PromotionError as exc:
+        raise DebtError(f"release {tag}: {exc}") from exc
+    return {row_identity(entry, row) for entry in parse(text, f"{DEBT_REL} of {tag}")
+            for row in entry["rows"]}
+
+
 def findings(root: Path, entries: list[Entry], context: ReleaseContext) -> list[str]:
     """Every rule the entries break; needs the full history and the tags."""
     history = History(root)
@@ -289,6 +302,7 @@ def findings(root: Path, entries: list[Entry], context: ReleaseContext) -> list[
         return []
     found = []
     released = _released_functions(root, _name(context.last))
+    shipped = _shipped_rows(root, _name(context.last))
     for entry in entries:
         name, expiry = f"debt {entry['id']} (#{entry['issue']})", version_of(entry["expiry"])
         assert expiry is not None
@@ -298,6 +312,9 @@ def findings(root: Path, entries: list[Entry], context: ReleaseContext) -> list[
         elif context.preparing:
             found.append(f"{name} would ship with {_name(context.preparing)}; "
                          "no release ships evidence debt")
+        elif rows & shipped:
+            found.append(f"{name} shipped with {_name(context.last)}; no release ships "
+                         "evidence debt, so settle it now")
         elif expiry not in context.successors:
             found.append(f"{name} expires with {entry['expiry']}, which cannot follow "
                          f"{_name(context.last)}; use one of "
