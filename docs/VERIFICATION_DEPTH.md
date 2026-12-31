@@ -34,13 +34,15 @@ The grids and holdouts find an error at the points they hold. `benchmark/check_m
 
 The points are random, on the Doubles next to every seam between two algorithms, and at the ends of the Double range. The allowance is the published guarantee of the contract that covers the arguments. A reversal of a few units in the last place inside it is counted and does not fail.
 
-The ports cover the cumulative and survival functions of the Normal, Lognormal, Beta (shapes of 0.5 or more), F (degrees of freedom of 1 or more), Student t, Gamma and Chi-square distributions, the Normal and Lognormal inverses, and the Gamma inverse where the quantile is formed in log space. The other inverses have no port of the current source (#627). The Beta and F ports have no answer at a subnormal X. Densities and mass functions are not covered.
+The ports cover the cumulative and survival functions of the Normal, Lognormal, Beta (shapes of 0.5 or more), F (degrees of freedom of 1 or more), Student t, Gamma and Chi-square distributions, the Normal and Lognormal inverses, and the Gamma inverse where the quantile is formed in log space. The other inverses have no port of the current source (#627). The Beta and F ports answer almost no subnormal X. Densities and mass functions are not covered.
 
 **What a port proves.** A port takes part only while the VBA code its public functions can reach is the code recorded in `model_properties.json`, and while it stays within a few units in the last place of every committed Excel observation it covers and answers at least four of five sampled values. It still is not Excel: a failure is a finding to confirm there. The check prints a reproducer with the shortest arguments that still fail, which `promote_grid_rows.py --generator` turns into main-grid rows. Where a guarantee is wide, such as 1E-10 for the unbalanced Beta tails, the properties are weak to the same degree.
 
-**Open findings.** `model_properties.json` lists a finding whose issue is open, with its functions, regimes, domain (the sum of the parameters, or the distance of the probability to one half or to one), largest relative or absolute error and points. Every run reports it. A larger error, another property or a silent wrong value still fails, and so does an entry whose points no longer fail. #626 (balanced Beta tails) and #629 (Normal inverses near P = 0.5 and P = 1) are listed now.
+**Open findings.** `model_properties.json` lists a finding whose issue is open, with its functions, regimes, domain (the sum of the parameters, or the distance of the probability to one half or to one), largest relative or absolute error and points. Every run reports it. A larger error, another property or a silent wrong value still fails, and so does an entry with a listed point that no longer fails or that the entry does not cover. The listed points are asked at every run, whatever the seed samples. #626 (balanced Beta tails) and #629 (Normal inverses near P = 0.5 and P = 1) are listed now.
 
 **After a change to a modelled route,** bring its port in line, export the grid, and run `python benchmark/check_model_properties.py --rebind`. It records the new source only when everything else passes. The run takes about a minute on four cores.
+
+**Other seeds.** The recorded seed is the gate, so a pull request always sees the same points. `python benchmark/check_model_properties.py --seed N` explores others: a failure there is a finding to look into, not a defect of the change at hand.
 
 ## Positive path versus negative path
 

@@ -98,7 +98,8 @@ class Checker:
         key = (function, args)
         if key not in self.known:
             try:
-                self.known[key] = self.functions[function](*args)
+                v = self.functions[function](*args)
+                self.known[key] = math.nan if v is None else v      # None is for a branch without a port
             except M.NotModelled as exc:
                 self.unmodelled[re.split(r"[(:]", str(exc))[0]] += 1
                 self.known[key] = None

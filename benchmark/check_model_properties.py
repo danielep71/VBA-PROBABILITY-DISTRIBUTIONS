@@ -89,12 +89,15 @@ def config_problems(config, routes=M.ROUTES):
     for n, finding in enumerate(config.get("open_findings", ())):
         if set(finding) != FINDING_FIELDS:
             out.append(f"open finding {n}: fields must be {sorted(FINDING_FIELDS)}")
-        elif not (isinstance(finding["issue"], int) and finding["functions"] and finding["points"]
+        elif not (isinstance(finding["issue"], int) and finding["functions"]
+                  and set(finding["points"]) == set(finding["functions"]) and all(finding["points"].values())
                   and set(finding["functions"]) <= known and finding["check"] in ("reference", "round trip")
                   and finding["regimes"] and finding["domain"] and set(finding["domain"]) <= set(DOMAINS)
-                  and len(finding["limit"]) == 1 and set(finding["limit"]) <= {"relative", "absolute"}):
-            out.append(f"open finding {n}: needs an issue number, modelled functions, points and "
-                       "the check 'reference'")
+                  and len(finding["limit"]) == 1 and set(finding["limit"]) <= {"relative", "absolute"}
+                  and _bounds(*finding["limit"].values())
+                  and all(len(ends) == 2 and _bounds(*ends) for ends in finding["domain"].values())):
+            out.append(f"open finding {n}: needs an issue number, modelled functions with a point each, "
+                       "the check 'reference' or 'round trip', regimes, a finite domain and one finite limit")
     return out
 
 
@@ -113,16 +116,25 @@ def covered(finding, route, failure):
             and all(float(error[kind]) <= limit for kind, limit in finding["limit"].items()))
 
 
-def stale(finding, contracts):
-    """The listed points at which the port no longer fails."""
+def witness_problems(finding, contracts, functions=None):
+    """The listed points that say the entry is out of date: the port no longer
+    fails there, or fails in a way the entry does not cover, such as an error
+    beyond its limit. They are asked at every run, whatever the seed samples."""
     out = []
     for function in finding["functions"]:
         route = M.route_of(function)
-        checker = P.Checker(route, contracts)
-        for point in finding["points"].get(function, ()):
-            if not checker.fails(finding["check"], function, [tuple(point)]):
-                out.append((function, tuple(point)))
+        checker = P.Checker(route, contracts, functions)
+        for point in map(tuple, finding["points"][function]):
+            detail = checker.fails(finding["check"], function, [point])
+            if not detail:
+                out.append((function, point, "no longer fails: remove the point or the entry"))
+            elif not covered(finding, route, P.Failure(finding["check"], function, (point,), detail)):
+                out.append((function, point, f"not covered by the entry: {detail}"))
     return out
+
+
+def _bounds(*values):
+    return all(isinstance(v, (int, float)) and math.isfinite(v) for v in values)
 
 
 def examine(job):
@@ -228,10 +240,9 @@ def main(argv=None):
               + ", ".join(f"{name} in {limits}" for name, limits in finding["domain"].items())
               + f": {hits} value(s) of this run beyond the guarantee and within "
               + ", ".join(f"{limit} {kind}" for kind, limit in finding["limit"].items()))
-        for function, point in stale(finding, contracts):
+        for function, point, message in witness_problems(finding, contracts):
             failed = True
-            print(f"  FAIL open finding #{finding['issue']}: {function}{point} no longer fails; "
-                  "remove the point or the entry")
+            print(f"  FAIL open finding #{finding['issue']}: {function}{point} {message}")
     if rows:
         text = P.reproducer(rows, notes)
         if a.reproducer:

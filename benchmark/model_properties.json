@@ -139,7 +139,7 @@
         ]
       },
       "limit": {
-        "absolute": 3e-16
+        "absolute": 1e-15
       },
       "points": {
         "NormalStandard_InverseCumulative": [

@@ -83,6 +83,7 @@ BROKEN = (
     ("range", "normal", returns("NormalStandard_Survival", math.nan), 0),
     ("range", "normal", returns("NormalStandard_Survival", -5e-324), 0),
     ("range", "student_t", returns("StudentT_Survival", 0), 0),             # an integer is not a Double
+    ("range", "normal", returns("NormalStandard_Survival", None), 0),       # nor is nothing at all
     ("monotone", "normal", wave("NormalStandard_Cumulative"), 0),
     ("monotone", "gamma", wave("Gamma_Survival"), 0),
     ("complement", "normal", scaled("NormalStandard_Survival", 1 + 5e-13), 0),
@@ -101,7 +102,7 @@ for prop, route, functions, references in BROKEN:
           f"{prop}: a broken {name} passes")
 # Broken for one property alone: the four others must stay quiet, so that the
 # fixture proves this property and not its neighbour.
-for prop, route, functions, references in (BROKEN[6], BROKEN[8], BROKEN[10]):
+for prop, route, functions, references in (BROKEN[7], BROKEN[9], BROKEN[11]):
     _, found, _ = run(route, functions, references=references if prop == "reference" else 0, limit=10 ** 6)
     others = {f.check for f in found} - {prop} - ({"complement"} if prop == "reference" else set())
     check(not others, f"{prop}: the fixture of {route} also fails {sorted(others)}")
@@ -340,10 +341,27 @@ for entry_, p, accepted, refused in ((half, 0.5 + 1e-9, P.beyond(1e-7, 2.9e-16, 
           f"the finding at {p!r} covers another probability")
     check(not C.covered(entry_, normal, failure(args=(p,), detail="returns 0.0, whose probability is 0.5", **at)),
           f"the finding at {p!r} covers a quantile of zero")
-check(C.stale(dict(finding, points={"Beta_Survival": [[0.5, 3.0, 3.0]]}), CONTRACTS),
+def reports(entry_, functions=None):
+    return [message.split(":")[0] for _, _, message in C.witness_problems(entry_, CONTRACTS, functions)]
+
+
+check(reports(dict(finding, points={"Beta_Survival": [[0.5, 3.0, 3.0]]})) == ["no longer fails"],
       "a listed point that passes is not reported")
 for live in CONFIG["open_findings"]:
-    check(not C.stale(live, CONTRACTS), f"open finding #{live['issue']} has points that pass")
+    check(reports(live) == [], f"open finding #{live['issue']} has points that pass or outgrow it")
+    name = live["functions"][0]
+    # The points hold the limit whatever the seed samples.
+    for factor in (1 - 1e-8, 1 + 1e-8):
+        worse = {name: lambda *a, f=M.model_of(name), k=factor: f(*a) * k}
+        near_half = "distance_to_half" in live["domain"]        # there 1E-8 of the quantile is next to nothing
+        check(near_half or reports(live, worse) == ["not covered by the entry"] * len(live["points"][name]),
+              f"a point of open finding #{live['issue']} may grow beyond its limit")
+    check(set(reports(live, {name: lambda *a: 0.25})) == {"not covered by the entry"},
+          f"a point of open finding #{live['issue']} may take any value")
+    check(set(reports(dict(live, limit={k: v / 1e6 for k, v in live["limit"].items()}))) == {"not covered by the entry"},
+          f"the limit of open finding #{live['issue']} is not asked of its points")
+    check("not covered by the entry" in reports(dict(live, domain={k: [-2.0, -1.0] for k in live["domain"]})),
+          f"the points of open finding #{live['issue']} may lie outside its domain")
 
 # 7. Configuration -------------------------------------------------------------
 check(C.config_problems(CONFIG) == [], f"the configuration is refused: {C.config_problems(CONFIG)}")
@@ -365,6 +383,16 @@ for label, change in (
         ("a seed that is not a number", lambda c: c.update(seed="332")),
         ("a finding without an issue", lambda c: c["open_findings"].append(dict(good, issue=None))),
         ("a finding without points", lambda c: c["open_findings"].append(dict(good, points={}))),
+        ("a function of a finding without a point",
+         lambda c: c["open_findings"].append(dict(good, functions=["Beta_Survival", "Beta_Cumulative"]))),
+        ("a finding with an empty list of points",
+         lambda c: c["open_findings"].append(dict(good, points={"Beta_Survival": []}))),
+        ("a finding with an infinite limit",
+         lambda c: c["open_findings"].append(dict(good, limit={"relative": math.inf}))),
+        ("a finding with an infinite domain",
+         lambda c: c["open_findings"].append(dict(good, domain={"parameter_sum": [0, math.inf]}))),
+        ("a finding with a limit that is not a number",
+         lambda c: c["open_findings"].append(dict(good, limit={"relative": math.nan}))),
         ("a finding of another property", lambda c: c["open_findings"].append(dict(good, check="monotone"))),
         ("a finding without a domain", lambda c: c["open_findings"].append(dict(good, domain={}))),
         ("a finding with an unknown domain", lambda c: c["open_findings"].append(dict(good, domain={"x": [0, 1]}))),
