@@ -33,6 +33,8 @@ commands = (
     ("check_grid_coverage.py", "--check-summary"),
     ("test_evidence_debt.py",),
     ("check_evidence_debt.py",),
+    ("test_model_properties.py",),
+    ("check_model_properties.py",),
     ("test_grid_regeneration.py",),
     ("test_binary64.py",),
     ("check_grid_keys.py",),
