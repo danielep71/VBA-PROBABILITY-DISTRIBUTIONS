@@ -16,7 +16,7 @@ registered in [`benchmark/verification_depth.json`](../benchmark/verification_de
 | `check_committed_whitespace.py` | No whitespace errors in the committed candidate range (`git diff --check` semantics, read only) |
 | `check_closing_keywords.py` | No commit message in the candidate range uses a closing keyword (`closes`, `fixes`, `resolves`) before an issue reference, unless the commit is recorded in `.github/closing-keyword-exceptions.json`; `--list` prints the table for an integration pull request |
 | `check_vba_jumps.py` | Every `GoTo`, `GoSub`, `Resume` and `On Error GoTo` target resolves inside its own procedure, across all tracked `.bas`/`.cls`/`.frm` modules |
-| `check_release_semantics.py` | `VERSION` is strict SemVer, `CHANGELOG.md` has exactly one `[Unreleased]`, release headings are ordered and dated, and comparison links match the repository |
+| `check_release_semantics.py` | `VERSION` is strict SemVer, `CHANGELOG.md` has exactly one `[Unreleased]`, it is the first release section, every release heading reads `## [X.Y.Z] - YYYY-MM-DD`, release headings are ordered and dated, and comparison links match the repository |
 | `_gatelib.py` | Shared command-line and report helpers for the checks above |
 | `check_binaries.py` | Every tracked binary is an approved `assets/` image or has a reviewed SHA-256 in [`.github/binary-allowlist.json`](../.github/binary-allowlist.json) ([below](#tracked-binaries)); tested by `tests/test_check_binaries.py` |
 | `check_machine_names.py` | No tracked file names a machine: a default Windows name, or a line of the local, untracked deny list `.git/info/machine-names` ([#491](https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/issues/491)) |
@@ -675,7 +675,7 @@ there are no open findings.
 
 ## Provenance
 
-These four files are imported **verbatim** from the portfolio template, by the
+These four files were imported **verbatim** from the portfolio template, by the
 same author, at commit `b903fe4` (template v1.3.0). Fix defects upstream and re-import, so the
 copies stay identical to a published template revision.
 
@@ -685,6 +685,8 @@ copies stay identical to a published template revision.
 | `check_committed_whitespace.py` | `b4b252922567f16bcaea31aa4a3a028289dad7cd7364a65dae85cd5a9a3d98ce` |
 | `check_vba_jumps.py` | `fe261b957442551dff8394522de875c8ecc57ad778ae9af9d41da58061efc17e` |
 | `check_release_semantics.py` | `94ee669082474da390d685f706c124fff53b9b67d6880cea67e8b92dcf602381` |
+
+**Local divergence (#293).** `check_release_semantics.py` is no longer identical to the template: it also reports a release section above `## [Unreleased]` and a malformed release heading (one the parser used to skip), each proved by its own `--self-test` fixture. Its SHA-256 here is `4cc1f6cb958ac08c72a35ba29de5e6ab5957dff456f8914634394bf21c2856b0`. Porting the two rules to the template, then re-importing the file verbatim, is follow-up work.
 
 `check_release_semantics.py` reads a single field, `repository`, from
 [`.github/repository-profile.json`](../.github/repository-profile.json); it uses it
