@@ -83,12 +83,18 @@
         "Beta_Cumulative",
         "Beta_Survival"
       ],
-      "regime": "balanced",
-      "parameter_sum": [
-        20000,
-        100000
+      "regimes": [
+        "balanced"
       ],
-      "limit": 3e-13,
+      "domain": {
+        "parameter_sum": [
+          20000,
+          100000
+        ]
+      },
+      "limit": {
+        "relative": 3e-13
+      },
       "points": {
         "Beta_Cumulative": [
           [
@@ -112,6 +118,96 @@
             0.3820448870966016,
             33838.79689125944,
             55819.978481740545
+          ]
+        ]
+      }
+    },
+    {
+      "issue": 332,
+      "check": "round trip",
+      "functions": [
+        "NormalStandard_InverseCumulative",
+        "NormalStandard_InverseSurvival"
+      ],
+      "regimes": [
+        "all"
+      ],
+      "domain": {
+        "distance_to_half": [
+          0.0,
+          0.001
+        ]
+      },
+      "limit": {
+        "absolute": 3e-16
+      },
+      "points": {
+        "NormalStandard_InverseCumulative": [
+          [
+            0.49999999999999983
+          ],
+          [
+            0.5000000100679299
+          ],
+          [
+            0.5001073085275048
+          ]
+        ],
+        "NormalStandard_InverseSurvival": [
+          [
+            0.49999999999999983
+          ],
+          [
+            0.5000000100679299
+          ],
+          [
+            0.5001073085275048
+          ]
+        ]
+      }
+    },
+    {
+      "issue": 332,
+      "check": "round trip",
+      "functions": [
+        "NormalStandard_InverseCumulative",
+        "NormalStandard_InverseSurvival"
+      ],
+      "regimes": [
+        "",
+        "split_boundary",
+        "deep_tail"
+      ],
+      "domain": {
+        "distance_to_one": [
+          0.0,
+          1e-05
+        ]
+      },
+      "limit": {
+        "relative": 2e-09
+      },
+      "points": {
+        "NormalStandard_InverseCumulative": [
+          [
+            0.99999999999999
+          ],
+          [
+            0.9999999999
+          ],
+          [
+            0.9999989997832016
+          ]
+        ],
+        "NormalStandard_InverseSurvival": [
+          [
+            0.99999999999999
+          ],
+          [
+            0.9999999999
+          ],
+          [
+            0.9999989997832016
           ]
         ]
       }

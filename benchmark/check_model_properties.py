@@ -38,6 +38,7 @@ longer fail.
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import sys
@@ -52,7 +53,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, "model_properties.json")
 GRID = os.path.join(HERE, "probability_accuracy_grid.csv")
 ROUTE_FIELDS = {"source_sha256", "observations", "cases", "references"}
-FINDING_FIELDS = {"issue", "check", "functions", "regime", "parameter_sum", "limit", "points"}
+FINDING_FIELDS = {"issue", "check", "functions", "regimes", "domain", "limit", "points"}
+DOMAINS = {                                             # what a finding may be confined by
+    "parameter_sum": lambda args: math.fsum(args[1:]),
+    "distance_to_half": lambda args: abs(args[0] - 0.5),
+    "distance_to_one": lambda args: 1.0 - args[0],
+}
 MIN_CASES = 50
 MAX_UNMODELLED = 0.2          # share of the sampled values a port may leave unanswered
 
@@ -84,13 +90,15 @@ def config_problems(config, routes=M.ROUTES):
         if set(finding) != FINDING_FIELDS:
             out.append(f"open finding {n}: fields must be {sorted(FINDING_FIELDS)}")
         elif not (isinstance(finding["issue"], int) and finding["functions"] and finding["points"]
-                  and set(finding["functions"]) <= known and finding["check"] == "reference"):
+                  and set(finding["functions"]) <= known and finding["check"] in ("reference", "round trip")
+                  and finding["regimes"] and finding["domain"] and set(finding["domain"]) <= set(DOMAINS)
+                  and len(finding["limit"]) == 1 and set(finding["limit"]) <= {"relative", "absolute"}):
             out.append(f"open finding {n}: needs an issue number, modelled functions, points and "
                        "the check 'reference'")
     return out
 
 
-_ERROR = re.compile(r"relative error (\S+), guarantee ")
+_ERROR = re.compile(r"relative error (?P<relative>\S+), guarantee \S+, absolute error (?P<absolute>\S+)$")
 
 
 def covered(finding, route, failure):
@@ -98,11 +106,11 @@ def covered(finding, route, failure):
     if failure.check != finding["check"] or failure.function not in finding["functions"]:
         return False
     args = failure.points[0]
-    low, high = finding["parameter_sum"]
     error = _ERROR.match(failure.detail)                    # a silent wrong value never matches
-    return (route.regime(failure.function, args) == finding["regime"]
-            and low <= sum(args[1:]) <= high
-            and error is not None and float(error.group(1)) <= finding["limit"])
+    return (route.regime(failure.function, args) in finding["regimes"]
+            and all(low <= DOMAINS[name](args) <= high for name, (low, high) in finding["domain"].items())
+            and error is not None
+            and all(float(error[kind]) <= limit for kind, limit in finding["limit"].items()))
 
 
 def stale(finding, contracts):
@@ -112,7 +120,7 @@ def stale(finding, contracts):
         route = M.route_of(function)
         checker = P.Checker(route, contracts)
         for point in finding["points"].get(function, ()):
-            if not checker.misses_reference(function, tuple(point)):
+            if not checker.fails(finding["check"], function, [tuple(point)]):
                 out.append((function, tuple(point)))
     return out
 
@@ -216,9 +224,10 @@ def main(argv=None):
         if not {M.route_of(f).name for f in finding["functions"]} & set(names):
             continue
         hits = sum(1 for n in names for k in results[n]["known"] if covered(finding, M.by_name(n), k))
-        print(f"OPEN FINDING #{finding['issue']}: {', '.join(finding['functions'])}, {finding['regime']}, "
-              f"parameters summing to {finding['parameter_sum']}: {hits} value(s) of this run beyond the "
-              f"guarantee and within {finding['limit']}")
+        print(f"OPEN FINDING #{finding['issue']}: {', '.join(finding['functions'])}, "
+              + ", ".join(f"{name} in {limits}" for name, limits in finding["domain"].items())
+              + f": {hits} value(s) of this run beyond the guarantee and within "
+              + ", ".join(f"{limit} {kind}" for kind, limit in finding["limit"].items()))
         for function, point in stale(finding, contracts):
             failed = True
             print(f"  FAIL open finding #{finding['issue']}: {function}{point} no longer fails; "

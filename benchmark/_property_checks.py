@@ -6,9 +6,9 @@ The properties of #332, checked on the ports of _property_models.py.
               rises by more than the two values' allowances; an inverse
               follows its probability in the same way
   complement  |P + Q - 1| is within the allowances of P and Q
-  round trip  the probability of an inverse's answer is the probability asked
-              for, within the inverse's allowance carried through the density
-              plus the distribution function's own
+  round trip  the probability asked for lies between the high-precision
+              probabilities at the two ends of the inverse's allowance around
+              its answer
   reference   on a sample, the value against a high-precision reference: no
               silent wrong value (_invariants.silent_wrong) and no error
               beyond the published guarantee
@@ -71,6 +71,11 @@ def is_inverse(function):
 def rises(function):
     """Whether the function rises with its first argument."""
     return function.endswith("Cumulative")
+
+
+def beyond(relative, absolute, guarantee):
+    """The detail that an open finding is measured against."""
+    return f"relative error {relative:.3g}, guarantee {guarantee:.3g}, absolute error {absolute:.3g}"
 
 
 # --------------------------------------------------------------------------
@@ -139,29 +144,30 @@ class Checker:
         return f"|P + Q - 1| = {off:.3g}, allowance {allowed:.3g}" if off > allowed else None
 
     def no_round_trip(self, inverse, forward, args):
+        """The probability asked lies between those of the two ends of the guarantee
+        around the quantile. The distribution function is the high-precision one:
+        with a port the comparison would lose its meaning close to one, where the
+        port's own allowance hides a wrong quantile."""
         x = self.value(inverse, args)
         if x is None or not math.isfinite(x):
             return None                                     # out_of_range reports what is not finite
-        try:
-            back = M.model_of(forward)(x, *args[1:])
-        except M.NotModelled as exc:
-            self.unmodelled[str(exc)] += 1
-            return None
-        p = args[0]
         self.counts["round trips"] += 1
-        # What a quantile error of the guarantee moves the probability by. Below the
-        # smallest normal Double the quantile has no relative precision, and zero is
-        # right only where the true quantile is that small: the error is absolute.
         g = self.contracts.guarantee(inverse, self.route.regime(inverse, args))
-        with mp.workdps(30):
+        with mp.workdps(M.REFERENCE_DPS):
+            # Below the smallest normal Double the quantile has no relative precision,
+            # and zero is right only where the true quantile is that small.
             step = mp.mpf(g) * abs(x) if abs(x) >= MIN_NORMAL else mp.mpf(MIN_NORMAL)
-            at = self.route.reference(forward, (x,) + args[1:])
-            moved = abs(self.route.reference(forward, (mp.mpf(x) + step,) + args[1:]) - at)
-        g_forward = self.contracts.guarantee(forward, M.route_of(forward).regime(forward, (x,) + args[1:]))
-        allowed = 1.01 * float(moved) + g_forward * p
-        off = abs(back - p)
-        return f"{forward}({x!r}) = {back!r}: off by {off:.3g}, allowance {allowed:.3g}" \
-            if off > allowed else None
+            ends = [x - step, x + step]
+            if not forward.startswith("Normal"):            # the others start at zero
+                ends = [max(end, mp.mpf(0)) for end in ends]
+            low, high = sorted(self.route.reference(forward, (end,) + args[1:]) for end in ends)
+            if low <= args[0] <= high:
+                return None
+            if abs(x) < MIN_NORMAL or low == high:
+                return f"returns {x!r}, whose probability is {mp.nstr((low + high) / 2, 20)}"
+            # the distance in X, taking the distribution function as a straight line
+            off = abs(args[0] - (low + high) / 2) / (high - low) * 2 * step
+            return beyond(float(off / abs(x)), float(off), g)
 
     def reference(self, function, args):
         with mp.workdps(M.REFERENCE_DPS):
@@ -180,9 +186,10 @@ class Checker:
         silent = inv.silent_wrong([self.grid_row(function, args, ref, v)], self.contracts.governing)
         if silent.violations:
             return "silent wrong: " + silent.violations[0].detail
-        error = float(abs((mp.mpf(v) - ref) / ref))
+        off = abs(mp.mpf(v) - ref)
+        error = float(off / abs(ref))
         allowed = self.contracts.guarantee(function, self.route.regime(function, args))
-        return f"relative error {error:.3g}, guarantee {allowed:.3g}" if error > allowed else None
+        return beyond(error, float(off), allowed) if error > allowed else None
 
     # ----------------------------------------------------------------------
 

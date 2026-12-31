@@ -29,7 +29,7 @@ The grids and holdouts find an error at the points they hold. `benchmark/check_m
 | range | a finite Double, and a probability in [0, 1] |
 | monotone | along increasing X no step backwards beyond the two values' allowances |
 | complement | `P + Q` is one within the allowances of P and Q |
-| round trip | the distribution function takes the quantile back to its probability |
+| round trip | taken back by the high-precision distribution function, the quantile gives its probability, within the guarantee of the inverse, also close to one |
 | reference | on a sample, no silent wrong value and no error beyond the guarantee |
 
 The points are random, on the Doubles next to every seam between two algorithms, and at the ends of the Double range. The allowance is the published guarantee of the contract that covers the arguments. A reversal of a few units in the last place inside it is counted and does not fail.

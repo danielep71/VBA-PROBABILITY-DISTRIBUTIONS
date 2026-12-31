@@ -61,6 +61,11 @@ def scaled(function, factor, where=lambda *a: True):
     return {function: lambda *a: min(port(*a) * factor, 1.0) if where(*a) else port(*a)}
 
 
+def unknown(route, found):
+    """The failures that no open finding accounts for."""
+    return [f for f in found if not any(C.covered(k, M.by_name(route), f) for k in CONFIG["open_findings"])]
+
+
 # 1. Every property has a port that fails it --------------------------------
 def returns(function, value):
     port = M.model_of(function)
@@ -109,8 +114,24 @@ for route, name in (("normal_inverse", "NormalStandard_InverseCumulative"),
                     ("gamma_inverse_log", "Gamma_InverseCumulative")):
     for tiny in (0.0, 5e-324):
         _, found, _ = run(route, {name: lambda *a, v=tiny: v}, limit=10 ** 6)
+        found = unknown(route, found)
         check({f.check for f in found} == {"round trip"} and all(f.function == name for f in found),
               f"{name} may return {tiny} everywhere")
+# Close to one the probability hardly moves with the quantile: the wrong answer is
+# 1E-14 away in P and five percent away in X.
+for name, sign in (("NormalStandard_InverseCumulative", 1), ("NormalStandard_InverseSurvival", -1)):
+    port = M.model_of(name)
+    _, found, _ = run("normal_inverse", {name: lambda p, f=port, s=sign: s * 8.0 if p > 1 - 2e-14 else f(p)},
+                      cases=CONFIG["routes"]["normal_inverse"]["cases"], limit=10 ** 6)
+    check(any(f.check == "round trip" and f.function == name for f in found), f"{name} may return 8 close to one")
+    # The guarantee is 1E-12 at every one of these, and is asked for in full.
+    checker = P.Checker(M.by_name("normal_inverse"), CONTRACTS)
+    for p in (1 - 2.0 ** -53, 1 - 1e-14, 0.99, 0.5 + 2.0 ** -40, 0.01, 1e-300):
+        true = float(P._quantile(checker, name, (p,)))
+        for off, wrong in ((0.0, False), (0.9e-12, False), (-0.9e-12, False), (1.1e-12, True), (-1.1e-12, True)):
+            checker.known[name, (p,)] = true * (1 + off)
+            check(bool(checker.no_round_trip(name, name.replace("Inverse", ""), (p,))) == wrong,
+                  f"{name}({p!r}) off by {off}: {'accepted' if wrong else 'refused'}")
 checker = P.Checker(M.by_name("gamma_inverse_log"), CONTRACTS)
 check(checker.value("Gamma_InverseCumulative", (1e-300, 0.5, 1.0)) == 0.0
       and checker.no_round_trip("Gamma_InverseCumulative", "Gamma_Cumulative", (1e-300, 0.5, 1.0)) is None,
@@ -121,7 +142,8 @@ _, silent, _ = run("normal_location_scale", zero, references=25, limit=10 ** 6)
 check(any(f.detail.startswith("silent wrong") for f in silent), "an exact 0 for a real tail is not reported as silent wrong")
 
 for route in ("normal", "normal_inverse", "student_t", "lognormal"):
-    checker, found, _ = run(route, references=5)
+    checker, found, _ = run(route, references=5, limit=10 ** 6)
+    found = unknown(route, found)
     check(not found, f"{route}: the port as it stands fails: {found[:1]}")
     check(checker.counts["values"] > 0, f"{route}: nothing evaluated")
 
@@ -287,11 +309,12 @@ check(not found and 2 * sum(checker.unmodelled.values()) == checker.counts["valu
 
 # 6. Open findings -------------------------------------------------------------
 beta = M.by_name("beta")
-finding = {"issue": 1, "check": "reference", "functions": ["Beta_Survival"], "regime": "balanced",
-           "parameter_sum": [2e4, 1e5], "limit": 3e-13, "points": {"Beta_Survival": [[0.7, 30000.0, 20000.0]]}}
+finding = {"issue": 1, "check": "reference", "functions": ["Beta_Survival"], "regimes": ["balanced"],
+           "domain": {"parameter_sum": [2e4, 1e5]}, "limit": {"relative": 3e-13},
+           "points": {"Beta_Survival": [[0.7, 30000.0, 20000.0]]}}
 
 
-def failure(function="Beta_Survival", args=(0.7, 3e4, 2e4), detail="relative error 1.5e-13, guarantee 1e-13",
+def failure(function="Beta_Survival", args=(0.7, 3e4, 2e4), detail=P.beyond(1.5e-13, 1e-15, 1e-13),
             kind="reference"):
     return P.Failure(kind, function, (args,), detail)
 
@@ -300,10 +323,23 @@ check(C.covered(finding, beta, failure()), "a failure inside an open finding is 
 for label, f in (("another function", failure("Beta_Cumulative")),
                  ("smaller shapes", failure(args=(0.7, 3e3, 2e3))),
                  ("another regime", failure(args=(0.05, 2e3, 4e4))),
-                 ("a larger error", failure(detail="relative error 3.1e-13, guarantee 1e-13")),
+                 ("a larger error", failure(detail=P.beyond(3.1e-13, 1e-15, 1e-13))),
                  ("a silent wrong value", failure(detail="silent wrong: relative error 1e-13 > 1E-6")),
                  ("another property", failure(kind="monotone"))):
     check(not C.covered(finding, beta, f), f"an open finding covers {label}")
+half = {"issue": 1, "check": "round trip", "functions": ["NormalStandard_InverseCumulative"], "regimes": ["all"],
+        "domain": {"distance_to_half": [0.0, 1e-3]}, "limit": {"absolute": 3e-16}, "points": {}}
+one = dict(half, regimes=["deep_tail"], domain={"distance_to_one": [0.0, 1e-5]}, limit={"relative": 2e-9})
+for entry_, p, accepted, refused in ((half, 0.5 + 1e-9, P.beyond(1e-7, 2.9e-16, 1e-12), P.beyond(1e-7, 3.1e-16, 1e-12)),
+                                     (one, 1 - 1e-14, P.beyond(1e-9, 1e-8, 1e-12), P.beyond(2.1e-9, 1e-17, 1e-12))):
+    at = {"function": "NormalStandard_InverseCumulative", "kind": "round trip"}
+    normal = M.by_name("normal_inverse")
+    check(C.covered(entry_, normal, failure(args=(p,), detail=accepted, **at)), f"the finding at {p!r} is not covered")
+    check(not C.covered(entry_, normal, failure(args=(p,), detail=refused, **at)), f"a larger error at {p!r} is covered")
+    check(not C.covered(entry_, normal, failure(args=(1.0 - p if entry_ is one else 0.51,), detail=accepted, **at)),
+          f"the finding at {p!r} covers another probability")
+    check(not C.covered(entry_, normal, failure(args=(p,), detail="returns 0.0, whose probability is 0.5", **at)),
+          f"the finding at {p!r} covers a quantile of zero")
 check(C.stale(dict(finding, points={"Beta_Survival": [[0.5, 3.0, 3.0]]}), CONTRACTS),
       "a listed point that passes is not reported")
 for live in CONFIG["open_findings"]:
@@ -330,6 +366,10 @@ for label, change in (
         ("a finding without an issue", lambda c: c["open_findings"].append(dict(good, issue=None))),
         ("a finding without points", lambda c: c["open_findings"].append(dict(good, points={}))),
         ("a finding of another property", lambda c: c["open_findings"].append(dict(good, check="monotone"))),
+        ("a finding without a domain", lambda c: c["open_findings"].append(dict(good, domain={}))),
+        ("a finding with an unknown domain", lambda c: c["open_findings"].append(dict(good, domain={"x": [0, 1]}))),
+        ("a finding with two limits",
+         lambda c: c["open_findings"].append(dict(good, limit={"relative": 1e-9, "absolute": 1e-9}))),
         ("a finding without a limit",
          lambda c: c["open_findings"].append({k: v for k, v in good.items() if k != "limit"}))):
     check(mutated(change), f"the configuration accepts {label}")
