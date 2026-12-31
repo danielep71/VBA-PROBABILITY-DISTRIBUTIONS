@@ -24,6 +24,8 @@ SEMVER_RE = re.compile(
     r"(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
 )
 HEADING_RE = re.compile(r"^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})\s*$")
+# A level-2 heading that opens a release section: bracketed, or starting with a version number.
+SECTION_RE = re.compile(r"^##\s+(\[|v?\d+\.\d+)")
 LINK_RE = re.compile(r"^\[([^\]]+)\]:\s*(\S+)\s*$")
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 TAG_RE = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:[-+][0-9A-Za-z.-]+)?")
@@ -527,6 +529,44 @@ def _release_history_report(root: Path, config: dict[str, Any]) -> dict[str, Any
     }
 
 
+def _validate_section_headings(changelog: str, findings: list[dict[str, Any]]) -> None:
+    """Report section headings the release parser would otherwise skip (#293).
+
+    A release section opens with a level-2 heading that is bracketed or starts with a
+    version number. `## [Unreleased]` must be the first of them, and every other one must
+    read `## [X.Y.Z] - YYYY-MM-DD`; a heading of another form is reported, not skipped.
+    Level-2 headings of other kinds (a policy section above the releases) are left alone.
+    """
+    first = True
+    for number, raw in enumerate(changelog.splitlines(), start=1):
+        if not SECTION_RE.match(raw):
+            continue
+        is_unreleased = raw.strip() == "## [Unreleased]"
+        if first and not is_unreleased:
+            findings.append(
+                {
+                    "path": "CHANGELOG.md",
+                    "line": number,
+                    "message": (
+                        "the first release section must be ## [Unreleased]; "
+                        f"found {raw.strip()!r}"
+                    ),
+                }
+            )
+        first = False
+        if not is_unreleased and not HEADING_RE.match(raw):
+            findings.append(
+                {
+                    "path": "CHANGELOG.md",
+                    "line": number,
+                    "message": (
+                        "malformed release heading; expected '## [X.Y.Z] - YYYY-MM-DD', "
+                        f"found {raw.strip()!r}"
+                    ),
+                }
+            )
+
+
 def analyze(version: str, changelog: str, repository: str) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
     try:
@@ -549,6 +589,7 @@ def analyze(version: str, changelog: str, repository: str) -> dict[str, Any]:
             }
         )
 
+    _validate_section_headings(changelog, findings)
     releases = _parse_releases(changelog, findings)
     _validate_release_order(releases, version, version_semver, findings)
     _validate_release_dates(releases, findings)
@@ -934,12 +975,58 @@ def run_self_test() -> int:
         )
     )
 
+    links = canonical_links(stable_versions)
+    link_lines = "".join(f"[{name}]: {url}\n" for name, url in links.items())
+    releases_text = "## [1.1.0] - 2026-09-05\n\n- Change.\n\n## [1.0.0] - 2026-09-04\n\n- Change.\n\n"
+    policy = "# Changelog\n\n## Maintenance policy\n\nText.\n\n"
+    cases.append(
+        (
+            "policy-section-above-unreleased",
+            "pass",
+            analyze("1.1.0", policy + "## [Unreleased]\n\n- Next.\n\n" + releases_text + link_lines,
+                    "example/repo"),
+        )
+    )
+    cases.append(
+        (
+            "unreleased-not-first-section",
+            "fail",
+            analyze("1.1.0", policy + releases_text.replace(
+                "## [1.0.0]", "## [Unreleased]\n\n- Next.\n\n## [1.0.0]") + link_lines,
+                "example/repo"),
+        )
+    )
+    for label, heading in (
+        ("malformed-heading-dash", "## [1.0.0] 2026-09-04"),
+        ("malformed-heading-unbracketed", "## 1.0.0 - 2026-09-04"),
+        ("malformed-heading-no-date", "## [1.0.0]"),
+    ):
+        cases.append(
+            (
+                label,
+                "fail",
+                analyze("1.1.0", policy + "## [Unreleased]\n\n- Next.\n\n" + releases_text.replace(
+                    "## [1.0.0] - 2026-09-04", heading) + link_lines, "example/repo"),
+            )
+        )
+
     failures: list[str] = []
     for name, expected, report in cases:
         if report["status"] != expected:
             failures.append(
                 f"{name}: expected {expected}, got {report['status']} ({report['findings']})"
             )
+        # The heading rules must fail for their own reason, not for a side effect on links.
+        required_message = {
+            "unreleased-not-first-section": "the first release section must be ## [Unreleased]",
+            "malformed-heading-dash": "malformed release heading",
+            "malformed-heading-unbracketed": "malformed release heading",
+            "malformed-heading-no-date": "malformed release heading",
+        }.get(name)
+        if required_message and not any(
+            required_message in finding["message"] for finding in report["findings"]
+        ):
+            failures.append(f"{name}: no finding reports {required_message!r}")
         if report["date_policy"]["semantic"] != CHANGELOG_DATE_SEMANTICS:
             failures.append(f"{name}: changelog date semantic is missing or incorrect")
     for name, passed in _history_self_test_cases():
@@ -956,7 +1043,7 @@ def run_self_test() -> int:
         print(f"SELF-TEST FAIL: {len(failures)} failure(s).")
         return 1
     print(
-        "SELF-TEST PASS: SemVer, changelog cut/freeze dates, comparison links, "
+        "SELF-TEST PASS: SemVer, changelog cut/freeze dates, section headings, comparison links, "
         "compliant squash history, reviewed merge exceptions, superseded-base "
         "exception hygiene, unapproved merges, and duplicate-subject rejection passed."
     )
