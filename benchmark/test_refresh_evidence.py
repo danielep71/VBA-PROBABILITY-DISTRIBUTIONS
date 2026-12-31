@@ -28,6 +28,8 @@ import subprocess
 import sys
 import tempfile
 
+from _debt_fixture import register_open_rows
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 GUARD = "REFRESH_EVIDENCE_FIXTURE"
@@ -100,6 +102,7 @@ def fixture(root):
             shutil.copyfile(source, target)
     subprocess.run([sys.executable, "accuracy_tiers.py", "--write"],
                    cwd=os.path.join(root, "benchmark"), check=True, capture_output=True)
+    register_open_rows(root)
     for rel in SUMMARIES:
         with open(os.path.join(root, *rel.split("/")), "a", encoding="utf-8", newline="\n") as f:
             f.write(STALE)

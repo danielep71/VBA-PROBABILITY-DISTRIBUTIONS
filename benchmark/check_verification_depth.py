@@ -23,7 +23,6 @@ ALLOWED_STATES = {
     "green",
     "green_checker",
     "green_fixture_proof",
-    "green_with_registered_transition_debt",
 }
 
 
@@ -157,6 +156,7 @@ def main() -> int:
         "accuracy-tiers", "carried-certification",
         # Added after the minimum v1.0.0 set was fixed, required since #219.
         "survival-reference-basis", "generator-grid-agreement",
+        "evidence-debt",
     }
     for cid in sorted(required - seen):
         failures.append(f"required release-blocking control missing from inventory: {cid}")

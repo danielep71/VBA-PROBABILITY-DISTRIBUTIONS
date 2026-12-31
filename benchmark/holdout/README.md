@@ -60,7 +60,7 @@ registers them, and the fixed generator supplies the replacement values (every
 survival reference it emits for the committed rows meets the floor, the worst at
 29.6 digits).
 
-*2026-11-06 (#81).* The #81 wave re-based these references with `../rebase_survival_debt.py`, and the Excel export rebound the grid; `../survival_reference_debt.json` is now empty.
+*2026-11-06 (#81).* The #81 wave re-based these references with `../rebase_survival_debt.py`, and the Excel export rebound the grid; `../survival_reference_debt.json` is now empty. `../evidence_debt.json` replaced that registry in #193.
 
 ## How to run
 

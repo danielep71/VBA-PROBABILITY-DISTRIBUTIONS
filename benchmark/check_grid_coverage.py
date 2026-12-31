@@ -2,12 +2,10 @@
 Fail-closed disposition checker for the main accuracy grid (issue #22).
 
 Every `evidence_set = main grid` row must be claimed by an active or
-characterization contract, or by a final explicit row exemption.  Strict mode
-fails on any missing disposition.  Transition mode permitted the unresolved
-subset of one frozen binary64 fingerprint during the v1.0.0 transition and
-reported it as KNOWN COVERAGE DEBT.  That transition ended with #22, which
-deleted the fingerprint: transition mode now fails on the missing file, and
-auto mode, the default, is strict whenever no fingerprint is present.
+characterization contract, or by a final explicit row exemption.  A row without
+either fails, unless evidence_debt.json registers that exact row as coverage debt
+under the rules of _evidence_debt.py (#193); it is then reported as KNOWN
+COVERAGE DEBT.  A registered row that is no longer owed fails too.
 
 Row identity is the one every grid tool shares (#90): _grid_safety.canonical_key,
 built on _binary64.double_key. A main-grid row that this key cannot place as a
@@ -16,8 +14,8 @@ field, or an argument double_key marks as non-finite or unparsable - is a
 blocking error, not a row with a private identity of its own.
 
 Run:
-    python check_grid_coverage.py --mode strict
-    python check_grid_coverage.py --mode auto --check-summary   (what the gate runs)
+    python check_grid_coverage.py                    (writes coverage_summary.md)
+    python check_grid_coverage.py --check-summary    (what the gate runs)
 """
 import argparse
 import csv
@@ -26,13 +24,13 @@ import json
 import os
 import sys
 from collections import Counter
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from _evidence_debt import accepted  # noqa: E402
 from _grid_safety import canonical_key  # noqa: E402
 
-IDENTITY_SCHEMA = "function+arg1..arg4(binary64)+regime+evidence_set/v1"
-FINGERPRINT_SCHEMA = "coverage-debt/v1"
 EXEMPTION_SCHEMA = "accuracy-row-exemptions/v1"
 CONTRACT_STATUSES = {"active", "characterization_only"}
 EXEMPTION_STATUS = "active"
@@ -199,82 +197,6 @@ def evaluate_coverage(rows, contracts, exemptions):
     }
 
 
-def build_fingerprint(root, grid_path, result, source_commit, owner, issue,
-                      milestone_expiry):
-    """Build the one-time reviewed v1.0.0 transition fingerprint."""
-    src = {}
-    src_dir = os.path.join(root, "src", "modules")
-    for name in sorted(os.listdir(src_dir)):
-        if name.lower().endswith(".bas"):
-            rel = "src/modules/" + name
-            src[rel] = normalized_hash(os.path.join(src_dir, name))
-    rows = sorted(result["missing_identity_objects"], key=identity_key)
-    return {
-        "schema_version": FINGERPRINT_SCHEMA,
-        "identity_schema": IDENTITY_SCHEMA,
-        "owner": owner,
-        "issue": int(issue),
-        "milestone_expiry": milestone_expiry,
-        "source_identity": {
-            "commit_sha": source_commit,
-            "production_modules": src,
-            "grid_sha256": normalized_hash(grid_path),
-        },
-        "initial_audit_baseline_count": len(rows),
-        "rows": rows,
-    }
-
-
-def validate_transition(fingerprint, result):
-    """Permit only resolved or still-present members of the frozen debt set."""
-    errors = list(result["errors"])
-    if not isinstance(fingerprint, dict):
-        return errors + ["coverage-debt fingerprint is not an object"]
-    for field, expected in (("schema_version", FINGERPRINT_SCHEMA),
-                            ("identity_schema", IDENTITY_SCHEMA),
-                            ("issue", 22),
-                            ("milestone_expiry", "v1.0.0")):
-        if fingerprint.get(field) != expected:
-            errors.append(f"fingerprint {field} must be {expected!r}")
-    if not str(fingerprint.get("owner") or "").strip():
-        errors.append("fingerprint owner is required")
-    source = fingerprint.get("source_identity")
-    if not isinstance(source, dict):
-        errors.append("fingerprint source_identity is required")
-    else:
-        sha = str(source.get("commit_sha") or "")
-        if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
-            errors.append("fingerprint source commit must be a full lowercase SHA")
-        if not isinstance(source.get("production_modules"), dict) or not source["production_modules"]:
-            errors.append("fingerprint production-module identity is required")
-        if not str(source.get("grid_sha256") or "").startswith("sha256:"):
-            errors.append("fingerprint grid identity is required")
-
-    rows = fingerprint.get("rows")
-    if not isinstance(rows, list):
-        return errors + ["fingerprint rows must be a list"]
-    baseline = Counter()
-    for pos, value in enumerate(rows, start=1):
-        try:
-            baseline[identity_key(_identity_from_json(value))] += 1
-        except (ValueError, TypeError) as exc:
-            errors.append(f"fingerprint row {pos}: {exc}")
-    if fingerprint.get("initial_audit_baseline_count") != sum(baseline.values()):
-        errors.append("fingerprint initial count does not match its canonical rows")
-    if any(count > 1 for count in baseline.values()):
-        errors.append("fingerprint contains duplicate canonical identities")
-
-    unauthorized = result["missing_identities"] - baseline
-    if unauthorized:
-        errors.append(f"{sum(unauthorized.values())} new or changed unclaimed row(s) "
-                      "are outside the frozen coverage-debt fingerprint")
-    removed = baseline - result["main_identities"]
-    if removed:
-        errors.append(f"{sum(removed.values())} fingerprinted debt row(s) were removed "
-                      "instead of receiving a disposition")
-    return errors
-
-
 def validate_strict(result):
     errors = list(result["errors"])
     if result["missing_rows"]:
@@ -282,7 +204,34 @@ def validate_strict(result):
     return errors
 
 
-def summary_markdown(result, mode, errors):
+def validate(result, entries, problems):
+    """Refuse every gap that no accepted debt entry covers, and every stale entry.
+
+    entries and problems are what _evidence_debt.accepted(root, "coverage")
+    returned: when it found a problem it accepts no entry, so the gaps fail."""
+    if not entries:
+        return problems + validate_strict(result)
+    errors = problems + result["errors"]
+    owed = Counter(identity_key(row) for entry in entries for row in entry["rows"])
+    unregistered = result["missing_identities"] - owed
+    if unregistered:
+        errors.append(f"{sum(unregistered.values())} main-grid row(s) have no contract, "
+                      "exemption or registered debt")
+    for entry in entries:
+        stale = [row for row in entry["rows"]
+                 if identity_key(row) not in result["missing_identities"]]
+        if stale:
+            errors.append(f"debt {entry['id']}: {len(stale)} row(s) are no longer a gap of the "
+                          "main grid; delete them from evidence_debt.json")
+    return errors
+
+
+def coverage_mode(result):
+    return "registered debt" if result["missing_rows"] else "strict"
+
+
+def summary_markdown(result, errors):
+    mode = "strict" if errors else coverage_mode(result)
     lines = [
         "# Main-grid disposition summary",
         "",
@@ -296,9 +245,9 @@ def summary_markdown(result, mode, errors):
         f"- missing main-grid dispositions: {result['missing_rows']:,}",
         "",
     ]
-    if mode == "transition":
+    if mode == "registered debt":
         lines += [f"> **KNOWN COVERAGE DEBT — {result['missing_rows']:,} unresolved row(s).** "
-                  "This is a temporary anti-regression fence, not a contract, exemption, "
+                  "Registered in `evidence_debt.json` until its expiry; not a contract, exemption, "
                   "or completeness PASS.", ""]
     elif not result["missing_rows"] and not errors:
         lines += ["> **STRICT COVERAGE COMPLETE.** Every main-grid row has a final disposition.", ""]
@@ -325,45 +274,17 @@ def evaluate_paths(grid_path, contracts_path, exemptions_path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=("auto", "strict", "transition"), default="auto")
     ap.add_argument("--grid", default=os.path.join(HERE, "probability_accuracy_grid.csv"))
     ap.add_argument("--contracts", default=os.path.join(HERE, "accuracy_contracts.csv"))
     ap.add_argument("--exemptions", default=os.path.join(HERE, "accuracy_row_exemptions.json"))
-    ap.add_argument("--fingerprint", default=os.path.join(HERE, "coverage_debt_v1_0_0.json"))
     ap.add_argument("--out", default=os.path.join(HERE, "coverage_summary.md"))
     ap.add_argument("--check-summary", action="store_true")
-    ap.add_argument("--write-baseline", action="store_true")
-    ap.add_argument("--source-commit")
     args = ap.parse_args()
 
     result = evaluate_paths(args.grid, args.contracts, args.exemptions)
-    if args.write_baseline:
-        if result["errors"]:
-            raise SystemExit("refusing to write a fingerprint from invalid coverage data")
-        if not args.source_commit:
-            raise SystemExit("--source-commit is required with --write-baseline")
-        root = os.path.dirname(HERE)
-        fingerprint = build_fingerprint(root, args.grid, result, args.source_commit,
-                                        "danielep71", 22, "v1.0.0")
-        with open(args.fingerprint, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(fingerprint, f, indent=2, ensure_ascii=False)
-            f.write("\n")
-        print(f"wrote frozen coverage-debt fingerprint: {args.fingerprint} "
-              f"({result['missing_rows']} rows)")
+    errors = validate(result, *accepted(Path(HERE).parent, "coverage"))
 
-    mode = args.mode
-    if mode == "auto":
-        mode = "transition" if os.path.exists(args.fingerprint) else "strict"
-
-    if mode == "transition":
-        fingerprint, load_errors = _load_json(args.fingerprint, "coverage-debt fingerprint")
-        errors = result["errors"] + load_errors
-        if not load_errors:
-            errors = validate_transition(fingerprint, result)
-    else:
-        errors = validate_strict(result)
-
-    rendered = summary_markdown(result, mode, errors)
+    rendered = summary_markdown(result, errors)
     if args.check_summary:
         try:
             committed = open(args.out, encoding="utf-8").read()
@@ -378,15 +299,14 @@ def main():
 
     print(f"coverage: total={result['total_rows']} main={result['main_rows']} "
           f"claimed={result['claimed_rows']} exempt={result['exempt_rows']} "
-          f"missing={result['missing_rows']} mode={mode}")
-    if mode == "transition":
-        print(f"KNOWN COVERAGE DEBT: {result['missing_rows']} unresolved row(s)")
+          f"missing={result['missing_rows']}")
     for error in errors:
         print("  - " + error)
     if errors:
         raise SystemExit(1)
-    if mode == "transition":
-        print("transition guard satisfied; completeness remains unresolved")
+    if result["missing_rows"]:
+        print(f"KNOWN COVERAGE DEBT: {result['missing_rows']} unresolved row(s), all registered; "
+              "completeness remains unresolved")
     else:
         print("strict coverage complete")
 

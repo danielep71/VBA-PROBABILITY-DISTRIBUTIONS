@@ -154,6 +154,11 @@ Move relevant entries from **Unreleased** into a dated `[MAJOR.MINOR.PATCH] - YY
   [`docs/public_api_promotions.json`](docs/public_api_promotions.json) with the
   changelog; an addition needs a MINOR version. The procedure is in
   [`docs/PUBLIC_API.md`](docs/PUBLIC_API.md#intentional-api-changes).
+- Confirm that no evidence debt is left: `python benchmark/check_evidence_debt.py`
+  must report the release you are preparing and zero rows. Once `VERSION` names
+  the release, every entry of `benchmark/evidence_debt.json` fails this check and
+  the Accuracy Gate. Settle it; its expiry cannot be moved. The procedure is in
+  [`benchmark/COVERAGE.md`](benchmark/COVERAGE.md#evidence-debt).
 - Scan for credentials or generated noise.
 - Confirm accuracy manifests, grids, tolerances, and provenance files are internally consistent.
 - Complete the [distribution review](docs/repo_governance/DISTRIBUTION.md) in
@@ -170,7 +175,7 @@ Capture commands, tool versions, timestamps, and complete results. Rerun affecte
 - Import the exact candidate in documented dependency order.
 - Run **Debug → Compile VBAProject**.
 - Run `Test_STATS_PROBDIST_RunAll` and every release-relevant family suite.
-- Run independent accuracy benchmarks and holdout/regression checks with zero unexplained failures or coverage debt.
+- Run independent accuracy benchmarks and holdout/regression checks with zero unexplained failures or evidence debt.
 
 Certification rules:
 

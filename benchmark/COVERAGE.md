@@ -7,18 +7,85 @@ The canonical row identity is the function, four argument values as IEEE-754
 binary64 bit patterns, regime, and evidence set. Decimal spellings therefore do
 not create false drift, while a one-ulp argument change remains distinct.
 
-## Modes
+## Disposition
 
-- `--mode strict` is the release authority. Every main-grid row must match an
-  active or characterization contract, or an explicit final entry in
-  `accuracy_row_exemptions.json`. Missing, stale, duplicate, conflicting, or
-  malformed dispositions fail.
-- `--mode transition` was temporary for issue #22 and is retired. It permitted
-  only the unresolved subset of `coverage_debt_v1_0_0.json`, the frozen 36-row
-  audit baseline from `bde92dd7037e4fde05e620745a1c54b0cbc3a261`. The #22
-  closure deleted that fingerprint with the governing contracts in place, so
-  the gate selects strict mode. The mode stays in the tool for its fixtures;
-  no committed fingerprint exists for it to read.
+Every main-grid row must match an active or characterization contract, or an
+explicit final entry in `accuracy_row_exemptions.json`. Missing, stale,
+duplicate, conflicting, or malformed dispositions fail. The only other way a row
+can stay is registered debt, below.
+
+The transition mode of issue #22, which permitted the unresolved subset of the
+frozen 36-row baseline from `bde92dd7037e4fde05e620745a1c54b0cbc3a261`, is gone
+from the tool since #193. While it was there, one command could register any new
+gap as v1.0.0 debt.
+
+## Evidence debt
+
+`evidence_debt.json` registers a row that a gate would refuse and that is allowed
+to stay until a release (#193). There are two kinds:
+
+| Kind | Row | Gates that honour it |
+| --- | --- | --- |
+| `coverage` | A main-grid row without a contract or exemption | `check_grid_coverage.py`, `compute_errors.py`, `render_readme_assurance.py` |
+| `survival_reference` | A survival reference below the 25-digit floor | `check_survival_references.py` |
+
+**Inventory on 2026-12-31:** no debt of either kind. All 1,863 main-grid rows are
+claimed, no exemption is registered, and every survival reference meets the
+floor. The registry is empty. `GENERATOR_GRID_RECONCILIATION.md` lists 340
+main-grid rows whose generator is not known. They are not debt: each has a
+contract and an observation. Issue #32 (v1.2.0) owns them.
+
+An entry holds `id`, `kind`, `owner`, `issue`, `reason`, `expiry` (a release
+`vX.Y.Z`), `grid`, `source` and the exact `rows`. `source` records the digests of
+the grid and of the production modules the gap was found with, and a commit that
+is already on the release branch, such as the last release: a commit of the pull
+request disappears when it is squashed.
+
+`check_evidence_debt.py` applies the rules, and a gate that meets one broken rule
+honours no entry at all:
+
+- **Release context.** The last release is the highest `vX.Y.Z` tag in the history
+  of `HEAD`. A release is being prepared while `VERSION` is above it. The branch
+  name is never read. No tag, a shallow clone or a `VERSION` below the tag fails.
+- **Expiry.** An entry expires with a release that can directly follow the last
+  one: the next patch, minor or major. It fails as soon as `VERSION` or a tag
+  reaches that release.
+- **No release ships debt.** While a release is prepared, every entry fails,
+  whatever its expiry. A row that a release was tagged with all the same keeps
+  failing after the tag, until it is settled.
+- **No extension.** Every committed version of the registry is read. A row keeps
+  the earliest expiry it was ever given, so editing it, renaming the entry, or
+  retiring and adding it again changes nothing.
+- **No growth.** An entry only loses rows. Another gap needs an entry of its own.
+- **No debt for a new function.** The last release must hold the function.
+- **Nothing old returns.** The rows of the two registries before #193, settled
+  with v1.0.0, cannot be registered again.
+
+A pull request could still edit the checker itself. The review of the change is
+what protects it.
+
+### Register debt
+
+Settle the gap if you can: add the contract or correct the reference. Otherwise:
+
+1. Open an issue that owns the debt, in the milestone of its expiry.
+2. For a coverage gap, print the entry and paste it into the registry. For a
+   survival reference, write the entry with the grid, function, arguments and
+   reference that `check_survival_references.py` reports.
+
+   ```
+   python check_evidence_debt.py --draft DEBT-1 --owner NAME --issue N --expiry vX.Y.Z --reason "why it cannot be settled now"
+   ```
+
+3. Add the blocker of the issue to `release_readiness.json` (coverage only) and
+   run `python refresh_evidence.py`. The summaries then show the debt.
+
+### Retire debt
+
+Settle the rows and delete them from the entry in the same pull request; delete
+the entry with its last row. A settled or removed row that is still registered
+fails the gate. `rebase_survival_debt.py --write` does both for survival
+references.
 
 ## How the 36 baseline rows were resolved
 
