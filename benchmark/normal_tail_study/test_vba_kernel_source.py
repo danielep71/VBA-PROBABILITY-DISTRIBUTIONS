@@ -14,6 +14,9 @@ the study validated.
      exponential.
   3. Wiring. PROB_NormalUpperTailPositive and its constants are gone; the
      cumulative, survival and interval kernels call PROB_NormalUpperTail.
+     The refined inverse (#629) solves for the smaller tail, takes its residual
+     from PROB_NormalCentralArea above PROB_NF_CENTRAL_P, and both are written
+     in the order inv_cdf and central_area evaluate them.
   4. Test references. Every reference in Test_Core_ExpNegHalfSquare and in
      the upper-tail, density and lower-tail checks of
      Test_NF_TailRelativeAccuracy is the correctly rounded Double of the
@@ -61,7 +64,11 @@ LITERAL = r"\d+(?:\.\d+)?(?:E[-+]\d{2,3})?#?"
 
 
 def vba_constant(expr):
-    """Evaluate 'a', '-a', 'a + b', 'a - b' (Double literals) as VBA does."""
+    """Evaluate 'a', '-a', 'a + b', 'a - b' and '-(a + b)' (Double literals) as VBA does."""
+    negated = re.fullmatch(r"\s*-\(([^()]*)\)\s*", expr)
+    if negated:
+        inner = vba_constant(negated.group(1))
+        return None if inner is None else -inner
     m = re.fullmatch(rf"\s*(-?)({LITERAL})(?:\s*([-+])\s*({LITERAL}))?\s*", expr)
     check(m is not None, f"unsupported constant expression {expr!r}")
     if not m:
@@ -142,20 +149,59 @@ check(procedure(nf, "PROB_NormalSurvival").count("PROB_NormalUpperTail(") == 2, 
 check(procedure(nf, "PROB_NormalIntervalProbability").count("PROB_NormalUpperTail(") == 4,
       "PROB_NormalIntervalProbability must call PROB_NormalUpperTail four times")
 
+central = {int(k): (sign + "1", divisor) for k, sign, divisor in re.findall(
+    r"^Private Const PROB_NF_CA(\d+)\s+As Double = (-?)1# / (\d+)#$", nf, re.M)}
+check(central == {k: ("-1" if k % 2 else "1", str(d)) for k, d in enumerate(km.CENTRAL_DIVISORS) if k},
+      "PROB_NF_CA* are not the coefficients of central_area")
+check(re.search(rf"^Private Const PROB_NF_CENTRAL_P As Double = {km.CENTRAL_RESIDUAL_P}$", nf, re.M) is not None,
+      "PROB_NF_CENTRAL_P differs from the model")
+
+
+def statements(name):
+    return [ln.strip() for ln in procedure(nf, name).split("\n")
+            if ln.strip() and not ln.strip().startswith(("'", "Dim "))][1:-1]
+
+
+last = len(km.CENTRAL_DIVISORS) - 1
+check(statements("PROB_NormalCentralArea") == ["Square = X * X", f"Series = Square * PROB_NF_CA{last}"]
+      + [f"Series = Square * (PROB_NF_CA{k} + Series)" for k in range(last - 1, 0, -1)]
+      + ["PROB_NormalCentralArea = PROB_INV_SQRT_TWO_PI * X * (1# + Series)"],
+      "PROB_NormalCentralArea is not written in the order central_area evaluates it")
+halley = ["U = E / PdfX", "X = X - U / (1# + X * U / 2#)"]
+check(statements("PROB_NormalInvCDF") == [
+    "If Probability > 0.5 Then", "Lower = 1# - Probability", "Else", "Lower = Probability", "End If",
+    "X = PROB_NormalInvCDFRaw(Lower)", "PdfX = PROB_NormalPDF(X)",
+    "If Lower > PROB_NF_CENTRAL_P Then", "E = PROB_NormalCentralArea(X) - (Lower - 0.5)", *halley,
+    "Else", "CdfX = PROB_NormalCDF(X)", "If PdfX > 0# And CdfX > 0# Then", "E = CdfX - Lower", *halley, "End If", "End If",
+    "If Probability > 0.5 Then", "PROB_NormalInvCDF = -X", "Else", "PROB_NormalInvCDF = X", "End If"],
+    "PROB_NormalInvCDF is not written as inv_cdf evaluates it")
+
 # 4. Test references ---------------------------------------------------------
 tol_m = re.search(r"^Private Const TOL_REL_NORMAL_TAIL As Double = ([\d.E-]+)", tests, re.M)
 check(tol_m is not None, "TOL_REL_NORMAL_TAIL not declared")
 tolerance = float(tol_m.group(1)) if tol_m else 0.0
 check(tolerance <= 2.5 * km.BOUND, f"TOL_REL_NORMAL_TAIL {tolerance} is looser than about twice the 2^-50 bound")
 
+
+
+def quantile(p):
+    """The exact quantile, by Newton from the model's answer."""
+    x = mp.mpf(km.inv_cdf(p))
+    for _ in range(4):
+        x -= (mp.erfc(-x / mp.sqrt(2)) / 2 - mp.mpf(p)) / mp.npdf(x)
+    return x
+
+
 with mp.workdps(60):
     references = {
         "PROB_ExpNegHalfSquare": (lambda z: mp.exp(-mp.mpf(z) ** 2 / 2), km.exp_neg_half_square),
         "K_STATS_NormalStandard_Survival": (lambda z: mp.erfc(mp.mpf(z) / mp.sqrt(2)) / 2, km.survival),
         "K_STATS_NormalStandard_Cumulative": (lambda z: mp.erfc(-mp.mpf(z) / mp.sqrt(2)) / 2, km.cdf),
+        "K_STATS_NormalStandard_InverseCumulative": (quantile, km.inv_cdf),
         "K_STATS_NormalStandard_Density": (lambda z: mp.exp(-mp.mpf(z) ** 2 / 2) / mp.sqrt(2 * mp.pi), km.candidate_pdf),
     }
     body = procedure(tests, "Test_Core_ExpNegHalfSquare") + procedure(tests, "Test_NF_TailRelativeAccuracy")
+    body += procedure(tests, "Test_NF_InverseResidual")
     pattern = re.compile(r'AssertRelClose "([^"]+)", (\w+)\(([^)]*)\), ([^,]+), TOL_REL_NORMAL_TAIL')
     checked = 0
     for label, function, argument, expected in pattern.findall(body):
@@ -169,7 +215,7 @@ with mp.workdps(60):
         rel = float(abs((mp.mpf(predicted) - exact(z)) / exact(z)))
         check(rel <= tolerance, f"{label}: the model is {rel:.2e} from the reference, outside the test tolerance")
         checked += 1
-    check(checked >= 17, f"expected at least 17 kernel-level test references, parsed {checked}")
+    check(checked >= 29, f"expected at least 29 kernel-level test references, parsed {checked}")
 
 if fails:
     print("FAIL: #72 VBA kernel source fidelity")

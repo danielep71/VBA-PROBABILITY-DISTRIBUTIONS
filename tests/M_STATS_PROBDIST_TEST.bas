@@ -584,6 +584,8 @@ Private Sub RunNormalFamilySuite()
     TimingLap "Test_NF_InverseTails"
     Test_NF_TailRelativeAccuracy
     TimingLap "Test_NF_TailRelativeAccuracy"
+    Test_NF_InverseResidual
+    TimingLap "Test_NF_InverseResidual"
     Test_NF_InverseRoundTrips
     TimingLap "Test_NF_InverseRoundTrips"
     Test_NF_Symmetry
@@ -2440,6 +2442,107 @@ Private Sub Test_NF_TailRelativeAccuracy()
     AssertRelClose "Lognormal isf(1E-12, 0, 1) (old 3.8E-10)", _
         K_STATS_Lognormal_InverseSurvival(0.000000000001, 0#, 1#), _
         1135.10884648154 + 2.95585778076202E-12, TOL_REL_NORMAL_TAIL
+End Sub
+
+Private Sub Test_NF_InverseResidual()
+'
+'==============================================================================
+' Test_NF_InverseResidual
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Pins full RELATIVE precision of the refined inverse around the median and
+'   towards P = 1 (#629, regression N10).
+'
+' WHY
+'   The refinement step works on the residual CDF(X) - P. Around the median and
+'   towards 1 that difference used to be lost in the rounding of its two terms,
+'   and the step corrected nothing. Every assertion names the former error at
+'   its point.
+'
+' BEHAVIOR
+'   - References are the correctly rounded Doubles of 40-digit values, restored
+'     from split literals. Arguments are exact in their literal form.
+'   - Both sides of the seam of the two residuals, at 0.3, are checked.
+'
+' DEPENDENCIES
+'   - Production functions under test
+'   - AssertRelClose, RecordResult
+'
+' CALLED FROM
+'   - RunNormalFamilySuite
+'
+' UPDATED
+'   2027-01-01 - New (#629).
+'==============================================================================
+'
+    Dim PValues As Variant
+    Dim I As Long
+    Dim P As Double
+
+    Debug.Print "-- Standard normal inverse, median and P towards 1"
+
+    AssertRelClose "InvPhi(0.499999999) (old 5.4E-8)", _
+        K_STATS_NormalStandard_InverseCumulative(0.499999999), _
+        -(2.50662834288453E-09 + 2.8951321439356E-24), TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(0.500000001) (old 1.1E-7)", _
+        K_STATS_NormalStandard_InverseCumulative(0.500000001), _
+        2.50662820373871E-09 + 1.65436122510606E-24, TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(0.4999) (old 8.0E-13)", _
+        K_STATS_NormalStandard_InverseCumulative(0.4999), _
+        -(2.50662830088007E-04 + 4.87890977618477E-19), TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(0.5003) (old 9.3E-14)", _
+        K_STATS_NormalStandard_InverseCumulative(0.5003), _
+        7.51988553262476E-04 + 1.0842021724855E-19, TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(0.49) (old 4.8E-15)", _
+        K_STATS_NormalStandard_InverseCumulative(0.49), _
+        -(2.50689082587111E-02 - 4.16333634234434E-17), TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(0.7) (old 1.9E-16)", _
+        K_STATS_NormalStandard_InverseCumulative(0.7), _
+        0.524400512708041 - 3.33066907387547E-16, TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(0.3) (old 1.4E-16)", _
+        K_STATS_NormalStandard_InverseCumulative(0.3), _
+        -(0.524400512708041 - 2.22044604925031E-16), TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(0.99999) (old 3.6E-14)", _
+        K_STATS_NormalStandard_InverseCumulative(0.99999), _
+        4.26489079392384 + 8.88178419700125E-16, TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(1 - 0.000000000001) (old 1.0E-9)", _
+        K_STATS_NormalStandard_InverseCumulative(1# - 0.000000000001), _
+        7.03448691004784 - 4.44089209850063E-15, TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(1 - 0.0000000000001) (old 1.1E-9)", _
+        K_STATS_NormalStandard_InverseCumulative(1# - 0.0000000000001), _
+        7.34875454030004 + 2.66453525910038E-15, TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(1 - 0.00000000000001) (old 1.1E-9)", _
+        K_STATS_NormalStandard_InverseCumulative(1# - 0.00000000000001), _
+        7.65073090515564 + 3.5527136788005E-15, TOL_REL_NORMAL_TAIL
+    AssertRelClose "InvPhi(1 - 1.11022302462516E-16) (old 7.9E-10)", _
+        K_STATS_NormalStandard_InverseCumulative(1# - 1.11022302462516E-16), _
+        8.20953615160139 - 1.77635683940025E-15, TOL_REL_NORMAL_TAIL
+
+    'The upper tail and the parameterized family go through the same kernel
+    AssertRelClose "isf(0.4999)", _
+        K_STATS_NormalStandard_InverseSurvival(0.4999), _
+        2.50662830088007E-04 + 4.87890977618477E-19, TOL_REL_NORMAL_TAIL
+    AssertRelClose "Normal inverse(0.5003, 0, 2)", _
+        K_STATS_Normal_InverseCumulative(0.5003, 0#, 2#), _
+        1.50397710652495E-03 + 2.16840434497101E-18, TOL_REL_NORMAL_TAIL
+
+    'The median is exact
+    RecordResult "InvPhi(0.5) is exactly zero", _
+        (K_STATS_NormalStandard_InverseCumulative(0.5) = 0#)
+
+    'The quantile does not step back across the seam at 0.3
+    RecordResult "InvPhi increases across 0.3", _
+        (K_STATS_NormalStandard_InverseCumulative(0.299999999999999) < _
+         K_STATS_NormalStandard_InverseCumulative(0.300000000000001))
+
+    'One quantile for P and 1 - P, wherever 1 - P is exact
+    PValues = Array(0.5625, 0.6875, 0.75, 0.96875, 0.9990234375)
+    For I = LBound(PValues) To UBound(PValues)
+        P = PValues(I)
+        RecordResult "InvPhi antisymmetric at " & P, _
+            (K_STATS_NormalStandard_InverseCumulative(P) = _
+             -K_STATS_NormalStandard_InverseCumulative(1# - P))
+    Next I
 End Sub
 
 Private Sub Test_NF_InverseRoundTrips()
