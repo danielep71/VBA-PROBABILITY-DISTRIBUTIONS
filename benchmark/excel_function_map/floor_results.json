@@ -1,9 +1,9 @@
 {
  "issue": "#493",
  "floor": 1e-12,
- "points": 1585,
+ "points": 1607,
  "verdicts": {
-  "not inferior": 1517,
+  "not inferior": 1539,
   "inferior": 7,
   "not compared": 61
  },
@@ -135,13 +135,13 @@
    "not inferior": 4
   },
   "NormalStandard_InverseCumulative": {
-   "not inferior": 25
+   "not inferior": 38
   },
   "NormalStandard_InverseCumulativeFast": {
    "inferior": 7
   },
   "NormalStandard_InverseSurvival": {
-   "not inferior": 25
+   "not inferior": 34
   },
   "NormalStandard_Survival": {
    "not inferior": 9

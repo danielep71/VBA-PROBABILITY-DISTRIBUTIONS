@@ -319,12 +319,12 @@ Measured points of `benchmark/excel_function_map/excel_floor_grid.csv`, judged a
 | Hypergeometric | 54 | 0 | 4.3E-14 | 1.0E+00 | 1 | 35 | 12 | 0 |
 | Lognormal | 60 | 0 | 2.4E-14 | 4.7E-14 | 0 | 33 | 24 | 0 |
 | NegativeBinomial | 102 | 0 | 3.7E-14 | 1.3E-13 | 1 | 39 | 26 | 0 |
-| Normal | 63 | 0 | 2.9E-15 | 3.3E-15 | 0 | 26 | 30 | 0 |
-| NormalStandard | 81 | 0 | 1.8E-15 | 1.7E-15 | 0 | 46 | 28 | 0 |
+| Normal | 63 | 0 | 2.9E-15 | 3.3E-15 | 0 | 26 | 32 | 0 |
+| NormalStandard | 103 | 0 | 1.5E-15 | 1.7E-15 | 0 | 62 | 31 | 0 |
 | Poisson | 33 | 0 | 1.4E-15 | 1.5E-13 | 1 | 17 | 10 | 0 |
 | StudentT | 157 | 0 | 4.1E-14 | 6.9E-09 | 6 | 35 | 37 | 0 |
 | Weibull | 14 | 0 | 8.1E-16 | 3.4E-16 | 0 | 1 | 9 | 0 |
-| **All** | 1517 | 61 | | | 141 | 670 | 343 | 0 |
+| **All** | 1539 | 61 | | | 141 | 686 | 348 | 0 |
 
 Outside the rule by decision, and not counted above: `NormalStandard_InverseCumulativeFast`, approximation by design: the fast inverse is documented as approximate and is not held to Excel's accuracy (maintainer, 2026-11-25).
 

@@ -166,6 +166,8 @@ def _normal_sample(rng):
 def _probabilities(rng):
     p = [rng.random() for _ in range(5)] + around(0.02425) + around(0.97575) + around(0.5)
     p += around(log_uniform(rng, 1e-300, 1e-2)) + [1.0 - log_uniform(rng, 1e-15, 1e-2)]
+    p += around(KM.CENTRAL_RESIDUAL_P) + around(1.0 - KM.CENTRAL_RESIDUAL_P)
+    p += [0.5 + rng.choice((-1, 1)) * log_uniform(rng, 1e-15, 1e-2)]
     return _xs(p, lambda v: 0.0 < v < 1.0)
 
 

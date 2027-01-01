@@ -4,7 +4,7 @@
  "coefficients_sha256": "f4daabf0f643f786aaf8bf7a6052ec8a0246c642f5d413a7ba4d133068a6f11b",
  "status": "PASS",
  "problems": [],
- "generated_utc": "2026-12-04T12:46:58Z",
+ "generated_utc": "2027-01-01T15:46:13Z",
  "versions": {
   "python": "3.13.18",
   "mpmath": "1.3.0"
@@ -22,7 +22,7 @@
    },
    "normal_tail_study/kernel_model.py": {
     "role": "model: the binary64 candidate and public paths",
-    "sha256": "0e50dd4e2fced094d1d0cac1a305934e062034300c7bd3410eb8b0726c89f762"
+    "sha256": "a2677af91a456ee66c64ce43b55389cbbe7f3c99369d79fef93cb20175486aee"
    },
    "student_t_large_df_study/binary64_route_model.py": {
     "role": "model: today's kernel and the #34 route",
@@ -58,8 +58,8 @@
    },
    "probability_accuracy_grid.csv": {
     "role": "input: \u00a77 rows and committed observations",
-    "rows": 118,
-    "rows_sha256": "aececb98ddc2a34c55bdd2609c878416e03c60e2e51bc21d5f66d234b73e2d9e"
+    "rows": 140,
+    "rows_sha256": "d858c67e8f5e8c9607d969baf1ffc02fd1b6dae11b43b74c3b04e888c545bf5a"
    },
    "survival_boundary/survival_boundary_grid.csv": {
     "role": "input: \u00a77 rows and committed observations",
@@ -727,11 +727,11 @@
     "max_model_vs_committed_ulps": 8
    },
    "P4": {
-    "rows": 80,
+    "rows": 102,
     "worst_predicted_error": 2.938829041107811e-15,
     "outside_bound": [],
     "bounds_finite_nonnegative": true,
-    "max_model_vs_committed_ulps": 1917576,
+    "max_model_vs_committed_ulps": 9355514,
     "predicted_breaches": []
    },
    "unchanged_rows": 17
@@ -1128,11 +1128,11 @@
     "args": [
      0.975
     ],
-    "predicted": "1.9599639845400545",
-    "predicted_hex": "3fff5c0331eeff86",
-    "predicted_error": 1.3163357787465255e-16,
+    "predicted": "1.9599639845400538",
+    "predicted_hex": "3fff5c0331eeff83",
+    "predicted_error": 2.0823685853615522e-16,
     "current_model_error": 1.3163357787465255e-16,
-    "model_vs_committed_ulps": 4,
+    "model_vs_committed_ulps": 3,
     "prediction": "P4",
     "contract": 5e-15,
     "predicted_breach": false
@@ -1144,11 +1144,11 @@
     "args": [
      0.975
     ],
-    "predicted": "-1.9599639845400545",
-    "predicted_hex": "bfff5c0331eeff86",
-    "predicted_error": 1.3163357787465255e-16,
+    "predicted": "-1.9599639845400538",
+    "predicted_hex": "bfff5c0331eeff83",
+    "predicted_error": 2.0823685853615522e-16,
     "current_model_error": 1.3163357787465255e-16,
-    "model_vs_committed_ulps": 4,
+    "model_vs_committed_ulps": 3,
     "prediction": "P4",
     "contract": 5e-15,
     "predicted_breach": false
@@ -1160,11 +1160,11 @@
     "args": [
      0.999
     ],
-    "predicted": "3.090232306167819",
-    "predicted_hex": "4008b8cbb720447d",
-    "predicted_error": 1.7551275726789778e-15,
+    "predicted": "3.090232306167813",
+    "predicted_hex": "4008b8cbb7204470",
+    "predicted_error": 1.130684579327433e-16,
     "current_model_error": 1.7551275726789778e-15,
-    "model_vs_committed_ulps": 0,
+    "model_vs_committed_ulps": 13,
     "prediction": "P4",
     "contract": 5e-15,
     "predicted_breach": false
@@ -1176,11 +1176,11 @@
     "args": [
      0.999
     ],
-    "predicted": "-3.090232306167819",
-    "predicted_hex": "c008b8cbb720447d",
-    "predicted_error": 1.7551275726789778e-15,
+    "predicted": "-3.090232306167813",
+    "predicted_hex": "c008b8cbb7204470",
+    "predicted_error": 1.130684579327433e-16,
     "current_model_error": 1.7551275726789778e-15,
-    "model_vs_committed_ulps": 0,
+    "model_vs_committed_ulps": 13,
     "prediction": "P4",
     "contract": 5e-15,
     "predicted_breach": false
@@ -1374,11 +1374,11 @@
      100.0,
      15.0
     ],
-    "predicted": "134.89521811061263",
-    "predicted_hex": "4060dca5a0737bc8",
-    "predicted_error": 1.1324868898061762e-16,
+    "predicted": "134.8952181106126",
+    "predicted_hex": "4060dca5a0737bc7",
+    "predicted_error": 9.744602524637976e-17,
     "current_model_error": 1.1324868898061762e-16,
-    "model_vs_committed_ulps": 0,
+    "model_vs_committed_ulps": 1,
     "prediction": "P4",
     "contract": 5e-15,
     "predicted_breach": false
@@ -1392,9 +1392,9 @@
      100.0,
      15.0
     ],
-    "predicted": "65.10478188938738",
-    "predicted_hex": "405046b4bf190871",
-    "predicted_error": 1.6371330409956942e-17,
+    "predicted": "65.1047818893874",
+    "predicted_hex": "405046b4bf190872",
+    "predicted_error": 2.0190533534012816e-16,
     "current_model_error": 1.6371330409956942e-17,
     "model_vs_committed_ulps": 1,
     "prediction": "P4",
@@ -2620,6 +2620,360 @@
     "predicted_breach": false
    },
    {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.499999999
+    ],
+    "predicted": "-2.5066283428845323e-09",
+    "predicted_hex": "be2588224f1231fe",
+    "predicted_error": 1.2925419819987605e-16,
+    "current_model_error": 1.1283044013230527e-09,
+    "model_vs_committed_ulps": 6838265,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.499999999
+    ],
+    "predicted": "2.5066283428845323e-09",
+    "predicted_hex": "3e2588224f1231fe",
+    "predicted_error": 1.2925419819987605e-16,
+    "current_model_error": 1.1283044013230527e-09,
+    "model_vs_committed_ulps": 6838265,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.500000001
+    ],
+    "predicted": "2.506628203738711e-09",
+    "predicted_hex": "3e2588223b049ede",
+    "predicted_error": 1.3560122089459857e-16,
+    "current_model_error": 1.1283042926108506e-09,
+    "model_vs_committed_ulps": 6838264,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.500000001
+    ],
+    "predicted": "-2.506628203738711e-09",
+    "predicted_hex": "be2588223b049ede",
+    "predicted_error": 1.3560122089459857e-16,
+    "current_model_error": 1.1283042926108506e-09,
+    "model_vs_committed_ulps": 6838264,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.500001
+    ],
+    "predicted": "2.5066282747057052e-06",
+    "predicted_hex": "3ec506f1779f5e22",
+    "predicted_error": 6.065576496467328e-18,
+    "current_model_error": 9.294092485751717e-11,
+    "model_vs_committed_ulps": 550081,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.500001
+    ],
+    "predicted": "-2.5066282747057052e-06",
+    "predicted_hex": "bec506f1779f5e22",
+    "predicted_error": 6.065576496467328e-18,
+    "current_model_error": 9.294092485751717e-11,
+    "model_vs_committed_ulps": 550081,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.4999
+    ],
+    "predicted": "-0.00025066283008800747",
+    "predicted_hex": "bf306d6ca8553fc0",
+    "predicted_error": 1.0700107987787085e-16,
+    "current_model_error": 2.418935532410446e-13,
+    "model_vs_committed_ulps": 1118,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.4999
+    ],
+    "predicted": "0.00025066283008800747",
+    "predicted_hex": "3f306d6ca8553fc0",
+    "predicted_error": 1.0700107987787085e-16,
+    "current_model_error": 2.418935532410446e-13,
+    "model_vs_committed_ulps": 1118,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.5003
+    ],
+    "predicted": "0.0007519885532624761",
+    "predicted_hex": "3f48a4231f221e20",
+    "predicted_error": 5.512038653743191e-17,
+    "current_model_error": 2.767666692724838e-13,
+    "model_vs_committed_ulps": 1920,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.5003
+    ],
+    "predicted": "-0.0007519885532624761",
+    "predicted_hex": "bf48a4231f221e20",
+    "predicted_error": 5.512038653743191e-17,
+    "current_model_error": 2.767666692724838e-13,
+    "model_vs_committed_ulps": 1920,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.49
+    ],
+    "predicted": "-0.025068908258711057",
+    "predicted_hex": "bf99aba9f4786911",
+    "predicted_error": 4.487165781659368e-17,
+    "current_model_error": 6.272710190978946e-15,
+    "model_vs_committed_ulps": 45,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.49
+    ],
+    "predicted": "0.025068908258711057",
+    "predicted_hex": "3f99aba9f4786911",
+    "predicted_error": 4.487165781659368e-17,
+    "current_model_error": 6.272710190978946e-15,
+    "model_vs_committed_ulps": 45,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.51
+    ],
+    "predicted": "0.025068908258711057",
+    "predicted_hex": "3f99aba9f4786911",
+    "predicted_error": 4.487165781659368e-17,
+    "current_model_error": 6.272710190978946e-15,
+    "model_vs_committed_ulps": 45,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.51
+    ],
+    "predicted": "-0.025068908258711057",
+    "predicted_hex": "bf99aba9f4786911",
+    "predicted_error": 4.487165781659368e-17,
+    "current_model_error": 6.272710190978946e-15,
+    "model_vs_committed_ulps": 45,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.3
+    ],
+    "predicted": "-0.5244005127080409",
+    "predicted_hex": "bfe0c7e39582c5fc",
+    "predicted_error": 1.3928285155540271e-16,
+    "current_model_error": 7.242995148742565e-17,
+    "model_vs_committed_ulps": 1,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.3
+    ],
+    "predicted": "0.5244005127080409",
+    "predicted_hex": "3fe0c7e39582c5fc",
+    "predicted_error": 1.3928285155540271e-16,
+    "current_model_error": 7.242995148742565e-17,
+    "model_vs_committed_ulps": 1,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "all",
+    "args": [
+     0.7
+    ],
+    "predicted": "0.5244005127080407",
+    "predicted_hex": "3fe0c7e39582c5fa",
+    "predicted_error": 2.0311229268362422e-17,
+    "current_model_error": 1.91401573774466e-16,
+    "model_vs_committed_ulps": 0,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseSurvival",
+    "regime": "all",
+    "args": [
+     0.7
+    ],
+    "predicted": "-0.5244005127080407",
+    "predicted_hex": "bfe0c7e39582c5fa",
+    "predicted_error": 2.0311229268362422e-17,
+    "current_model_error": 1.91401573774466e-16,
+    "model_vs_committed_ulps": 0,
+    "prediction": "P4",
+    "contract": 5e-15,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "split_boundary",
+    "args": [
+     0.999999999999
+    ],
+    "predicted": "7.0344869100478356",
+    "predicted_hex": "401c2350895b2ea4",
+    "predicted_error": 4.902891471874898e-17,
+    "current_model_error": 1.0467773308266976e-09,
+    "model_vs_committed_ulps": 8290611,
+    "prediction": "P4",
+    "contract": 1e-10,
+    "predicted_breach": false,
+    "bound": 1e-14,
+    "within_bound": true
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "deep_tail",
+    "args": [
+     0.9999999999999254
+    ],
+    "predicted": "7.387857102112984",
+    "predicted_hex": "401d8d2a698462eb",
+    "predicted_error": 1.1436305217743113e-17,
+    "current_model_error": 1.1247328703902033e-09,
+    "model_vs_committed_ulps": 9355514,
+    "prediction": "P4",
+    "contract": 5e-16,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "deep_tail",
+    "args": [
+     0.99999999999999
+    ],
+    "predicted": "7.650730905155643",
+    "predicted_hex": "401e9a5933d08f53",
+    "predicted_error": 2.344527274213099e-17,
+    "current_model_error": 1.0853088268778703e-09,
+    "model_vs_committed_ulps": 9348804,
+    "prediction": "P4",
+    "contract": 5e-16,
+    "predicted_breach": false
+   },
+   {
+    "grid": "probability_accuracy_grid.csv",
+    "function": "NormalStandard_InverseCumulative",
+    "regime": "deep_tail",
+    "args": [
+     0.9999999999999999
+    ],
+    "predicted": "8.209536151601387",
+    "predicted_hex": "40206b48528cea52",
+    "predicted_error": 6.486651421151672e-17,
+    "current_model_error": 7.856600966185338e-10,
+    "model_vs_committed_ulps": 3630974,
+    "prediction": "P4",
+    "contract": 5e-16,
+    "predicted_breach": false
+   },
+   {
     "grid": "survival_boundary/survival_boundary_grid.csv",
     "function": "NormalStandard_Survival",
     "regime": "all",
@@ -3563,7 +3917,7 @@
   ]
  },
  "holdout_559_inspected": false,
- "runtime_s": 39.2,
+ "runtime_s": 58.0,
  "holdout_exposure": {
   "status": "EVALUATED",
   "exposures": 1,
@@ -3799,6 +4153,15 @@
    "holdout_evaluated": false,
    "identities_changed": [
     "probability_accuracy_grid.csv (input: \u00a77 rows and committed observations): recorded c59bd5c8c0f863f10b1304b6d497331312bcd989bb7c7cfb76bd5d76668ac4d9, now aececb98ddc2a34c55bdd2609c878416e03c60e2e51bc21d5f66d234b73e2d9e"
+   ]
+  },
+  {
+   "utc": "2027-01-01T15:45:15Z",
+   "reason": "#629: PROB_NormalInvCDF solves for the smaller tail and takes its residual from the median; inv_cdf follows, 22 rows were added and the grids re-exported (run 53156768991)",
+   "holdout_evaluated": false,
+   "identities_changed": [
+    "normal_tail_study/kernel_model.py (model: the binary64 candidate and public paths): recorded 0e50dd4e2fced094d1d0cac1a305934e062034300c7bd3410eb8b0726c89f762, now a2677af91a456ee66c64ce43b55389cbbe7f3c99369d79fef93cb20175486aee",
+    "probability_accuracy_grid.csv (input: \u00a77 rows and committed observations): recorded aececb98ddc2a34c55bdd2609c878416e03c60e2e51bc21d5f66d234b73e2d9e, now d858c67e8f5e8c9607d969baf1ffc02fd1b6dae11b43b74c3b04e888c545bf5a"
    ]
   }
  ]

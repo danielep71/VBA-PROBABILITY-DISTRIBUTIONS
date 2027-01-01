@@ -21,19 +21,19 @@
       "references": 400
     },
     "normal_inverse": {
-      "source_sha256": "79257733721c2f9a9d3446fbdeef6f01d3f6ed5fe1ea97f586d74ad966838fad",
-      "observations": 26,
+      "source_sha256": "9063306a9369248d15f88513a00f5c00e943abc29625bd6c332173746729033b",
+      "observations": 48,
       "cases": 150,
       "references": 0
     },
     "normal_location_scale_inverse": {
-      "source_sha256": "8bdab57f660cf56b0c12055d63f7ff81dce1312ade55f4601ce44117a6b682b9",
+      "source_sha256": "294243c4aa30e7fb8bf9b10f3bbc54d195f9e29e6f0bbe0c057b925b66e84785",
       "observations": 20,
       "cases": 150,
       "references": 0
     },
     "lognormal_inverse": {
-      "source_sha256": "b98d1d47fded7ca8d71b39ace3c72481c979ffb00b5d7d39ebe3cd8b85e8762c",
+      "source_sha256": "c0b1c889ef25ace7638700666d943743e661d2de2555b1ed0e05b3e1b7fcea4a",
       "observations": 20,
       "cases": 150,
       "references": 0
@@ -118,96 +118,6 @@
             0.3820448870966016,
             33838.79689125944,
             55819.978481740545
-          ]
-        ]
-      }
-    },
-    {
-      "issue": 629,
-      "check": "round trip",
-      "functions": [
-        "NormalStandard_InverseCumulative",
-        "NormalStandard_InverseSurvival"
-      ],
-      "regimes": [
-        "all"
-      ],
-      "domain": {
-        "distance_to_half": [
-          0.0,
-          0.001
-        ]
-      },
-      "limit": {
-        "absolute": 1e-15
-      },
-      "points": {
-        "NormalStandard_InverseCumulative": [
-          [
-            0.49999999999999983
-          ],
-          [
-            0.5000000100679299
-          ],
-          [
-            0.5001073085275048
-          ]
-        ],
-        "NormalStandard_InverseSurvival": [
-          [
-            0.49999999999999983
-          ],
-          [
-            0.5000000100679299
-          ],
-          [
-            0.5001073085275048
-          ]
-        ]
-      }
-    },
-    {
-      "issue": 629,
-      "check": "round trip",
-      "functions": [
-        "NormalStandard_InverseCumulative",
-        "NormalStandard_InverseSurvival"
-      ],
-      "regimes": [
-        "",
-        "split_boundary",
-        "deep_tail"
-      ],
-      "domain": {
-        "distance_to_one": [
-          0.0,
-          1e-05
-        ]
-      },
-      "limit": {
-        "relative": 2e-09
-      },
-      "points": {
-        "NormalStandard_InverseCumulative": [
-          [
-            0.99999999999999
-          ],
-          [
-            0.9999999999
-          ],
-          [
-            0.9999989997832016
-          ]
-        ],
-        "NormalStandard_InverseSurvival": [
-          [
-            0.99999999999999
-          ],
-          [
-            0.9999999999
-          ],
-          [
-            0.9999989997832016
           ]
         ]
       }
