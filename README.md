@@ -787,7 +787,7 @@ The implementation uses established numerical ideas adapted carefully to VBA.
 | Area | Numerical treatment |
 |---|---|
 | Standard Normal CDF and tails | Shared upper-tail kernel: rational approximation below `z = 3`, Laplace continued fraction above, times a split `exp(-z²/2)`; full relative precision in the tail |
-| Standard Normal inverse | Acklam seed with one Halley refinement step |
+| Standard Normal inverse | Acklam seed with one Halley refinement step, on the smaller tail and from 0.5 around the median |
 | Small logarithmic increments | `PROB_Log1p` |
 | Small exponential differences | `PROB_Expm1` |
 | Gamma normalization | Lanczos-style log-gamma |
