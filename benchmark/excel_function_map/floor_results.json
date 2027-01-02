@@ -1,15 +1,15 @@
 {
  "issue": "#493",
  "floor": 1e-12,
- "points": 1607,
+ "points": 1655,
  "verdicts": {
-  "not inferior": 1539,
+  "not inferior": 1587,
   "inferior": 7,
   "not compared": 61
  },
  "by_function": {
   "Beta_Cumulative": {
-   "not inferior": 78
+   "not inferior": 100
   },
   "Beta_Density": {
    "not inferior": 101
@@ -18,7 +18,7 @@
    "not inferior": 83
   },
   "Beta_Survival": {
-   "not inferior": 78
+   "not inferior": 103
   },
   "Binomial_Cumulative": {
    "not inferior": 35
@@ -174,7 +174,7 @@
    "not inferior": 11
   },
   "StudentT_Cumulative": {
-   "not inferior": 37
+   "not inferior": 38
   },
   "StudentT_Density": {
    "not inferior": 56

@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
-  "candidate_sha": "fe15acf4f9fe9df15f797494554feb6391af979e",
+  "candidate_sha": "0fbaa1cb189839fa83a268c2d0bb4310c5d18fd0",
   "execution": "automated",
-  "started_at": "2027-01-01T15:19:12.6122804Z",
-  "finished_at": "2027-01-01T15:26:12.0299836Z",
+  "started_at": "2027-01-02T12:44:39.0047222Z",
+  "finished_at": "2027-01-02T12:51:39.6771078Z",
   "runner": {
     "class": "self-hosted-excel",
     "identity": "self-hosted-excel",
     "workflow": {
       "repository": "danielep71/VBA-PROBABILITY-DISTRIBUTIONS",
       "path": ".github/workflows/excel-vba-regression.yml",
-      "sha": "fe15acf4f9fe9df15f797494554feb6391af979e",
-      "run_id": 53156768991,
+      "sha": "0fbaa1cb189839fa83a268c2d0bb4310c5d18fd0",
+      "run_id": 53298949179,
       "run_attempt": 1
     }
   },
@@ -52,7 +52,7 @@
     },
     {
       "path": "src/modules/M_STATS_PROBDIST_SPECIALFUNCS.bas",
-      "sha256": "sha256:d95528dad468bc18a10e54249175cfe73f825a5c2bae25deba49e866807f19f4"
+      "sha256": "sha256:833f7ac5820660befa9c79cf2b59659ad2844fc69870602338b418595a810068"
     },
     {
       "path": "src/modules/M_STATS_PROBDIST_TFAMILY.bas",
@@ -60,7 +60,7 @@
     },
     {
       "path": "tests/M_STATS_PROBDIST_TEST.bas",
-      "sha256": "sha256:a4da9fb2dd856ecef86c8bf2eef1b3c4b07742ff317a1453850408494f228ccb"
+      "sha256": "sha256:05a578a0a46caa1b9814aa4da0e9c53c465293137db5b7590283708039e4761d"
     }
   ],
   "stages": {
@@ -74,7 +74,7 @@
     },
     "regression": {
       "status": "PASS",
-      "detail": "Complete policy-declared regression: 3109/3109 assertions passed"
+      "detail": "Complete policy-declared regression: 3180/3180 assertions passed"
     },
     "cleanup": {
       "status": "PASS",
@@ -83,28 +83,28 @@
   },
   "harness": {
     "entry_point": "Test_STATS_PROBDIST_RunAll_CI",
-    "assertions": 3109,
-    "passed": 3109,
+    "assertions": 3180,
+    "passed": 3180,
     "failed": 0
   },
   "log": {
     "path": "test-result.txt",
-    "sha256": "sha256:d971caf484a64935859ad2b64b7ab5d1d1b046c42aac385974cf0ac985f766ed"
+    "sha256": "sha256:eb4276846d26b6fedaafb342645b4c8fb34d1d4afd7d16ad2302e20a2e4a98b5"
   },
   "grids": {
     "benchmark/probability_accuracy_grid.csv": {
       "exported": true,
-      "sha256": "sha256:002a5bc647169051598689c4f3566412f98a77c6e74bda151ecc93366b572a78",
-      "raw_sha256": "sha256:cc384293abd2daa1b3c606159b7c489f0bb2217f0900f9595f5ad897b50f4cef",
-      "row_count": 2241,
-      "exported_utc": "2027-01-01T15:27:57Z"
+      "sha256": "sha256:819e820b9b81ae208c4ff3827ac5207cec6a87c0407f1d86c9c5331aecbbc9d7",
+      "raw_sha256": "sha256:5eecd2cbfb8fdde2c1cc2a97e8b9626d94dc73eeee929bc6cbc9bb8d08d91d02",
+      "row_count": 2291,
+      "exported_utc": "2027-01-02T12:55:05Z"
     },
     "benchmark/holdout/holdout_grid.csv": {
       "exported": true,
-      "sha256": "sha256:44054441a4198bbd5341e48ffbd07139838b14e965100fa887a65c99f2f3bd72",
-      "raw_sha256": "sha256:3336912bb71e38bfadb21042cd5ab2da18a958bd068896afbffbaf7e5d8fcc26",
+      "sha256": "sha256:c177a7ab66ec693000cf6b5e28f211f31108a73aff51b6be77b51619d910253e",
+      "raw_sha256": "sha256:a47b29fe67c78d76fc6457526d5db776773482600c4b648acfc82fc57718de07",
       "row_count": 659,
-      "exported_utc": "2027-01-01T15:27:57Z"
+      "exported_utc": "2027-01-02T12:55:05Z"
     }
   }
 }
