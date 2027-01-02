@@ -57,7 +57,7 @@ RESULTS = os.path.join(HERE, "results.json")
 THRESHOLD = 5e-15                  # Beta_Survival.balanced.output_rel
 CDF_THRESHOLD = 2e-14              # Beta_Cumulative.balanced.output_rel
 BANDS = (5e-15, 1e-14, 2e-14, 5e-14)
-FIDELITY_LIMIT_ULPS = 2
+FIDELITY_LIMIT_ULPS = 3            # 2 until #626: Log of the C library and of VBA differ in the last place
 
 # The g = 7, n = 9 Lanczos coefficients at 17 significant digits. Each rounds
 # to the 15-digit literal the source declares; the source therefore carries

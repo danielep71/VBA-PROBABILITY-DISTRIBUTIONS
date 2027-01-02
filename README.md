@@ -1467,6 +1467,8 @@ This explicit boundary is a feature. Numerical software is trustworthy when its 
 **Planned:**
 
 - publish repeatable performance benchmarks with recorded environments;
+- reduce the cost of the incomplete beta and Student t routes that carry pairs
+  of Doubles, and of the ordinary Student t calls that #626 slowed (#634);
 - add API/documentation consistency checks beyond the current source-claim
   checker;
 - check automatically that every regression test section is registered with

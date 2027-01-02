@@ -39,20 +39,20 @@
       "references": 0
     },
     "beta": {
-      "source_sha256": "df24fcea0776c48a073dc49c746d8fbd029083118adda8fb0a0c98baed09be38",
-      "observations": 80,
+      "source_sha256": "408d41562160b2c23128fad1e15e0fe52bc03cddd6863093c93ab938f27e8b1b",
+      "observations": 127,
       "cases": 200,
       "references": 200
     },
     "f": {
-      "source_sha256": "05d3ac93ee40879986284dee3ef1c7dd90758a24e9ddefd2fca123cbabb2ba76",
+      "source_sha256": "ce1600bc18ca61ae89390011ada644fa39a8d071b8c95d1b36553f222f314380",
       "observations": 44,
       "cases": 140,
       "references": 140
     },
     "student_t": {
-      "source_sha256": "4e668822276514184436560aab711b4e382021dd6a7984ad91c8cff4096f6a7c",
-      "observations": 68,
+      "source_sha256": "dcfcb5ccdaf7dbdab64c52a40342d887713a2a805e7cfa38d323de456d14d357",
+      "observations": 71,
       "cases": 240,
       "references": 240
     },

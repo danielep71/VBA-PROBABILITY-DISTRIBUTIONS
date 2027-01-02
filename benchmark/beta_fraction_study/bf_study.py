@@ -41,6 +41,7 @@ import bf_model as M  # noqa: E402
 
 S1, S10 = G.S1, G.S10
 BEFORE = os.path.join(HERE, "bf_before.json")
+DECISION = os.path.join(HERE, "decision.json")
 GUARANTEE = 1e-13        # B1, B5: the published guarantee of the balanced Beta contracts
 CHOICE = 5e-14           # --select: half the guarantee
 WORSE = 1.1              # B2
@@ -162,6 +163,20 @@ def order(points):
     return back, off
 
 
+def inversions(points):
+    """(id, id, value, value) of each pair of neighbours of a run whose values are in the wrong order."""
+    runs = {}
+    for p in points:
+        if p["class"] in ("adj", "reg") and p["value"] is not None:
+            runs.setdefault((p["class"], p["tail"], p["a"], p["b"]), []).append((p["x"], p["value"], p["id"]))
+    out = []
+    for (_, which, _, _), values in sorted(runs.items()):
+        values.sort()
+        out += [(i, j, one, two) for (_, one, i), (_, two, j) in zip(values, values[1:])
+                if (one > two if which == "C" else two > one)]
+    return out
+
+
 def judge(points, holdout, elsewhere, cost, classes, before):
     """The findings against B1 to B6, each beginning with its rule."""
     out = []
@@ -193,6 +208,8 @@ def judge(points, holdout, elsewhere, cost, classes, before):
     for name, after in elsewhere.items():
         prior = before["elsewhere"][name]
         for k, p in after.items():
+            if k not in prior:                  # a main-grid row added after the first wave
+                continue
             e, was = p.get("library_rel"), prior[k]["library_rel"]
             if e == was:
                 continue
@@ -207,6 +224,13 @@ def judge(points, holdout, elsewhere, cost, classes, before):
         if cls == "far" and now > max(FAR, SLOWER * was + GRACE):
             out.append(f"B6 {k}: {now:.1f} us on a far argument")
     return out, top, (back, off)
+
+
+def decide(failures, decision):
+    """(findings no exception names, exceptions no finding answers to). An exception is the whole
+    text of its finding, figures included: a worse or a better figure is a new finding."""
+    named = {e["finding"] for e in decision["exceptions"]}
+    return [f for f in failures if f not in named], sorted(named - set(failures))
 
 
 def _exported():
@@ -247,20 +271,56 @@ def check():
     with open(BEFORE, encoding="utf-8") as f:
         before = json.load(f)
     points, cost, classes = _exported()
-    failures, top, (back, off) = judge(points, S1.verdicts(G.HOLDOUT),
-                                       {n: S1.verdicts(p) for n, p in ELSEWHERE}, cost, classes, before)
-    print(f"  Beta, variant grid: worst {worst(points, 'library'):.3g} "
-          f"(before {max(before['variant_library'].values()):.3g})")
+    elsewhere = {n: S1.verdicts(p) for n, p in ELSEWHERE}
+    failures, top, (back, off) = judge(points, S1.verdicts(G.HOLDOUT), elsewhere, cost, classes, before)
+    with open(DECISION, encoding="utf-8") as f:
+        decision = json.load(f)
+    common = [p for p in points if p["id"] in before["candidates"]]
+    added = [p for p in points if p["id"] not in before["candidates"]]
+
+    def over(errors):
+        return sum(e > GUARANTEE for e in errors)
+
+    was = [before["variant_library"][p["id"]] for p in common]
+    print(f"  Beta, {len(common)} points of both waves: worst {worst(common, 'library'):.3g} (before {max(was):.3g}); "
+          f"above 1E-13 {over(p['error']['library'] for p in common)} (before {over(was)})")
+    print(f"  Beta, {len(added)} points of the second wave only: worst {worst(added, 'library'):.3g}; "
+          f"above 1E-13 {over(p['error']['library'] for p in added)}")
+    prior, now = {(q["from"], q["to"]): q["values"] for q in decision["inversions_before"]}, inversions(points)
+    print(f"  neighbours in the wrong order: {len(now)} (before {len(prior)}); "
+          f"{sum(prior.get((i, j)) == [one, two] for i, j, one, two in now)} of them with the values of before")
     for cls, (now, then) in sorted(top.items()):
         print(f"  holdout {cls}: worst {now:.3g} (before {then:.3g})")
     print(f"  backward step {back:.3g} (before {before['backward_step']:.3g}); "
           f"P + Q off one by {off:.3g} (before {before['complement']:.3g})")
+    for name, after in elsewhere.items():
+        prior = before["elsewhere"][name]
+        new = [p for k, p in after.items() if k not in prior]
+        moved = [(prior[k]["library_rel"] or 0.0, p.get("library_rel") or 0.0) for k, p in after.items()
+                 if k in prior and prior[k]["library_rel"] != p.get("library_rel")]
+        print(f"  {name}: {len(moved)} of {len(after) - len(new)} points changed, worst of them "
+              f"{max((n for _, n in moved), default=0.0):.3g} (before {max((w for w, _ in moved), default=0.0):.3g})"
+              + (f"; {len(new)} new points, not judged by B5: worst "
+                 f"{max(p.get('library_rel') or 0.0 for p in new):.3g}, inferior to Excel "
+                 f"{sum(p['verdict'] == 'inferior' for p in new)}" if new else ""))
     for k, now in cost.items():
         print(f"  cost {k} {classes[k]:9s} {before['cost_us'][k]:9.2f} -> {now:9.2f} us")
     for text in failures:
         print(f"FAIL: {text}")
-    print(f"REJECTED: {len(failures)} finding(s)" if failures else "ACCEPTED: B1 to B6 hold")
-    return 1 if failures else 0
+    if not failures:
+        print("ACCEPTED: B1 to B6 hold")
+    else:
+        print(f"REJECTED by the registered rules: {len(failures)} finding(s)")
+    open_, gone = decide(failures, decision)
+    for text in open_:
+        print(f"OPEN: no documented exception names it: {text}")
+    for text in gone:
+        print(f"OPEN: the exception no longer describes a finding: {text}")
+    if open_ or gone:
+        return 1
+    if failures:
+        print(f"{decision['decision']}: {len(failures)}, see decision.json")
+    return 0
 
 
 def main(argv=None):

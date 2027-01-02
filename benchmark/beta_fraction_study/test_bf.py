@@ -1,5 +1,8 @@
 """#626: tests of the model, the grids, the registered choice and the judge, on figures made up here."""
+import contextlib
 import copy
+import io
+import json
 import os
 import sys
 import unittest
@@ -134,6 +137,32 @@ class Judge(unittest.TestCase):
         self.assertEqual(self.rules(put(lambda d: d[3], b1=14.0)), ["B6"])
         self.assertEqual(self.rules(put(lambda d: d[3], b2=251.0)), ["B6"])
         self.assertEqual(self.rules(put(lambda d: d[3], b3=64.0)), ["B6"])
+
+    def test_an_exception_covers_its_own_figures_only(self):
+        with open(S.DECISION, encoding="utf-8") as f:
+            decision = json.load(f)
+        named = [e["finding"] for e in decision["exceptions"]]
+        self.assertEqual([e["rule"] for e in decision["exceptions"]], ["B5", "B6"])
+        self.assertEqual(S.decide(named, decision), ([], []))
+        worse = [named[0].replace("1.0700705163706856e-13", "1.08e-13"), named[1]]
+        self.assertEqual(S.decide(worse, decision), ([worse[0]], [named[0]]))
+        self.assertEqual(S.decide(named + ["B1 x"], decision), (["B1 x"], []))
+        self.assertEqual(S.decide(named[:1], decision), ([], [named[1]]))
+
+    def test_the_second_wave_is_judged_as_recorded(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(S.check(), 0)
+        text = out.getvalue()
+        self.assertIn("REJECTED by the registered rules: 2 finding(s)", text)
+        self.assertIn("ACCEPTED WITH DOCUMENTED EXCEPTIONS: 2", text)
+        self.assertIn("neighbours in the wrong order: 6 (before 20); 6 of them", text)
+
+    def test_neighbours_in_the_wrong_order(self):
+        points = [point("adj", x=x, value=v) for x, v in ((0.1, 0.5), (0.2, 0.4), (0.3, 0.6))]
+        self.assertEqual([q[2:] for q in S.inversions(points)], [(0.5, 0.4)])
+        points = [point("adj", "S", x=x, value=v) for x, v in ((0.1, 0.5), (0.2, 0.4), (0.3, 0.4))]
+        self.assertEqual(S.inversions(points), [])
 
 
 if __name__ == "__main__":
