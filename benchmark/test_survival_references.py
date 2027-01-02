@@ -13,6 +13,8 @@ cross-checks that keep its oracle honest:
   * an unknown survival function, an unlisted grid with survival rows, a listed
     grid without one, and an oracle whose two precisions disagree all fail;
   * the pipe-delimited excel_comparison layout is read;
+  * the README table of the generators names every audited grid, and the Beta
+    and F survivals a generator may form as 1 - CDF are not small (#155);
   * quadrature agrees with an independent Lentz continued fraction where both
     beta shapes are huge, with mpmath.betainc where both routes apply, and with
     Temme's uniform expansion where the gamma shape is huge.
@@ -20,6 +22,7 @@ cross-checks that keep its oracle honest:
 import contextlib
 import io
 import os
+import re
 import tempfile
 
 import mpmath as mp
@@ -162,7 +165,43 @@ pipe = ("label|excel_formula|kstats_call|reference|observed_excel|observed_kstat
 code, text = run({"xl.csv": pipe}, ["xl.csv"])
 check(code == 1 and "xl.csv:2" in text, "a pipe-delimited grid is read and audited")
 
-# 7. route cross-checks
+# 7. the README table of the generators (#155)
+def table_grids(text):
+    """{grid: generator} of the table under 'How each generator computes...'."""
+    section = text.split("#### How each generator computes a survival reference\n", 1)[1]
+    cells = [re.findall(r"`([^`]+)`", line)[:2] for line in section.split("\n**", 1)[0].splitlines()
+             if line.startswith("| `")]
+    return dict(cells)
+
+
+def smallest_complement(rows):
+    """The smallest Beta or F survival left of the point where the fraction changes side."""
+    out = []
+    for _, _, fn, tokens, ref in rows:
+        if fn in ("Beta_Survival", "F_Survival"):
+            x, p, q = (mp.mpf(float(t)) for t in tokens[:3])
+            x, a, b = (x, p, q) if fn == "Beta_Survival" else (p * x / (p * x + q), p / 2, q / 2)
+            if x < (a + 1) / (a + b + 2):
+                out.append(mp.mpf(ref))
+    return min(out)
+
+
+with open(os.path.join(C.HERE, "README.md"), encoding="utf-8") as fh:
+    readme = fh.read()
+table = table_grids(readme)
+check(set(table) == set(C.GRIDS), f"README table of generators: {sorted(set(table) ^ set(C.GRIDS))}")
+for generator in table.values():
+    check(os.path.isfile(os.path.join(C.HERE, generator)), f"README names a missing generator {generator}")
+dropped = "\n".join(x for x in readme.splitlines() if not x.startswith("| `gamma_lower_q/"))
+check(set(C.GRIDS) - set(table_grids(dropped)) == {"gamma_lower_q/gamma_lower_q_grid.csv"},
+      "a grid left out of the README table is seen")
+committed = [r for g in C.GRIDS for r in C.survival_rows(os.path.join(C.HERE, g), g)]
+smallest = smallest_complement(committed)
+check(smallest > mp.mpf("0.05"), f"a survival of {mp.nstr(smallest, 3)} may be formed as 1 - CDF")
+check(smallest_complement(committed + [("g", 2, "Beta_Survival", ("0.3", "0.001", "1"), "0.0012")]) < 0.002,
+      "a small survival left of the point is seen")
+
+# 8. route cross-checks
 mp.mp.dps = 60
 
 
@@ -238,4 +277,4 @@ if fails:
 print("PASS: survival-reference audit (decimal-token and 53-bit references fail, the floor "
       "boundary, exact-cell debt and stale debt, unknown function, unlisted and empty "
       "grids, unstable oracle, pipe layout, and quadrature cross-checked against Lentz, "
-      "betainc and Temme)")
+      "betainc and Temme; the README names the generator of every audited grid)")
