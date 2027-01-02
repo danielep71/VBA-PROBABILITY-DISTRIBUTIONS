@@ -4,11 +4,11 @@ function buildComparisonSnapshot(mapText,historicalText){
   "use strict";
   const sources=[
     {id:"map",title:"Excel function map · xfm_examples",path:"benchmark/excel_function_map/excel_function_map_grid.csv",
-      sourceCommit:"462ceb0ec64b76f5d40602d50b84ae2d95e0ce4e",blobSha:"2186ed2661ac36db35e6ea7f8d111ec110c93650",
-      evidence:"PR #416, merged 2026-11-16; recorded Excel runs 43948412882 and 43953736439. The latter is the corrected export.",
-      environment:"Excel 16.0 build 20710, 64-bit",reference:"Python/mpmath, 60-digit arithmetic; retained reference strings to 25 digits",
+      sourceCommit:"8f7b0fb88bf8cd462e1eae0fa4e06061734411b2",blobSha:"85347217eadfd471ffce633c3192d85e5a735103",
+      evidence:"PR #632; recorded Excel run 53156768991 of 2027-01-01 on fe15acf, the re-export after #629. The study itself is PR #416.",
+      environment:"Excel 16.0 build 20729, 64-bit",reference:"Python/mpmath, 60-digit arithmetic; retained reference strings to 25 digits",
       method:"Raw IEEE-754 binary64 hexadecimal observations. Retained measurements, not a new Excel run.",
-      evidenceUrl:"https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/pull/416"},
+      evidenceUrl:"https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/pull/632"},
     {id:"historical",title:"Historical Excel comparison",path:"benchmark/excel_comparison/excel_comparison_grid.csv",
       sourceCommit:"c1a1046957ea83e754d4605a6a740311b142cf19",blobSha:"29b2424d25411cd1702b94ea0c7254fa14fa6826",
       evidence:"Committed historical observations; 2026-09-30 audit and 2026-11-05 reference amendment. Snapshot commit is not the measured VBA revision.",

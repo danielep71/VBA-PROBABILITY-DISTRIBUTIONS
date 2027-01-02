@@ -6,13 +6,13 @@ const ProbabilityLabComparisonData = {
       "id": "map",
       "title": "Excel function map · xfm_examples",
       "path": "benchmark/excel_function_map/excel_function_map_grid.csv",
-      "sourceCommit": "462ceb0ec64b76f5d40602d50b84ae2d95e0ce4e",
-      "blobSha": "2186ed2661ac36db35e6ea7f8d111ec110c93650",
-      "evidence": "PR #416, merged 2026-11-16; recorded Excel runs 43948412882 and 43953736439. The latter is the corrected export.",
-      "environment": "Excel 16.0 build 20710, 64-bit",
+      "sourceCommit": "8f7b0fb88bf8cd462e1eae0fa4e06061734411b2",
+      "blobSha": "85347217eadfd471ffce633c3192d85e5a735103",
+      "evidence": "PR #632; recorded Excel run 53156768991 of 2027-01-01 on fe15acf, the re-export after #629. The study itself is PR #416.",
+      "environment": "Excel 16.0 build 20729, 64-bit",
       "reference": "Python/mpmath, 60-digit arithmetic; retained reference strings to 25 digits",
       "method": "Raw IEEE-754 binary64 hexadecimal observations. Retained measurements, not a new Excel run.",
-      "evidenceUrl": "https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/pull/416"
+      "evidenceUrl": "https://github.com/danielep71/VBA-PROBABILITY-DISTRIBUTIONS/pull/632"
     },
     {
       "id": "historical",
@@ -73,7 +73,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_NormalStandard_InverseCumulative(0.975)",
       "reference": "1.959963984540053855604431",
       "observedExcel": "3FFF5C0331EEFF82",
-      "observedVba": "3FFF5C0331EEFF82",
+      "observedVba": "3FFF5C0331EEFF83",
       "note": ""
     },
     {
@@ -109,7 +109,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Normal_InverseCumulative(0.975,10,2)",
       "reference": "13.91992796908010771120886",
       "observedExcel": "402BD700CC7BBFE0",
-      "observedVba": "402BD700CC7BBFE0",
+      "observedVba": "402BD700CC7BBFE1",
       "note": ""
     },
     {
@@ -181,7 +181,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Lognormal_InverseCumulative(0.9,0.5,0.8)",
       "reference": "4.59625229262080780083387",
       "observedExcel": "4012628FF603E2B4",
-      "observedVba": "4012628FF603E2B5",
+      "observedVba": "4012628FF603E2B4",
       "note": ""
     },
     {
@@ -193,7 +193,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_StudentT_Cumulative(1.5,10)",
       "reference": "0.9177463367772799095753696",
       "observedExcel": "3FED5E2D90CF6E57",
-      "observedVba": "3FED5E2D90CF6E60",
+      "observedVba": "3FED5E2D90CF6E55",
       "note": ""
     },
     {
@@ -217,7 +217,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_StudentT_Survival(1.5,10)",
       "reference": "0.08225366322272009042463044",
       "observedExcel": "3FB50E9379848D4B",
-      "observedVba": "3FB50E9379848D03",
+      "observedVba": "3FB50E9379848D56",
       "note": ""
     },
     {
@@ -229,7 +229,7 @@ const ProbabilityLabComparisonData = {
       "vba": "2*K_STATS_StudentT_Survival(1.5,10)",
       "reference": "0.1645073264454401808492609",
       "observedExcel": "3FC50E9379848D4B",
-      "observedVba": "3FC50E9379848D03",
+      "observedVba": "3FC50E9379848D56",
       "note": ""
     },
     {
@@ -241,7 +241,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_StudentT_InverseCumulative(0.975,10)",
       "reference": "2.228138851986274224519862",
       "observedExcel": "4001D33A7661D303",
-      "observedVba": "4001D33A7661D305",
+      "observedVba": "4001D33A7661D302",
       "note": ""
     },
     {
@@ -253,7 +253,7 @@ const ProbabilityLabComparisonData = {
       "vba": "-K_STATS_StudentT_InverseCumulative(0.025,10)",
       "reference": "2.228138851986274715653264",
       "observedExcel": "4001D33A7661D303",
-      "observedVba": "4001D33A7661D305",
+      "observedVba": "4001D33A7661D304",
       "note": ""
     },
     {
@@ -325,7 +325,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_F_Cumulative(2.5,5,10)",
       "reference": "0.8979977233557302051518944",
       "observedExcel": "3FECBC65B8B64008",
-      "observedVba": "3FECBC65B8B6400D",
+      "observedVba": "3FECBC65B8B64008",
       "note": ""
     },
     {
@@ -349,7 +349,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_F_Survival(2.5,5,10)",
       "reference": "0.1020022766442697948481056",
       "observedExcel": "3FBA1CD23A4DFFBB",
-      "observedVba": "3FBA1CD23A4DFF94",
+      "observedVba": "3FBA1CD23A4DFFBF",
       "note": ""
     },
     {
@@ -361,7 +361,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_F_InverseCumulative(0.95,5,10)",
       "reference": "3.32583453041301091711576",
       "observedExcel": "400A9B4F22604052",
-      "observedVba": "400A9B4F22604042",
+      "observedVba": "400A9B4F22604050",
       "note": ""
     },
     {
@@ -373,7 +373,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_F_InverseCumulative(1-0.05,5,10)",
       "reference": "3.32583453041301091711576",
       "observedExcel": "400A9B4F22604053",
-      "observedVba": "400A9B4F22604042",
+      "observedVba": "400A9B4F22604050",
       "note": ""
     },
     {
@@ -421,7 +421,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Beta_Cumulative(0.3,2,3)",
       "reference": "0.3482999999999999804156658",
       "observedExcel": "3FD64A8C154C985E",
-      "observedVba": "3FD64A8C154C984E",
+      "observedVba": "3FD64A8C154C9860",
       "note": ""
     },
     {
@@ -445,7 +445,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Beta_Cumulative((14-10)/(20-10),2,3)",
       "reference": "0.5248000000000000383693077",
       "observedExcel": "3FE0CB295E9E1B09",
-      "observedVba": "3FE0CB295E9E1AFE",
+      "observedVba": "3FE0CB295E9E1B09",
       "note": ""
     },
     {
@@ -457,7 +457,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Beta_InverseCumulative(0.4,2,3)",
       "reference": "0.3291665033784078823900654",
       "observedExcel": "3FD5111061BCBB5D",
-      "observedVba": "3FD5111061BCBB61",
+      "observedVba": "3FD5111061BCBB5B",
       "note": ""
     },
     {
@@ -469,7 +469,7 @@ const ProbabilityLabComparisonData = {
       "vba": "10+(20-10)*K_STATS_Beta_InverseCumulative(0.4,2,3)",
       "reference": "13.29166503378407882390065",
       "observedExcel": "402A95551E8AFA8D",
-      "observedVba": "402A95551E8AFA8E",
+      "observedVba": "402A95551E8AFA8C",
       "note": ""
     },
     {
@@ -529,7 +529,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Binomial_Cumulative(6,20,0.3)",
       "reference": "0.6080098122009240058724022",
       "observedExcel": "3FE374D0FE619A2D",
-      "observedVba": "3FE374D0FE619AB2",
+      "observedVba": "3FE374D0FE619A2E",
       "note": ""
     },
     {
@@ -553,7 +553,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Binomial_Cumulative(8,20,0.3)-K_STATS_Binomial_Cumulative(3,20,0.3)",
       "reference": "0.7795817326192905959762565",
       "observedExcel": "3FE8F25563C51575",
-      "observedVba": "3FE8F25563C515B6",
+      "observedVba": "3FE8F25563C51576",
       "note": ""
     },
     {
@@ -565,7 +565,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Binomial_Cumulative(8,20,0.3)",
       "reference": "0.886668537123021613592439",
       "observedExcel": "3FEC5F96B22ABCBD",
-      "observedVba": "3FEC5F96B22ABCE4",
+      "observedVba": "3FEC5F96B22ABCBE",
       "note": ""
     },
     {
@@ -589,7 +589,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_NegativeBinomial_Cumulative(5,3,0.4)",
       "reference": "0.6846054400000000464115146",
       "observedExcel": "3FE5E849AAEED68D",
-      "observedVba": "3FE5E849AAEED6AD",
+      "observedVba": "3FE5E849AAEED68E",
       "note": ""
     },
     {
@@ -625,7 +625,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Poisson_PMF(4,2.5)",
       "reference": "0.1336018857810852785962381",
       "observedExcel": "3FC119DDD90E8D59",
-      "observedVba": "3FC119DDD90E8D5C",
+      "observedVba": "3FC119DDD90E8D5A",
       "note": ""
     },
     {
@@ -661,7 +661,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_StudentT_Cumulative(1.5,10.6)",
       "reference": "0.9186015260101844107477145",
       "observedExcel": "3FED5E2D90CF6E57",
-      "observedVba": "3FED652F07089F3F",
+      "observedVba": "3FED652F07089F34",
       "note": "Fractional argument probe: Excel and VBA can evaluate different parameterizations."
     },
     {
@@ -673,7 +673,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_StudentT_InverseCumulative(0.975,10.6)",
       "reference": "2.211161059610616861693243",
       "observedExcel": "4001D33A7661D303",
-      "observedVba": "4001B07535A9BAFD",
+      "observedVba": "4001B07535A9BAFA",
       "note": "Fractional argument probe: Excel and VBA can evaluate different parameterizations."
     },
     {
@@ -709,7 +709,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_F_Cumulative(2.5,5.6,10)",
       "reference": "0.9016070209328737189685859",
       "observedExcel": "3FECBC65B8B64008",
-      "observedVba": "3FECD9F6F7980598",
+      "observedVba": "3FECD9F6F7980592",
       "note": "Fractional argument probe: Excel and VBA can evaluate different parameterizations."
     },
     {
@@ -721,7 +721,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_Binomial_Cumulative(6.6,20,0.3)",
       "reference": "0.6080098122009240058724022",
       "observedExcel": "3FE374D0FE619A2D",
-      "observedVba": "3FE374D0FE619AB2",
+      "observedVba": "3FE374D0FE619A2E",
       "note": "Fractional argument probe: Excel and VBA can evaluate different parameterizations."
     },
     {
@@ -745,7 +745,7 @@ const ProbabilityLabComparisonData = {
       "vba": "K_STATS_NegativeBinomial_Cumulative(5.6,3,0.4)",
       "reference": "0.6846054400000000464115146",
       "observedExcel": "3FE5E849AAEED68D",
-      "observedVba": "3FE5E849AAEED6AD",
+      "observedVba": "3FE5E849AAEED68E",
       "note": "Fractional argument probe: Excel and VBA can evaluate different parameterizations."
     },
     {
