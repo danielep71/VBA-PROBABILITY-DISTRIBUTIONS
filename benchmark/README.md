@@ -8,6 +8,10 @@ Each function that publishes a measured error level is evaluated on a fixed
 input grid, compared against a 50-digit
 mpmath reference, and checked against its own claim.
 
+The [methodology guide](../docs/methodology/README.md) explains in short how
+references, contracts, evidence and studies fit together, and
+[`STUDIES.md`](STUDIES.md) lists every study with its current result.
+
 ## Why two phases
 
 The reference values are computed in Python (mpmath). The library under test is
@@ -62,9 +66,14 @@ is described, and the registers and records have their own sections.
 | `model_properties.json`, `_property_models.py`, `_property_checks.py`, `check_model_properties.py` | Range, monotonicity, `P + Q`, round trip and reference checks on seeded random inputs of the Python ports of the VBA routes, bound to the VBA source and to the Excel observations (#332). See [Verification depth](../docs/VERIFICATION_DEPTH.md#properties-of-the-modelled-routes). |
 | `rebase_survival_debt.py` | Re-bases the registered survival references from the source that owns each row, once their bindings can be rebuilt (#159, #81). |
 | `_study_merge.py`, `study_reference_rebase.csv` | Reference-only merge of a regenerated study grid into the committed grid, keeping every observation, and the record of every reference it changed (old and new value). |
+| `studies.json`, [`STUDIES.md`](STUDIES.md) | The index of the study folders: issue, scope, status, Excel run and result of each. `tools/check_studies.py` renders it and fails when a folder is missing (#294). |
 | `environment.txt` | Python and dependency versions, reference precision, date. |
 
 ### Study-folder conventions
+
+How a study is registered and judged, and when a holdout may be used again, is in
+the [methodology guide](../docs/methodology/README.md). A new study folder needs an
+entry in `studies.json`; the static checks fail without one.
 
 Each study subfolder holds one standalone Excel export macro, named to match the
 `Attribute VB_Name` it declares (for example `M_STATS_PROBDIST_DELTA_SEAM.bas`

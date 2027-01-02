@@ -166,6 +166,9 @@ def checks(context: Context) -> list[Check]:
         # Commands cited in the guides resolve to tracked scripts and their options (#293);
         # fixtures in tests/test_check_doc_commands.py (python-tests).
         Check("doc-commands", [python, "tools/check_doc_commands.py", "--root", "."]),
+        # Every study folder of benchmark/ is in the generated index (#294);
+        # fixtures in tests/test_check_studies.py (python-tests).
+        Check("study-index", [python, "tools/check_studies.py", "--root", "."]),
         Check("restated-counts", [python, "tools/check_restated_counts.py", "--root", "."]),
         Check("python-tests", [python, "-m", "unittest", "discover", "-s", "tests", "-v"]),
         # Rules come from ruff.toml: syntax errors and pyflakes only.

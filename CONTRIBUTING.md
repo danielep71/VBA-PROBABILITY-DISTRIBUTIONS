@@ -364,6 +364,10 @@ The evidence a change needs depends on what it can break (#328):
   `tools/check_restated_counts.py` fails on a count restated in `docs/*.md`.
 - **Frozen means frozen, and only that.** Preregistrations, designs and
   retained evidence are never rewritten. Everything else is edited normally.
+- **Studies.** When a holdout may be used again, when a prediction is
+  falsified and who can accept an exception are in the
+  [methodology guide](docs/methodology/README.md#holdouts). Every study folder
+  has an entry in `benchmark/studies.json`.
 
 ### Evidence principles
 

@@ -1196,6 +1196,7 @@ VBA-PROBABILITY-DISTRIBUTIONS/
 │  ├─ Run-ExcelVbaTests.ps1      # Excel regression runner
 │  └─ Export-ExcelGrids.ps1      # unattended grid export
 ├─ docs/
+│  ├─ methodology/               # how references, contracts, evidence and studies work
 │  ├─ repo_governance/           # settings baseline, issue labels, distribution review
 │  ├─ EXCEL_CERTIFICATION.md
 │  ├─ EXCEL_VBA_CI.md
@@ -1248,6 +1249,8 @@ The Wiki is maintained separately through the repository's Wiki interface.
 | [Static checks](tools/README.md) | Excel-free repository checks |
 | [Excel certification](docs/EXCEL_CERTIFICATION.md) | Exact-source runtime and grid-export evidence |
 | [Provenance](benchmark/PROVENANCE.md) | Source/grid binding and fresh-export procedure |
+| [Methodology guide](docs/methodology/README.md) | How references, accuracy contracts, evidence and studies work, in one page |
+| [Index of the studies](benchmark/STUDIES.md) | Issue, scope, status and result of every numerical study |
 | [Verification depth](docs/VERIFICATION_DEPTH.md) | Required controls and negative proofs |
 | [Numerical research](docs/research/README.md) | Annotated bibliography, evaluation methodology and research-to-issue map |
 | [Public API](docs/PUBLIC_API.md) | The map from Excel's functions, what a function returns on bad input, the compatibility manifest and its drift checks |
