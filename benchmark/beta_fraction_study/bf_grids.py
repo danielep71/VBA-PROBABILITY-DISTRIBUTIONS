@@ -52,7 +52,7 @@ SMALLEST = 1e-300
 SIZES = (3.0, 30.0, 100.0, 300.0, 1000.0, 3000.0, 10000.0, 30000.0, 99000.0)
 LOGS = (0.0, 20.0, 40.0, 60.0, 80.0, 100.0, 150.0, 300.0, 680.0)
 PER_CELL = 2
-SEED_CALIBRATION, SEED_HOLDOUT = 6261, 6262
+SEED_CALIBRATION, SEED_HOLDOUT, SEED_TINY = 6261, 6262, 6263
 ISSUE_POINTS = (
     ("S", 0.16230268996005714, 12834.544768291387, 66254.12196425539),
     ("C", 0.16230268996005714, 12834.544768291387, 66254.12196425539),
@@ -190,9 +190,22 @@ def regression():
     return out
 
 
+def _tiny():
+    """AMENDMENT_1.md: arguments below the range of the pair logarithm, 1E-100."""
+    rng = random.Random(SEED_TINY)
+    out = []
+    while len(out) < 24:
+        a = rng.uniform(0.5, 3.0)
+        b = max(0.5, a * 10 ** rng.uniform(-1, 1)) if len(out) % 2 else 10 ** rng.uniform(1, 4.9)
+        x = 10 ** rng.uniform(-300, -95)
+        if reference("C", x, a, b) > SMALLEST:
+            out.append(("tin", "C", x, a, b))
+    return out
+
+
 def variant_points():
     return (_calibration() + [("iss",) + p for p in ISSUE_POINTS]
-            + [("reg",) + p[:4] for p in regression()] + _adjacent())
+            + [("reg",) + p[:4] for p in regression()] + _adjacent() + _tiny())
 
 
 def variant_rows():

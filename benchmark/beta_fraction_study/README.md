@@ -1,8 +1,8 @@
 # The incomplete beta below A + B = 1E5: fraction, factor and adaptive precision (#626)
 
-**Status (2027-01-02): registered, not measured.** No file under `src/`
-has changed. `PREREGISTRATION.md` holds the method; the first Excel wave
-fills the grids and fixes the thresholds.
+**Status (2027-01-02): measured once in Excel, thresholds chosen.** The
+library is corrected next. `PREREGISTRATION.md` holds the method,
+`AMENDMENT_1.md` the choice and where it departs from the procedure.
 
 The balanced Beta contracts publish 1E-13 relative. Below the pair route of
 #495 the incomplete beta passes it in two places, for two reasons: next to
@@ -13,6 +13,8 @@ large logarithm formed in one Double.
 | File | Role |
 | --- | --- |
 | `PREREGISTRATION.md` | the derivation, the candidates, the procedure that chooses the thresholds, rules B1 to B6, predictions |
+| `AMENDMENT_1.md` | the first wave, the thresholds used and why they are stricter than the procedure's, the arguments below 1E-100 |
+| `bf_before.json` | the library and the candidates as first measured, the holdout, ten other grids and the times |
 | `bf_model.py` | the candidates in plain binary64, statement by statement as in the VBA prototype |
 | `bf_grids.py` | writes the four grids; `--check` compares their keys |
 | `bf_study.py` | the model on the grid, the registered choice, the values of before, the judge |

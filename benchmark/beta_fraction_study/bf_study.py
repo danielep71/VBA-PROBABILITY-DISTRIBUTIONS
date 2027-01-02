@@ -217,12 +217,23 @@ def _exported():
     return points, cost, {r["point_id"]: r["class"] for r in rows}
 
 
+def first_wave(before):
+    """What --select reads: the keys of the grids and the errors and times kept from the
+    first wave. The second wave changes the library, and with it the column "old"."""
+    points = [p for p in measured(read(G.VARIANT)) if p["id"] in before["candidates"]]
+    for p in points:
+        p["error"] = before["candidates"][p["id"]]
+    return points, read(G.KERNEL), before["kernel_us"]
+
+
 def freeze_before():
     points, cost, _ = _exported()
+    kernel, _ = times(G.KERNEL, "kernel")
     back, off = order(points)
     data = {"issue": "#626", "holdout": S1._slim(S1.verdicts(G.HOLDOUT)),
             "elsewhere": {name: S1._slim(S1.verdicts(path)) for name, path in ELSEWHERE},
             "variant_library": {p["id"]: p["error"]["library"] for p in points},
+            "candidates": {p["id"]: p["error"] for p in points}, "kernel_us": kernel,
             "backward_step": back, "complement": off, "cost_us": cost}
     with open(BEFORE, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=1)
@@ -263,8 +274,8 @@ def main(argv=None):
         print("  backward step %.3g, P + Q off one by %.3g (route of before)" % order(points))
         return 0
     if a.select:
-        points = measured(read(G.VARIANT))
-        cost, rows = times(G.KERNEL, "kernel")
+        with open(BEFORE, encoding="utf-8") as f:
+            points, rows, cost = first_wave(json.load(f))
         report(points)
         form, log_edge, size_edge, figures = select(points, rows, cost)
         print(f"  form {form}; pair factor from abs(log) = {log_edge:g}; "
