@@ -12,11 +12,15 @@ declaration split by a line continuation, must pass. Every mutation asserts
 that its target text occurs exactly once, so a fixture cannot pass vacuously
 after the source moves. The live repository must pass.
 
+The caps that envelope_probe/analyze_envelope_probe.py calls current must equal
+the VBA constants too (#221); the caps at the time of that study must not.
+
 Run: python3 test_df_cap_mirrors.py   (exit 0 = pass, 1 = fail)
 """
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import math
 import subprocess
@@ -219,6 +223,34 @@ exact_min = format(2.0 ** -1074, ".1074f").rstrip("0")
 if C.bits(C.vba_double(exact_min)) != "0000000000000001":
     failures.append("the exact decimal of the minimum subnormal did not convert")
 
+# --- the envelope-probe analyzer reports against the source's caps (#221) ------------
+
+def analyzer_drift(caps: dict[str, float]) -> list[str]:
+    """The families whose cap in the analyzer differs from the VBA constant."""
+    source, problems = C.vba_caps(C.ROOT)
+    return problems + [family for family, name in (
+        ("f", "PROB_F_MAX_DF"), ("t", "PROB_T_MAX_DF"), ("chi", "PROB_CHI_MAX_DF"))
+        if C.bits(caps[family]) != C.bits(source[name])]
+
+
+probe = HERE / "envelope_probe"
+spec = importlib.util.spec_from_file_location("analyze_envelope_probe",
+                                              probe / "analyze_envelope_probe.py")
+assert spec is not None and spec.loader is not None
+analyzer = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(analyzer)
+if analyzer_drift(analyzer.CAPS):
+    failures.append(f"the envelope-probe analyzer's caps {analyzer.CAPS} differ from the "
+                    f"source: {analyzer_drift(analyzer.CAPS)}")
+if analyzer_drift({"chi": 1e6, "t": 1e6, "f": 1e5}) != ["f", "t", "chi"]:
+    failures.append("the caps at study time were accepted as the analyzer's current caps")
+proc = subprocess.run([sys.executable, "analyze_envelope_probe.py"], cwd=probe,
+                      capture_output=True, text=True)
+for family, cap in analyzer.CAPS.items():
+    if proc.returncode != 0 or f"  {family:<5} current cap {cap:.0e} ->" not in proc.stdout:
+        failures.append(f"the envelope-probe analyzer does not report the current {family} "
+                        f"cap:\n{proc.stdout}{proc.stderr}")
+
 if failures:
     print("FAIL: df-cap mirror fixtures")
     for failure in failures:
@@ -226,4 +258,4 @@ if failures:
     raise SystemExit(1)
 print("PASS: df-cap mirror fixtures (changed VBA or Python values, one-ulp drift, missing, "
       "renamed and duplicate constants, and unparsable or inexact literals fail; equivalent "
-      "spellings and line continuations pass)")
+      "spellings and line continuations pass; the envelope-probe analyzer uses the same caps)")

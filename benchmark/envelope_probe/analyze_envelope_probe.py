@@ -2,12 +2,22 @@
 Report where each family's kernel stops being accurate, to set the StudentT,
 ChiSquare and F envelopes from measurement.
 
+The current caps come from ../_contract_eval.py, whose values
+check_df_cap_mirrors.py holds equal to PROB_*_MAX_DF in the VBA source.
+
 Run after Export_EnvelopeProbe has filled observed_vba.
 """
 import csv
 import re
+import sys
 from collections import defaultdict
 from decimal import Decimal
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _contract_eval import CHI_MAX_DF, F_MAX_DF, T_MAX_DF  # noqa: E402
+
+CAPS = {"chi": CHI_MAX_DF, "t": T_MAX_DF, "f": F_MAX_DF}
 
 
 def observed(text):
@@ -39,21 +49,20 @@ def main():
         if ref != 0:
             worst[key] = max(worst[key], abs(obs - ref) / abs(ref))
 
-    caps = {"chi": 1e6, "t": 1e6, "f": 1e5}
     print(f"{'family':<8}{'df':>10}{'worst rel':>13}{'n':>4}{'refused':>9}  vs current cap")
     for key in sorted(counts, key=lambda k: (k[0], k[1])):
         fam, df = key
         ok, bad = counts[key]
         w = f"{worst[key]:.2e}" if ok else "n/a"
-        mark = "ABOVE cap" if df > caps.get(fam, 0) else "at/below cap"
+        mark = "ABOVE cap" if df > CAPS.get(fam, 0) else "at/below cap"
         print(f"{fam:<8}{df:>10.0e}{w:>13}{ok:>4}{bad:>9}  {mark}")
 
     print("\nHighest df measured accurately per family (candidate cap):")
-    for fam in sorted(caps):
+    for fam in sorted(CAPS):
         good = [df for (f, df), w in worst.items()
                 if f == fam and counts[(f, df)][1] == 0]
         if good:
-            print(f"  {fam:<5} current cap {caps[fam]:.0e} -> measured clean to {max(good):.0e}"
+            print(f"  {fam:<5} current cap {CAPS[fam]:.0e} -> measured clean to {max(good):.0e}"
                   f"  (worst {max(w for (f, d), w in worst.items() if f == fam):.2e})")
         else:
             print(f"  {fam:<5} no clean df measured")

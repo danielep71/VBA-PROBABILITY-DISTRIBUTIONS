@@ -59,7 +59,7 @@ was actually measured here.
 | `generate_envelope_probe.py` | builds the grid with self-checked references |
 | `envelope_probe_grid.csv` | the grid; `observed_vba` filled by the macro |
 | `M_STATS_PROBDIST_ENVPROBE.bas` | `Export_EnvelopeProbe` writes `observed_vba` |
-| `analyze_envelope_probe.py` | worst error per family and df, against the caps at study time (hard-coded) |
+| `analyze_envelope_probe.py` | worst error per family and df, against the current caps, read from `../_contract_eval.py` (#221) |
 
 ## Procedure
 
