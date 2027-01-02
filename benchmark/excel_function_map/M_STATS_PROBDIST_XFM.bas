@@ -754,6 +754,74 @@ Public Sub Export_PairGateHoldout()
 
 End Sub
 
+Public Sub Export_BetaFractionHoldout()
+
+'
+'------------------------------------------------------------------------------
+'                      EXPORT THE BETA FRACTION HOLDOUT GRID
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Fills the two observation columns of
+'   beta_fraction_holdout_grid.csv
+'
+' WHY THIS EXISTS
+'   The new fraction and factor of the incomplete beta (#626) are judged on
+'   points no threshold was chosen on, and against Excel's own functions at
+'   the same points. The grid has the format of the Excel floor grid, so the
+'   same evaluator fills both sides
+'
+' INPUTS
+'   None
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - Locates beta_fraction_holdout_grid.csv beside the workbook, or
+'     asks for it
+'   - Evaluates every formula of the grid through ExportFile
+'   - Reports the number of rows written
+'
+' ERROR POLICY
+'   ExportFile reports a failure itself and leaves the grid as found; this
+'   macro then stops without a message of its own
+'
+' DEPENDENCIES
+'   ExportFile
+'
+' NOTES
+'   ci/Export-ExcelGrids.ps1 runs it on the runner as the study export
+'   xbf_holdout; benchmark/beta_fraction_study/bf_study.py judges the result
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Path                As String          'File written
+    Dim Filled              As Long            'Rows written, or -1
+
+'------------------------------------------------------------------------------
+' EXPORT THE GRID
+'------------------------------------------------------------------------------
+    'Evaluate every formula of the grid
+        Filled = ExportFile("beta_fraction_holdout_grid.csv", _
+            "Beta fraction holdout", Path)
+    'Stop when the export failed or was cancelled
+        If Filled < 0 Then Exit Sub
+
+'------------------------------------------------------------------------------
+' REPORT
+'------------------------------------------------------------------------------
+    'Report the rows written
+        MsgBox "Beta fraction holdout complete: " & Filled & _
+            " observation(s) written to" & vbCrLf & Path, _
+            vbInformation, "Beta fraction holdout"
+
+End Sub
+
 Public Sub Export_BetaInverseTinyShapeHoldout()
 
 '

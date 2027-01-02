@@ -7,7 +7,8 @@ Option Explicit
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Measures the time per call of public probability functions at the
-'   arguments of pair_route_cost_grid.csv and beta_inverse_cost_grid.csv
+'   arguments of pair_route_cost_grid.csv, beta_inverse_cost_grid.csv and
+'   beta_fraction_cost_grid.csv
 '
 ' WHY THIS EXISTS
 '   Several functions carry their large terms as pairs of Doubles (#498,
@@ -25,7 +26,7 @@ Option Explicit
 '   - Export_PairRouteCost fills the three measurement columns of the grid:
 '     the calls timed, the microseconds per call and a note
 '   - Export_BetaInversePolishCost does the same for the cost grid of the
-'     second rule of #518
+'     second rule of #518, and Export_BetaFractionCost for that of #626
 '   - Each row names a public function and up to four arguments
 '
 ' ERROR POLICY
@@ -41,7 +42,7 @@ Option Explicit
 '   before the pair rules too
 '
 ' UPDATED
-'   2026-12-05
+'   2027-01-02
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -80,6 +81,11 @@ Option Explicit
     Private Const PRC_F_CUMULATIVE                As Long = 18  'K_STATS_F_Cumulative
     Private Const PRC_F_SURVIVAL                  As Long = 19  'K_STATS_F_Survival
     Private Const PRC_BETA_INVERSECUMULATIVE      As Long = 20  'K_STATS_Beta_InverseCumulative
+    Private Const PRC_F_INVERSECUMULATIVE         As Long = 21  'K_STATS_F_InverseCumulative
+    Private Const PRC_STUDENTT_INVERSECUMULATIVE  As Long = 22  'K_STATS_StudentT_InverseCumulative
+    Private Const PRC_BINOMIAL_INVERSECUMULATIVE  As Long = 23  'K_STATS_Binomial_InverseCumulative
+    Private Const PRC_NEGATIVEBINOMIAL_SURVIVAL   As Long = 24  'K_STATS_NegativeBinomial_Survival
+    Private Const PRC_NEGBINOMIAL_INVERSE         As Long = 25  'K_STATS_NegativeBinomial_InverseCumulative
 
 
 Public Sub Export_PairRouteCost()
@@ -206,6 +212,71 @@ Public Sub Export_BetaInversePolishCost()
         MsgBox "Beta inverse cost complete: " & Filled & _
             " observation(s) written to" & vbCrLf & Path, _
             vbInformation, "Beta inverse cost"
+
+End Sub
+
+Public Sub Export_BetaFractionCost()
+
+'
+'------------------------------------------------------------------------------
+'                      EXPORT THE BETA FRACTION COST GRID
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Fills the three measurement columns of beta_fraction_cost_grid.csv
+'
+' WHY THIS EXISTS
+'   The new fraction and factor of the incomplete beta (#626) serve the Beta,
+'   F, Student t, Binomial and Negative binomial probabilities and their
+'   inverses; this grid times them on ordinary and on far arguments, before
+'   and after the change, with the timing loop of the pair route cost study
+'
+' INPUTS
+'   None
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - Locates beta_fraction_cost_grid.csv beside the workbook, or asks for it
+'   - Times every row through ExportFile
+'   - Reports the number of rows written
+'
+' ERROR POLICY
+'   ExportFile reports a failure itself and leaves the grid as found; this
+'   macro then stops without a message of its own
+'
+' DEPENDENCIES
+'   ExportFile
+'
+' NOTES
+'   ci/Export-ExcelGrids.ps1 runs it on the runner as the study export
+'   xbf_cost; benchmark/beta_fraction_study/bf_study.py reads the result
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Path                As String          'File written
+    Dim Filled              As Long            'Rows written, or -1
+
+'------------------------------------------------------------------------------
+' EXPORT THE GRID
+'------------------------------------------------------------------------------
+    'Time every row of the grid
+        Filled = ExportFile("beta_fraction_cost_grid.csv", "Beta fraction cost", Path)
+    'Stop when the export failed or was cancelled
+        If Filled < 0 Then Exit Sub
+
+'------------------------------------------------------------------------------
+' REPORT
+'------------------------------------------------------------------------------
+    'Report the rows written
+        MsgBox "Beta fraction cost complete: " & Filled & _
+            " observation(s) written to" & vbCrLf & Path, _
+            vbInformation, "Beta fraction cost"
 
 End Sub
 
@@ -436,6 +507,16 @@ Private Function FunctionCode( _
                 FunctionCode = PRC_F_SURVIVAL
             Case "Beta_InverseCumulative"
                 FunctionCode = PRC_BETA_INVERSECUMULATIVE
+            Case "F_InverseCumulative"
+                FunctionCode = PRC_F_INVERSECUMULATIVE
+            Case "StudentT_InverseCumulative"
+                FunctionCode = PRC_STUDENTT_INVERSECUMULATIVE
+            Case "Binomial_InverseCumulative"
+                FunctionCode = PRC_BINOMIAL_INVERSECUMULATIVE
+            Case "NegativeBinomial_Survival"
+                FunctionCode = PRC_NEGATIVEBINOMIAL_SURVIVAL
+            Case "NegativeBinomial_InverseCumulative"
+                FunctionCode = PRC_NEGBINOMIAL_INVERSE
             Case Else
                 FunctionCode = 0
         End Select
@@ -680,6 +761,16 @@ Private Function RunCall( _
                 Value = K_STATS_F_Survival(A1, A2, A3)
             Case PRC_BETA_INVERSECUMULATIVE
                 Value = K_STATS_Beta_InverseCumulative(A1, A2, A3)
+            Case PRC_F_INVERSECUMULATIVE
+                Value = K_STATS_F_InverseCumulative(A1, A2, A3)
+            Case PRC_STUDENTT_INVERSECUMULATIVE
+                Value = K_STATS_StudentT_InverseCumulative(A1, A2)
+            Case PRC_BINOMIAL_INVERSECUMULATIVE
+                Value = K_STATS_Binomial_InverseCumulative(A1, A2, A3)
+            Case PRC_NEGATIVEBINOMIAL_SURVIVAL
+                Value = K_STATS_NegativeBinomial_Survival(A1, A2, A3)
+            Case PRC_NEGBINOMIAL_INVERSE
+                Value = K_STATS_NegativeBinomial_InverseCumulative(A1, A2, A3)
             Case Else
                 Exit Function
         End Select

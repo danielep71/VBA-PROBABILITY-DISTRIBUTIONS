@@ -1,0 +1,268 @@
+{
+ "name": "Beta #626: additional regression cases below A + B = 10000",
+ "issue": "#626",
+ "scope": "Points selected on the route of before; for regression only, never a holdout.",
+ "reference_method": "Binomial sum with Python decimal at 100 digits on the exact binary64 argument. For P use n=A+B-1, sum from j=A to n with success probability x. For Q use the same n, sum from j=B to n with probability 1-x. Start from the first term and use the exact binomial coefficient recurrence with high-precision arithmetic. https://dlmf.nist.gov/8.17.E5",
+ "triples": [
+  {
+   "id": "P01",
+   "function": "Beta_Cumulative",
+   "A": 1405,
+   "B": 8594,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.11427999999999999",
+     "x_bits_be": "3fbd41743e963dc4",
+     "reference": "6.86128462383065854892132505740848168E-16"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.11428",
+     "x_bits_be": "3fbd41743e963dc5",
+     "reference": "6.86128462383090883279937039193726425E-16"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.11428000000000002",
+     "x_bits_be": "3fbd41743e963dc6",
+     "reference": "6.86128462383115911667741573544093964E-16"
+    }
+   ]
+  },
+  {
+   "id": "P02",
+   "function": "Beta_Cumulative",
+   "A": 1470,
+   "B": 7030,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.14089999999999997",
+     "x_bits_be": "3fc20902de00d1b6",
+     "reference": "8.65617626988785958549767168281121422E-17"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.1409",
+     "x_bits_be": "3fc20902de00d1b7",
+     "reference": "8.65617626988840743748552042341027603E-17"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.14090000000000003",
+     "x_bits_be": "3fc20902de00d1b8",
+     "reference": "8.65617626988895528947336919813172291E-17"
+    }
+   ]
+  },
+  {
+   "id": "P03",
+   "function": "Beta_Cumulative",
+   "A": 1538,
+   "B": 8162,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.12679999999999997",
+     "x_bits_be": "3fc03afb7e90ff96",
+     "reference": "4.94715772652234442219942276340642960E-20"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.1268",
+     "x_bits_be": "3fc03afb7e90ff97",
+     "reference": "4.94715772652273065842394309041837363E-20"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.12680000000000002",
+     "x_bits_be": "3fc03afb7e90ff98",
+     "reference": "4.94715772652311689464846344718283908E-20"
+    }
+   ]
+  },
+  {
+   "id": "P04",
+   "function": "Beta_Cumulative",
+   "A": 1691,
+   "B": 8308,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.13376999999999997",
+     "x_bits_be": "3fc11f601797cc39",
+     "reference": "5.62288922545323378756714075525291218E-24"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.13377",
+     "x_bits_be": "3fc11f601797cc3a",
+     "reference": "5.62288922545371413670385520294397041E-24"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.13377000000000003",
+     "x_bits_be": "3fc11f601797cc3b",
+     "reference": "5.62288922545419448584056969121599439E-24"
+    }
+   ]
+  },
+  {
+   "id": "P05",
+   "function": "Beta_Cumulative",
+   "A": 5081,
+   "B": 4169,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.49634999999999996",
+     "x_bits_be": "3fdfc432ca57a786",
+     "reference": "1.07405823946453454699996021140623768E-24"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.49635",
+     "x_bits_be": "3fdfc432ca57a787",
+     "reference": "1.07405823946465246143030944474892707E-24"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.49635000000000007",
+     "x_bits_be": "3fdfc432ca57a788",
+     "reference": "1.07405823946477037586065869091519933E-24"
+    }
+   ]
+  },
+  {
+   "id": "Q01",
+   "function": "Beta_Survival",
+   "A": 4151,
+   "B": 849,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.8712199999999999",
+     "x_bits_be": "3febe108c3f3e036",
+     "reference": "4.95119120503972974842968658935834116E-17"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.87122",
+     "x_bits_be": "3febe108c3f3e037",
+     "reference": "4.95119120503871185864251348825297083E-17"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.8712200000000001",
+     "x_bits_be": "3febe108c3f3e038",
+     "reference": "4.95119120503769396885534059298554578E-17"
+    }
+   ]
+  },
+  {
+   "id": "Q02",
+   "function": "Beta_Survival",
+   "A": 4640,
+   "B": 1360,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.8217199999999999",
+     "x_bits_be": "3fea4b87bdcf0307",
+     "reference": "1.30009922012164028008113948432673372E-21"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.82172",
+     "x_bits_be": "3fea4b87bdcf0308",
+     "reference": "1.30009922012135131546895983834861651E-21"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.8217200000000001",
+     "x_bits_be": "3fea4b87bdcf0309",
+     "reference": "1.30009922012106235085678025580737153E-21"
+    }
+   ]
+  },
+  {
+   "id": "Q03",
+   "function": "Beta_Survival",
+   "A": 8128,
+   "B": 1871,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.8470699999999999",
+     "x_bits_be": "3feb1b328b6d86eb",
+     "reference": "1.36621685160592214226084358502882523E-20"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.84707",
+     "x_bits_be": "3feb1b328b6d86ec",
+     "reference": "1.36621685160551753346086388760104247E-20"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.8470700000000001",
+     "x_bits_be": "3feb1b328b6d86ed",
+     "reference": "1.36621685160511292466088430847472663E-20"
+    }
+   ]
+  },
+  {
+   "id": "Q04",
+   "function": "Beta_Survival",
+   "A": 8004,
+   "B": 1696,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.8610699999999999",
+     "x_bits_be": "3feb8de2ac322291",
+     "reference": "2.33013914567076368007206474477101523E-23"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.86107",
+     "x_bits_be": "3feb8de2ac322292",
+     "reference": "2.33013914567000325040538732837969629E-23"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.8610700000000001",
+     "x_bits_be": "3feb8de2ac322293",
+     "reference": "2.33013914566924282073871015733811087E-23"
+    }
+   ]
+  },
+  {
+   "id": "Q05",
+   "function": "Beta_Survival",
+   "A": 8325,
+   "B": 1375,
+   "cases": [
+    {
+     "offset_ulp": -1,
+     "x": "0.8907499999999999",
+     "x_bits_be": "3fec810624dd2f1a",
+     "reference": "3.17473284231412394672078223373390720E-23"
+    },
+    {
+     "offset_ulp": 0,
+     "x": "0.89075",
+     "x_bits_be": "3fec810624dd2f1b",
+     "reference": "3.17473284231297142006313551120404831E-23"
+    },
+    {
+     "offset_ulp": 1,
+     "x": "0.8907500000000002",
+     "x_bits_be": "3fec810624dd2f1c",
+     "reference": "3.17473284231181889340548920219332019E-23"
+    }
+   ]
+  }
+ ]
+}
