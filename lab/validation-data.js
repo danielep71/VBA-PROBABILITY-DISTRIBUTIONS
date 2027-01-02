@@ -5,7 +5,7 @@ const ProbabilityLabValidationData = {
     "benchmark/excel_regression_record.json": "494fe66dba496d54a1ee1daa7885f02e4f6d16d2",
     "benchmark/observation_manifest.json": "17e9219101ac9712ae71f9707fb52635feb28bc4",
     "benchmark/holdout/holdout_manifest.json": "e4d22ea880290848ef78a57e0874e65e8938dd78",
-    "benchmark/accuracy_summary.md": "008ca98d13b9b57eaed7c45994523397aa3301d9",
+    "benchmark/accuracy_summary.md": "efb052f1c31bef0764452192e571d7242f2f8396",
     "benchmark/holdout/holdout_summary.md": "2514e91d9cccb323da3fca5a53c7612991a82c5f",
     "benchmark/accuracy_contracts.csv": "7e11b917d71fefd718797f7910837898968a6ced",
     "benchmark/accuracy_guarantees.csv": "2dee1ab08df504048e37ea50f307ae5436657641",
