@@ -273,6 +273,12 @@ End Enum
 Private Const PROB_IBETA_LOADER_MIN_SHAPE As Double = 1000# 'A + B at or above which the incomplete-beta factor always uses the Loader decomposition (measured; benchmark/cdf_large_shape). Below it, PROB_IBetaUsesLoader takes it when both shapes are at least PROB_IBETA_LOADER_MIN_EACH
 Private Const PROB_IBETA_LOADER_MIN_EACH As Double = 0.5 'Both shapes at or above which the incomplete-beta factor uses the Loader decomposition at any A + B (#175)
 Private Const PROB_IBETA_PAIR_MIN_SHAPE As Double = 100000# 'A + B at or above which the incomplete beta takes its arguments, its factor and its fraction as pairs of Doubles (#495)
+Private Const PROB_IBETA_LAMBDA_MIN_SHAPE As Double = 100# 'A + B at or above which the incomplete beta takes the careful factor and the fraction in lambda at any logarithm of the factor (#626)
+Private Const PROB_IBETA_PAIR_MIN_LOG As Double = 100# 'Absolute logarithm of the incomplete-beta factor from which that factor is a pair of Doubles, at any A + B (#626)
+Private Const PROB_IBETA_SERIES_LIMIT As Double = 0.5 'Scaled difference below which the careful factor takes its deviance from the series (#626)
+Private Const PROB_IBETA_LAMBDA_STOP As Double = 0.000000000000001 'Relative change of the value at which the fraction in lambda stops (#626)
+Private Const PROB_IBETA_SCALE_BITS As Double = 192# 'Binary exponent of PROB_IBETA_SCALE (#626)
+Private Const PROB_IBETA_SCALE As Double = 281474976710656# * 281474976710656# * 281474976710656# * 281474976710656# '2 to the 192, exactly: one scaling step of an argument below the range of the pair logarithm (#626)
 Public Const PROB_PAIR_GATE_LOG As Double = 60# 'Absolute logarithm of a mass or density from which its pair route answers (#513)
 Public Const PROB_PAIR_GATE_SHAPE As Double = 10000# 'Shape from which the Binomial, Negative Binomial and Hypergeometric masses and the Beta density take their pair route (#513)
 Public Const PROB_PAIR_GATE_SHAPE_SMALL As Double = 1000# 'Shape from which the F, Gamma and Chi-square densities take their pair route (#513)
@@ -1955,6 +1961,11 @@ Public Function PROB_TryBetaRegularized( _
 '     argument is taken as given and the other is one minus it, formed
 '     exactly as a pair of Doubles (#495). Where it declines, the steps above
 '     answer as before
+'   - Below it, PROB_TryBetaLambdaRoute answers from A + B =
+'     PROB_IBETA_LAMBDA_MIN_SHAPE, and at any A + B where the absolute
+'     logarithm of the factor reaches PROB_IBETA_PAIR_MIN_LOG, wherever
+'     PROB_IBetaUsesLoader takes the Loader decomposition (#626). Where it
+'     declines, the steps above answer as before
 '
 ' ERROR POLICY
 '   Predictable numerical failure is reported through FALSE and FailMsg.
@@ -1967,15 +1978,17 @@ Public Function PROB_TryBetaRegularized( _
 '   - PROB_TryExp
 '   - PROB_TryBetaContinuedFraction
 '   - PROB_TryBetaRegularizedPair
+'   - PROB_TryBetaLambdaRoute
 '   - PROB_BP_Sum
 '
 ' NOTES
 '   One minus a Double of at least one half is a Double. So whichever of X
 '   and Y the caller was given, the smaller is exact and the larger is one
-'   minus it
+'   minus it. The forms of the F, Student t and binomial callers round the
+'   two apart; the relation then holds to that rounding
 '
 ' UPDATED
-'   2026-11-30
+'   2027-01-02
 '------------------------------------------------------------------------------
 
 '------------------------------------------------------------------------------
@@ -1985,6 +1998,7 @@ Public Function PROB_TryBetaRegularized( _
     Dim Bt                  As Double          'Common beta factor
     Dim CFValue             As Double          'Continued-fraction value
     Dim Value               As Double          'Working result
+    Dim UsesLoader          As Boolean         'TRUE when the factor is the Loader decomposition
     Dim XH                  As Double          'X, high part
     Dim XL                  As Double          'X, low part
     Dim YH                  As Double          'Y, high part
@@ -2030,6 +2044,21 @@ Public Function PROB_TryBetaRegularized( _
         End If
 
 '------------------------------------------------------------------------------
+' TAKE THE ROUTE IN LAMBDA AT MODERATE SHAPES
+'------------------------------------------------------------------------------
+    'Next to the mean the fraction below starts from a difference that cancels,
+    'and in the tails its factor feels the rounding of the two means (#626)
+        UsesLoader = PROB_IBetaUsesLoader(A, B)
+        If UsesLoader And A + B >= PROB_IBETA_LAMBDA_MIN_SHAPE _
+            And A + B < PROB_IBETA_PAIR_MIN_SHAPE Then
+            If PROB_TryBetaLambdaRoute(X, Y, A, B, Value) Then
+                Result = Value
+                PROB_TryBetaRegularized = True
+                Exit Function
+            End If
+        End If
+
+'------------------------------------------------------------------------------
 ' COMPUTE COMMON FACTOR
 '------------------------------------------------------------------------------
     'Compute the log of X^A * Y^B / Beta(A, B); this factor is symmetric under
@@ -2039,11 +2068,19 @@ Public Function PROB_TryBetaRegularized( _
     'that subtraction (PROB_IBetaUsesLoader says where each is used). The
     'density carries A-1 and B-1 powers while this factor carries A and B,
     'hence the two added logs
-        If PROB_IBetaUsesLoader(A, B) Then
+        If UsesLoader Then
             If Not PROB_TryBetaLogPdf(X, Y, A, B, Log(X), Log(Y), LogBt, FailMsg) Then
                 Exit Function
             End If
             LogBt = LogBt + Log(X) + Log(Y)
+    'At small shapes only the far tail needs the route in lambda (#626)
+            If A + B < PROB_IBETA_LAMBDA_MIN_SHAPE And LogBt <= -PROB_IBETA_PAIR_MIN_LOG Then
+                If PROB_TryBetaLambdaRoute(X, Y, A, B, Value) Then
+                    Result = Value
+                    PROB_TryBetaRegularized = True
+                    Exit Function
+                End If
+            End If
         Else
             LogBt = A * Log(X) + B * Log(Y) - PROB_LogBeta(A, B)
         End If
@@ -2076,6 +2113,611 @@ Public Function PROB_TryBetaRegularized( _
     'Return the regularized value and report success
         Result = Value
         PROB_TryBetaRegularized = True
+
+End Function
+
+Private Function PROB_TryBetaLambdaRoute( _
+    ByVal X As Double, _
+    ByVal Y As Double, _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                INCOMPLETE BETA FROM LAMBDA = A - (A + B) * X
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Computes I_X(A, B) from a common factor that carries its rounding errors
+'   and the continued fraction of DiDonato and Morris
+'
+' WHY THIS EXISTS
+'   The route in one Double of PROB_TryBetaRegularized passed the 1E-13
+'   guarantee of the balanced Beta contracts next to the change of
+'   orientation and in the tails, and adjacent values could run backwards
+'   (#626). The two causes are separate, and this route corrects both
+'
+' INPUTS
+'   X
+'     Argument, inside (0, 1]
+'
+'   Y
+'     Its complement, inside (0, 1]
+'
+'   A
+'     First shape, positive
+'
+'   B
+'     Second shape, positive
+'
+'   Result
+'     Receives I_X(A, B), inside the closed unit interval
+'
+' RETURNS
+'   TRUE with Result set. FALSE, with Result unchanged, when the factor
+'   declines or the fraction does not converge; the caller then takes its
+'   own route
+'
+' BEHAVIOR
+'   - Forms the factor and Lambda in PROB_TryBetaCommonFactor
+'   - Evaluates the fraction at X below (A + 1) / (A + B + 2), and at Y with
+'     the shapes swapped and the sign of Lambda changed elsewhere
+'   - Clamps the result to the closed unit interval
+'
+' ERROR POLICY
+'   Raises nothing of its own
+'
+' DEPENDENCIES
+'   PROB_TryBetaCommonFactor, PROB_TryBetaLambdaFraction
+'
+' NOTES
+'   The form of the fraction and both thresholds were chosen from Excel
+'   measurements; benchmark/beta_fraction_study holds the derivation, the
+'   alternatives and the times
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Factor              As Double          'X^A * Y^B / Beta(A, B)
+    Dim Lambda              As Double          'A - (A + B) * X
+    Dim Fraction            As Double          'Value of the continued fraction
+    Dim Value               As Double          'Working result
+
+'------------------------------------------------------------------------------
+' FORM THE COMMON FACTOR
+'------------------------------------------------------------------------------
+    'Form the factor and the one difference the fraction needs
+        If Not PROB_TryBetaCommonFactor(X, Y, A, B, Factor, Lambda) Then Exit Function
+
+'------------------------------------------------------------------------------
+' EVALUATE CONTINUED FRACTION
+'------------------------------------------------------------------------------
+    'Expand at X below the mean and at Y elsewhere
+        If X < (A + 1#) / (A + B + 2#) Then
+            If Not PROB_TryBetaLambdaFraction(A, B, X, Y, Lambda, Fraction) Then Exit Function
+            Value = Factor * Fraction
+        Else
+            If Not PROB_TryBetaLambdaFraction(B, A, Y, X, -Lambda, Fraction) Then Exit Function
+            Value = 1# - Factor * Fraction
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Clamp small numerical overshoots at the closed unit interval
+        If Value < 0# Then Value = 0#
+        If Value > 1# Then Value = 1#
+        Result = Value
+        PROB_TryBetaLambdaRoute = True
+
+End Function
+
+Private Function PROB_TryBetaCommonFactor( _
+    ByVal X As Double, _
+    ByVal Y As Double, _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByRef Factor As Double, _
+    ByRef Lambda As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'             COMMON FACTOR OF THE INCOMPLETE BETA WITH ITS ERRORS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Computes X^A * Y^B / Beta(A, B) and Lambda = A - (A + B) * X
+'
+' WHY THIS EXISTS
+'   PROB_TryBetaLogPdf rounds N = A + B, N * X and N * Y to one Double each
+'   before the deviances see them. The deviance at a mean M moves by
+'   (1 - A / M) times a change of M, so the three rounding errors enter to
+'   first order at the cost of a few products. What is left is the rounding
+'   of the logarithm itself, which Exp multiplies by its size: only where
+'   that size asks for it is the logarithm a pair of Doubles
+'
+' INPUTS
+'   X
+'     Argument, inside (0, 1]
+'
+'   Y
+'     Its complement, inside (0, 1]
+'
+'   A
+'     First shape, positive
+'
+'   B
+'     Second shape, positive
+'
+'   Factor
+'     Receives the common factor
+'
+'   Lambda
+'     Receives A - (A + B) * X
+'
+' RETURNS
+'   TRUE with both set. FALSE, with both not to be used, where a shape is
+'   below PROB_BD0_RATIO_MIN, a mean is and its pair declines, or an
+'   exponential overflows
+'
+' BEHAVIOR
+'   - Takes the smaller of X and Y as given and the other as one minus it,
+'     formed exactly
+'   - Forms N, N * X and N * Y with their rounding errors
+'   - Exponentiates the sum of the deviances and the small terms apart
+'   - From an absolute logarithm of PROB_IBETA_PAIR_MIN_LOG, takes
+'     PROB_TryBetaTailFactor instead; where that declines, the factor in one
+'     Double stands
+'   - With a mean below PROB_BD0_RATIO_MIN, takes PROB_TryBetaTailFactor at
+'     once
+'
+' ERROR POLICY
+'   Raises nothing of its own
+'
+' DEPENDENCIES
+'   PROB_BP_Sum, PROB_BP_Mul, PROB_BetaMeanDeviance, PROB_StirlingError,
+'   PROB_TryExp, PROB_TryBetaTailFactor
+'
+' NOTES
+'   A mean that small belongs to an argument below about 1E-97, where the
+'   logarithm of the factor is large unless a shape is tiny
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim XH                  As Double          'X, high part
+    Dim XL                  As Double          'X, low part
+    Dim YH                  As Double          'Y, high part
+    Dim YL                  As Double          'Y, low part
+    Dim NH                  As Double          'A + B, high part
+    Dim NL                  As Double          'A + B, low part
+    Dim MXH                 As Double          'N * X, high part
+    Dim MXL                 As Double          'N * X, low part
+    Dim MYH                 As Double          'N * Y, high part
+    Dim MYL                 As Double          'N * Y, low part
+    Dim LogH                As Double          'Minus the sum of the deviances, high part
+    Dim LogL                As Double          'Minus the sum of the deviances, low part
+    Dim SmallLog            As Double          'Terms of the logarithm other than the deviances
+    Dim LargePart           As Double          'Exponential of the high part
+    Dim SmallPart           As Double          'Exponential of the rest
+    Dim SmallestMean        As Double          'The smaller of the two means
+
+'------------------------------------------------------------------------------
+' FORM THE MEANS
+'------------------------------------------------------------------------------
+    'Leave the shapes whose quotients can underflow to the caller
+        If A < PROB_BD0_RATIO_MIN Or B < PROB_BD0_RATIO_MIN Then Exit Function
+    'Take the smaller argument as given and the other as one minus it
+        If X <= Y Then
+            XH = X
+            XL = 0#
+            PROB_BP_Sum 1#, -X, YH, YL
+        Else
+            YH = Y
+            YL = 0#
+            PROB_BP_Sum 1#, -Y, XH, XL
+        End If
+    'Form the shape sum and the two means with their rounding errors
+        PROB_BP_Sum A, B, NH, NL
+        PROB_BP_Mul NH, NL, XH, XL, MXH, MXL
+        PROB_BP_Mul NH, NL, YH, YL, MYH, MYL
+    'Take Lambda from the smaller argument, whose mean is the sharper
+        If X <= Y Then
+            Lambda = (A - MXH) - MXL
+        Else
+            Lambda = (MYH - B) + MYL
+        End If
+    'Below the range of the pair logarithm only the scaled pair answers
+        SmallestMean = MXH
+        If MYH < SmallestMean Then SmallestMean = MYH
+        If SmallestMean < PROB_BD0_RATIO_MIN Then
+            PROB_TryBetaCommonFactor = PROB_TryBetaTailFactor(XH, XL, YH, YL, A, B, Factor)
+            Exit Function
+        End If
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM
+'------------------------------------------------------------------------------
+    'Add the two deviances and keep the error of the sum
+        PROB_BP_Sum -PROB_BetaMeanDeviance(A, MXH, MXL), -PROB_BetaMeanDeviance(B, MYH, MYL), LogH, LogL
+    'Add the terms that stay small
+        SmallLog = 0.5 * Log(A * (B / NH)) - PROB_HALF_LOG_TWO_PI _
+            - PROB_StirlingError(A) - PROB_StirlingError(B) + PROB_StirlingError(NH)
+        SmallLog = SmallLog + LogL
+
+'------------------------------------------------------------------------------
+' TAKE THE PAIR IN THE FAR TAIL
+'------------------------------------------------------------------------------
+    'Exp multiplies the rounding of its argument by the size of the argument;
+    'from this size carry the whole logarithm as a pair of Doubles
+        If LogH + SmallLog <= -PROB_IBETA_PAIR_MIN_LOG Then
+            If PROB_TryBetaTailFactor(XH, XL, YH, YL, A, B, Factor) Then
+                PROB_TryBetaCommonFactor = True
+                Exit Function
+            End If
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the large and the small part apart
+        If Not PROB_TryExp(LogH, LargePart) Then Exit Function
+        If Not PROB_TryExp(SmallLog, SmallPart) Then Exit Function
+        Factor = LargePart * SmallPart
+        PROB_TryBetaCommonFactor = True
+
+End Function
+
+Private Function PROB_TryBetaTailFactor( _
+    ByVal XH As Double, _
+    ByVal XL As Double, _
+    ByVal YH As Double, _
+    ByVal YL As Double, _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByRef Factor As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'               COMMON FACTOR OF THE INCOMPLETE BETA FROM A PAIR
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Computes X^A * Y^B / Beta(A, B) with its logarithm held as a pair of
+'   Doubles
+'
+' WHY THIS EXISTS
+'   In one Double a logarithm of size L gives the factor a relative error of
+'   about L units of rounding, whatever comes before. PROB_TryBetaCorePair
+'   removes that, but its logarithm of a ratio starts at 1E-100: with a
+'   shape between 1/2 and 3 the far tail lies below it
+'
+' INPUTS
+'   XH
+'     High part of X
+'
+'   XL
+'     Low part of X; zero where X is the smaller argument
+'
+'   YH
+'     High part of Y = 1 - X
+'
+'   YL
+'     Low part of Y; zero where Y is the smaller argument
+'
+'   A
+'     First shape, positive
+'
+'   B
+'     Second shape, positive
+'
+'   Factor
+'     Receives the common factor
+'
+' RETURNS
+'   TRUE with Factor set. FALSE, with Factor unchanged, when
+'   PROB_TryBetaCorePair declines or the exponential overflows
+'
+' BEHAVIOR
+'   - Multiplies the smaller argument by PROB_IBETA_SCALE, exactly, until its
+'     mean is at least PROB_BD0_RATIO_MIN
+'   - Takes the logarithm at the scaled argument from PROB_TryBetaCorePair
+'   - Subtracts Shape * Bits * Log(2), in pairs, for the scaling
+'
+' ERROR POLICY
+'   Raises nothing of its own
+'
+' DEPENDENCIES
+'   PROB_TryBetaCorePair, PROB_BP_Mul, PROB_BP_Add, PROB_TryExpPair
+'
+' NOTES
+'   PROB_TryBetaCorePair returns the logarithm of the density without -Log(X)
+'   and -Log(Y), which is the logarithm of this factor. A scaled mean is
+'   below 1E-42, so what the scaling adds to the deviance does not count
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Bits                As Double          'Binary exponent of the scaling applied
+    Dim Shape               As Double          'Shape of the scaled argument
+    Dim LogH                As Double          'Logarithm of the factor, high part
+    Dim LogL                As Double          'Logarithm of the factor, low part
+    Dim ShiftH              As Double          'Logarithm of the scaling, high part
+    Dim ShiftL              As Double          'Logarithm of the scaling, low part
+    Dim Value               As Double          'Factor
+
+'------------------------------------------------------------------------------
+' SCALE A TINY ARGUMENT
+'------------------------------------------------------------------------------
+    'Bring the mean of the smaller argument into the range of the logarithm
+        If XH <= YH Then
+            Shape = A
+            Do While (A + B) * XH < PROB_BD0_RATIO_MIN
+                XH = XH * PROB_IBETA_SCALE
+                Bits = Bits + PROB_IBETA_SCALE_BITS
+            Loop
+        Else
+            Shape = B
+            Do While (A + B) * YH < PROB_BD0_RATIO_MIN
+                YH = YH * PROB_IBETA_SCALE
+                Bits = Bits + PROB_IBETA_SCALE_BITS
+            Loop
+        End If
+
+'------------------------------------------------------------------------------
+' FORM THE LOGARITHM
+'------------------------------------------------------------------------------
+    'Take the logarithm as a pair and remove the scaling from it
+        If Not PROB_TryBetaCorePair(XH, XL, YH, YL, A, B, LogH, LogL) Then Exit Function
+        If Bits > 0# Then
+            PROB_BP_Mul Shape, 0#, -Bits, 0#, ShiftH, ShiftL
+            PROB_BP_Mul ShiftH, ShiftL, PROB_BP_LOG_TWO_HIGH, PROB_BP_LOG_TWO_LOW, ShiftH, ShiftL
+            PROB_BP_Add LogH, LogL, ShiftH, ShiftL, LogH, LogL
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Exponentiate the pair
+        If Not PROB_TryExpPair(LogH, LogL, Value) Then Exit Function
+        Factor = Value
+        PROB_TryBetaTailFactor = True
+
+End Function
+
+Private Function PROB_BetaMeanDeviance( _
+    ByVal Shape As Double, _
+    ByVal MeanH As Double, _
+    ByVal MeanL As Double) _
+    As Double
+'
+'------------------------------------------------------------------------------
+'                  DEVIANCE AT A MEAN WITH ITS ROUNDING ERROR
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Computes Shape * Log(Shape / M) + M - Shape at M = MeanH + MeanL
+'
+' WHY THIS EXISTS
+'   PROB_TryDeviancePart takes the mean as one Double and leaves its series
+'   at a tenth, where the direct form is a difference of two terms several
+'   times its size. Here the series holds to a half, with a few more terms,
+'   and keeps its digits
+'
+' INPUTS
+'   Shape
+'     Observed part, positive
+'
+'   MeanH
+'     Expected part, positive, high part
+'
+'   MeanL
+'     Rounding error of the expected part
+'
+' RETURNS
+'   The deviance
+'
+' BEHAVIOR
+'   - Below PROB_IBETA_SERIES_LIMIT: Loader's series in odd powers of
+'     (Shape - M) / (Shape + M)
+'   - Beyond it: one logarithm of the ratio
+'   - Adds (1 - Shape / MeanH) * MeanL
+'
+' ERROR POLICY
+'   Raises nothing of its own
+'
+' DEPENDENCIES
+'   None
+'
+' NOTES
+'   Beyond a half the two terms of the direct form are of the size of the
+'   deviance, and nothing cancels. The caller keeps both arguments at
+'   PROB_BD0_RATIO_MIN or more, so the ratio is a Double
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Difference          As Double          'Shape - MeanH
+    Dim SumParts            As Double          'Shape + MeanH
+    Dim V                   As Double          'Scaled difference
+    Dim V2                  As Double          'V squared
+    Dim Ej                  As Double          'Series numerator
+    Dim Term                As Double          'Current series term
+    Dim SumValue            As Double          'Current series sum
+    Dim NewSum              As Double          'Updated series sum
+    Dim ScaleValue          As Double          'Convergence scale
+    Dim I                   As Long            'Term index
+
+'------------------------------------------------------------------------------
+' FORM THE DEVIANCE
+'------------------------------------------------------------------------------
+    'Sum the series near equality, or take the direct form
+        Difference = Shape - MeanH
+        SumParts = Shape + MeanH
+        If Abs(Difference) < PROB_IBETA_SERIES_LIMIT * SumParts Then
+            V = Difference / SumParts
+            V2 = V * V
+            SumValue = Difference * V
+            Ej = 2# * Shape * V
+            For I = 1 To PROB_BD0_MAX_ITER
+                Ej = Ej * V2
+                Term = Ej / (2# * I + 1#)
+                NewSum = SumValue + Term
+                ScaleValue = Abs(NewSum)
+                If ScaleValue < 1# Then ScaleValue = 1#
+                If NewSum = SumValue Or Abs(Term) <= PROB_MACH_EPS * ScaleValue Then
+                    SumValue = NewSum
+                    Exit For
+                End If
+                SumValue = NewSum
+            Next I
+        Else
+            SumValue = Shape * Log(Shape / MeanH) - Difference
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Carry the rounding error of the mean to first order
+        PROB_BetaMeanDeviance = SumValue + MeanL * (1# - Shape / MeanH)
+
+End Function
+
+Private Function PROB_TryBetaLambdaFraction( _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByVal X As Double, _
+    ByVal Y As Double, _
+    ByVal Lambda As Double, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                  CONTINUED FRACTION OF DIDONATO AND MORRIS
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Evaluates the fraction whose product with X^A * Y^B / Beta(A, B) is
+'   I_X(A, B), for X below the mean
+'
+' WHY THIS EXISTS
+'   Its first denominator is A * (Lambda + 1) / (A + 1), a positive number
+'   taken from Lambda. That of PROB_TryBetaContinuedFraction is
+'   1 - (A + B) * X / (A + 1), which cancels next to the change of
+'   orientation
+'
+' INPUTS
+'   A
+'     First shape, positive
+'
+'   B
+'     Second shape, positive
+'
+'   X
+'     Argument, below (A + 1) / (A + B + 2)
+'
+'   Y
+'     Its complement
+'
+'   Lambda
+'     A - (A + B) * X; above -1 for these arguments
+'
+'   Result
+'     Receives the value
+'
+' RETURNS
+'   TRUE with Result set; FALSE when PROB_BETA_MAX_ITER steps did not
+'   converge
+'
+' BEHAVIOR
+'   - With D = A + 2 * N - 1 and R = N * (B - N) * X / D, step N adds
+'       Alpha = ((A + N - 1) / D) * (A + B + N - 1) * X * R
+'       Beta = N + R + ((A + N) / (D + 2)) * (Lambda + 1 + N * (1 + Y))
+'   - The ratio (A + N) / (D + 2) serves step N and the next one
+'   - The recurrence divides by each denominator, so nothing overflows
+'   - Stops when a step changes the value by at most
+'     PROB_IBETA_LAMBDA_STOP, relatively
+'
+' ERROR POLICY
+'   Raises nothing of its own
+'
+' DEPENDENCIES
+'   None
+'
+' NOTES
+'   A. R. DiDonato and A. H. Morris, Algorithm 708, ACM Transactions on
+'   Mathematical Software 18 (1992) 360-373. Written from the published
+'   coefficients, not from a published implementation
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim ShapeSum            As Double          'A + B
+    Dim OnePlusY            As Double          '1 + Y
+    Dim LambdaOne           As Double          'Lambda + 1
+    Dim D                   As Double          'A + 2 * N - 1
+    Dim Ratio               As Double          '(A + N - 1) / D
+    Dim NextRatio           As Double          '(A + N) / (D + 2)
+    Dim R                   As Double          'N * (B - N) * X / D
+    Dim Alpha               As Double          'Partial numerator
+    Dim Beta                As Double          'Partial denominator
+    Dim P0                  As Double          'Previous numerator, scaled
+    Dim P1                  As Double          'Current numerator, scaled
+    Dim Q0                  As Double          'Previous denominator, scaled
+    Dim ScaleBy             As Double          'Reciprocal of the new denominator
+    Dim NewValue            As Double          'Value after the step
+    Dim N                   As Long            'Step index
+
+'------------------------------------------------------------------------------
+' INITIALIZE
+'------------------------------------------------------------------------------
+    'Form the constants and the first convergent
+        ShapeSum = A + B
+        OnePlusY = 1# + Y
+        LambdaOne = Lambda + 1#
+        D = A + 1#
+        Ratio = A / D
+        Q0 = 1# / (Ratio * LambdaOne)
+        P1 = Q0
+
+'------------------------------------------------------------------------------
+' ITERATE
+'------------------------------------------------------------------------------
+    'Add one pair of coefficients at each step
+        For N = 1 To PROB_BETA_MAX_ITER
+            R = N * (B - N) * X / D
+            Alpha = Ratio * ((ShapeSum + (N - 1#)) * X) * R
+            D = D + 2#
+            NextRatio = (A + N) / D
+            Beta = N + R + NextRatio * (LambdaOne + N * OnePlusY)
+            Ratio = NextRatio
+            ScaleBy = 1# / (Beta + Alpha * Q0)
+            NewValue = (Beta * P1 + Alpha * P0) * ScaleBy
+            If Abs(NewValue - P1) <= PROB_IBETA_LAMBDA_STOP * NewValue Then
+                Result = NewValue
+                PROB_TryBetaLambdaFraction = True
+                Exit Function
+            End If
+            P0 = P1 * ScaleBy
+            Q0 = ScaleBy
+            P1 = NewValue
+        Next N
 
 End Function
 

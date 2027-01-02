@@ -736,6 +736,8 @@ Private Sub RunContinuousSuite()
     TimingLap "Test_CN_BetaMoments"
     Test_CN_BetaLargeShape
     TimingLap "Test_CN_BetaLargeShape"
+    Test_CN_BetaBalancedTails
+    TimingLap "Test_CN_BetaBalancedTails"
     Test_CN_ExponentialDensity
     TimingLap "Test_CN_ExponentialDensity"
     Test_CN_ExponentialCumulative
@@ -20150,6 +20152,286 @@ Private Sub Test_CN_BetaLargeShape()
             K_STATS_Beta_InverseCumulative(0.5, 1000000#, 1000000#), 0.5, _
             TOL_REL_INV_GUARANTEE
 
+End Sub
+
+Private Sub Test_CN_BetaBalancedTails()
+'
+'==============================================================================
+' Test_CN_BetaBalancedTails
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Pins the balanced Beta guarantee of 1E-13 below A + B = 1E5 (#626).
+'
+' WHY
+'   The route in one Double passed it next to the change of orientation of its
+'   continued fraction, up to 3.8E-13, and in the tails, at 10 of the 30
+'   additional points; five pairs of adjacent arguments ran backwards.
+'
+' BEHAVIOR
+'   - Arguments and references are given by their bits; the references are
+'     correctly rounded 50-digit values, those of the 30 points also Binomial
+'     sums.
+'   - Each triple of adjacent arguments is checked for order.
+'   - Both sides of every change of route are checked: A + B at 100 and 1E5,
+'     the logarithm of the factor at 100.
+'
+' DEPENDENCIES
+'   - Production functions under test
+'   - BB_Case, BB_Order, RecordResult
+'
+' CALLED BY
+'   - RunContinuousSuite
+'
+' UPDATED
+'   2027-01-02 - New (#626).
+'==============================================================================
+'
+    Debug.Print "-- Beta, balanced tails below A + B = 1E5"
+
+    'The 30 additional points, by triple of adjacent Doubles: value and order
+    BB_Case "P01.1", False, SP_FromWords(&H3FBD4174&, &H3E963DC4&), 1405#, 8594#, _
+        SP_FromWords(&H3CC8B86B&, &H06DFA9EC&)
+    BB_Case "P01.2", False, SP_FromWords(&H3FBD4174&, &H3E963DC5&), 1405#, 8594#, _
+        SP_FromWords(&H3CC8B86B&, &H06DFAAEA&)
+    BB_Case "P01.3", False, SP_FromWords(&H3FBD4174&, &H3E963DC6&), 1405#, 8594#, _
+        SP_FromWords(&H3CC8B86B&, &H06DFABE8&)
+    BB_Order "P01", False, SP_FromWords(&H3FBD4174&, &H3E963DC4&), SP_FromWords(&H3FBD4174&, &H3E963DC5&), _
+        SP_FromWords(&H3FBD4174&, &H3E963DC6&), 1405#, 8594#
+    BB_Case "P02.1", False, SP_FromWords(&H3FC20902&, &HDE00D1B6&), 1470#, 7030#, _
+        SP_FromWords(&H3C98F321&, &H77AC0FC1&)
+    BB_Case "P02.2", False, SP_FromWords(&H3FC20902&, &HDE00D1B7&), 1470#, 7030#, _
+        SP_FromWords(&H3C98F321&, &H77AC117D&)
+    BB_Case "P02.3", False, SP_FromWords(&H3FC20902&, &HDE00D1B8&), 1470#, 7030#, _
+        SP_FromWords(&H3C98F321&, &H77AC133A&)
+    BB_Order "P02", False, SP_FromWords(&H3FC20902&, &HDE00D1B6&), SP_FromWords(&H3FC20902&, &HDE00D1B7&), _
+        SP_FromWords(&H3FC20902&, &HDE00D1B8&), 1470#, 7030#
+    BB_Case "P03.1", False, SP_FromWords(&H3FC03AFB&, &H7E90FF96&), 1538#, 8162#, _
+        SP_FromWords(&H3BED33EE&, &HF26CFED6&)
+    BB_Case "P03.2", False, SP_FromWords(&H3FC03AFB&, &H7E90FF97&), 1538#, 8162#, _
+        SP_FromWords(&H3BED33EE&, &HF26D0158&)
+    BB_Case "P03.3", False, SP_FromWords(&H3FC03AFB&, &H7E90FF98&), 1538#, 8162#, _
+        SP_FromWords(&H3BED33EE&, &HF26D03DA&)
+    BB_Order "P03", False, SP_FromWords(&H3FC03AFB&, &H7E90FF96&), SP_FromWords(&H3FC03AFB&, &H7E90FF97&), _
+        SP_FromWords(&H3FC03AFB&, &H7E90FF98&), 1538#, 8162#
+    BB_Case "P04.1", False, SP_FromWords(&H3FC11F60&, &H1797CC39&), 1691#, 8308#, _
+        SP_FromWords(&H3B1B30CC&, &HB9B4D733&)
+    BB_Case "P04.2", False, SP_FromWords(&H3FC11F60&, &H1797CC3A&), 1691#, 8308#, _
+        SP_FromWords(&H3B1B30CC&, &HB9B4D9C1&)
+    BB_Case "P04.3", False, SP_FromWords(&H3FC11F60&, &H1797CC3B&), 1691#, 8308#, _
+        SP_FromWords(&H3B1B30CC&, &HB9B4DC4F&)
+    BB_Order "P04", False, SP_FromWords(&H3FC11F60&, &H1797CC39&), SP_FromWords(&H3FC11F60&, &H1797CC3A&), _
+        SP_FromWords(&H3FC11F60&, &H1797CC3B&), 1691#, 8308#
+    BB_Case "P05.1", False, SP_FromWords(&H3FDFC432&, &HCA57A786&), 5081#, 4169#, _
+        SP_FromWords(&H3AF4C67A&, &H926A7B7F&)
+    BB_Case "P05.2", False, SP_FromWords(&H3FDFC432&, &HCA57A787&), 5081#, 4169#, _
+        SP_FromWords(&H3AF4C67A&, &H926A7E01&)
+    BB_Case "P05.3", False, SP_FromWords(&H3FDFC432&, &HCA57A788&), 5081#, 4169#, _
+        SP_FromWords(&H3AF4C67A&, &H926A8083&)
+    BB_Order "P05", False, SP_FromWords(&H3FDFC432&, &HCA57A786&), SP_FromWords(&H3FDFC432&, &HCA57A787&), _
+        SP_FromWords(&H3FDFC432&, &HCA57A788&), 5081#, 4169#
+    BB_Case "Q01.1", True, SP_FromWords(&H3FEBE108&, &HC3F3E036&), 4151#, 849#, _
+        SP_FromWords(&H3C8C8AAB&, &H26D986B8&)
+    BB_Case "Q01.2", True, SP_FromWords(&H3FEBE108&, &HC3F3E037&), 4151#, 849#, _
+        SP_FromWords(&H3C8C8AAB&, &H26D98045&)
+    BB_Case "Q01.3", True, SP_FromWords(&H3FEBE108&, &HC3F3E038&), 4151#, 849#, _
+        SP_FromWords(&H3C8C8AAB&, &H26D979D1&)
+    BB_Order "Q01", True, SP_FromWords(&H3FEBE108&, &HC3F3E036&), SP_FromWords(&H3FEBE108&, &HC3F3E037&), _
+        SP_FromWords(&H3FEBE108&, &HC3F3E038&), 4151#, 849#
+    BB_Case "Q02.1", True, SP_FromWords(&H3FEA4B87&, &HBDCF0307&), 4640#, 1360#, _
+        SP_FromWords(&H3B988EE4&, &HE12F94B0&)
+    BB_Case "Q02.2", True, SP_FromWords(&H3FEA4B87&, &HBDCF0308&), 4640#, 1360#, _
+        SP_FromWords(&H3B988EE4&, &HE12F8EB0&)
+    BB_Case "Q02.3", True, SP_FromWords(&H3FEA4B87&, &HBDCF0309&), 4640#, 1360#, _
+        SP_FromWords(&H3B988EE4&, &HE12F88B0&)
+    BB_Order "Q02", True, SP_FromWords(&H3FEA4B87&, &HBDCF0307&), SP_FromWords(&H3FEA4B87&, &HBDCF0308&), _
+        SP_FromWords(&H3FEA4B87&, &HBDCF0309&), 4640#, 1360#
+    BB_Case "Q03.1", True, SP_FromWords(&H3FEB1B32&, &H8B6D86EB&), 8128#, 1871#, _
+        SP_FromWords(&H3BD02123&, &H16DF34EE&)
+    BB_Case "Q03.2", True, SP_FromWords(&H3FEB1B32&, &H8B6D86EC&), 8128#, 1871#, _
+        SP_FromWords(&H3BD02123&, &H16DF2FAE&)
+    BB_Case "Q03.3", True, SP_FromWords(&H3FEB1B32&, &H8B6D86ED&), 8128#, 1871#, _
+        SP_FromWords(&H3BD02123&, &H16DF2A6D&)
+    BB_Order "Q03", True, SP_FromWords(&H3FEB1B32&, &H8B6D86EB&), SP_FromWords(&H3FEB1B32&, &H8B6D86EC&), _
+        SP_FromWords(&H3FEB1B32&, &H8B6D86ED&), 8128#, 1871#
+    BB_Case "Q04.1", True, SP_FromWords(&H3FEB8DE2&, &HAC322291&), 8004#, 1696#, _
+        SP_FromWords(&H3B3C2B6E&, &H6DDC2741&)
+    BB_Case "Q04.2", True, SP_FromWords(&H3FEB8DE2&, &HAC322292&), 8004#, 1696#, _
+        SP_FromWords(&H3B3C2B6E&, &H6DDC1D25&)
+    BB_Case "Q04.3", True, SP_FromWords(&H3FEB8DE2&, &HAC322293&), 8004#, 1696#, _
+        SP_FromWords(&H3B3C2B6E&, &H6DDC130A&)
+    BB_Order "Q04", True, SP_FromWords(&H3FEB8DE2&, &HAC322291&), SP_FromWords(&H3FEB8DE2&, &HAC322292&), _
+        SP_FromWords(&H3FEB8DE2&, &HAC322293&), 8004#, 1696#
+    BB_Case "Q05.1", True, SP_FromWords(&H3FEC8106&, &H24DD2F1A&), 8325#, 1375#, _
+        SP_FromWords(&H3B4330A9&, &H3F732CC3&)
+    BB_Case "Q05.2", True, SP_FromWords(&H3FEC8106&, &H24DD2F1B&), 8325#, 1375#, _
+        SP_FromWords(&H3B4330A9&, &H3F73251A&)
+    BB_Case "Q05.3", True, SP_FromWords(&H3FEC8106&, &H24DD2F1C&), 8325#, 1375#, _
+        SP_FromWords(&H3B4330A9&, &H3F731D71&)
+    BB_Order "Q05", True, SP_FromWords(&H3FEC8106&, &H24DD2F1A&), SP_FromWords(&H3FEC8106&, &H24DD2F1B&), _
+        SP_FromWords(&H3FEC8106&, &H24DD2F1C&), 8325#, 1375#
+
+    'The points of the issue, the upper end of the unit interval and the tails
+    'below 1E-100
+    BB_Case "I01", True, SP_FromWords(&H3FC4C655&, &HA4B733F4&), SP_FromWords(&H40C91145&, &HBAF7A5B4&), SP_FromWords(&H40F02CE1&, &HF390CA83&), _
+        SP_FromWords(&H3FDF82F7&, &H0807A9C3&)
+    BB_Case "I02", False, SP_FromWords(&H3FC4C655&, &HA4B733F4&), SP_FromWords(&H40C91145&, &HBAF7A5B4&), SP_FromWords(&H40F02CE1&, &HF390CA83&), _
+        SP_FromWords(&H3FE03E84&, &H7BFC2B1E&)
+    BB_Case "I03", True, SP_FromWords(&H3FD8736C&, &H65EBC549&), SP_FromWords(&H40E085D9&, &H80221938&), SP_FromWords(&H40EB417F&, &H4FB8F06C&), _
+        SP_FromWords(&H3F61A96D&, &H1391F395&)
+    BB_Case "I04", False, SP_FromWords(&H3FEBEDC2&, &H1A0D80AD&), SP_FromWords(&H40F343BA&, &HD02591F1&), SP_FromWords(&H40C5E405&, &HAF1319A9&), _
+        SP_FromWords(&H3F742F1B&, &H1FD40ACD&)
+    BB_Case "I05", True, SP_FromWords(&H3FBB7CEE&, &H42F3AA15&), SP_FromWords(&H40C407D2&, &H9E49090A&), SP_FromWords(&H40F4D101&, &H7A0FC57A&), _
+        SP_FromWords(&H3FDFB821&, &H477AEFD0&)
+    BB_Case "I06", False, SP_FromWords(&H3FBF3E82&, &H42ABDAC0&), 12204#, SP_FromWords(&H40F56F3F&, &HFFFFFFFF&), _
+        SP_FromWords(&H3FE01FD2&, &H0747E5BC&)
+    BB_Case "I07", False, SP_FromWords(&H3FBF3E82&, &H42ABDAC1&), 12204#, SP_FromWords(&H40F56F3F&, &HFFFFFFFF&), _
+        SP_FromWords(&H3FE01FD2&, &H0747E5EC&)
+    BB_Case "I08", True, SP_FromWords(&H3FBF3E82&, &H42ABDAC0&), 12204#, SP_FromWords(&H40F56F3F&, &HFFFFFFFF&), _
+        SP_FromWords(&H3FDFC05B&, &HF1703489&)
+    BB_Case "I09", True, SP_FromWords(&H3FBF3E82&, &H42ABDAC1&), 12204#, SP_FromWords(&H40F56F3F&, &HFFFFFFFF&), _
+        SP_FromWords(&H3FDFC05B&, &HF1703429&)
+    BB_Case "I10", True, SP_FromWords(&H3FEFFFFF&, &HFFFFFFFF&), 39.7683424382, 18.695954, _
+        SP_FromWords(&H05130B59&, &HE472C3E5&)
+    BB_Case "I11", True, SP_FromWords(&H3FEFFFFF&, &HFFFFFFFF&), 60#, 20#, _
+        SP_FromWords(&H018265FC&, &HBCD778EE&)
+    BB_Case "I12", True, SP_FromWords(&H3FEFFFFF&, &HFFFFFFFF&), 60#, 19#, _
+        SP_FromWords(&H04B2A19B&, &H7B2E73FB&)
+    BB_Case "I13", True, SP_FromWords(&H3FEFFFFF&, &HFFFFFFFF&), SP_FromWords(&H404E38AD&, &HDBF9A914&), SP_FromWords(&H40305C8E&, &HE309C4E9&), _
+        SP_FromWords(&H0D1A190D&, &HFB392962&)
+    BB_Case "I14", True, SP_FromWords(&H3FEFFFFF&, &HFFFFFFF8&), 60#, 20#, _
+        SP_FromWords(&H054265FC&, &HBCD7780C&)
+    BB_Case "I15", False, SP_FromWords(&H241D12D4&, &H1AFCA3C3&), SP_FromWords(&H3FFF4480&, &H2CCF78D2&), 2.91620488876556, _
+        SP_FromWords(&H09B7DA03&, &HFB8B2FAB&)
+    BB_Case "I16", False, SP_FromWords(&H0C06E93F&, &H5DA2824C&), 1.1, 0.75, _
+        SP_FromWords(&H06D056D7&, &H784D4DD9&)
+    BB_Case "I17", False, SP_FromWords(&H2AC1EAFF&, &H4A98553D&), 2.75, 9.5, _
+        SP_FromWords(&H06240C4E&, &H040E352F&)
+
+    'Both sides of every change of route
+    BB_Case "sum 99.5", False, SP_FromWords(&H3FD851EB&, &H851EB852&), 40#, 59.5, _
+        SP_FromWords(&H3FD534CF&, &H218298A4&)
+    BB_Case "sum 99.5 tail", False, SP_FromWords(&H3FB1EB85&, &H1EB851EC&), 40#, 59.5, _
+        SP_FromWords(&H3BBEBE15&, &HDCE03F90&)
+    BB_Case "sum 100", False, SP_FromWords(&H3FD851EB&, &H851EB852&), 40#, 60#, _
+        SP_FromWords(&H3FD6257A&, &H9F9CD098&)
+    BB_Case "sum 100 tail", False, SP_FromWords(&H3FB1EB85&, &H1EB851EC&), 40#, 60#, _
+        SP_FromWords(&H3BC33479&, &H332E6012&)
+    BB_Case "log below 100, sum 9999", False, SP_FromWords(&H3FB888D1&, &HCB394ED6&), 1405#, 8594#, _
+        SP_FromWords(&H3668F8BD&, &H5B86C1A0&)
+    BB_Case "log above 100, sum 9999", False, SP_FromWords(&H3FB87C25&, &H148C7EFF&), 1405#, 8594#, _
+        SP_FromWords(&H36524B06&, &H114A2B95&)
+    BB_Case "log below 100, sum 70", False, SP_FromWords(&H3F7DFD41&, &H08DECBD3&), 30#, 40#, _
+        SP_FromWords(&H36A7BC7A&, &H4159DDEC&)
+    BB_Case "log above 100, sum 70", False, SP_FromWords(&H3F7CFF24&, &H62E0CADC&), 30#, 40#, _
+        SP_FromWords(&H3691743E&, &H3EF4F4AD&)
+    BB_Case "sum 99999", False, SP_FromWords(&H3FDF5C28&, &HF5C28F5C&), 49999#, 50000#, _
+        SP_FromWords(&H3DE1BEEF&, &HC58F4A1C&)
+    BB_Case "sum 100000", False, SP_FromWords(&H3FDF5C28&, &HF5C28F5C&), 50000#, 50000#, _
+        SP_FromWords(&H3DE161F3&, &HC869FF3F&)
+
+    'The two tails add up to one
+    RecordResult "P + Q = 1 at A + B = 99999.5", _
+        (Abs((K_STATS_Beta_Cumulative(0.1220475, 12204#, 87795.5) - 1#) + _
+         K_STATS_Beta_Survival(0.1220475, 12204#, 87795.5)) <= 0.000000000000002)
+    RecordResult "P + Q = 1 at A + B = 499", _
+        (Abs((K_STATS_Beta_Cumulative(0.7, 350#, 149#) - 1#) + _
+         K_STATS_Beta_Survival(0.7, 350#, 149#)) <= 0.000000000000002)
+    RecordResult "P + Q = 1 at A + B = 29999.8", _
+        (Abs((K_STATS_Beta_Cumulative(0.6667, 20000.25, 9999.5) - 1#) + _
+         K_STATS_Beta_Survival(0.6667, 20000.25, 9999.5)) <= 0.000000000000002)
+    RecordResult "P + Q = 1 at A + B = 105", _
+        (Abs((K_STATS_Beta_Cumulative(0.5719, 60#, 45#) - 1#) + _
+         K_STATS_Beta_Survival(0.5719, 60#, 45#)) <= 0.000000000000002)
+End Sub
+
+Private Sub BB_Case( _
+    ByVal Label As String, _
+    ByVal Upper As Boolean, _
+    ByVal X As Double, _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByVal Expected As Double)
+'
+'==============================================================================
+' BB_Case
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Asserts one Beta tail within the 1E-13 guarantee.
+'
+' WHY
+'   One call for a cumulative or a survival probability.
+'
+' BEHAVIOR
+'   Names the function and the case in the label.
+'
+' DEPENDENCIES
+'   - K_STATS_Beta_Cumulative, K_STATS_Beta_Survival
+'   - AssertRelClose
+'
+' CALLED BY
+'   - Test_CN_BetaBalancedTails
+'
+' UPDATED
+'   2027-01-02 - New (#626).
+'==============================================================================
+'
+    If Upper Then
+        AssertRelClose "Beta survival " & Label, K_STATS_Beta_Survival(X, A, B), Expected, TOL_REL_GUARANTEE
+    Else
+        AssertRelClose "Beta cdf " & Label, K_STATS_Beta_Cumulative(X, A, B), Expected, TOL_REL_GUARANTEE
+    End If
+End Sub
+
+Private Sub BB_Order( _
+    ByVal Label As String, _
+    ByVal Upper As Boolean, _
+    ByVal X1 As Double, _
+    ByVal X2 As Double, _
+    ByVal X3 As Double, _
+    ByVal A As Double, _
+    ByVal B As Double)
+'
+'==============================================================================
+' BB_Order
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Asserts that a Beta tail does not step backwards over three adjacent
+'   arguments by more than 2E-14 of its value.
+'
+' WHY
+'   The factor in one Double carries a rounding of about its logarithm, so two
+'   adjacent values can change places by that much. Before #626 they did by up
+'   to 6.3E-14.
+'
+' BEHAVIOR
+'   The survival probability is compared in the reverse order.
+'
+' DEPENDENCIES
+'   - K_STATS_Beta_Cumulative, K_STATS_Beta_Survival
+'   - RecordResult
+'
+' CALLED BY
+'   - Test_CN_BetaBalancedTails
+'
+' UPDATED
+'   2027-01-02 - New (#626).
+'==============================================================================
+'
+    Dim V1 As Double
+    Dim V2 As Double
+    Dim V3 As Double
+
+    If Upper Then
+        V1 = K_STATS_Beta_Survival(X3, A, B)
+        V2 = K_STATS_Beta_Survival(X2, A, B)
+        V3 = K_STATS_Beta_Survival(X1, A, B)
+    Else
+        V1 = K_STATS_Beta_Cumulative(X1, A, B)
+        V2 = K_STATS_Beta_Cumulative(X2, A, B)
+        V3 = K_STATS_Beta_Cumulative(X3, A, B)
+    End If
+    RecordResult "Beta order " & Label, _
+        (V1 - V2 <= 0.00000000000002 * V2 And V2 - V3 <= 0.00000000000002 * V3)
 End Sub
 
 Private Sub Test_CN_ExponentialDensity()

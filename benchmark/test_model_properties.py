@@ -8,7 +8,8 @@ Negative and positive fixtures of check_model_properties.py (#332).
      than the distance between random points can show, is found by the Doubles
      on either side of it.
      So are two defects the library itself had: the jump at |t| = 8 until
-     #213, and the lost residual of the Normal inverse until #629.
+     #213, and the lost residual of the Normal inverse until #629. The balanced
+     Beta errors until #626 are the finding of fixture 6.
   3. Reproducers: a failure shrinks to short arguments that still fail, and
      promote_grid_rows.py appends its rows to a copy of the main grid without
      changing any other row.
@@ -363,20 +364,33 @@ def reports(entry_, functions=None):
 
 check(reports(dict(finding, points={"Beta_Survival": [[0.5, 3.0, 3.0]]})) == ["no longer fails"],
       "a listed point that passes is not reported")
-for live in CONFIG["open_findings"]:
-    check(reports(live) == [], f"open finding #{live['issue']} has points that pass or outgrow it")
+# The finding #626 closed, with the route it was about: a pair only from A + B = 1E5.
+CLOSED_626 = {"issue": 626, "check": "reference", "functions": ["Beta_Cumulative", "Beta_Survival"],
+              "regimes": ["balanced"], "domain": {"parameter_sum": [2e4, 1e5]}, "limit": {"relative": 3e-13},
+              "points": {"Beta_Cumulative": [[0.16230268996005714, 12834.544768291387, 66254.12196425539],
+                                             [0.8727732189982099, 78907.67581707962, 11208.044405353097]],
+                         "Beta_Survival": [[0.16230268996005714, 12834.544768291387, 66254.12196425539],
+                                           [0.3820448870966016, 33838.79689125944, 55819.978481740545]]}}
+BEFORE_626 = {"Beta_Cumulative": lambda x, a, b: M.BM.beta_regularized(x, 1.0 - x, a, b, pair=a + b >= 1e5),
+              "Beta_Survival": lambda x, a, b: M.BM.beta_regularized(1.0 - x, x, b, a, pair=a + b >= 1e5)}
+check(reports(CLOSED_626) == ["no longer fails"] * 4, "a point of #626 fails again")
+check(all(f["issue"] != 626 for f in CONFIG["open_findings"]), "#626 is still listed as open")
+for live, source in [(f, {}) for f in CONFIG["open_findings"]] + [(CLOSED_626, BEFORE_626)]:
+    check(reports(live, source) == [], f"finding #{live['issue']} has points that pass or outgrow it")
     name = live["functions"][0]
+    port = source.get(name) or M.model_of(name)
+    at = len(live["points"][name])
     # The points hold the limit whatever the seed samples.
     for factor in (1 - 1e-8, 1 + 1e-8):
-        worse = {name: lambda *a, f=M.model_of(name), k=factor: f(*a) * k}
-        check(reports(live, worse) == ["not covered by the entry"] * len(live["points"][name]),
-              f"a point of open finding #{live['issue']} may grow beyond its limit")
-    check(set(reports(live, {name: lambda *a: 0.25})) == {"not covered by the entry"},
-          f"a point of open finding #{live['issue']} may take any value")
-    check(set(reports(dict(live, limit={k: v / 1e6 for k, v in live["limit"].items()}))) == {"not covered by the entry"},
-          f"the limit of open finding #{live['issue']} is not asked of its points")
-    check("not covered by the entry" in reports(dict(live, domain={k: [-2.0, -1.0] for k in live["domain"]})),
-          f"the points of open finding #{live['issue']} may lie outside its domain")
+        worse = dict(source, **{name: lambda *a, f=port, k=factor: f(*a) * k})
+        check(reports(live, worse) == ["not covered by the entry"] * at,
+              f"a point of finding #{live['issue']} may grow beyond its limit")
+    check(reports(live, dict(source, **{name: lambda *a: 0.25})) == ["not covered by the entry"] * at,
+          f"a point of finding #{live['issue']} may take any value")
+    check(set(reports(dict(live, limit={k: v / 1e6 for k, v in live["limit"].items()}), source))
+          == {"not covered by the entry"}, f"the limit of finding #{live['issue']} is not asked of its points")
+    check("not covered by the entry" in reports(dict(live, domain={k: [-2.0, -1.0] for k in live["domain"]}), source),
+          f"the points of finding #{live['issue']} may lie outside its domain")
 
 # 7. Configuration -------------------------------------------------------------
 check(C.config_problems(CONFIG) == [], f"the configuration is refused: {C.config_problems(CONFIG)}")

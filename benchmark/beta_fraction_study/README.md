@@ -1,7 +1,7 @@
 # The incomplete beta below A + B = 1E5: fraction, factor and adaptive precision (#626)
 
-**Status (2027-01-02): measured once in Excel, thresholds chosen.** The
-library is corrected next. `PREREGISTRATION.md` holds the method,
+**Status (2027-01-02): thresholds chosen on a first Excel wave, library
+corrected.** The second wave, which the rules judge, is next. `PREREGISTRATION.md` holds the method,
 `AMENDMENT_1.md` the choice and where it departs from the procedure.
 
 The balanced Beta contracts publish 1E-13 relative. Below the pair route of

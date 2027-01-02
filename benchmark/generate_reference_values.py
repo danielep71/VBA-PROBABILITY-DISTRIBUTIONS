@@ -47,6 +47,7 @@ Full reconstruction and byte-stable regeneration of the grid belong to #32.
 import argparse
 import csv
 import datetime as _dt
+import json
 import os
 import sys
 
@@ -1017,6 +1018,40 @@ _NORMAL_INV_NEAR_ONE = [(mp.mpf(v), regime) for v, regime in (
     (0.9999999999999999, "deep_tail"))]         # the largest Double below 1
 
 
+# Balanced Beta tails of #626, as the Doubles the exporter passes: next to the
+# change of orientation of the continued fraction, at the largest Double below
+# one, and below the range of the pair logarithm. The 30 further points of the
+# issue are read from beta_fraction_study/regression_cases.json.
+_BETA_626 = (
+    ("Beta_Survival", 0.16230268996005714, 12834.544768291387, 66254.12196425539),
+    ("Beta_Cumulative", 0.16230268996005714, 12834.544768291387, 66254.12196425539),
+    ("Beta_Survival", 0.3820448870966016, 33838.79689125944, 55819.978481740545),
+    ("Beta_Cumulative", 0.8727732189982099, 78907.67581707962, 11208.044405353097),
+    ("Beta_Survival", 0.10737504133764049, 10255.645455483831, 85264.09230019702),
+    ("Beta_Cumulative", 0.12204755904881903, 12204.0, 87795.99999999999),
+    ("Beta_Cumulative", 0.12204755904881905, 12204.0, 87795.99999999999),
+    ("Beta_Survival", 0.12204755904881903, 12204.0, 87795.99999999999),
+    ("Beta_Survival", 0.12204755904881905, 12204.0, 87795.99999999999),
+    ("Beta_Survival", 0.9999999999999999, 39.7683424382, 18.695954),
+    ("Beta_Survival", 0.9999999999999999, 60.0, 20.0),
+    ("Beta_Survival", 0.9999999999999999, 60.0, 19.0),
+    ("Beta_Survival", 0.9999999999999999, 60.44280576410725, 16.361555280575804),
+    ("Beta_Survival", 0.9999999999999991, 60.0, 20.0),
+    ("Beta_Cumulative", 1e-134, 1.9542237997443874, 2.91620488876556),
+    ("Beta_Cumulative", 1e-250, 1.1, 0.75),
+    ("Beta_Cumulative", 1e-102, 2.75, 9.5))
+
+
+def _beta_626_points():
+    """(function, x, a, b) of every point of #626."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "beta_fraction_study",
+                        "regression_cases.json")
+    with open(path, encoding="utf-8") as f:
+        triples = json.load(f)["triples"]
+    return _BETA_626 + tuple((t["function"], float(c["x"]), float(t["A"]), float(t["B"]))
+                             for t in triples for c in t["cases"])
+
+
 # Quantiles solved at the exact binary64 arguments. The constants written here
 # before #349 were solved at the decimal spellings and missed the committed
 # references by up to 2.2E-13 relative; a 90-digit check puts the committed
@@ -1314,6 +1349,7 @@ def build_gamma_inverse_scale_rows():
 #   at these df costs minutes per row.
 # ===========================================================================
 from _ibeta import f_cdf as _cf_f_cdf, f_sf as _cf_f_sf  # noqa: E402
+from _ibeta import ibeta as _cf_ibeta, ibeta_upper as _cf_ibeta_upper  # noqa: E402
 
 _ENV_CHI_DF = [1e6, 1e7, 1e8]
 _ENV_T_DF = [1e6, 1e7, 1e8]
@@ -1587,6 +1623,11 @@ def build_rows():
         add("Beta_Density", "K_STATS_Beta_Density", (x, a, b), _beta_pdf(x, a, b))
         add("Beta_Cumulative", "K_STATS_Beta_Cumulative", (x, a, b), _beta_cdf(x, a, b))
         add("Beta_Survival", "K_STATS_Beta_Survival", (x, a, b), _beta_sf(x, a, b))
+    # Where the route in one Double passed the balanced guarantee (#626)
+    for function, x, a, b in _beta_626_points():
+        args = (mp.mpf(x), mp.mpf(a), mp.mpf(b))
+        add(function, "K_STATS_" + function, args,
+            (_cf_ibeta_upper if function == "Beta_Survival" else _cf_ibeta)(*args))
     for (pq, a, b) in [(mp.mpf("0.5"), mp.mpf(2), mp.mpf(2)), (mp.mpf("0.95"), mp.mpf(2), mp.mpf(5))]:
         add("Beta_InverseCumulative", "K_STATS_Beta_InverseCumulative", (pq, a, b), _beta_ppf(pq, a, b))
     for (a, b) in [(mp.mpf(2), mp.mpf(3)), (mp.mpf(5), mp.mpf(2))]:
