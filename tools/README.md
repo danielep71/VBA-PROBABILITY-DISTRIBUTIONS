@@ -28,6 +28,7 @@ registered in [`benchmark/verification_depth.json`](../benchmark/verification_de
 | `probe_actionlint.py` | Proves that an actionlint command passes a valid workflow and rejects an invalid one |
 | `check_links.py` | Relative links and anchors in every tracked Markdown file (offline); external links with `--external` ([Markdown links](#markdown-links)) |
 | `check_doc_commands.py` | Every Python command cited in a tracked Markdown file runs a tracked script, and every option it cites is one the script's argparse parser defines, read from the source without running it (#293); exceptions, each with a reason, are in [`doc_commands_exclusions.json`](doc_commands_exclusions.json); tested by `tests/test_check_doc_commands.py` |
+| `check_studies.py` | Every study folder of `benchmark/` has an entry in [`studies.json`](../benchmark/studies.json), with a tracked result file and a cited Excel run, and [`STUDIES.md`](../benchmark/STUDIES.md) is rendered from it (`--write`) (#294); tested by `tests/test_check_studies.py` |
 | `check_restated_counts.py` | Fails when `docs/*.md` restates a count held by a record, or when the evidence-rules tables of `CONTRIBUTING.md` and `docs/EXCEL_CERTIFICATION.md` differ (#328); tested by `tests/test_check_restated_counts.py` |
 | `traffic_alert.py` | Decides whether the daily traffic snapshot needs an alert issue and writes one that passes Issue triage; run by the alert job of `daily-traffic.yml` ([Traffic alerts](#traffic-alerts)) |
 | `link_check_exclusions.json` | Reviewed exclusions of `check_links.py`, each with its reason ([False reports](#false-reports)) |
@@ -68,6 +69,7 @@ It works on the repository that contains it, from any directory. It runs:
 | `release-bundle-self-test` | `.github/scripts/build_release_bundle.py --self-test` |
 | `markdown-links` | `check_links.py`: relative links and anchors in every tracked Markdown file |
 | `doc-commands` | `check_doc_commands.py`: the commands cited in every tracked Markdown file |
+| `study-index` | `check_studies.py`: every study folder of `benchmark/` is in the generated index |
 | `restated-counts` | `check_restated_counts.py`: no record-held count copied into `docs/*.md` |
 | `python-tests` | `python -m unittest discover -s tests`: every Python test under `tests/` |
 | `ruff` | `python -m ruff check .`, restricted by [`ruff.toml`](../ruff.toml) to syntax errors and pyflakes rules |

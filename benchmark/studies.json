@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "description": "Every study folder of benchmark/, one entry each (#294). Edit this file, then run tools/check_studies.py --write to rebuild STUDIES.md. The values of status and excel_run are explained there.",
+  "studies": [
+    {
+      "study": "beta_balanced_survival",
+      "issues": [
+        163
+      ],
+      "scope": "Survival of Beta at balanced shapes",
+      "status": "measurement",
+      "excel_run": "42210983927",
+      "result": "beta_balanced_survival/README.md"
+    },
+    {
+      "study": "beta_f_unbalanced",
+      "issues": [],
+      "scope": "Beta and F: cumulative, survival and inverse at unbalanced shapes",
+      "status": "contracts",
+      "excel_run": "not recorded",
+      "result": "beta_f_unbalanced/README.md"
+    },
+    {
+      "study": "beta_fraction_study",
+      "issues": [
+        626
+      ],
+      "scope": "Incomplete beta below A + B = 1E5: Beta, F, Student t, Binomial and Negative Binomial tails",
+      "status": "accepted with exceptions",
+      "excel_run": "53298949179",
+      "result": "beta_fraction_study/RESULT.md"
+    },
+    {
+      "study": "beta_inverse_one_step_polish",
+      "issues": [
+        518
+      ],
+      "scope": "Beta inverse at small shapes, third attempt",
+      "status": "adopted",
+      "excel_run": "47559751839",
+      "result": "beta_inverse_one_step_polish/RESULT.md"
+    },
+    {
+      "study": "beta_inverse_pair_polish",
+      "issues": [
+        518
+      ],
+      "scope": "Beta inverse at small shapes, second attempt",
+      "status": "rejected",
+      "excel_run": "47530723432",
+      "result": "beta_inverse_pair_polish/RESULT.md"
+    },
+    {
+      "study": "beta_inverse_small_shape_fix",
+      "issues": [
+        518
+      ],
+      "scope": "Beta inverse at small shapes, first attempt",
+      "status": "rejected",
+      "excel_run": "47396998424",
+      "result": "beta_inverse_small_shape_fix/RESULT.md"
+    },
+    {
+      "study": "beta_inverse_tiny_shape_study",
+      "issues": [
+        518
+      ],
+      "scope": "Beta inverse at small shapes: diagnosis",
+      "status": "measurement",
+      "excel_run": "47311634223",
+      "result": "beta_inverse_tiny_shape_study/RESULT.md"
+    },
+    {
+      "study": "beta_inverse_tiny_tail_correction",
+      "issues": [
+        361
+      ],
+      "scope": "Beta inverse at very small probabilities: correction",
+      "status": "adopted",
+      "excel_run": "48657982649",
+      "result": "beta_inverse_tiny_tail_correction/RESULTS.md"
+    },
+    {
+      "study": "beta_inverse_tiny_tail_regime",
+      "issues": [
+        361
+      ],
+      "scope": "Beta inverse at very small probabilities: measurement",
+      "status": "measurement",
+      "excel_run": "48634104755",
+      "result": "beta_inverse_tiny_tail_regime/RESULTS.md"
+    },
+    {
+      "study": "beta_large_shape_pair_study",
+      "issues": [
+        495
+      ],
+      "scope": "Incomplete beta from A + B = 1E5: Beta, F and the discrete tails built on it",
+      "status": "adopted",
+      "excel_run": "46486516286",
+      "result": "beta_large_shape_pair_study/RESULT.md"
+    },
+    {
+      "study": "beta_prefactor_study",
+      "issues": [
+        175
+      ],
+      "scope": "Prefactor of the incomplete beta and far Loader deviance",
+      "status": "adopted",
+      "excel_run": "45789721558",
+      "result": "beta_prefactor_study/RESULT_2.md"
+    },
+    {
+      "study": "cdf_large_shape",
+      "issues": [],
+      "scope": "Incomplete gamma and beta kernels at large shapes",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "cdf_large_shape/README.md"
+    },
+    {
+      "study": "chisq_reference_study",
+      "issues": [
+        22
+      ],
+      "scope": "Reference values of the Chi-square inverse at large degrees of freedom",
+      "status": "references",
+      "excel_run": "none",
+      "result": "chisq_reference_study/README.md"
+    },
+    {
+      "study": "delta_seam_study",
+      "issues": [],
+      "scope": "`PROB_LogGammaDelta` and the two regimes of `PROB_LogBeta`",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "delta_seam_study/README.md"
+    },
+    {
+      "study": "density_helpers",
+      "issues": [],
+      "scope": "Chi-square and F densities, Normal interval probability, Lognormal parameters from mean and deviation",
+      "status": "contracts",
+      "excel_run": "renewed",
+      "result": "density_helpers/README.md"
+    },
+    {
+      "study": "density_large_shape",
+      "issues": [],
+      "scope": "Gamma, Chi-square, Beta and F densities at large shapes",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "density_large_shape/density_large_shape_grid.csv"
+    },
+    {
+      "study": "density_pair_study",
+      "issues": [
+        501
+      ],
+      "scope": "Beta, F and Student t densities",
+      "status": "adopted",
+      "excel_run": "45848441378",
+      "result": "density_pair_study/RESULT.md"
+    },
+    {
+      "study": "deviance_pair_study",
+      "issues": [
+        498
+      ],
+      "scope": "Loader deviance: densities and mass functions far from the mean",
+      "status": "adopted",
+      "excel_run": "45822509492",
+      "result": "deviance_pair_study/RESULT.md"
+    },
+    {
+      "study": "envelope_probe",
+      "issues": [
+        3
+      ],
+      "scope": "Student t, Chi-square and F: limits on the degrees of freedom, forward functions",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "envelope_probe/README.md"
+    },
+    {
+      "study": "error_behavior",
+      "issues": [
+        331
+      ],
+      "scope": "Every public function: what it returns on bad input",
+      "status": "maintained",
+      "excel_run": "43967812085",
+      "result": "error_behavior/README.md"
+    },
+    {
+      "study": "excel_comparison",
+      "issues": [],
+      "scope": "Excel, the library and SciPy on 29 cases",
+      "status": "superseded",
+      "excel_run": "not recorded",
+      "result": "excel_comparison/README.md"
+    },
+    {
+      "study": "excel_function_map",
+      "issues": [
+        330,
+        493
+      ],
+      "scope": "Excel's distribution functions against the library's: the map and the accuracy floor",
+      "status": "maintained",
+      "excel_run": "renewed",
+      "result": "excel_function_map/floor_results.json"
+    },
+    {
+      "study": "expm1_saturation",
+      "issues": [],
+      "scope": "`PROB_Expm1` where the exponential is subnormal",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "expm1_saturation/README.md"
+    },
+    {
+      "study": "f_envelope",
+      "issues": [],
+      "scope": "F cumulative and survival: where accuracy degraded before the prefactor repair",
+      "status": "superseded",
+      "excel_run": "not recorded",
+      "result": "f_envelope/README.md"
+    },
+    {
+      "study": "f_inverse_large_df_study",
+      "issues": [
+        35,
+        359
+      ],
+      "scope": "Beta and F inverses at unbalanced shapes: pair reconstruction, then its cost",
+      "status": "accepted with exceptions",
+      "excel_run": "43920764675",
+      "result": "f_inverse_large_df_study/cost/RESULT.md"
+    },
+    {
+      "study": "gamma_cache_study",
+      "issues": [
+        307
+      ],
+      "scope": "Cache of the two-Double LogGamma behind the Gamma kernel",
+      "status": "adopted",
+      "excel_run": "43021836536",
+      "result": "gamma_cache_study/RESULT.md"
+    },
+    {
+      "study": "gamma_call_profile",
+      "issues": [
+        348
+      ],
+      "scope": "Time of a public Gamma call and of the Gamma inverse solver",
+      "status": "measurement",
+      "excel_run": "43938463084",
+      "result": "gamma_call_profile/README.md"
+    },
+    {
+      "study": "gamma_cf_study",
+      "issues": [
+        26
+      ],
+      "scope": "Continued fraction of the incomplete gamma: Gamma, Chi-square and Poisson tails",
+      "status": "adopted",
+      "excel_run": "42679149964",
+      "result": "gamma_cf_study/MAIN_GRID_PROMOTION.md"
+    },
+    {
+      "study": "gamma_inverse_scale_study",
+      "issues": [
+        14
+      ],
+      "scope": "Gamma and Chi-square inverses where the unit-scale quantile is below the Double range",
+      "status": "adopted",
+      "excel_run": "43592089271",
+      "result": "gamma_inverse_scale_study/RESULT_2.md"
+    },
+    {
+      "study": "gamma_lower_q",
+      "issues": [
+        24
+      ],
+      "scope": "Survival of Gamma below the branch seam",
+      "status": "adopted",
+      "excel_run": "42702557548",
+      "result": "gamma_lower_q/README.md"
+    },
+    {
+      "study": "gamma_recurrence_study",
+      "issues": [
+        307
+      ],
+      "scope": "Gamma kernel: reuse of recurrence terms, for speed",
+      "status": "rejected",
+      "excel_run": "43048952341",
+      "result": "gamma_recurrence_study/RESULT.md"
+    },
+    {
+      "study": "gamma_route_study",
+      "issues": [
+        307,
+        314
+      ],
+      "scope": "Gamma kernel: where the fast route in one Double is enough",
+      "status": "adopted",
+      "excel_run": "43569839650",
+      "result": "gamma_route_study/HOLDOUT_ROUTE_RESULT.md"
+    },
+    {
+      "study": "gamma_series_small_shape",
+      "issues": [
+        23
+      ],
+      "scope": "Prefactor of the incomplete-gamma series at small shapes",
+      "status": "adopted",
+      "excel_run": "42422488108",
+      "result": "gamma_series_small_shape/COMPLETION_RESULT.md"
+    },
+    {
+      "study": "harness_timing",
+      "issues": [
+        298,
+        307
+      ],
+      "scope": "Time of the VBA suite and of the Gamma kernel",
+      "status": "measurement",
+      "excel_run": "43017348872",
+      "result": "harness_timing/README.md"
+    },
+    {
+      "study": "holdout",
+      "issues": [],
+      "scope": "Independent holdout of the accuracy contracts",
+      "status": "holdout",
+      "excel_run": "renewed",
+      "result": "holdout/holdout_summary.md"
+    },
+    {
+      "study": "holdout_older",
+      "issues": [],
+      "scope": "Independent holdout of the families that predate the first one",
+      "status": "holdout",
+      "excel_run": "renewed",
+      "result": "holdout_older/holdout_older_summary.md"
+    },
+    {
+      "study": "hypergeometric_pair_study",
+      "issues": [
+        496
+      ],
+      "scope": "Hypergeometric mass function, and the tails anchored on it",
+      "status": "adopted",
+      "excel_run": "45873953950",
+      "result": "hypergeometric_pair_study/RESULT.md"
+    },
+    {
+      "study": "inverse_probe",
+      "issues": [],
+      "scope": "Student t, Chi-square and F: limits on the degrees of freedom, inverses",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "inverse_probe/README.md"
+    },
+    {
+      "study": "kernel_profile",
+      "issues": [
+        307
+      ],
+      "scope": "Procedure of the Gamma kernel profile",
+      "status": "measurement",
+      "excel_run": "43017348872",
+      "result": "harness_timing/DD_KERNEL_PROFILE.md"
+    },
+    {
+      "study": "logbeta_study",
+      "issues": [],
+      "scope": "`PROB_LogBeta` at unbalanced arguments",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "logbeta_study/README.md"
+    },
+    {
+      "study": "loggamma1p_study",
+      "issues": [
+        12
+      ],
+      "scope": "`PROB_TryLogGamma1p`",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "loggamma1p_study/README.md"
+    },
+    {
+      "study": "loggamma_regimes_study",
+      "issues": [
+        12,
+        15
+      ],
+      "scope": "`PROB_LogGamma` by regime",
+      "status": "contracts",
+      "excel_run": "not recorded",
+      "result": "loggamma_regimes_study/README.md"
+    },
+    {
+      "study": "negative_binomial_pair_study",
+      "issues": [
+        504
+      ],
+      "scope": "Negative Binomial and Geometric mass functions",
+      "status": "adopted",
+      "excel_run": "45888759918",
+      "result": "negative_binomial_pair_study/RESULT.md"
+    },
+    {
+      "study": "normal_tail_study",
+      "issues": [
+        72
+      ],
+      "scope": "Upper tail of the Normal family",
+      "status": "adopted",
+      "excel_run": "42231334906",
+      "result": "normal_tail_study/README.md"
+    },
+    {
+      "study": "observation_sets",
+      "issues": [
+        499
+      ],
+      "scope": "Observation sets that the export workflow does not renew",
+      "status": "maintained",
+      "excel_run": "none",
+      "result": "observation_sets/INVENTORY.md"
+    },
+    {
+      "study": "pair_gate_study",
+      "issues": [
+        513
+      ],
+      "scope": "Densities and mass functions: when the pair route is taken",
+      "status": "adopted",
+      "excel_run": "46702659424",
+      "result": "pair_gate_study/RESULT.md"
+    },
+    {
+      "study": "pair_route_cost",
+      "issues": [
+        365,
+        495,
+        496,
+        498,
+        501,
+        504
+      ],
+      "scope": "Cost per call of the pair routes",
+      "status": "measurement",
+      "excel_run": "renewed",
+      "result": "pair_route_cost/RESULT.md"
+    },
+    {
+      "study": "positive_ratio_subnormal",
+      "issues": [
+        13
+      ],
+      "scope": "Gamma and Chi-square where the scaled argument is subnormal",
+      "status": "adopted",
+      "excel_run": "43499940834",
+      "result": "positive_ratio_subnormal/AMENDMENT_1_RESULT.md"
+    },
+    {
+      "study": "reference_oracle_migration",
+      "issues": [],
+      "scope": "How the log-gamma references are built",
+      "status": "references",
+      "excel_run": "none",
+      "result": "reference_oracle_migration/README.md"
+    },
+    {
+      "study": "stirling_overflow_probe",
+      "issues": [],
+      "scope": "`PROB_StirlingError` at very small arguments",
+      "status": "adopted",
+      "excel_run": "not recorded",
+      "result": "stirling_overflow_probe/README.md"
+    },
+    {
+      "study": "student_t_far_tail_study",
+      "issues": [
+        365
+      ],
+      "scope": "Student t tail beyond |t| = 16, below 1E5 degrees of freedom",
+      "status": "adopted",
+      "excel_run": "46174349334",
+      "result": "student_t_far_tail_study/RESULT.md"
+    },
+    {
+      "study": "student_t_large_df_study",
+      "issues": [
+        34,
+        213,
+        365
+      ],
+      "scope": "Student t tails and inverse at large degrees of freedom",
+      "status": "adopted",
+      "excel_run": "45625806466",
+      "result": "student_t_large_df_study/BELOW1E5_RESULT.md"
+    },
+    {
+      "study": "survival_boundary",
+      "issues": [],
+      "scope": "Normal, Lognormal and standard normal survival: relative error along the tail",
+      "status": "contracts",
+      "excel_run": "42231334906",
+      "result": "survival_boundary/survival_boundary_summary.md"
+    },
+    {
+      "study": "t_density_large_df",
+      "issues": [],
+      "scope": "Student t density at large degrees of freedom",
+      "status": "contracts",
+      "excel_run": "not recorded",
+      "result": "t_density_large_df/README.md"
+    },
+    {
+      "study": "tchi_large_df",
+      "issues": [],
+      "scope": "Student t and Chi-square at degrees of freedom around and above the current limit",
+      "status": "measurement",
+      "excel_run": "renewed",
+      "result": "tchi_large_df/README.md"
+    }
+  ]
+}

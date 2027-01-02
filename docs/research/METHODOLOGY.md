@@ -1,6 +1,6 @@
 # Methodology for evaluating numerical research
 
-[Research index](README.md) · [Bibliography](BIBLIOGRAPHY.md)
+[Research index](README.md) · [Bibliography](BIBLIOGRAPHY.md) · [Methodology guide of the project](../methodology/README.md)
 
 This protocol complements existing repository requirements. It does not amend a
 frozen study, waive a release gate or retroactively preregister observed results.

@@ -2,6 +2,8 @@
 
 `benchmark/verification_depth.json` is the v1.0.0 inventory of controls whose behavior can block or certify release evidence. It exists to prevent a false-green assurance layer: a checker is not considered adequately protected merely because it exists or because its current input happens to pass.
 
+The [methodology guide](methodology/README.md) gives the whole picture: how references, contracts, evidence and studies fit together. This page covers the controls.
+
 ## Required proof
 
 Every inventoried control records:

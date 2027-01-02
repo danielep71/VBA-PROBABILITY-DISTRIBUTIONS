@@ -97,6 +97,10 @@ Use only the categories needed by a release.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/methodology/README.md`, one guide to how references, accuracy contracts, evidence and studies work, with links to the pages that hold each rule (#294). It states three rules that were applied but not written in one place: when a holdout may be used again, when a prediction is falsified, and who can accept an exception to a registered rule. `benchmark/STUDIES.md` lists every study folder with its issue, scope, status, Excel run and result; it is generated from `benchmark/studies.json`, and the static check `tools/check_studies.py` fails when a folder is missing.
+
 ### Changed
 
 - After the publication of v1.0.1 on 2026-12-25 (#591): the project webpage links the v1.0.1 release, its demo workbook and its user manual PDF, states the known layout issue of the demo (#595) and drops the "in preparation" notice (#252); `SECURITY.md` gives the publication date; the acceptance record of the release file, `examples/demo/reference/excel-acceptance-2026-12-25.json` (#262), is linked from the demo README. The changelog section of v1.0.1 keeps the date 2027-01-15 fixed before tagging, since a tagged release is not edited.
