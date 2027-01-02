@@ -64,6 +64,7 @@ commands = (
     ("test_sync_study_copies.py",),
     ("beta_prefactor_study/test_prefactor.py",),
     ("beta_prefactor_study/test_prefactor2.py",),
+    ("beta_prefactor_study/test_prefactor_cost.py",),
     ("deviance_pair_study/test_pair.py",),
     ("density_pair_study/test_density.py",),
     ("hypergeometric_pair_study/test_hyper.py",),

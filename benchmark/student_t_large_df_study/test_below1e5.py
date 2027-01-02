@@ -1,4 +1,5 @@
 """#365: tests of the below-1E5 study's tools. The rules are tested on rows made up here."""
+import json
 import math
 import os
 import sys
@@ -93,6 +94,37 @@ class Rules(unittest.TestCase):
 
     def test_g5_numbers(self):
         self.assertTrue(any(f.startswith("G5") for f in self.failures(blank=True)))
+
+
+def pair(t, library, excel):
+    return [row("StudentT_Survival", t, 100.0, 1.0, library, B.EXCEL),
+            row(B.EXCEL_FUNCTION, t, 100.0, 1.0, excel, B.EXCEL)]
+
+
+class AgainstExcel(unittest.TestCase):
+    def test_the_floor_is_the_one_of_the_contribution_guide(self):
+        with open(os.path.join(HERE, "..", "..", "CONTRIBUTING.md"), encoding="utf-8") as f:
+            self.assertIn(f"{B.FLOOR:.0E}", f.read())
+
+    def test_a_point_between_the_two_floors_is_listed_and_not_inferior(self):
+        rows = pair(1.0, 1.0 + 1e-13, 1.0) + pair(2.0, 1.0 + 1e-15, 1.0) + pair(3.0, 1.0, 1.0 + 1e-13)
+        blank, result = B.comparison(rows)
+        self.assertEqual(blank, [])
+        self.assertEqual((result["excel_closer"], result["closer_above_former_floor"],
+                          result["library_inferior"]), (2, 1, 0))
+
+    def test_a_point_above_the_floor_is_inferior_only_where_excel_is_closer(self):
+        rows = pair(1.0, 1.0 + 1e-11, 1.0) + pair(2.0, 1.0 + 1e-11, 1.0 + 1e-10)
+        self.assertEqual(B.comparison(rows)[1]["library_inferior"], 1)
+
+    def test_a_blank_pair_stops_the_comparison(self):
+        self.assertEqual(B.comparison(pair(1.0, None, 1.0)), ([(1.0, 100.0)], None))
+
+    def test_the_committed_result_follows_the_grid_and_finds_no_inferior_point(self):
+        with open(B.EXCEL_OUT, encoding="utf-8") as f:
+            committed = json.load(f)
+        self.assertEqual(committed, json.loads(json.dumps(B.comparison(B.grid_rows(B.EXCEL))[1])))
+        self.assertEqual(committed["library_inferior"], 0)
 
 
 if __name__ == "__main__":

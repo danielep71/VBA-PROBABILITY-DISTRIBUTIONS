@@ -7,7 +7,8 @@ Option Explicit
 '------------------------------------------------------------------------------
 ' PURPOSE
 '   Measures, in Excel, the candidates for the incomplete beta below
-'   A + B = 1E5 (#626): the value and the time per call of each
+'   A + B = 1E5 (#626): the value and the time per call of each. Times also
+'   the factor of before and after #175 beside the library (#603)
 '
 ' WHY THIS EXISTS
 '   The continued fraction and the common factor lose digits separately.
@@ -24,6 +25,8 @@ Option Explicit
 ' BEHAVIOR
 '   - Export_BetaFractionVariants fills the value of each candidate
 '   - Export_BetaFractionKernelCost fills the time per call of each candidate
+'   - Export_BetaPrefactorCost fills the time per call and the value of the
+'     literal factor, the Loader factor and the library (#603)
 '
 ' ERROR POLICY
 '   The exports report a failure in a message and leave the grid as found
@@ -31,8 +34,8 @@ Option Explicit
 ' DEPENDENCIES
 '   The public kernels PROB_TryBetaRegularized, PROB_TryBetaLogPdf,
 '   PROB_TryBetaContinuedFraction, PROB_TryBetaDensityPair,
-'   PROB_StirlingError, PROB_TryExp, the constants PROB_MACH_EPS and
-'   PROB_HALF_LOG_TWO_PI; K_STATS_Beta_Cumulative and
+'   PROB_StirlingError, PROB_LogBeta, PROB_TryExp, the constants PROB_MACH_EPS
+'   and PROB_HALF_LOG_TWO_PI; K_STATS_Beta_Cumulative and
 '   K_STATS_Beta_Survival; kernel32 for the clock
 '
 ' NOTES
@@ -86,6 +89,8 @@ Option Explicit
     Private Const BFV_BOTH            As Long    = 5                     'The careful factor and the new fraction
     Private Const BFV_LENTZ           As Long    = 6                     'As BFV_BOTH, the fraction in Lentz's form
     Private Const BFV_PAIR            As Long    = 7                     'The factor as a pair of Doubles and the new fraction
+    Private Const BFV_LITERAL         As Long    = 8                     'The route of before #175: literal factor, fraction of before
+    Private Const BFV_LOADER          As Long    = 9                     'The route of #175: Loader factor, fraction of before
 
 
 Public Sub Export_BetaFractionVariants()
@@ -218,6 +223,73 @@ Public Sub Export_BetaFractionKernelCost()
 
 End Sub
 
+Public Sub Export_BetaPrefactorCost()
+
+'
+'------------------------------------------------------------------------------
+'                   EXPORT THE TIMES OF THE COMMON FACTOR
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Fills the measurement columns of
+'   beta_prefactor_cost_grid.csv
+'
+' WHY THIS EXISTS
+'   The repair of #175 was accepted on its accuracy alone. The two factors and
+'   the library are timed here in one run, so the cost of that repair is
+'   measured without the difference between two runs (#603)
+'
+' INPUTS
+'   None
+'
+' RETURNS
+'   Nothing
+'
+' BEHAVIOR
+'   - Locates the grid beside the workbook, or asks for it
+'   - Measures every row through ExportFile
+'   - Reports the number of rows written
+'
+' ERROR POLICY
+'   ExportFile reports a failure itself and leaves the grid as found; this
+'   macro then stops without a message of its own
+'
+' DEPENDENCIES
+'   ExportFile
+'
+' NOTES
+'   ci/Export-ExcelGrids.ps1 runs it on the runner as the study export
+'   bpc_cost; benchmark/beta_prefactor_study/prefactor_cost.py reads the
+'   result
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Path                As String          'File written
+    Dim Filled              As Long            'Rows written, or -1
+
+'------------------------------------------------------------------------------
+' EXPORT THE GRID
+'------------------------------------------------------------------------------
+    'Measure every row of the grid
+        Filled = ExportFile("beta_prefactor_cost_grid.csv", _
+            "Beta prefactor cost", True, Path)
+    'Stop when the export failed or was cancelled
+        If Filled < 0 Then Exit Sub
+
+'------------------------------------------------------------------------------
+' REPORT
+'------------------------------------------------------------------------------
+    'Report the rows written
+        MsgBox "Beta prefactor cost complete: " & Filled & _
+            " observation(s) written to" & vbCrLf & Path, _
+            vbInformation, "Beta prefactor cost"
+
+End Sub
+
 Private Function ExportFile( _
     ByVal FileName As String, _
     ByVal Title As String, _
@@ -266,8 +338,8 @@ Private Function ExportFile( _
 ' NOTES
 '   Value grid: point_id, class, tail, a, b, x, reference, then the library
 '   and the six candidates. Cost grid: point_id, class, kernel, tail, a, b, x,
-'   calls, us_per_call, note. Arguments are written as the 16 digits of their
-'   bits
+'   calls, us_per_call, note; the prefactor cost grid has the value as an
+'   eleventh field. Arguments are written as the 16 digits of their bits
 '
 ' UPDATED
 '   2027-01-02
@@ -454,7 +526,7 @@ Private Sub ObserveTime( _
 '
 ' INPUTS
 '   Cols
-'     Fields of the row; the last three are set
+'     Fields of the row; those from calls on are set
 '
 ' RETURNS
 '   Nothing
@@ -464,12 +536,13 @@ Private Sub ObserveTime( _
 '   - The count doubles until a round takes BFV_MIN_SECONDS or reaches
 '     BFV_MAX_CALLS
 '   - BFV_ROUNDS rounds in all are timed at the final count
+'   - A row with an eleventh field also receives the bits of the value
 '
 ' ERROR POLICY
 '   Raises nothing of its own
 '
 ' DEPENDENCIES
-'   RunKernel, KernelCode, FromBits, Micro, QueryPerformanceCounter,
+'   RunKernel, KernelCode, FromBits, ToBits, Micro, QueryPerformanceCounter,
 '   QueryPerformanceFrequency
 '
 ' NOTES
@@ -553,6 +626,10 @@ Private Sub ObserveTime( _
         Cols(7) = CStr(N)
         Cols(8) = Micro(Best / N * 1000000#)
         Cols(9) = "ok=1"
+    'Write the value where the grid asks for it
+        If UBound(Cols) >= 10 Then
+            If Code = BFV_EMPTY Then Cols(10) = "NONE" Else Cols(10) = ToBits(Value)
+        End If
 
 End Sub
 
@@ -599,7 +676,7 @@ Private Function KernelCode( _
         Select Case KernelName
             Case "empty"
                 KernelCode = BFV_EMPTY
-            Case "old"
+            Case "old", "library"
                 KernelCode = BFV_OLD
             Case "fraction"
                 KernelCode = BFV_FRACTION
@@ -611,6 +688,10 @@ Private Function KernelCode( _
                 KernelCode = BFV_LENTZ
             Case "pair"
                 KernelCode = BFV_PAIR
+            Case "literal"
+                KernelCode = BFV_LITERAL
+            Case "loader"
+                KernelCode = BFV_LOADER
         End Select
 
 End Function
@@ -663,7 +744,7 @@ Private Function RunKernel( _
 '   Raises nothing of its own
 '
 ' DEPENDENCIES
-'   TryCandidate, PROB_TryBetaRegularized
+'   TryCandidate, TryPrefactorRoute, PROB_TryBetaRegularized
 '
 ' NOTES
 '   None
@@ -692,11 +773,144 @@ Private Function RunKernel( _
             Else
                 RunKernel = PROB_TryBetaRegularized(X, 1# - X, A, B, Result, FailMsg)
             End If
+        ElseIf Code >= BFV_LITERAL Then
+            If Upper Then
+                RunKernel = TryPrefactorRoute(Code = BFV_LOADER, 1# - X, X, B, A, Result)
+            Else
+                RunKernel = TryPrefactorRoute(Code = BFV_LOADER, X, 1# - X, A, B, Result)
+            End If
         ElseIf Upper Then
             RunKernel = TryCandidate(Code, 1# - X, X, B, A, Result)
         Else
             RunKernel = TryCandidate(Code, X, 1# - X, A, B, Result)
         End If
+
+End Function
+
+Private Function TryPrefactorRoute( _
+    ByVal UsesLoader As Boolean, _
+    ByVal X As Double, _
+    ByVal Y As Double, _
+    ByVal A As Double, _
+    ByVal B As Double, _
+    ByRef Result As Double) _
+    As Boolean
+'
+'------------------------------------------------------------------------------
+'                REGULARIZED INCOMPLETE BETA BEFORE OR AFTER #175
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Computes I_X(A, B) as the library did below A + B = 1000 before #175, or
+'   as it did from #175 to #626
+'
+' WHY THIS EXISTS
+'   The library no longer takes either route at most shapes, so the time of
+'   the two is measured on copies of its own steps (#603)
+'
+' INPUTS
+'   UsesLoader
+'     TRUE for the Loader factor of #175, FALSE for the literal factor
+'
+'   X
+'     Argument, strictly between zero and one
+'
+'   Y
+'     Its complement
+'
+'   A
+'     First shape
+'
+'   B
+'     Second shape
+'
+'   Result
+'     Receives the value
+'
+' RETURNS
+'   TRUE with Result set; FALSE where a kernel reports a failure
+'
+' BEHAVIOR
+'   - Forms the logarithm of X^A * Y^B / Beta(A, B) in the chosen form
+'   - Takes the fraction of before at X below the mean and at Y elsewhere
+'   - Clamps the value to the closed unit interval
+'
+' ERROR POLICY
+'   Raises nothing of its own
+'
+' DEPENDENCIES
+'   PROB_TryBetaLogPdf, PROB_LogBeta, PROB_TryExp,
+'   PROB_TryBetaContinuedFraction
+'
+' NOTES
+'   The steps are those of PROB_TryBetaRegularized from its common factor on.
+'   The four kernels it calls have the same statements as before #175, except
+'   that #175 also took one logarithm in the far deviance of
+'   PROB_TryBetaLogPdf
+'
+' UPDATED
+'   2027-01-02
+'------------------------------------------------------------------------------
+
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim LogBt               As Double          'Log of the common factor
+    Dim Bt                  As Double          'Common factor
+    Dim CFValue             As Double          'Continued-fraction value
+    Dim Value               As Double          'Working result
+    Dim FailMsg             As String          'Failure text of a kernel
+
+'------------------------------------------------------------------------------
+' HANDLE BOUNDARIES
+'------------------------------------------------------------------------------
+    'Return boundary values exactly
+        If X <= 0# Then
+            Result = 0#
+            TryPrefactorRoute = True
+            Exit Function
+        End If
+        If Y <= 0# Then
+            Result = 1#
+            TryPrefactorRoute = True
+            Exit Function
+        End If
+
+'------------------------------------------------------------------------------
+' COMPUTE THE COMMON FACTOR
+'------------------------------------------------------------------------------
+    'Form the logarithm by the Loader decomposition or literally
+        If UsesLoader Then
+            If Not PROB_TryBetaLogPdf(X, Y, A, B, Log(X), Log(Y), LogBt, FailMsg) Then
+                Exit Function
+            End If
+            LogBt = LogBt + Log(X) + Log(Y)
+        Else
+            LogBt = A * Log(X) + B * Log(Y) - PROB_LogBeta(A, B)
+        End If
+    'Exponentiate
+        If Not PROB_TryExp(LogBt, Bt) Then Exit Function
+
+'------------------------------------------------------------------------------
+' EVALUATE THE FRACTION
+'------------------------------------------------------------------------------
+    'Use the direct expansion where it converges, the reflected one elsewhere
+        If X < (A + 1#) / (A + B + 2#) Then
+            If Not PROB_TryBetaContinuedFraction(A, B, X, CFValue, FailMsg) Then Exit Function
+            Value = Bt * CFValue / A
+        Else
+            If Not PROB_TryBetaContinuedFraction(B, A, Y, CFValue, FailMsg) Then Exit Function
+            Value = 1# - Bt * CFValue / B
+        End If
+
+'------------------------------------------------------------------------------
+' RETURN VALUE
+'------------------------------------------------------------------------------
+    'Clamp to the closed unit interval
+        If Value < 0# Then Value = 0#
+        If Value > 1# Then Value = 1#
+    'Return the value and report success
+        Result = Value
+        TryPrefactorRoute = True
 
 End Function
 

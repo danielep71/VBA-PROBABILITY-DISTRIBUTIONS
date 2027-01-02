@@ -3,9 +3,11 @@
  "pairs": 140,
  "compared": 140,
  "excel_unusable": [],
- "floor": 1e-14,
+ "floor": 1e-12,
+ "former_floor": 1e-14,
  "excel_closer": 58,
- "library_inferior": 17,
+ "library_inferior": 0,
+ "closer_above_former_floor": 17,
  "library_worst": 4.895502906647635e-14,
  "excel_worst": 7.210646395462469e-13,
  "points": [

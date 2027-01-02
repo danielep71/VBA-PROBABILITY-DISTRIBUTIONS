@@ -51,7 +51,7 @@ $script:StudyGridNames = @(
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
     "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
     "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
-    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout", "bfv_variant", "bfv_cost", "xbf_holdout", "xbf_cost"
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout", "bfv_variant", "bfv_cost", "bpc_cost", "xbf_holdout", "xbf_cost"
 )
 
 function Get-StudyGridNames {
@@ -123,7 +123,7 @@ function Get-ExportGridSpec {
                      "xfm_examples", "erb_survey", "xfl_floor",
                      "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
                      "xdn_pair", "xhg_pair", "xnb_pair",
-                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout", "bfv_variant", "bfv_cost", "xbf_holdout", "xbf_cost")]
+                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout", "bfv_variant", "bfv_cost", "bpc_cost", "xbf_holdout", "xbf_cost")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -327,6 +327,12 @@ function Get-ExportGridSpec {
                 -FileName "beta_fraction_kernel_cost_grid.csv" `
                 -Exporter "M_STATS_PROBDIST_BFV.bas" -Macro "Export_BetaFractionKernelCost" `
                 -Columns 10 -KeyColumns 7 -SuccessPrefix "Beta fraction kernel cost complete: "
+        }
+        "bpc_cost" {
+            return New-GeneratedGridSpec -Folder "beta_fraction_study" -Name "bpc_cost" `
+                -FileName "beta_prefactor_cost_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_BFV.bas" -Macro "Export_BetaPrefactorCost" `
+                -Columns 11 -KeyColumns 7 -SuccessPrefix "Beta prefactor cost complete: "
         }
         "xbf_holdout" {
             return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbf_holdout" `

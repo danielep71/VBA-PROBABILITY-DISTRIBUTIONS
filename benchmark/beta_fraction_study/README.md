@@ -25,6 +25,7 @@ large logarithm formed in one Double.
 | `M_STATS_PROBDIST_BFV.bas` | the prototypes in VBA, outside the library: value and time of each candidate |
 | `beta_fraction_variant_grid.csv` | the library and six candidates at the same bits; study export `bfv_variant` |
 | `beta_fraction_kernel_cost_grid.csv` | the time per call of each candidate; study export `bfv_cost` |
+| `beta_prefactor_cost_grid.csv` | #603: the time per call and the value of the literal factor, the Loader factor and the library; study export `bpc_cost`, read by `../beta_prefactor_study/prefactor_cost.py` |
 | `../excel_function_map/beta_fraction_holdout_grid.csv` | public functions against Excel's own; study export `xbf_holdout` |
 | `../pair_route_cost/beta_fraction_cost_grid.csv` | the time per call of the public functions and inverses; study export `xbf_cost` |
 | `test_bf.py` | the model, the grids, the choice and each rule on made-up figures |

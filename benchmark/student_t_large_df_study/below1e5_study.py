@@ -41,7 +41,10 @@ regime "below1e5_excel" hold, at 12 integer df (Excel truncates df) and 12 t,
 the library's StudentT_Survival and Excel's own T.DIST.RT, written in the
 grid as the function Excel_T_DIST_RT, against the same reference. --compare
 lists every point where the library is inferior: Excel is closer to the
-reference and the library's error is above FLOOR.
+reference and the library's error is above FLOOR, 1E-12. Until 2026-12-01 the
+floor was 1E-14 (#513), and the first two comparisons in BELOW1E5_RESULT.md
+were counted against it. The points where Excel is closer and the library is
+above that former floor are still listed, as information and not as a finding.
 
     python below1e5_study.py --append            add the map rows, once (step 1)
     python below1e5_study.py --append-holdout    add the holdout and seam rows, once
@@ -95,7 +98,8 @@ EXCEL_OUT = os.path.join(HERE, "below1e5_excel.json")
 EXCEL_DF = (100.0, 316.0, 562.0, 1000.0, 1778.0, 1998.0, 1999.0, 2371.0, 5623.0, 10000.0,
             42170.0, 99999.0)
 EXCEL_T = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 8.0, 12.0, 16.0, 17.0, 24.0, 40.0)
-FLOOR = 1e-14            # CONTRIBUTING.md: a library error at or below it is never inferior
+FLOOR = 1e-12            # CONTRIBUTING.md: a library error at or below it is never inferior
+FORMER_FLOOR = 1e-14     # the floor until 2026-12-01 (#513); points above it are listed only
 FORWARD = 1e-13          # G1
 SEAM_STEP = 1e-13        # G3
 INVERSE = 1e-12          # G4, the inverse guarantee of #327
@@ -310,12 +314,8 @@ def check():
     return 0
 
 
-def compare():
-    """Library against Excel on the comparison rows; exit 0 when it is nowhere inferior."""
-    found = grid_rows(EXCEL)
-    if not found:
-        print("FAIL: the grid holds no comparison rows; run --append-excel")
-        return 1
+def comparison(found):
+    """(blank pairs, result) of the library against Excel on the comparison rows."""
     pairs = {}
     for r in found:
         side = "excel" if r["function"] == EXCEL_FUNCTION else "library"
@@ -335,30 +335,49 @@ def compare():
         points.append({"t": t, "df": df, "library_rel": seam.rel_error(lib, ref),
                        "excel_rel": seam.rel_error(xl, ref), "served": model.served(t, df)})
     if blank:
-        print(f"FAIL: {len(blank)} pair(s) hold no observation, first {blank[0]}: export the grid first")
-        return 1
+        return blank, None
     closer = [p for p in points if p["excel_rel"] < p["library_rel"]]
-    beyond = [p for p in closer if p["library_rel"] > FLOOR]
+    listed = [p for p in closer if p["library_rel"] > FORMER_FLOOR]
+    beyond = [p for p in listed if p["library_rel"] > FLOOR]
     result = {"issue": "#365", "pairs": len(pairs), "compared": len(points),
-              "excel_unusable": unusable, "floor": FLOOR,
+              "excel_unusable": unusable, "floor": FLOOR, "former_floor": FORMER_FLOOR,
               "excel_closer": len(closer), "library_inferior": len(beyond),
+              "closer_above_former_floor": len(listed),
               "library_worst": max(p["library_rel"] for p in points),
               "excel_worst": max(p["excel_rel"] for p in points), "points": points}
+    return [], result
+
+
+def compare():
+    """Library against Excel; write the result; exit 0 when the library is nowhere inferior."""
+    found = grid_rows(EXCEL)
+    if not found:
+        print("FAIL: the grid holds no comparison rows; run --append-excel")
+        return 1
+    blank, result = comparison(found)
+    if blank:
+        print(f"FAIL: {len(blank)} pair(s) hold no observation, first {blank[0]}: export the grid first")
+        return 1
     with open(EXCEL_OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(result, f, indent=1)
         f.write("\n")
-    print(f"  pairs                               {len(pairs)}, compared {len(points)}, "
-          f"Excel unusable {len(unusable)}")
+    print(f"  pairs                               {result['pairs']}, compared {result['compared']}, "
+          f"Excel unusable {len(result['excel_unusable'])}")
     print(f"  library worst                       {result['library_worst']:.3g}")
     print(f"  Excel worst                         {result['excel_worst']:.3g}")
-    print(f"  Excel closer                        {len(closer)}, library inferior {len(beyond)}")
-    for p in beyond:
-        print(f"    df = {p['df']:<8g} t = {p['t']:<5g} library {p['library_rel']:.3g}  "
-              f"Excel {p['excel_rel']:.3g}  served {p['served']}")
-    if beyond:
-        print(f"INFERIOR TO EXCEL at {len(beyond)} point(s)")
+    print(f"  Excel closer                        {result['excel_closer']}, library inferior "
+          f"{result['library_inferior']}")
+    print(f"  Excel closer, library above {FORMER_FLOOR:.0E}   {result['closer_above_former_floor']} "
+          f"(the floor until 2026-12-01; not a finding)")
+    for p in result["points"]:
+        if p["excel_rel"] < p["library_rel"] and p["library_rel"] > FORMER_FLOOR:
+            print(f"    df = {p['df']:<8g} t = {p['t']:<5g} library {p['library_rel']:.3g}  "
+                  f"Excel {p['excel_rel']:.3g}  "
+                  f"{'INFERIOR' if p['library_rel'] > FLOOR else 'at or below the floor'}")
+    if result["library_inferior"]:
+        print(f"INFERIOR TO EXCEL at {result['library_inferior']} point(s) (floor {FLOOR:.0E})")
         return 1
-    print(f"PASS: the library is nowhere inferior to Excel (floor {FLOOR:g})")
+    print(f"PASS: the library is nowhere inferior to Excel (floor {FLOOR:.0E})")
     return 0
 
 
