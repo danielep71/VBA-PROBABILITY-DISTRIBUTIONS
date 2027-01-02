@@ -38,10 +38,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_NAME = re.compile(rb"(?<![A-Za-z0-9-])(?:DESKTOP|LAPTOP|WIN)-[A-Z0-9]{7,15}(?![A-Za-z0-9])")
 # \Users\<name>, C:/Users/<name>, /c/Users/<name>, /Users/<name>, /home/<name>;
-# doubled separators too, as in a JSON string.
+# doubled separators too, as in a JSON string. The name runs to the next
+# separator, a dot or up to two spaces included: Public.Smith is not Public.
 USER_FOLDER = re.compile(
     rb"(?:(?:\\|\b[A-Za-z]:/|/[A-Za-z]/)[\\/]*(?i:users)|(?<![\w.~-])/(?:Users|home))[\\/]+"
-    rb"([^\\/\s\"'`<>|:*?%$(){}\[\].,;]+)")
+    rb"([^\\/\s\"'`<>|:*?%$(){}\[\].,;][^\\/\s\"'`<>|:*?]*(?:(?: [\w.-]+){1,2}(?=[\\/]))?)")
 # The shared Windows folder, the accounts of GitHub's hosted runners, and the
 # made-up name of the tests.
 NOT_PERSONAL = frozenset({b"public", b"runner", b"runneradmin", b"someone"})
@@ -64,7 +65,7 @@ def findings(data: bytes, denied: Sequence[bytes]) -> list[int]:
     # Without its zero bytes, UTF-16 text reads as ASCII.
     for number, line in enumerate(data.replace(b"\0", b"").split(b"\n"), 1):
         lowered = line.lower()
-        accounts = (found.group(1).lower() for found in USER_FOLDER.finditer(line))
+        accounts = (found.group(1).rstrip(b".,;)]}").lower() for found in USER_FOLDER.finditer(line))
         if (DEFAULT_NAME.search(line) or any(name in lowered for name in denied)
                 or any(account not in NOT_PERSONAL for account in accounts)):
             out.append(number)
@@ -117,6 +118,10 @@ def self_test() -> int:
         (b"C:\\Users\\<user>\\repo, C:\\Users\\%USERNAME%\\repo", [], []),
         (b"C:\\Users\\Public\\x, /home/runner/work, C:\\Users\\someone\\x", [], []),
         (b"C:\\Users\\someone\\x and C:\\Users\\" + b"jdoe\\x", [], [1]),
+        (b"C:\\Users\\Public" + b".Smith\\repo", [], [1]),
+        (b"/home/runner" + b".jdoe/repo", [], [1]),
+        (b"C:\\Users\\Public" + b" Smith\\repo", [], [1]),
+        (b"(see C:\\Users\\Public), /home/runner.", [], []),
         (b"https://api.example.com/users/" + b"octocat", [], []),
     ]
     bad = [data for data, denied, want in cases if findings(data, denied) != want]
