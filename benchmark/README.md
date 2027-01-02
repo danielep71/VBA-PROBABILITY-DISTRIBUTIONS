@@ -423,8 +423,10 @@ does not map. The record covers no other grid: the main grid
 mapping against hand-computed and mpmath values, so a wrong parameterisation
 fails. CI has no SciPy and runs only its classification fixture, which shows
 that an unmapped function is reported as not mapped, never as beyond range.
-The survival references are computed on the upper tail directly (never `1 - CDF`),
-so they stay accurate in the deep tail where a naive subtraction would collapse.
+The survival references are computed on the upper tail directly where the tail is
+small, so they stay accurate where `1 - CDF` would collapse. Some generators do
+subtract near or below the mean, where the survival is not small: see
+[how each generator computes them](#how-each-generator-computes-a-survival-reference).
 
 ### Survival reference basis
 
@@ -432,8 +434,8 @@ Every committed survival reference must equal the survival function at the
 binary64 Double its argument tokens parse to, which is what the exporter passes,
 to at least 25 significant digits (relative difference at most `1E-24`, the
 `SER_FLOOR` of `audit_references.py`). `check_survival_references.py` enforces
-this on every survival row of the main grid, the independent holdout and every
-study grid that carries one (#159):
+this on every survival row of the main grid, the independent holdout and ten
+study grids, listed below (#159):
 
 - It recomputes each value by a direct upper-tail route at the exact Double
   (`_survival_oracle.py`): `I_{1-x}(b, a)` for Beta and F, the upper incomplete
@@ -443,8 +445,10 @@ study grid that carries one (#159):
 - Each value is computed at two working precisions that rise with the shape
   magnitude, and must agree with itself to 32 digits before it can judge a
   reference.
-- A CSV under `benchmark/` that carries survival rows but is not listed in the
-  checker fails the check, so a new grid cannot escape it.
+- A CSV under `benchmark/` with a survival row in its `function` column, and
+  not listed in the checker, fails the check. A grid that names the function in
+  another way is not seen: nine such grids are outside the audit, listed below
+  (#639).
 - Rows that miss the floor but cannot be re-referenced yet are registered in
   `evidence_debt.json`, one exact cell per row, with the reason that prevents the
   change and the release it expires with. A registered cell that is fixed or
@@ -464,10 +468,61 @@ Each new value had to meet the floor against the oracle. Only the reference
 cell changed, and the old and new values are in `study_reference_rebase.csv`.
 The main grid and the holdout were then re-exported from Excel to rebind them.
 
-The check runs every row, without sampling, in about 100 CPU seconds, in
+The check runs every row, without sampling, in about 125 CPU seconds, in
 parallel by default. It is wired into `test_evidence_tools.py` with its negative
 fixtures, `test_survival_references.py`; one of them stores a reference at the
 decimal token instead of the binary64 argument and requires the check to fail.
+
+#### How each generator computes a survival reference
+
+Every route starts from the Doubles the argument tokens parse to. In the table,
+`I` is the regularized incomplete beta, `Q` the regularized upper incomplete
+gamma, `a` and `b` the shapes (for F, `d1/2` and `d2/2`) and
+`z = df / (df + t^2)`. *Fraction* is the continued fraction of `_ibeta.py` or of
+the generator itself. It converges on one side of `x = (a + 1) / (a + b + 2)`.
+Above that point it gives the survival. Below it, on its CDF side, it gives the
+CDF, and the survival is `1 - CDF`.
+
+| Grid | Generator | Digits | Route of the survival | Where it subtracts |
+| --- | --- | --- | --- | --- |
+| `probability_accuracy_grid.csv` | `generate_reference_values.py` | 50 | Normal family: Normal CDF at `-z`. Student t: `I_z(df/2, 1/2) / 2`. Gamma, Chi-square: `Q` by `mpmath`. F, and Beta at tiny shapes: `I_{1-x}(b, a)`, with `1 - x` formed directly for F. Beta balanced tails (#626) and F at large df: fraction. Binomial, Negative binomial: the equivalent Beta tail, by fraction. Poisson: the equivalent lower gamma. Hypergeometric: sum of the upper terms. Others: closed forms | the fraction on its CDF side; Chi-square at large df below the mean; three textbook Beta rows, by `mpmath.betainc(a, b, x, 1)`, survival 0.42 to 0.67 |
+| `holdout/holdout_grid.csv` | `holdout/generate_holdout.py` | 50 | Beta, F: fraction. Student t: `I_z(df/2, 1/2) / 2`. Discrete families: as in the main grid | the fraction on its CDF side; Student t at `t < 0` |
+| `holdout_older/holdout_older_grid.csv` | `holdout_older/gen_holdout_older.py` | 40 | Normal family: Normal CDF at `-z`. Student t, Beta, F: fraction. Gamma, Chi-square: `Q` by `mpmath`. Others: closed forms | the fraction on its CDF side; Student t at `t < 0` |
+| `beta_f_unbalanced/beta_f_unbalanced_grid.csv` | `beta_f_unbalanced/generate_beta_f_unbalanced.py` | 60 | fraction | the fraction on its CDF side |
+| `cdf_large_shape/cdf_large_shape_grid.csv` | `cdf_large_shape/generate_cdf_large_shape.py` | 40 + log10(shape), and again 15 higher | Gamma: `Q` by its own fraction. Beta: fraction | Gamma at `x/scale < shape + 1`; the Beta fraction on its CDF side |
+| `f_envelope/f_envelope_grid.csv` | `f_envelope/generate_f_envelope.py` | 50 | fraction | the fraction on its CDF side |
+| `f_envelope/f_envelope_gap_grid.csv` | `f_envelope/generate_f_envelope_gap.py` | 50 | fraction | the fraction on its CDF side |
+| `f_envelope/f_envelope_bothlarge_grid.csv` | `f_envelope/generate_f_envelope_bothlarge.py` | 50 | fraction | the fraction on its CDF side |
+| `survival_boundary/survival_boundary_grid.csv` | `survival_boundary/generate_survival_boundary.py` | 50 | `erfc(z / sqrt(2)) / 2` | nowhere |
+| `tchi_large_df/tchi_large_df_grid.csv` | `tchi_large_df/generate_tchi_large_df.py` | raised until two agree; 80 in the added studies | Student t: `I_z(df/2, 1/2) / 2`. Chi-square: Temme's expansion, upper tail | Student t at `t < 0` |
+| `excel_comparison/excel_comparison_grid.csv` | `excel_comparison/generate_excel_comparison.py` | 50 | Normal family: `erfc`. Student t, F, Chi-square: fraction. Gamma: `Q` by `mpmath`. Beta: `I_{1-x}(b, a)`. Binomial, Poisson: the equivalent Beta and gamma tails. Others: closed forms | inside the fraction, for one Student t row |
+| `gamma_lower_q/gamma_lower_q_grid.csv` | `gamma_lower_q/generate_gamma_lower_q.py` | 80, and again 120 | `Q` by `mpmath` | nowhere |
+
+**What the subtraction costs.** The smallest value any generator in this table
+forms as one minus a probability is 0.16. That takes less than one of at least
+40 digits, and a reference needs 25. It is a fact of the committed rows and not
+of the route: with a shape far below one, the fraction's point reaches into the
+tail. `test_survival_references.py` fails when a Beta or F row on the CDF side
+has a survival below 0.05, and when an audited grid is missing from this table.
+
+**Rows of the main grid that its generator does not build.** They come from
+studies, mostly `beta_f_unbalanced`, `cdf_large_shape` and the gamma studies.
+`grid_reconciliation.csv` lists them, with their origin where it is known. The
+audit recomputes them like any other row.
+
+**Outside the audit (#639).** These grids hold survival references under
+`kstats_call` or a `tail` column, which the audit does not read:
+
+- `beta_fraction_study/beta_fraction_variant_grid.csv`;
+- in `excel_function_map/`: `beta_fraction_holdout_grid.csv`,
+  `beta_large_shape_holdout_grid.csv`, `excel_floor_grid.csv`,
+  `excel_function_map_grid.csv`, `pair_gate_holdout_grid.csv`,
+  `prefactor_holdout_grid.csv`, `prefactor_holdout2_grid.csv` and
+  `student_t_far_tail_holdout_grid.csv`.
+
+One run of the same oracle on 2027-01-02 found 1,918 of their 1,935 references
+above the floor and none below it. It could not certify the other 17, which are
+Beta tails far from the mean: there the oracle loses its own digits.
 
 Study generators re-reference their committed grids with
 `--merge-references` (report) and `--merge-references --write` (patch). The
