@@ -2,11 +2,11 @@
 const ProbabilityLabValidationData = {
   "schema": 1,
   "sourceBlobs": {
-    "benchmark/excel_regression_record.json": "494fe66dba496d54a1ee1daa7885f02e4f6d16d2",
-    "benchmark/observation_manifest.json": "17e9219101ac9712ae71f9707fb52635feb28bc4",
-    "benchmark/holdout/holdout_manifest.json": "e4d22ea880290848ef78a57e0874e65e8938dd78",
-    "benchmark/accuracy_summary.md": "efb052f1c31bef0764452192e571d7242f2f8396",
-    "benchmark/holdout/holdout_summary.md": "2514e91d9cccb323da3fca5a53c7612991a82c5f",
+    "benchmark/excel_regression_record.json": "8dac9506612f3778ce73ef052a0803af249cab2d",
+    "benchmark/observation_manifest.json": "9e23f6cf7cfbf7e5c5fa55dc5a18a277207b3eee",
+    "benchmark/holdout/holdout_manifest.json": "3fc99078872bf47babfc5424dbc4360551903edd",
+    "benchmark/accuracy_summary.md": "86a21294cd75381457488b73b864293331368d93",
+    "benchmark/holdout/holdout_summary.md": "e313bd3333198dd75be057a6f5e400a2bd9b14b0",
     "benchmark/accuracy_contracts.csv": "7e11b917d71fefd718797f7910837898968a6ced",
     "benchmark/accuracy_guarantees.csv": "2dee1ab08df504048e37ea50f307ae5436657641",
     "benchmark/numerical_limitations.csv": "3f2a99d0de3c153dd122b8e36b9d537cb81c35f6",
@@ -145,19 +145,19 @@ const ProbabilityLabValidationData = {
     ]
   },
   "regression": {
-    "candidate": "fe15acf4f9fe9df15f797494554feb6391af979e",
+    "candidate": "0fbaa1cb189839fa83a268c2d0bb4310c5d18fd0",
     "execution": "automated",
-    "startedAt": "2027-01-01T15:19:12.6122804Z",
-    "finishedAt": "2027-01-01T15:26:12.0299836Z",
-    "runId": 53156768991,
+    "startedAt": "2027-01-02T12:44:39.0047222Z",
+    "finishedAt": "2027-01-02T12:51:39.6771078Z",
+    "runId": 53298949179,
     "attempt": 1,
     "environment": {
       "version": "16.0",
       "build": "20729",
       "bitness": "64-bit"
     },
-    "assertions": 3109,
-    "passed": 3109,
+    "assertions": 3180,
+    "passed": 3180,
     "failed": 0,
     "stages": [
       {
@@ -178,29 +178,29 @@ const ProbabilityLabValidationData = {
       }
     ],
     "sourceCount": 9,
-    "logSha256": "sha256:d971caf484a64935859ad2b64b7ab5d1d1b046c42aac385974cf0ac985f766ed"
+    "logSha256": "sha256:eb4276846d26b6fedaafb342645b4c8fb34d1d4afd7d16ad2302e20a2e4a98b5"
   },
   "main": {
     "manifest": {
-      "commit": "fe15acf",
-      "exportedAt": "2027-01-01T15:27:58Z",
-      "gridSha256": "sha256:002a5bc647169051598689c4f3566412f98a77c6e74bda151ecc93366b572a78",
+      "commit": "0fbaa1c",
+      "exportedAt": "2027-01-02T12:55:05Z",
+      "gridSha256": "sha256:819e820b9b81ae208c4ff3827ac5207cec6a87c0407f1d86c9c5331aecbbc9d7",
       "registrySha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
-      "sourceCount": 54,
+      "sourceCount": 55,
       "environment": {
         "version": "16.0",
         "build": "20729",
         "bitness": "64"
       },
       "retainedExport": "certified",
-      "recordedRows": 2241,
-      "recordedExportAt": "2027-01-01T15:27:57Z"
+      "recordedRows": 2291,
+      "recordedExportAt": "2027-01-02T12:55:05Z"
     },
     "coverage": {
       "mode": "strict",
-      "total": 2241,
-      "main": 1885,
-      "claimed": 1885,
+      "total": 2291,
+      "main": 1935,
+      "claimed": 1935,
       "exempt": 0,
       "missing": 0
     },
@@ -211,23 +211,23 @@ const ProbabilityLabValidationData = {
       "FAIL": 0,
       "PASS": 179
     },
-    "targetMissed": 0,
+    "targetMissed": 1,
     "checks": [
       {
         "name": "silent wrong",
-        "evaluated": 1873,
+        "evaluated": 1923,
         "violations": 0,
         "note": ""
       },
       {
         "name": "monotonicity",
-        "evaluated": 681,
+        "evaluated": 704,
         "violations": 0,
         "note": "0 reversal(s) within the error allowance"
       },
       {
         "name": "P + Q",
-        "evaluated": 301,
+        "evaluated": 304,
         "violations": 0,
         "note": ""
       }
@@ -235,9 +235,9 @@ const ProbabilityLabValidationData = {
   },
   "holdout": {
     "manifest": {
-      "commit": "fe15acf",
-      "exportedAt": "2027-01-01T15:27:58Z",
-      "gridSha256": "sha256:44054441a4198bbd5341e48ffbd07139838b14e965100fa887a65c99f2f3bd72",
+      "commit": "0fbaa1c",
+      "exportedAt": "2027-01-02T12:55:05Z",
+      "gridSha256": "sha256:c177a7ab66ec693000cf6b5e28f211f31108a73aff51b6be77b51619d910253e",
       "registrySha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
       "sourceCount": 7,
       "environment": {
@@ -247,7 +247,7 @@ const ProbabilityLabValidationData = {
       },
       "retainedExport": "certified",
       "recordedRows": 659,
-      "recordedExportAt": "2027-01-01T15:27:57Z"
+      "recordedExportAt": "2027-01-02T12:55:05Z"
     },
     "observations": 659,
     "contracts": 84,
@@ -298,8 +298,8 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.66e-15",
-        "points": "9/9",
+        "worst": "9.24e-15",
+        "points": "31/31",
         "rawVerdict": "✅ PASS"
       },
       "holdout": null
@@ -346,7 +346,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.27e-14",
+        "worst": "6.66e-16",
         "points": "9/9",
         "rawVerdict": "✅ PASS"
       },
@@ -706,10 +706,10 @@ const ProbabilityLabValidationData = {
       "notes": "Established balanced contract, unchanged",
       "main": {
         "verdict": "PASS",
-        "targetMissed": false,
-        "worst": "4.54e-15",
-        "points": "9/9",
-        "rawVerdict": "✅ PASS"
+        "targetMissed": true,
+        "worst": "1.94e-14",
+        "points": "34/34",
+        "rawVerdict": "✅ PASS · target missed"
       },
       "holdout": null
     },
@@ -755,7 +755,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.27e-14",
+        "worst": "6.66e-16",
         "points": "9/9",
         "rawVerdict": "✅ PASS"
       },
@@ -810,7 +810,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "3.73e-15",
+        "worst": "2.99e-15",
         "points": "16/16",
         "rawVerdict": "✅ PASS"
       },
@@ -865,7 +865,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "9.02e-15",
+        "worst": "9.56e-16",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
@@ -1051,15 +1051,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "9.49e-15",
+        "worst": "1.37e-15",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "6.20e-15",
+        "worst": "3.09e-15",
         "points": "5",
-        "margin": "8070829.0x",
+        "margin": "16156134.2x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -1831,15 +1831,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "3.00e-15",
+        "worst": "3.73e-15",
         "points": "16/16",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "2.44e-15",
+        "worst": "5.55e-16",
         "points": "8",
-        "margin": "45006.5x",
+        "margin": "198158.4x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -2151,15 +2151,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "5.20e-15",
+        "worst": "7.19e-15",
         "points": "16/16",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "2.44e-15",
+        "worst": "6.86e-16",
         "points": "8",
-        "margin": "45131.7x",
+        "margin": "160251.6x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -3594,7 +3594,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.07e-14",
+        "worst": "1.01e-15",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
@@ -3780,15 +3780,15 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "3.68e-14",
+        "worst": "2.37e-15",
         "points": "30/30",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
         "verdict": "PASS",
-        "worst": "1.86e-15",
+        "worst": "9.23e-16",
         "points": "4",
-        "margin": "26936.7x",
+        "margin": "54150.8x",
         "target": "met",
         "provenance": "validated and frozen"
       }
@@ -4705,8 +4705,8 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "9.53e-16",
-        "points": "25/25",
+        "worst": "4.09e-15",
+        "points": "28/28",
         "rawVerdict": "✅ PASS"
       },
       "holdout": null
@@ -4887,7 +4887,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "4.07e-14",
+        "worst": "5.56e-15",
         "points": "25/25",
         "rawVerdict": "✅ PASS"
       },

@@ -1,0 +1,192 @@
+{
+ "issue": "#626",
+ "registered": "2027-01-02",
+ "rules": "PREREGISTRATION.md, B1 to B6, unchanged",
+ "result": "REJECTED",
+ "decision": "ACCEPTED WITH DOCUMENTED EXCEPTIONS",
+ "decided": "2027-01-02",
+ "decided_by": "the maintainer",
+ "scope": "These two findings with these figures. Another finding, or another figure in one of these, is open again.",
+ "exceptions": [
+  {
+   "rule": "B5",
+   "call": "K_STATS_F_Survival(5;300;900)",
+   "before": 9.928162217881334e-14,
+   "after": 1.0700705163706856e-13,
+   "finding": "B5 K_STATS_F_Survival(5;300;900): changed from 9.928162217881334e-14 to 1.0700705163706856e-13 in the first holdout of #175",
+   "reason": "The error is that of the two beta arguments, which the F functions form from three logarithms before this route; on the exact arguments the route is within 1E-16 in the model. The contract is 1.1E-10.",
+   "follow_up": "#637"
+  },
+  {
+   "rule": "B6",
+   "call": "K_STATS_StudentT_Survival(1.5;900)",
+   "before": 6.42,
+   "after": 9.88,
+   "finding": "B6 b014: 9.9 us, before 6.4",
+   "reason": "The careful factor costs a few microseconds and weighs most where the continued fraction is short. The rule allows 9.03 us.",
+   "follow_up": "#634"
+  }
+ ],
+ "inversions_before": [
+  {
+   "from": "v0301",
+   "to": "v0302",
+   "values": [
+    0.5848886739568921,
+    0.5848886739568918
+   ]
+  },
+  {
+   "from": "v0362",
+   "to": "v0363",
+   "values": [
+    2.464353063809436e-28,
+    2.464353063809418e-28
+   ]
+  },
+  {
+   "from": "v0351",
+   "to": "v0352",
+   "values": [
+    6.892881119385389e-13,
+    6.892881119385366e-13
+   ]
+  },
+  {
+   "from": "v0341",
+   "to": "v0342",
+   "values": [
+    0.48191251952206815,
+    0.4819125195220675
+   ]
+  },
+  {
+   "from": "v0390",
+   "to": "v0391",
+   "values": [
+    1.6912858768740118e-108,
+    1.6912858768739632e-108
+   ]
+  },
+  {
+   "from": "v0391",
+   "to": "v0392",
+   "values": [
+    1.6912858768739632e-108,
+    1.6912858768739156e-108
+   ]
+  },
+  {
+   "from": "v0381",
+   "to": "v0382",
+   "values": [
+    0.4791282300754732,
+    0.47912823007546995
+   ]
+  },
+  {
+   "from": "v0453",
+   "to": "v0454",
+   "values": [
+    0.5110008755690988,
+    0.5110008755690986
+   ]
+  },
+  {
+   "from": "v0522",
+   "to": "v0523",
+   "values": [
+    0.5038843241311259,
+    0.5038843241311256
+   ]
+  },
+  {
+   "from": "v0307",
+   "to": "v0308",
+   "values": [
+    0.4151113260431077,
+    0.415111326043108
+   ]
+  },
+  {
+   "from": "v0347",
+   "to": "v0348",
+   "values": [
+    0.5180874804779305,
+    0.5180874804779316
+   ]
+  },
+  {
+   "from": "v0386",
+   "to": "v0387",
+   "values": [
+    0.5208717699245268,
+    0.5208717699245269
+   ]
+  },
+  {
+   "from": "v0387",
+   "to": "v0388",
+   "values": [
+    0.5208717699245269,
+    0.520871769924528
+   ]
+  },
+  {
+   "from": "v0527",
+   "to": "v0528",
+   "values": [
+    0.49611567586890354,
+    0.4961156758689137
+   ]
+  },
+  {
+   "from": "v0496",
+   "to": "v0497",
+   "values": [
+    0.5021716396066164,
+    0.502171639606624
+   ]
+  },
+  {
+   "from": "v0271",
+   "to": "v0272",
+   "values": [
+    6.861284623831654e-16,
+    6.861284623831648e-16
+   ]
+  },
+  {
+   "from": "v0274",
+   "to": "v0275",
+   "values": [
+    8.656176269889396e-17,
+    8.656176269889169e-17
+   ]
+  },
+  {
+   "from": "v0277",
+   "to": "v0278",
+   "values": [
+    4.9471577265234265e-20,
+    4.947157726523113e-20
+   ]
+  },
+  {
+   "from": "v0279",
+   "to": "v0280",
+   "values": [
+    5.622889225452987e-24,
+    5.622889225452795e-24
+   ]
+  },
+  {
+   "from": "v0288",
+   "to": "v0289",
+   "values": [
+    1.3000992201215121e-21,
+    1.3000992201215191e-21
+   ]
+  }
+ ]
+}

@@ -317,6 +317,18 @@ the candidate of #513, the model returns Excel's Double at 240 of the 246
 observations it evaluates and is within one unit at the others; at the 57
 `Beta_Density` observations it is exact.
 
+## After #626 (2027-01-02)
+
+From `A + B` = 100 up to 1E5, and below 100 where the logarithm of the common
+factor is at or below -100, `PROB_TryBetaLambdaRoute` answers: a factor that
+carries its rounding errors and the continued fraction of DiDonato and Morris
+(`../beta_fraction_study/RESULT.md`). `beta_route_model.beta_regularized`
+ports it with `pair=True`. Measured again on the export of that candidate, the
+model returns Excel's Double at 327 of the 341 observations it evaluates and
+is within three units at the others. The third unit, one holdout row at
+shapes 0.55 and 3000, comes from the last digit of the logarithms; the limit
+went from two to three.
+
 ## Reproduce
 
 ```

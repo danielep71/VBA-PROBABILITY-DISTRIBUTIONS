@@ -126,7 +126,12 @@ def _segments(lo, hi, centre, sd, dps):
 
 
 def beta_lower_quad(t, a, b):
-    """I_t(a, b) by quadrature of the Beta(a, b) density on [0, t]."""
+    """I_t(a, b) by quadrature of the Beta(a, b) density on [0, t].
+
+    mpmath.quad stops on an absolute error. The density is therefore divided by
+    its largest value on [0, t] and the interval is scaled to [0, 1], so that
+    the integral is not itself below that error: before #626 a tail near 1E-300
+    came back with five correct digits at either precision."""
     if t <= 0:
         return mp.mpf(0)
     if t >= 1:
@@ -135,11 +140,16 @@ def beta_lower_quad(t, a, b):
     mode = (a - 1) / (a + b - 2)
     sd = mp.sqrt(a * b / ((a + b) ** 2 * (a + b + 1)))
 
-    def f(u):
-        return mp.e ** ((a - 1) * mp.log(u) + (b - 1) * mp.log1p(-u) - lb)
+    def log_density(u):
+        return (a - 1) * mp.log(u) + (b - 1) * mp.log1p(-u) - lb
 
-    pts = _segments(mp.mpf(0), t, mode, sd, mp.mp.dps)
-    return mp.quad(f, pts)
+    top = log_density(min(t, mode) if mode > 0 else t)
+
+    def f(s):
+        return mp.e ** (log_density(t * s) - top)
+
+    pts = [p / t for p in _segments(mp.mpf(0), t, mode, sd, mp.mp.dps)]
+    return t * mp.e ** top * mp.quad(f, pts)
 
 
 def beta_upper(xc, a, b):

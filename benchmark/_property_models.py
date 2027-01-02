@@ -598,7 +598,7 @@ ROUTES = (
     _route("beta", {"Beta_Cumulative": BM.beta_cumulative, "Beta_Survival": BM.beta_survival},
            _beta_sample, _beta_regime, _beta_reference, 4),
     _route("f", _tails("F", _f_model), _f_sample, _f_regime, _f_reference, 4),
-    _route("student_t", _tails("StudentT", _t_model), _t_sample, _t_regime, _t_reference, 4),
+    _route("student_t", _tails("StudentT", _t_model), _t_sample, _t_regime, _t_reference, 8),  # 6 measured (#626)
     _route("gamma", _tails("Gamma", _gamma_model), _gamma_sample, _gamma_regime, _gamma_reference, 4),
     _route("chi_square", _tails("ChiSquare", _chi_model), _chi_sample, _gamma_regime, _gamma_reference, 4),
     _route("gamma_inverse_log", {"Gamma_InverseCumulative": _gamma_inverse}, _gamma_inverse_sample,

@@ -68,6 +68,11 @@ BOUND_PROCEDURES = (
     ("continuous", "K_STATS_Beta_Cumulative"),
     ("continuous", "K_STATS_Beta_Density"),
     ("special", "PROB_TryBetaRegularized"),
+    ("special", "PROB_TryBetaLambdaRoute"),
+    ("special", "PROB_TryBetaCommonFactor"),
+    ("special", "PROB_TryBetaTailFactor"),
+    ("special", "PROB_BetaMeanDeviance"),
+    ("special", "PROB_TryBetaLambdaFraction"),
     ("special", "PROB_IBetaUsesLoader"),
     ("special", "PROB_TryBetaContinuedFraction"),
     ("special", "PROB_LogBeta"),
@@ -86,6 +91,9 @@ CONSTANT_NAMES = (
     "PROB_PAIR_GATE_LOG", "PROB_PAIR_GATE_SHAPE", "PROB_IBETA_LOADER_MIN_EACH",
     "PROB_BD0_RATIO_MIN", "PROB_BD0_RATIO_MAX", "PROB_HALF_DIFF_CUTOFF",
     "PROB_LOGBETA_STABLE_RATIO", "PROB_LANCZOS_G", "PROB_BD0_MAX_ITER",
+    "PROB_IBETA_LAMBDA_MIN_SHAPE", "PROB_IBETA_PAIR_MIN_LOG", "PROB_IBETA_SERIES_LIMIT",
+    "PROB_IBETA_LAMBDA_STOP", "PROB_IBETA_SCALE", "PROB_IBETA_SCALE_BITS",
+    "PROB_BP_LOG_TWO_HIGH", "PROB_BP_LOG_TWO_LOW",
     "PROB_MACH_EPS", "PROB_BLP_TINY_PRODUCT", "PROB_DENSITY_SHAPE_MAX",
 ) + tuple(f"PROB_LANCZOS_P{k}" for k in range(9))
 
@@ -414,15 +422,147 @@ def _large_shape_pair(x, y, a, b):
     return ls_model.regularized_pair(*ls_model.complement_pairs(x, y), a, b)
 
 
+def _pairs():
+    """The ports of the PROB_BP_ procedures and of the pair factor; they import this module."""
+    import sys
+    here = os.path.join(os.path.dirname(HERE), "beta_large_shape_pair_study")
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import ls_model
+    return ls_model
+
+
+def mean_deviance(shape, mean, mean_low):
+    """PROB_BetaMeanDeviance."""
+    diff, total = D(X(shape) - X(mean)), D(X(shape) + X(mean))
+    if abs(X(diff)) < X(C["PROB_IBETA_SERIES_LIMIT"]) * X(total):
+        v = D(X(diff) / X(total))
+        v2 = D(X(v) * X(v))
+        s = D(X(diff) * X(v))
+        ej = D(2 * X(shape) * X(v))
+        for i in range(1, C["PROB_BD0_MAX_ITER"] + 1):
+            ej = D(X(ej) * X(v2))
+            term = D(X(ej) / (2 * X(i) + 1))
+            new = D(X(s) + X(term))
+            done = new == s or abs(X(term)) <= X(C["PROB_MACH_EPS"]) * X(max(abs(new), 1.0))
+            s = new
+            if done:
+                break
+    else:
+        s = D(X(shape) * X(math.log(D(X(shape) / X(mean)))) - X(diff))
+    return D(X(s) + X(mean_low) * (1 - X(shape) / X(mean)))
+
+
+def common_factor(x, y, a, b):
+    """PROB_TryBetaCommonFactor: (factor, lambda, its logarithm, "pair" or "careful"),
+    or None where it returns FALSE."""
+    tiny = C["PROB_BD0_RATIO_MIN"]
+    if a < tiny or b < tiny:
+        return None
+    ls = _pairs()
+    pair_ops = ls.P
+    if x <= y:
+        xp, yp = (x, 0.0), pair_ops.two_sum(1.0, -x)
+    else:
+        yp, xp = (y, 0.0), pair_ops.two_sum(1.0, -y)
+    n = pair_ops.two_sum(a, b)
+    mx, my = pair_ops.mul(n, xp), pair_ops.mul(n, yp)
+    lam = D((X(a) - X(mx[0])) - X(mx[1])) if x <= y else D((X(my[0]) - X(b)) + X(my[1]))
+    if min(mx[0], my[0]) < tiny:
+        found = tail_factor(xp, yp, a, b)
+        return None if found is None else (found[0], lam, found[1], "pair")
+    high, low = pair_ops.two_sum(-mean_deviance(a, *mx), -mean_deviance(b, *my))
+    small = D(X(0.5) * X(math.log(D(X(a) * (X(b) / X(n[0]))))) - X(C["PROB_HALF_LOG_TWO_PI"])
+              - X(stirling_error(a)) - X(stirling_error(b)) + X(stirling_error(n[0])))
+    small = D(X(small) + X(low))
+    log_factor = D(X(high) + X(small))
+    if X(high) + X(small) <= -X(C["PROB_IBETA_PAIR_MIN_LOG"]):
+        found = tail_factor(xp, yp, a, b)
+        if found is not None:
+            return found[0], lam, found[1], "pair"
+    return D(X(vba_exp(high)) * X(vba_exp(small))), lam, log_factor, "careful"
+
+
+def tail_factor(xp, yp, a, b):
+    """PROB_TryBetaTailFactor: (factor, its logarithm), or None where it returns FALSE."""
+    ls = _pairs()
+    n, tiny, bits = X(a) + X(b), C["PROB_BD0_RATIO_MIN"], 0.0
+    if xp[0] <= yp[0]:
+        shape = a
+        while n * X(xp[0]) < tiny:
+            xp, bits = (xp[0] * C["PROB_IBETA_SCALE"], xp[1]), bits + C["PROB_IBETA_SCALE_BITS"]
+    else:
+        shape = b
+        while n * X(yp[0]) < tiny:
+            yp, bits = (yp[0] * C["PROB_IBETA_SCALE"], yp[1]), bits + C["PROB_IBETA_SCALE_BITS"]
+    core = ls.D._beta_core(xp, yp, a, b)
+    if core is None:
+        return None
+    if bits:
+        shift = ls.P.mul(ls.P.mul((shape, 0.0), (-bits, 0.0)),
+                         (C["PROB_BP_LOG_TWO_HIGH"], C["PROB_BP_LOG_TWO_LOW"]))
+        core = ls.P.add(core, shift)
+    return D(X(vba_exp(core[0])) * (1 + X(core[1]))), core[0]
+
+
+def vba_exp(v):
+    """PROB_TryExp, which writes zero where the exponential underflows."""
+    return math.exp(v) if v > -745.2 else 0.0
+
+
+def lambda_fraction(a, b, x, y, lam):
+    """PROB_TryBetaLambdaFraction; returns (value, steps)."""
+    shape_sum, one_y, lam_one = D(X(a) + X(b)), D(1 + X(y)), D(X(lam) + 1)
+    d = D(X(a) + 1)
+    ratio = D(X(a) / X(d))
+    q0 = D(1 / (X(ratio) * X(lam_one)))
+    p0, p1 = 0.0, q0
+    for n in range(1, C["PROB_BETA_MAX_ITER"] + 1):
+        r = D(n * (X(b) - n) * X(x) / X(d))
+        alpha = D(X(ratio) * ((X(shape_sum) + (X(n) - 1)) * X(x)) * X(r))
+        d = D(X(d) + 2)
+        next_ratio = D((X(a) + n) / X(d))
+        beta = D(n + X(r) + X(next_ratio) * (X(lam_one) + n * X(one_y)))
+        ratio = next_ratio
+        scale = D(1 / (X(beta) + X(alpha) * X(q0)))
+        new = D((X(beta) * X(p1) + X(alpha) * X(p0)) * X(scale))
+        if abs(X(new) - X(p1)) <= X(C["PROB_IBETA_LAMBDA_STOP"]) * X(new):
+            return new, n
+        p0, q0, p1 = D(X(p1) * X(scale)), scale, new
+    raise NotModelled("fraction in lambda did not converge")
+
+
+def lambda_route(x, y, a, b, trace=None):
+    """PROB_TryBetaLambdaRoute (#626), or None where it returns FALSE."""
+    found = common_factor(x, y, a, b)
+    if found is None:
+        return None
+    factor, lam, log_factor, kind = found
+    direct = X(x) < (X(a) + 1) / (X(a) + X(b) + 2)
+    if direct:
+        h, m = lambda_fraction(a, b, x, y, lam)
+        value = D(X(factor) * X(h))
+    else:
+        h, m = lambda_fraction(b, a, y, x, -lam)
+        value = D(1 - X(factor) * X(h))
+    if trace is not None:
+        trace.update(log_beta=None, log_bt=log_factor, bt=factor, cf=h, iterations=m,
+                     branch="direct" if direct else "reflected", prefactor=kind)
+    return min(max(value, 0.0), 1.0)
+
+
 def beta_regularized(x, y, a, b, trace=None, lanczos=SOURCE_LANCZOS,
                      exact_lb=False, prefactor=None, pair=False):
     """PROB_TryBetaRegularized; trace, when a dict, receives the parts.
 
     Since #495 the source takes the pair route from A + B =
-    PROB_IBETA_PAIR_MIN_SHAPE, with both arguments inside the unit interval,
-    and the steps below where that route returns FALSE. pair=True ports
-    that; the default is the source of before #495, which the studies of
-    earlier sources stand on. beta_cumulative and beta_survival, the ports of
+    PROB_IBETA_PAIR_MIN_SHAPE, with both arguments inside the unit interval;
+    since #626 it takes the route in lambda below that, from A + B =
+    PROB_IBETA_LAMBDA_MIN_SHAPE or from an absolute logarithm of the factor of
+    PROB_IBETA_PAIR_MIN_LOG; and the steps below where those routes return
+    FALSE. pair=True ports that; the default is the source of before #495,
+    which the studies of earlier sources stand on. A substitution asks for the
+    steps below, and no route in lambda answers it. beta_cumulative and beta_survival, the ports of
     the public functions of now, ask for pair=True.
 
     Substitutions, for attributing the error (the defaults are the source):
@@ -447,6 +587,13 @@ def beta_regularized(x, y, a, b, trace=None, lanczos=SOURCE_LANCZOS,
     by_sum = X(a) + X(b) >= X(C["PROB_IBETA_LOADER_MIN_SHAPE"])
     loader = by_sum or (a >= C["PROB_IBETA_LOADER_MIN_EACH"]
                         and b >= C["PROB_IBETA_LOADER_MIN_EACH"])       # PROB_IBetaUsesLoader
+    lam = (pair and loader and prefactor is None and not exact_lb
+           and lanczos is SOURCE_LANCZOS)
+    size = X(a) + X(b)
+    if lam and X(C["PROB_IBETA_LAMBDA_MIN_SHAPE"]) <= size < X(C["PROB_IBETA_PAIR_MIN_SHAPE"]):
+        value = lambda_route(x, y, a, b, trace)
+        if value is not None:
+            return value
     if prefactor == "loader":
         loader = True
     elif prefactor == "sum":
@@ -457,6 +604,11 @@ def beta_regularized(x, y, a, b, trace=None, lanczos=SOURCE_LANCZOS,
         lb = None
         log_bt = D(X(beta_log_pdf(x, y, a, b, math.log(x), math.log(y)))
                    + X(math.log(x)) + X(math.log(y)))
+        if (lam and size < X(C["PROB_IBETA_LAMBDA_MIN_SHAPE"])
+                and log_bt <= -C["PROB_IBETA_PAIR_MIN_LOG"]):
+            value = lambda_route(x, y, a, b, trace)
+            if value is not None:
+                return value
     else:
         lb = exact_log_beta(a, b) if exact_lb else log_beta(a, b, lanczos)
         log_bt = D(X(a) * X(math.log(x)) + X(b) * X(math.log(y)) - X(lb))

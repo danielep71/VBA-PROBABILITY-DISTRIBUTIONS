@@ -205,6 +205,10 @@ with mp.workdps(80):
         quad = O.beta_lower_quad(1 - x, b, a)
         hyp = mp.betainc(b, a, 0, 1 - x, regularized=True)
         check(digits(quad, hyp) > 45, f"quadrature agrees with betainc at a={a}, b={b}")
+    # A tail near 1E-300 (#626): the exact Binomial sum, where mpmath's own betainc returns zero.
+    y = 1 - mp.mpf(0.9999999999999999)
+    exact = mp.fsum(mp.binomial(79, j) * y ** j * (1 - y) ** (79 - j) for j in range(20, 80))
+    check(digits(O.beta_lower_quad(y, mp.mpf(20), mp.mpf(60)), exact) > 45, "quadrature keeps its digits near 1E-300")
     for a in (mp.mpf(5) * 10 ** 15, mp.mpf(5) * 10 ** 29):
         for zz in (-3, 0, 3):
             z = a + zz * mp.sqrt(a)

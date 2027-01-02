@@ -51,7 +51,7 @@ $script:StudyGridNames = @(
     "grh_route_holdout", "gis_holdout", "gis_holdout2", "fip_baseline", "fip_holdout",
     "bic_baseline", "bic_holdout", "gcp_profile", "xfm_examples", "erb_survey",
     "xfl_floor", "xfp_prefactor", "xfp_prefactor2", "xdp_pair", "xdn_pair", "xhg_pair",
-    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout"
+    "xnb_pair", "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout", "bfv_variant", "bfv_cost", "xbf_holdout", "xbf_cost"
 )
 
 function Get-StudyGridNames {
@@ -123,7 +123,7 @@ function Get-ExportGridSpec {
                      "xfm_examples", "erb_survey", "xfl_floor",
                      "xfp_prefactor", "xfp_prefactor2", "xdp_pair",
                      "xdn_pair", "xhg_pair", "xnb_pair",
-                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout")]
+                     "xtt_tail", "xls_shape", "prc_cost", "xpg_gate", "xbi_tiny", "xbi_fix", "xbi_pol", "xbi_one", "xbc_cost", "btr_regime", "bth_holdout", "bfv_variant", "bfv_cost", "xbf_holdout", "xbf_cost")]
         [string]$Name,
 
         [ValidateSet("full", "missing-only")]
@@ -315,6 +315,30 @@ function Get-ExportGridSpec {
                 -FileName "beta_inverse_tiny_tail_grid.csv" `
                 -Exporter "M_STATS_PROBDIST_BTR.bas" -Macro "Export_BetaInverseTinyTail" `
                 -Columns 18 -KeyColumns 14 -SuccessPrefix "Beta inverse tiny-tail regime complete: "
+        }
+        "bfv_variant" {
+            return New-GeneratedGridSpec -Folder "beta_fraction_study" -Name "bfv_variant" `
+                -FileName "beta_fraction_variant_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_BFV.bas" -Macro "Export_BetaFractionVariants" `
+                -Columns 14 -KeyColumns 7 -SuccessPrefix "Beta fraction variants complete: "
+        }
+        "bfv_cost" {
+            return New-GeneratedGridSpec -Folder "beta_fraction_study" -Name "bfv_cost" `
+                -FileName "beta_fraction_kernel_cost_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_BFV.bas" -Macro "Export_BetaFractionKernelCost" `
+                -Columns 10 -KeyColumns 7 -SuccessPrefix "Beta fraction kernel cost complete: "
+        }
+        "xbf_holdout" {
+            return New-GeneratedGridSpec -Folder "excel_function_map" -Name "xbf_holdout" `
+                -FileName "beta_fraction_holdout_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_XFM.bas" -Macro "Export_BetaFractionHoldout" `
+                -Columns 7 -KeyColumns 5 -SuccessPrefix "Beta fraction holdout complete: "
+        }
+        "xbf_cost" {
+            return New-GeneratedGridSpec -Folder "pair_route_cost" -Name "xbf_cost" `
+                -FileName "beta_fraction_cost_grid.csv" `
+                -Exporter "M_STATS_PROBDIST_PRC.bas" -Macro "Export_BetaFractionCost" `
+                -Columns 10 -KeyColumns 7 -SuccessPrefix "Beta fraction cost complete: "
         }
         "bth_holdout" {
             return New-GeneratedGridSpec -Folder "beta_inverse_tiny_tail_correction" -Name "bth_holdout" `
