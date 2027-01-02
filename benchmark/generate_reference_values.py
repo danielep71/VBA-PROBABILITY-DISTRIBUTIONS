@@ -1007,6 +1007,16 @@ def build_deep_tail_rows():
     return rows
 
 
+# Probabilities of #629, as the Doubles the exporter passes.
+_NORMAL_INV_MEDIAN = [mp.mpf(v) for v in (
+    0.499999999, 0.500000001, 0.500001, 0.4999, 0.5003, 0.49, 0.51, 0.3, 0.7)]
+_NORMAL_INV_NEAR_ONE = [(mp.mpf(v), regime) for v, regime in (
+    (0.999999999999, "split_boundary"),         # 1 - 1E-12
+    (0.9999999999999254, "deep_tail"),          # the worst point measured
+    (0.99999999999999, "deep_tail"),            # 1 - 1E-14
+    (0.9999999999999999, "deep_tail"))]         # the largest Double below 1
+
+
 # Quantiles solved at the exact binary64 arguments. The constants written here
 # before #349 were solved at the decimal spellings and missed the committed
 # references by up to 2.2E-13 relative; a 90-digit check puts the committed
@@ -1503,6 +1513,15 @@ def build_rows():
         add("NormalStandard_InverseCumulative", "K_STATS_NormalStandard_InverseCumulative", (pq,), _Phi_inv(pq))
         add("NormalStandard_InverseSurvival", "K_STATS_NormalStandard_InverseSurvival", (pq,), -_Phi_inv(pq))
         add("NormalStandard_InverseCumulativeFast", "K_STATS_NormalStandard_InverseCumulativeFast", (pq,), _Phi_inv(pq))
+    # Where the refinement residual CDF(X) - P used to be lost in the rounding of
+    # its two terms (#629): around the median, and towards P = 1. Both seams of
+    # the central residual, 0.3 and 0.7, are among the points.
+    for pq in _NORMAL_INV_MEDIAN:
+        add("NormalStandard_InverseCumulative", "K_STATS_NormalStandard_InverseCumulative", (pq,), _Phi_inv(pq))
+        add("NormalStandard_InverseSurvival", "K_STATS_NormalStandard_InverseSurvival", (pq,), -_Phi_inv(pq))
+    for pq, regime in _NORMAL_INV_NEAR_ONE:
+        add("NormalStandard_InverseCumulative", "K_STATS_NormalStandard_InverseCumulative", (pq,), _Phi_inv(pq),
+            claim="measured", metric="rel", regime=regime)
     for lo, up in [(mp.mpf("-1.96"), mp.mpf("1.96")), (mp.mpf("-1"), mp.mpf(2)), (mp.mpf("0"), mp.mpf(3))]:
         add("NormalStandard_IntervalProbability", "K_STATS_NormalStandard_IntervalProbability", (lo, up), _Phi(up) - _Phi(lo))
 

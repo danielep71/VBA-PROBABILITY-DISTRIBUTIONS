@@ -172,16 +172,49 @@ def inv_cdf_raw(p):
             / (((((b1 * r + b2) * r + b3) * r + b4) * r + b5) * r + 1.0))
 
 
+CENTRAL_RESIDUAL_P = 0.3        # PROB_NF_CENTRAL_P
+# 2^k k! (2k + 1), the divisors of the Maclaurin series of Phi(x) - 1/2
+CENTRAL_DIVISORS = (1, 6, 40, 336, 3456, 42240, 599040, 9676800, 175472640, 3530096640, 78033715200, 1880240947200)
+
+
+def central_area(x):
+    """PROB_NormalCentralArea: Phi(x) - 1/2 for |x| <= 0.53, without subtracting (#629)."""
+    square = x * x
+    total = 0.0
+    for k in range(len(CENTRAL_DIVISORS) - 1, 0, -1):
+        total = square * ((-1.0) ** k / CENTRAL_DIVISORS[k] + total)
+    return COEFFICIENTS["inv_sqrt_two_pi"] * x * (1.0 + total)
+
+
+def _halley(x, e, pdf_x):
+    u = e / pdf_x
+    return x - u / (1.0 + x * u / 2.0)
+
+
 def inv_cdf(p, kernel="candidate"):
-    """PROB_NormalInvCDF: the Acklam seed and one Halley step."""
+    """PROB_NormalInvCDF: the Acklam seed and one Halley step.
+
+    The candidate solves for the smaller of p and 1 - p, and forms the residual
+    from central_area above CENTRAL_RESIDUAL_P (#629). The kernel of before #72
+    keeps the single residual CDF(x) - p it had.
+    """
     pdf = KERNELS[kernel][1]
+    if kernel == "candidate":
+        lower = 1.0 - p if p > 0.5 else p
+        x = inv_cdf_raw(lower)
+        pdf_x = pdf(x)
+        if lower > CENTRAL_RESIDUAL_P:
+            x = _halley(x, central_area(x) - (lower - 0.5), pdf_x)
+        else:
+            cdf_x = cdf(x, kernel)
+            if pdf_x > 0.0 and cdf_x > 0.0:
+                x = _halley(x, cdf_x - lower, pdf_x)
+        return -x if p > 0.5 else x
     x = inv_cdf_raw(p)
     pdf_x = pdf(x)
     cdf_x = cdf(x, kernel)
     if pdf_x > 0.0 and cdf_x > 0.0 and cdf_x < 1.0:
-        e = cdf_x - p
-        u = e / pdf_x
-        x = x - u / (1.0 + x * u / 2.0)
+        x = _halley(x, cdf_x - p, pdf_x)
     return x
 
 

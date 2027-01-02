@@ -8,11 +8,11 @@ const ProbabilityLabRegisterRevision = {
     "tails.js": "079fe2f961ed430e17aa764380fe562c510cc1c7",
     "discrete.js": "e8b1072c298b5ca5a6ff20801908c42007d6365c",
     "risk.js": "a6ebce8eff21cdfd76a6d1efbcb2e6e5e0448266",
-    "comparison-data.js": "843fca7e0e07bd61bb4b6859f300c7db36e1163e",
+    "comparison-data.js": "4f6ed29e353897e6a00a08af29d0e2c35fc9f364",
     "comparison.js": "74a8403b007773616e54e2a50eebc1979fab252c",
     "diagnostics-data.js": "5b21dfaa3d5a1413ef550b272752c42edec05cdd",
     "diagnostics.js": "2a3c10835de6a5252648e02791065659980b9f71",
-    "validation-data.js": "338595da139bfbf085b45988f439a689c3754cab",
+    "validation-data.js": "8ec8677edd1d017dc311318ff672dd2cbd3ece9d",
     "validation.js": "05fcd9c180c6c8d69c8b8c2e762dbe7ac0f42d06",
     "register.js": "4422b9a4a878f179d86c16fe01d10113f6ce2721"
   }

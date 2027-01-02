@@ -2,14 +2,14 @@
 const ProbabilityLabValidationData = {
   "schema": 1,
   "sourceBlobs": {
-    "benchmark/excel_regression_record.json": "f16188d7b5e25c01c56016d429ad46623d66e65d",
-    "benchmark/observation_manifest.json": "fd9bc04701b2e800a5a4497d6bb0d6fdca2ddd68",
-    "benchmark/holdout/holdout_manifest.json": "e3e25ac72001d6fbc3ac05c00b8c2d330e3d34fd",
-    "benchmark/accuracy_summary.md": "cfae01699509a8f202cf7f0f9253c3827a9d38bf",
+    "benchmark/excel_regression_record.json": "494fe66dba496d54a1ee1daa7885f02e4f6d16d2",
+    "benchmark/observation_manifest.json": "17e9219101ac9712ae71f9707fb52635feb28bc4",
+    "benchmark/holdout/holdout_manifest.json": "e4d22ea880290848ef78a57e0874e65e8938dd78",
+    "benchmark/accuracy_summary.md": "efb052f1c31bef0764452192e571d7242f2f8396",
     "benchmark/holdout/holdout_summary.md": "2514e91d9cccb323da3fca5a53c7612991a82c5f",
     "benchmark/accuracy_contracts.csv": "7e11b917d71fefd718797f7910837898968a6ced",
     "benchmark/accuracy_guarantees.csv": "2dee1ab08df504048e37ea50f307ae5436657641",
-    "benchmark/numerical_limitations.csv": "d7ac431207b4b8c9b144539df85a69449f3dc5f9",
+    "benchmark/numerical_limitations.csv": "3f2a99d0de3c153dd122b8e36b9d537cb81c35f6",
     "benchmark/release_readiness.json": "8f76de86fbd4d6a738d509cf6995dde99bb65aff",
     "docs/PUBLIC_API.txt": "9982e0bb84bc6671f5a82ade7d43805aadf89354",
     "VERSION": "7dea76edb3dc51b6e5e8223e9f941a35c1e364d6"
@@ -145,19 +145,19 @@ const ProbabilityLabValidationData = {
     ]
   },
   "regression": {
-    "candidate": "acfdb6901178880c3a0cbcdc36121200335716ea",
+    "candidate": "fe15acf4f9fe9df15f797494554feb6391af979e",
     "execution": "automated",
-    "startedAt": "2026-12-10T22:02:41.2008955Z",
-    "finishedAt": "2026-12-10T22:10:07.5681849Z",
-    "runId": 48657982649,
+    "startedAt": "2027-01-01T15:19:12.6122804Z",
+    "finishedAt": "2027-01-01T15:26:12.0299836Z",
+    "runId": 53156768991,
     "attempt": 1,
     "environment": {
       "version": "16.0",
-      "build": "20802",
+      "build": "20729",
       "bitness": "64-bit"
     },
-    "assertions": 3088,
-    "passed": 3088,
+    "assertions": 3109,
+    "passed": 3109,
     "failed": 0,
     "stages": [
       {
@@ -178,29 +178,29 @@ const ProbabilityLabValidationData = {
       }
     ],
     "sourceCount": 9,
-    "logSha256": "sha256:3765629ad1a2667c89dcc05eee4b772999c94efd33228656afa804c52c8d2662"
+    "logSha256": "sha256:d971caf484a64935859ad2b64b7ab5d1d1b046c42aac385974cf0ac985f766ed"
   },
   "main": {
     "manifest": {
-      "commit": "acfdb69",
-      "exportedAt": "2026-12-10T22:12:45Z",
-      "gridSha256": "sha256:b57abf06fe77096088ff62e1d917a14e2e0720a928dd16a493f9f904ab1fddb1",
+      "commit": "fe15acf",
+      "exportedAt": "2027-01-01T15:27:58Z",
+      "gridSha256": "sha256:002a5bc647169051598689c4f3566412f98a77c6e74bda151ecc93366b572a78",
       "registrySha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
       "sourceCount": 54,
       "environment": {
         "version": "16.0",
-        "build": "20802",
+        "build": "20729",
         "bitness": "64"
       },
       "retainedExport": "certified",
-      "recordedRows": 2219,
-      "recordedExportAt": "2026-12-10T22:12:45Z"
+      "recordedRows": 2241,
+      "recordedExportAt": "2027-01-01T15:27:57Z"
     },
     "coverage": {
       "mode": "strict",
-      "total": 2219,
-      "main": 1863,
-      "claimed": 1863,
+      "total": 2241,
+      "main": 1885,
+      "claimed": 1885,
       "exempt": 0,
       "missing": 0
     },
@@ -215,13 +215,13 @@ const ProbabilityLabValidationData = {
     "checks": [
       {
         "name": "silent wrong",
-        "evaluated": 1851,
+        "evaluated": 1873,
         "violations": 0,
         "note": ""
       },
       {
         "name": "monotonicity",
-        "evaluated": 659,
+        "evaluated": 681,
         "violations": 0,
         "note": "0 reversal(s) within the error allowance"
       },
@@ -235,19 +235,19 @@ const ProbabilityLabValidationData = {
   },
   "holdout": {
     "manifest": {
-      "commit": "acfdb69",
-      "exportedAt": "2026-12-10T22:12:45Z",
+      "commit": "fe15acf",
+      "exportedAt": "2027-01-01T15:27:58Z",
       "gridSha256": "sha256:44054441a4198bbd5341e48ffbd07139838b14e965100fa887a65c99f2f3bd72",
       "registrySha256": "sha256:5dcbde5a3622b12b3bf1e98eaebf2e2def1f021c77d8e73c99d76df6e0f5fa89",
       "sourceCount": 7,
       "environment": {
         "version": "16.0",
-        "build": "20802",
+        "build": "20729",
         "bitness": "64"
       },
       "retainedExport": "certified",
       "recordedRows": 659,
-      "recordedExportAt": "2026-12-10T22:12:45Z"
+      "recordedExportAt": "2027-01-01T15:27:57Z"
     },
     "observations": 659,
     "contracts": 84,
@@ -3914,8 +3914,8 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.80e-15",
-        "points": "5/5",
+        "worst": "2.35e-16",
+        "points": "14/14",
         "rawVerdict": "✅ PASS"
       },
       "holdout": null
@@ -3939,7 +3939,7 @@ const ProbabilityLabValidationData = {
         "verdict": "PASS",
         "targetMissed": false,
         "worst": "1.72e-16",
-        "points": "7/7",
+        "points": "10/10",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
@@ -3969,8 +3969,8 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "2.22e-17",
-        "points": "1/1",
+        "worst": "5.02e-17",
+        "points": "2/2",
         "rawVerdict": "✅ PASS"
       },
       "holdout": {
@@ -4024,8 +4024,8 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.80e-15",
-        "points": "5/5",
+        "worst": "2.35e-16",
+        "points": "14/14",
         "rawVerdict": "✅ PASS"
       },
       "holdout": null
@@ -4213,7 +4213,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.04e-16",
+        "worst": "1.07e-16",
         "points": "2/2",
         "rawVerdict": "✅ PASS"
       },
@@ -4237,7 +4237,7 @@ const ProbabilityLabValidationData = {
       "main": {
         "verdict": "PASS",
         "targetMissed": false,
-        "worst": "1.83e-16",
+        "worst": "2.54e-16",
         "points": "2/2",
         "rawVerdict": "✅ PASS"
       },
@@ -5299,6 +5299,16 @@ const ProbabilityLabValidationData = {
       "evidence": "student_t_large_df_study",
       "status": "resolved",
       "notes": "Resolved by #365 (2026-11-28): beyond |t| = 16 below 1E5 degrees of freedom the tail is computed in pairs of Doubles (PROB_TryStudentTTailPair). Excel run 46174349334 on 215094d (benchmark/student_t_far_tail_study, verdict ACCEPTED): worst 9.9E-16 on 132 points, none less accurate than Excel. The text below describes the far tail before that rule and is kept as history. PROB_TryStudentTTail forms the beta argument directly for df below 1E5 and |t| up to 16 and calls PROB_TryBetaLowerNearOne (BELOW1E5_PREREGISTRATION.md, BELOW1E5_RESULT.md); the rows of regimes below1e5, below1e5_holdout and below1e5_seam in tchi_large_df hold the measurements. The factor below df 1999 was #175, now fixed (beta_prefactor_study/RESULT_2.md); what remains is the far tail above |t| = 16. The cost per call of the rule is not measured."
+    },
+    {
+      "id": "NormalInverse.SubnormalProbability",
+      "functions": "NormalStandard_InverseCumulative;NormalStandard_InverseSurvival;Normal_InverseCumulative;Normal_InverseSurvival;Lognormal_InverseCumulative;Lognormal_InverseSurvival",
+      "domain": "Probability below about 1E-314, reachable from VBA only: a worksheet cell holds no subnormal number",
+      "cause": "the refinement step compares the evaluated tail with Probability, and two subnormal Doubles of that size hold too few digits for the difference",
+      "effect": "relative error of the standard quantile rises from 1E-16 at 1E-311 through 1.4E-13 at 1E-314 and 1.2E-12 at 1E-315 to 1.7E-09, the accuracy of the raw Acklam estimate, at the smallest Doubles; by the binary64 port, not measured in Excel",
+      "evidence": "normal_tail_study",
+      "status": "characterized",
+      "notes": "Present since the first release and not changed by #629. The guarantee of 1E-12 holds from 1E-314 upwards. A residual formed without the underflowing exponential would remove the limit; it was left out because no worksheet can reach the domain."
     }
   ]
 };

@@ -7,7 +7,8 @@ Negative and positive fixtures of check_model_properties.py (#332).
   2. Each seam between two algorithms: a step placed at the seam, far smaller
      than the distance between random points can show, is found by the Doubles
      on either side of it.
-     So is the jump the library itself had at |t| = 8 until #213.
+     So are two defects the library itself had: the jump at |t| = 8 until
+     #213, and the lost residual of the Normal inverse until #629.
   3. Reproducers: a failure shrinks to short arguments that still fail, and
      promote_grid_rows.py appends its rows to a copy of the main grid without
      changing any other row.
@@ -188,6 +189,21 @@ _, found, _ = run("student_t", {"StudentT_Survival": before_213},
                   cases=CONFIG["routes"]["student_t"]["cases"], limit=1)
 check(found and found[0].check == "monotone", f"the source of before #213 passes: {found}")
 
+
+# Until #629 the refinement of the Normal inverse took CDF(X) - P as it came: lost
+# in rounding around the median and towards P = 1.
+def before_629(p):
+    x = M.KM.inv_cdf_raw(p)
+    return M.KM._halley(x, M.KM.cdf(x) - p, M.KM.candidate_pdf(x))
+
+
+_, found, _ = run("normal_inverse", {"NormalStandard_InverseCumulative": before_629},
+                  cases=CONFIG["routes"]["normal_inverse"]["cases"], limit=10 ** 6)
+found = [f.points[0][0] for f in found if f.check == "round trip" and f.function == "NormalStandard_InverseCumulative"]
+check(any(0 < abs(p - 0.5) < 1e-4 for p in found), "the source of before #629 passes around the median")
+check(any(1 - 1e-5 < p for p in found), "the source of before #629 passes towards one")
+check(all(abs(p - 0.5) < 1e-2 or p > 0.999 for p in found), "the source of before #629 fails elsewhere too")
+
 # 3. Reproducers ---------------------------------------------------------------
 broken = scaled("StudentT_Survival", 1 + 1e-9, lambda t, df: t > 2)
 checker, found, _ = run("student_t", broken, references=25, limit=10 ** 6)
@@ -353,8 +369,7 @@ for live in CONFIG["open_findings"]:
     # The points hold the limit whatever the seed samples.
     for factor in (1 - 1e-8, 1 + 1e-8):
         worse = {name: lambda *a, f=M.model_of(name), k=factor: f(*a) * k}
-        near_half = "distance_to_half" in live["domain"]        # there 1E-8 of the quantile is next to nothing
-        check(near_half or reports(live, worse) == ["not covered by the entry"] * len(live["points"][name]),
+        check(reports(live, worse) == ["not covered by the entry"] * len(live["points"][name]),
               f"a point of open finding #{live['issue']} may grow beyond its limit")
     check(set(reports(live, {name: lambda *a: 0.25})) == {"not covered by the entry"},
           f"a point of open finding #{live['issue']} may take any value")

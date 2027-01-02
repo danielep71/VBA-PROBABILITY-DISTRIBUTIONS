@@ -95,9 +95,12 @@ Option Explicit
 '       alone is accurate to ~1.15E-9 relative; one Halley step on the
 '       cumulative and the density lifts it to the accuracy of those two
 '       functions, which since #72 is full relative precision in the tail as
-'       well as the centre. The tail kernel preserves representable lower-tail
-'       probabilities to approximately |z| = 38.49; refinement is skipped only
-'       after the evaluated CDF or PDF has genuinely rounded to an endpoint.
+'       well as the centre. The step works on the smaller of Probability and its
+'       complement, and around the median on the area from zero, so that its
+'       residual keeps its digits everywhere (#629). The tail kernel preserves
+'       representable lower-tail probabilities to approximately |z| = 38.49;
+'       refinement is skipped only after the evaluated CDF or PDF has genuinely
+'       rounded to zero.
 '       Public.
 '   - Lognormal moment and parameter formulas:
 '       Standard closed-form textbook results (method of moments). Not proprietary.
@@ -252,6 +255,26 @@ Private Const PROB_PDF_UNDERFLOW_Z As Double = 38.6
 'PROB_PDF_UNDERFLOW_Z would serve; the margin is what makes it robust to a
 'future re-measurement of those thresholds.
 Private Const PROB_NF_Z_SATURATION As Double = 40#
+
+'Probability above which, up to the median, the inverse takes its residual from
+'PROB_NormalCentralArea. Any value from 0.25, where Probability - 0.5 is exact,
+'to about 0.4 would serve.
+Private Const PROB_NF_CENTRAL_P As Double = 0.3
+
+'Coefficients (-1) ^ k / (2 ^ k * k! * (2 * k + 1)) of the Maclaurin series of
+'the standard-normal area from zero (PROB_NormalCentralArea). The divisors are
+'whole numbers, exact in Double.
+Private Const PROB_NF_CA1  As Double = -1# / 6#
+Private Const PROB_NF_CA2  As Double = 1# / 40#
+Private Const PROB_NF_CA3  As Double = -1# / 336#
+Private Const PROB_NF_CA4  As Double = 1# / 3456#
+Private Const PROB_NF_CA5  As Double = -1# / 42240#
+Private Const PROB_NF_CA6  As Double = 1# / 599040#
+Private Const PROB_NF_CA7  As Double = -1# / 9676800#
+Private Const PROB_NF_CA8  As Double = 1# / 175472640#
+Private Const PROB_NF_CA9  As Double = -1# / 3530096640#
+Private Const PROB_NF_CA10 As Double = 1# / 78033715200#
+Private Const PROB_NF_CA11 As Double = -1# / 1880240947200#
 
 
 Public Function K_STATS_NormalStandard_Density( _
@@ -784,7 +807,8 @@ Public Function K_STATS_NormalStandard_InverseSurvival( _
 '
 ' BEHAVIOR
 '   - Validates that Probability is finite and strictly inside (0, 1).
-'   - Returns -PROB_NormalInvCDF(Probability), never forming 1 - Probability.
+'   - Returns -PROB_NormalInvCDF(Probability). 1 - Probability is formed only
+'     above 0.5, where it is exact.
 '   - Probability = 0.5 returns 0; smaller probabilities return positive
 '     quantiles, larger ones negative.
 '
@@ -3456,6 +3480,67 @@ Private Function PROB_NormalIntervalProbability( _
         PROB_NormalIntervalProbability = Probability
 End Function
 
+Private Function PROB_NormalCentralArea( _
+    ByVal X As Double) _
+    As Double
+'
+'==============================================================================
+' PROB_NormalCentralArea
+'------------------------------------------------------------------------------
+' PURPOSE
+'   Returns Phi(X) - 0.5, the standard-normal area between zero and X, for X
+'   close to zero, to full relative precision.
+'
+' WHY THIS EXISTS
+'   PROB_NormalCDF is accurate around the median, but subtracting 0.5 from it
+'   leaves only the digits that the two numbers do not share. The refinement of
+'   PROB_NormalInvCDF needs them all (#629).
+'
+' METHOD
+'   The Maclaurin series of the error function,
+'       Phi(X) - 0.5 = X / Sqr(2 * Pi) * Sum (-1)^k * (X^2)^k / (2^k * k! * (2k+1)),
+'   by Horner in X ^ 2 up to k = 11. Within the precondition the first term left
+'   out is below 1E-20 of the sum.
+'
+'   Every operation is written in the order the binary64 model in
+'   benchmark/normal_tail_study evaluates it. Do not reassociate.
+'
+' PRECONDITION
+'   Abs(X) <= 0.53. The caller's X is the quantile of a probability between
+'   PROB_NF_CENTRAL_P and 0.5.
+'
+' UPDATED
+'   2027-01-01 - New (#629).
+'==============================================================================
+'
+'------------------------------------------------------------------------------
+' DECLARE
+'------------------------------------------------------------------------------
+    Dim Square              As Double          'X ^ 2
+    Dim Series              As Double          'Horner accumulator, without the leading 1
+'------------------------------------------------------------------------------
+' EVALUATE SERIES
+'------------------------------------------------------------------------------
+    'Horner from the smallest coefficient
+        Square = X * X
+        Series = Square * PROB_NF_CA11
+        Series = Square * (PROB_NF_CA10 + Series)
+        Series = Square * (PROB_NF_CA9 + Series)
+        Series = Square * (PROB_NF_CA8 + Series)
+        Series = Square * (PROB_NF_CA7 + Series)
+        Series = Square * (PROB_NF_CA6 + Series)
+        Series = Square * (PROB_NF_CA5 + Series)
+        Series = Square * (PROB_NF_CA4 + Series)
+        Series = Square * (PROB_NF_CA3 + Series)
+        Series = Square * (PROB_NF_CA2 + Series)
+        Series = Square * (PROB_NF_CA1 + Series)
+'------------------------------------------------------------------------------
+' RETURN RESULT
+'------------------------------------------------------------------------------
+    'Scale by the density at zero
+        PROB_NormalCentralArea = PROB_INV_SQRT_TWO_PI * X * (1# + Series)
+End Function
+
 Private Function PROB_NormalInvCDF( _
     ByVal Probability As Double) _
     As Double
@@ -3478,8 +3563,19 @@ Private Function PROB_NormalInvCDF( _
 '       e = F(x) - p
 '       u = e / f(x)
 '       x <- x - u / (1 + x * u / 2)
-'   The refinement is skipped when f(x) has underflowed to 0, and when F(x) has rounded to 0 or 1; in both cases the raw Acklam
-'   estimate is already the best available.
+'   The refinement is skipped when f(x) or F(x) has underflowed to 0; the raw
+'   Acklam estimate is then already the best available.
+'
+' WHY THE RESIDUAL HAS TWO FORMS
+'   The step is as good as the digits of e, and e is a small difference (#629).
+'   - Towards p = 1, F(x) and p agree in almost every digit a Double has, and
+'     the step corrected nothing: up to 1.1E-9 relative was left. The equation is
+'     therefore solved for the smaller of p and 1 - p and the sign restored. From
+'     0.5 upwards 1 - p is exact.
+'   - Around the median the quantile tends to zero while the rounding of F(x)
+'     does not, so the relative error grew without limit. Above
+'     PROB_NF_CENTRAL_P both terms are measured from 0.5: PROB_NormalCentralArea
+'     and p - 0.5, which is exact there.
 '
 ' ACCURACY
 '   Bounded by the RELATIVE accuracy of PROB_NormalCDF and PROB_NormalPDF at the
@@ -3488,44 +3584,68 @@ Private Function PROB_NormalInvCDF( _
 '   repaired kernel removes that limit; the predicted value of every committed
 '   inverse row is recorded in benchmark/normal_tail_study. The Excel evidence
 '   came with #81; the contracts are in benchmark/accuracy_contracts.csv.
+'   Below about 1E-314 a Double holds too few digits of F(x) and p for the
+'   step, and the error rises towards that of the raw estimate. No worksheet
+'   cell holds such a number.
 '
 ' PRECONDITION
 '   Probability must be strictly between 0 and 1.
+'
+' UPDATED
+'   2027-01-01 - Solves for the smaller tail; residual from the median (#629).
 '==============================================================================
 '
 '------------------------------------------------------------------------------
 ' DECLARE
 '------------------------------------------------------------------------------
-    Dim X                   As Double          'Acklam estimate / refined root
+    Dim Lower               As Double          'Smaller of Probability and its complement
+    Dim X                   As Double          'Acklam estimate / refined root, at or below 0
     Dim PdfX                As Double          'Density at the estimate
     Dim CdfX                As Double          'Cumulative probability at the estimate
-    Dim E                   As Double          'CDF(X) - Probability
+    Dim E                   As Double          'CDF(X) - Lower
     Dim U                   As Double          'Newton correction e / pdf
+'------------------------------------------------------------------------------
+' TAKE THE SMALLER TAIL
+'------------------------------------------------------------------------------
+    'The subtraction is exact: Probability is between 0.5 and 1
+        If Probability > 0.5 Then
+            Lower = 1# - Probability
+        Else
+            Lower = Probability
+        End If
 '------------------------------------------------------------------------------
 ' STARTING ESTIMATE
 '------------------------------------------------------------------------------
     'Raw Acklam rational approximation (shared kernel, M_STATS_PROBDIST_CORE)
-        X = PROB_NormalInvCDFRaw(Probability)
+        X = PROB_NormalInvCDFRaw(Lower)
+        PdfX = PROB_NormalPDF(X)
 '------------------------------------------------------------------------------
 ' HALLEY REFINEMENT
 '------------------------------------------------------------------------------
-    'Evaluate the density and the cumulative probability at the estimate
-        PdfX = PROB_NormalPDF(X)
-        CdfX = PROB_NormalCDF(X)
-
-    'Refine only where the density is positive and the evaluated CDF has not
-    'rounded to exactly 0 or 1. At a rounded endpoint the residual is no longer
-    'informative, so the raw Acklam estimate is retained.
-        If PdfX > 0# And CdfX > 0# And CdfX < 1# Then
-            E = CdfX - Probability
+    'Around the median measure both terms of the residual from 0.5
+        If Lower > PROB_NF_CENTRAL_P Then
+            E = PROB_NormalCentralArea(X) - (Lower - 0.5)
             U = E / PdfX
             X = X - U / (1# + X * U / 2#)
+        Else
+            'In the tail refine only where the density and the evaluated CDF
+            'have not underflowed to 0: the residual would say nothing
+            CdfX = PROB_NormalCDF(X)
+            If PdfX > 0# And CdfX > 0# Then
+                E = CdfX - Lower
+                U = E / PdfX
+                X = X - U / (1# + X * U / 2#)
+            End If
         End If
 '------------------------------------------------------------------------------
 ' RETURN RESULT
 '------------------------------------------------------------------------------
-    'Return the refined quantile
-        PROB_NormalInvCDF = X
+    'Return the refined quantile, on the side Probability lies
+        If Probability > 0.5 Then
+            PROB_NormalInvCDF = -X
+        Else
+            PROB_NormalInvCDF = X
+        End If
 End Function
 
 Private Function PROB_NormalInvSurvival( _
