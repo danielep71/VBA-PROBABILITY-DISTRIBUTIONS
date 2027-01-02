@@ -1,5 +1,5 @@
 ﻿
-[2026-11-10 08:27:54] Repository root: C:\Users\dpenza\actions-runner\_work\VBA-PROBABILITY-DISTRIBUTIONS\VBA-PROBABILITY-DISTRIBUTIONS
+[2026-11-10 08:27:54] Repository root: C:\Users\<user>\actions-runner\_work\VBA-PROBABILITY-DISTRIBUTIONS\VBA-PROBABILITY-DISTRIBUTIONS
 [2026-11-10 08:27:55] Candidate SHA: 5c1d66da786900587fa419747a8bef0eb971d8a5
 [2026-11-10 08:27:55] Creating isolated Excel workbook for VBA regression execution.
 [2026-11-10 08:27:58] Excel version: 16.0

@@ -3,10 +3,12 @@
 Excel VBA Regression run 42766552574, candidate `cdddfbe`, Excel 16.0 build
 20430, 64-bit, on the self-hosted runner: 14,888 / 14,888 assertions. The
 evidence commit is `1901311`; the log is kept here as
-[`run_42766552574_log.txt`](run_42766552574_log.txt). Stored with LF line ends, it
-hashes with CRLF line ends, as the runner wrote it, to the SHA-256 the
-certification record of that run binds,
-`b0a77d84f8c7818d0e1f7939afbc5328477266159c8ec98c7fb7a30afb7f34dd`.
+[`run_42766552574_log.txt`](run_42766552574_log.txt). The certification record of
+that run binds the SHA-256 of the original log,
+`b0a77d84f8c7818d0e1f7939afbc5328477266159c8ec98c7fb7a30afb7f34dd`. The copy
+kept here is redacted in one line (#633): in `Repository root:`, `<user>` stands
+for the Windows account. It is stored with LF line ends; with the account
+restored and CRLF line ends, as the runner wrote it, it is the original.
 [`summarize_timing.py`](summarize_timing.py) reproduces every number below
 from it.
 
@@ -67,8 +69,8 @@ with `Gamma_Cumulative` at shape 100 recalculates for about 2.5 minutes.
 Excel VBA Regression run 42775390763, candidate `5c1d66d`, evidence commit
 `2130def`, same runner and Excel build. The six private-port batteries now run
 apart, in `RunStudyBatteries`. The certified log is kept as
-[`run_42775390763_log.txt`](run_42775390763_log.txt). Stored with LF line
-ends, it hashes with CRLF line ends to the SHA-256 its record binds,
+[`run_42775390763_log.txt`](run_42775390763_log.txt), redacted in the same line.
+The SHA-256 its record binds is the original log's,
 `16ce9124b779fa507f54ac5823489196357e319974980c6e4bffab290b08b3a7`.
 
 | Part | Assertions | Elapsed in the log |

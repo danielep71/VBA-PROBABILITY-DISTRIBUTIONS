@@ -273,7 +273,9 @@ manual run writes `local`. Register a runner under its alias
 (`config.cmd --name excel-runner-b`), so that the workflow logs carry the alias
 too. Which machine is behind an alias is kept by the maintainer, outside the
 repository. `tools/check_machine_names.py`, one of the static checks, fails
-when a tracked file holds a machine name.
+when a tracked file holds a machine name or the path of a user folder. In a log
+kept as evidence write `<user>` in place of the account, and say beside the log
+that the copy is redacted.
 
 Before the reference changed, the same commit was run on both. On
 `excel-runner-b` every assertion of the full regression passed, and the
