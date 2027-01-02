@@ -36,8 +36,10 @@ forward call still computes LogGamma; no universal speedup is claimed.
   checked against GitHub's artifact digest. The [export manifest](results/export_manifest_43021836536.json)
   and [raw regression log encoded as JSON](results/regression_log_43021836536.json)
   retain the export trace and all study counters. Encoding the log preserves
-  its original BOM/CRLF bytes; `raw_utf8.encode('utf-8')` reconstructs the bytes
-  whose SHA-256 the certification record binds.
+  its original BOM/CRLF bytes. The copy is redacted in one line (#633): in
+  `Repository root:`, `<user>` stands for the Windows account. The `sha256`
+  field and the certification record bind the original log:
+  `raw_utf8.encode('utf-8')` gives its bytes once the account is restored.
 
 In each of two runs: **216 samples / 1008 target evaluations** agreed bit for bit,
 plus 40 private tuple/error/mutation checks per path. Across runs: **432 samples,

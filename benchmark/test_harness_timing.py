@@ -93,18 +93,19 @@ def main():
           'Write-CiLog "COST $line"' in bridge,
           "the cost benchmark does not run after a green regression")
 
-    # 5. The retained log is the certified one and holds the full record.
+    # 5. The retained log is the redacted copy of the certified one (#633) and
+    #    holds the full record.
     import hashlib
     sys.path.insert(0, os.path.join(HERE, "harness_timing"))
     import summarize_timing as S
     log = os.path.join(HERE, "harness_timing", "run_42766552574_log.txt")
     # Git stores *.txt with LF; the runner wrote CRLF. The certified bytes are
-    # the stored text with CRLF line ends.
+    # the stored text with CRLF line ends and the account in place of <user>.
     with open(log, "rb") as f:
         crlf = f.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     digest = hashlib.sha256(crlf).hexdigest()
-    check(digest == "b0a77d84f8c7818d0e1f7939afbc5328477266159c8ec98c7fb7a30afb7f34dd",
-          "the retained log is not the one run 42766552574's record binds")
+    check(digest == "cdff360e869535121a308e469eda687ed95efec0dd72c219bb1da5dc7f590970",
+          "the retained log is not the redacted copy of run 42766552574's log")
     suites, procs, cost = S.parse(log)
     # Run 42766552574 predates #300: five drivers and 103 procedures.
     check(len(suites) == 5 and len(procs) == 103 and len(cost) == 24
