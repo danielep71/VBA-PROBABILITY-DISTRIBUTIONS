@@ -187,6 +187,8 @@ def predictions():
                 continue
             if row.get("regime") in ("seam", "above8", "below1e5", "below1e5_holdout", "below1e5_seam", "below1e5_excel"):
                 continue                     # the #210, #213 and #365 studies, added later
+            if (row["arg1"], row.get("arg2", "")) in PP.ADDED_AFTER_FREEZE:
+                continue
             if grid.startswith("holdout/") and row.get("arg2", "").strip() and \
                     (fn, float(row["arg1"]), float(row["arg2"])) in fresh:
                 continue

@@ -1042,6 +1042,15 @@ _BETA_626 = (
     ("Beta_Cumulative", 1e-102, 2.75, 9.5))
 
 
+# StudentT_Cumulative next to |t| = 1.732, where its incomplete beta changes
+# orientation (#631): up to 1.1E-11 by the port of the source before #626.
+_STUDENT_T_631 = (
+    (-1.732029411431076, 80950.063422738),
+    (-1.7320323265818762, 93719.1883903235),
+    (-1.7319064880411268, 12000.0),
+)
+
+
 def _beta_626_points():
     """(function, x, a, b) of every point of #626."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "beta_fraction_study",
@@ -1519,6 +1528,9 @@ def build_rows():
             # it is scored on absolute error under exact_median (#22).
             add("StudentT_InverseCumulative", "K_STATS_StudentT_InverseCumulative", (p, df), _student_t_ppf(p, df),
                 regime="exact_median" if p == mp.mpf("0.5") else None)
+    for x, df in _STUDENT_T_631:
+        x, df = mp.mpf(x), mp.mpf(df)
+        add("StudentT_Cumulative", "K_STATS_StudentT_Cumulative", (x, df), _student_t_cdf(x, df))
 
     # --- Chi-square ---
     for df in [mp.mpf(1), mp.mpf(2), mp.mpf(5), mp.mpf(30), mp.mpf(100)]:

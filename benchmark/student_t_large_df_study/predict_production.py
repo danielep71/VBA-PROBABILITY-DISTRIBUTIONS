@@ -165,6 +165,11 @@ def quantile_bound(p, q, df):
 
 
 REMOVED_AFTER_FREEZE = {"probability_accuracy_grid.csv": 3}
+# Main-grid rows of #631, added below df = 1E5 under the same regime as the older
+# rows, so known by their arguments. Neither prediction counts them.
+ADDED_AFTER_FREEZE = {("-1.7320294114310759", "80950.063422738007"),
+                      ("-1.7320323265818762", "93719.188390323499"),
+                      ("-1.7319064880411268", "12000.0")}
 
 # Main-grid references as they were when these predictions were frozen. #349
 # replaced them with the generator's 25-digit values, which differ from these
@@ -208,6 +213,8 @@ def predictions():
                 continue
             if row.get("regime") in ("seam", "above8", "below1e5", "below1e5_holdout", "below1e5_seam", "below1e5_excel"):
                 continue                     # the #210, #213 and #365 studies, added later
+            if (row["arg1"], row.get("arg2", "")) in ADDED_AFTER_FREEZE:
+                continue
             a1, a2 = float(row["arg1"]), float(row["arg2"]) if row.get("arg2", "").strip() else None
             key = {"grid": grid, "function": fn, "args": [row["arg1"], row["arg2"]],
                    "regime": row.get("regime", "")}
